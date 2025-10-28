@@ -1,0 +1,48 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+class CustomTextFormField extends StatelessWidget {
+  const CustomTextFormField({
+    super.key,
+    this.controller,
+    this.value,
+    required this.title,
+    this.validator,
+    this.keyboardType,
+    this.inputFormatters,
+    this.capitalization = false,
+    this.readOnly = false,
+    this.onChanged,
+  });
+
+  final TextEditingController? controller;
+  final String? value;
+  final String? Function(String?)? validator;
+  final String title;
+  final TextInputType? keyboardType;
+  final List<TextInputFormatter>? inputFormatters;
+  final bool capitalization;
+  final bool readOnly;
+  final void Function(String)? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      controller: controller,
+      initialValue: controller == null ? value : null,
+      textCapitalization:
+          capitalization ? TextCapitalization.words : TextCapitalization.none,
+      readOnly: readOnly,
+      validator: validator,
+      keyboardType: keyboardType,
+      inputFormatters: inputFormatters,
+      decoration: InputDecoration(
+        labelText: title,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+      ),
+      onChanged: onChanged,
+    );
+  }
+}
