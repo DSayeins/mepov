@@ -3,7 +3,7 @@ import 'package:mepov/cores/models/expense.dart';
 import 'package:mepov/cores/models/stock_history.dart';
 import 'package:mepov/cores/request/bring_back_request.dart';
 import 'package:mepov/cores/request/cashier_request.dart';
-import 'package:mepov/cores/request/spent_request.dart';
+import 'package:mepov/cores/request/expense_request.dart';
 import 'package:mepov/cores/request/stock_history_request.dart';
 import 'package:mepov/cores/request/stock_request.dart';
 import 'package:mepov/features/bring_back/domain/repository/bring_back_repo.dart';
@@ -12,7 +12,7 @@ class BringBackRepoImpl extends BringBackRepo {
   final bringBackRequest = BringBackRequest();
   final stockRequest = StockRequest();
   final historyRequest = StockHistoryRequest();
-  final spentRequest = SpentRequest();
+  final spentRequest = ExpenseRequest();
   final cashRegisterRequest = CashRegisterRequest();
 
   @override

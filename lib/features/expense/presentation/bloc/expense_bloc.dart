@@ -7,60 +7,51 @@ import 'package:file_picker/file_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:mepov/cores/config/exeptions/custom_exception.dart';
 import 'package:mepov/cores/models/expense.dart';
-import 'package:mepov/features/spent/domain/usecases/spent_delete.dart';
-import 'package:mepov/features/spent/domain/usecases/spent_get_all.dart';
-import 'package:mepov/features/spent/domain/usecases/spent_get_all_by_casher.dart';
-import 'package:mepov/features/spent/domain/usecases/spent_store.dart';
-import 'package:meta/meta.dart';
+import 'package:mepov/features/expense/data/expense_controller.dart';
 import 'package:path_provider/path_provider.dart';
 
-part 'spent_event.dart';
-part 'spent_state.dart';
+part 'expense_event.dart';
+part 'expense_state.dart';
 
-class SpentBloc extends Bloc<SpentEvent, SpentState> {
-  final SpentGetAll _getAll;
-  final SpentStore _store;
-  final SpentDelete _delete;
-  final SpentGetAllByCasher _allByCasher;
+class ExpenseBloc extends Bloc<ExpenseEvent, ExpenseState> {
+  final ExpenseController _controller;
 
-  List<Expense> spends = [];
+  List<Expense> expenses = [];
 
-  SpentBloc({getAll, store, delete, allByCasher})
-      : _getAll = getAll,
-        _store = store,
-        _delete = delete,
-        _allByCasher = allByCasher,
-        super(SpentInitial()) {
-    on<SpentGetAllEvent>((event, emit) async {
+  ExpenseBloc(this._controller) : super(ExpenseInitial()) {
+    on<ExpenseGetAllEvent>((event, emit) async {
       try {
-        emit(SpentLoaded());
-        spends = await _getAll();
-        emit(SpentDisplayList(spends));
+        emit(ExpenseLoaded());
+        expenses = await _controller.getAll();
+        emit(ExpenseDisplayList(expenses));
       } on CustomException catch (e) {
-        emit(SpentCatchException(e.message));
+        emit(ExpenseCatchException(e.message));
       }
     });
-    on<SpentAddEvent>((event, emit) async {
+
+    on<ExpenseAddEvent>((event, emit) async {
       try {
-        emit(SpentLoaded());
-        await _store(event.spent);
-        spends = await _getAll();
-        emit(SpentDisplayList(spends));
+        emit(ExpenseLoaded());
+        await _controller.store(event.expense);
+        expenses = await _controller.getAll();
+        emit(ExpenseDisplayList(expenses));
       } on CustomException catch (e) {
-        emit(SpentCatchException(e.message));
+        emit(ExpenseCatchException(e.message));
       }
     });
-    on<SpentDeleteEvent>((event, emit) async {
+
+    on<ExpenseDeleteEvent>((event, emit) async {
       try {
-        emit(SpentLoaded());
-        await _delete(event.id);
-        spends = await _getAll();
-        emit(SpentDisplayList(spends));
+        emit(ExpenseLoaded());
+        await _controller.delete(event.id);
+        expenses = await _controller.getAll();
+        emit(ExpenseDisplayList(expenses));
       } on CustomException catch (e) {
-        emit(SpentCatchException(e.message));
+        emit(ExpenseCatchException(e.message));
       }
     });
-    on<SpentExportEvent>((event, emit) async {
+
+    on<ExpenseExportEvent>((event, emit) async {
       try {
         var documentDirectory = await getApplicationDocumentsDirectory();
 
@@ -96,7 +87,7 @@ class SpentBloc extends Bloc<SpentEvent, SpentState> {
         ]);
 
         int cpt = 1;
-        for (var spent in spends) {
+        for (var spent in expenses) {
           sheet.appendRow(
             [
               IntCellValue(cpt),
@@ -116,22 +107,24 @@ class SpentBloc extends Bloc<SpentEvent, SpentState> {
         file.createSync(recursive: true);
         file.writeAsBytesSync(bytes!);
       } on CustomException catch (e) {
-        emit(SpentCatchException(e.message));
+        emit(ExpenseCatchException(e.message));
       }
     });
-    on<SpentGetAllByCasherEvent>((event, emit) async {
-      emit(SpentLoaded());
-      spends = await _allByCasher(event.id);
-      emit(SpentDisplayList(spends));
+
+    on<ExpenseGetAllByCasherEvent>((event, emit) async {
+      emit(ExpenseLoaded());
+      expenses = await _controller.getAllByCasher(event.id);
+      emit(ExpenseDisplayList(expenses));
     });
-    on<SpentSearchEvent>((event, emit) {
-      final search = spends
+
+    on<ExpenseSearchEvent>((event, emit) {
+      final search = expenses
           .where((spent) => spent.description
               .toLowerCase()
               .contains(event.value.toLowerCase()))
           .toList();
 
-      emit(SpentSearchState(search));
+      emit(ExpenseSearchState(search));
     });
   }
 }

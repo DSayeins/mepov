@@ -4,9 +4,9 @@ import 'package:mepov/cores/models/cashier.dart';
 import 'package:mepov/cores/models/detail_data_to_export.dart';
 
 class CashierRequest {
-  final _table = "cashiers";
+  static final _table = "cashiers";
 
-  Future<void> store(Cashier register) async {
+  static Future<void> store(Cashier register) async {
     final db = MysqlUtilsConfig.init();
     try {
       await db.insert(
@@ -20,7 +20,7 @@ class CashierRequest {
     }
   }
 
-  Future<void> update(Cashier register) async {
+  static Future<void> update(Cashier register) async {
     final db = MysqlUtilsConfig.init();
     try {
       await db.update(
@@ -35,7 +35,7 @@ class CashierRequest {
     }
   }
 
-  Future<Cashier?> getLast() async {
+  static Future<Cashier?> getLast() async {
     final db = MysqlUtilsConfig.init();
     try {
       final result = await db.getAll(table: _table, limit: 1, order: 'id desc');
@@ -52,7 +52,7 @@ class CashierRequest {
     }
   }
 
-  Future<List<Cashier>> getAll() async {
+  static Future<List<Cashier>> getAll() async {
     final db = MysqlUtilsConfig.init();
 
     try {
@@ -65,7 +65,7 @@ class CashierRequest {
     }
   }
 
-  Future<List<DetailDataToExport>> getAllDetail(
+  static Future<List<DetailDataToExport>> getAllDetail(
       DateTime? start, DateTime? end) async {
     Map<String, dynamic> conditions = {};
 

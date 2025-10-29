@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:mepov/cores/models/expense.dart';
-import 'package:mepov/features/spent/presentation/bloc/spent_bloc.dart';
+import 'package:mepov/features/expense/presentation/bloc/expense_bloc.dart';
 
 class SpentListItem extends StatelessWidget {
   const SpentListItem({super.key, required this.spent, required this.index});
@@ -46,8 +46,8 @@ class SpentListItem extends StatelessWidget {
                         OutlinedButton(
                           onPressed: () {
                             context
-                                .read<SpentBloc>()
-                                .add(SpentDeleteEvent(spent.id!));
+                                .read<ExpenseBloc>()
+                                .add(ExpenseDeleteEvent(spent.id!));
 
                             Navigator.of(context).pop();
                           },

@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mepov/cores/helpers/app_text.dart';
 import 'package:mepov/cores/models/expense.dart';
-import 'package:mepov/features/spent/presentation/bloc/spent_bloc.dart';
-import 'package:mepov/features/spent/presentation/components/spent_list_item.dart';
+import 'package:mepov/features/expense/presentation/bloc/expense_bloc.dart';
+import 'package:mepov/features/expense/presentation/components/spent_list_item.dart';
 
 class SpentListSection extends StatelessWidget {
   const SpentListSection({super.key});
@@ -11,20 +11,20 @@ class SpentListSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: BlocConsumer<SpentBloc, SpentState>(
+      child: BlocConsumer<ExpenseBloc, ExpenseState>(
         builder: (context, state) {
           List<Expense> spends = [];
 
-          if (state is SpentLoaded) {
+          if (state is ExpenseLoaded) {
             return const Center(child: CircularProgressIndicator());
           }
 
-          if (state is SpentDisplayList) {
-            spends = state.spends;
+          if (state is ExpenseDisplayList) {
+            spends = state.expenses;
           }
 
-          if (state is SpentSearchState) {
-            spends = state.spends;
+          if (state is ExpenseSearchState) {
+            spends = state.expenses;
           }
 
           return spends.isEmpty

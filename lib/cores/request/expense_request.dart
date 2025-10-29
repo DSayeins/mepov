@@ -2,10 +2,10 @@ import 'package:mepov/cores/config/database/mysql_utils_config.dart';
 import 'package:mepov/cores/config/exeptions/custom_exception.dart';
 import 'package:mepov/cores/models/expense.dart';
 
-class SpentRequest {
-  final _table = 'expenses';
+class ExpenseRequest {
+  static final _table = 'expenses';
 
-  Future<List<Expense>> getAllByCashier(int id) async {
+  static Future<List<Expense>> getAllByCashier(int id) async {
     final db = MysqlUtilsConfig.init();
     try {
       final result = await db.getAll(
@@ -18,7 +18,7 @@ class SpentRequest {
     }
   }
 
-  Future<List<Expense>> getAll() async {
+  static Future<List<Expense>> getAll() async {
     final db = MysqlUtilsConfig.init();
 
     try {
@@ -31,7 +31,7 @@ class SpentRequest {
     }
   }
 
-  Future<void> store(Expense expense) async {
+  static Future<void> store(Expense expense) async {
     final db = MysqlUtilsConfig.init();
 
     try {
@@ -43,7 +43,7 @@ class SpentRequest {
     }
   }
 
-  Future<void> delete(int id) async {
+  static Future<void> delete(int id) async {
     final db = MysqlUtilsConfig.init();
 
     try {
@@ -55,7 +55,7 @@ class SpentRequest {
     }
   }
 
-  Future<Expense?> getById(int id) async {
+  static Future<Expense?> getById(int id) async {
     final db = MysqlUtilsConfig.init();
 
     try {

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:mepov/features/spent/presentation/bloc/spent_bloc.dart';
+import 'package:mepov/features/expense/presentation/bloc/expense_bloc.dart';
 
 class SpentSearchSection extends StatelessWidget {
   const SpentSearchSection({super.key});
@@ -26,7 +26,7 @@ class SpentSearchSection extends StatelessWidget {
                 labelText: "Recherche",
               ),
               onChanged: (value) {
-                context.read<SpentBloc>().add(SpentSearchEvent(value));
+                context.read<ExpenseBloc>().add(ExpenseSearchEvent(value));
               },
             ),
           ),

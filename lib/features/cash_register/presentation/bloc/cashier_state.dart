@@ -14,18 +14,20 @@ final class CashierUpdated extends CashierState {
   CashierUpdated(this.cashiers, this.map);
 }
 
-final class CashierError extends CashierState {
+final class CashierFail extends CashierState {
   final String message;
 
-  CashierError(this.message);
+  CashierFail(this.message);
 }
+
+final class CashierProcess extends CashierState {}
 
 final class CashierLoad extends CashierState {}
 
-final class CashierFetchLast extends CashierState {
+final class CashierProvideLast extends CashierState {
   final Cashier last;
 
-  CashierFetchLast(this.last);
+  CashierProvideLast(this.last);
 }
 
 final class CashierTotalDisplay extends CashierState {
@@ -52,6 +54,17 @@ final class CashierGetSpendsAndPaymentState extends CashierState {
   List<Object?> get props => [spends, payments];
 }
 
-final class CashierLoadSpent extends CashierState {}
+final class CashierLoadExpense extends CashierState {}
 
-final class CashierExposeSpent extends CashierState {}
+final class CashierExposeExpense extends CashierState {
+  final int expense;
+  CashierExposeExpense({this.expense = 0});
+}
+
+final class CashierLoadAmount extends CashierState {}
+
+final class CashierExposeAmount extends CashierState {
+  final int amount;
+
+  CashierExposeAmount({this.amount = 0});
+}

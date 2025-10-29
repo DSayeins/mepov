@@ -24,100 +24,120 @@ class CashierBloc extends Bloc<CashierEvent, CashierState> {
   CashierBloc(
     this._controller,
   ) : super(CashierInitial()) {
-    on<CashierFetchListEvent>((event, emit) async {
-      try {
-        emit(CashierLoad());
-        cashRegisters = await _getAll();
-
-        int total = 0;
-        int spent = 0;
-
-        for (var register in cashRegisters) {
-          total += register.amount;
-          spent += register.spent;
-        }
-        emit(CashierUpdated(cashRegisters, {
-          'total': total,
-          'spent': spent,
-        }));
-      } on CustomException catch (e) {
-        emit(CashierError(e.message));
-      }
-    });
-    on<CashierGetLastEvent>((event, emit) async {
-      try {
-        final cashRegister = await _getLast();
-        emit(CashierFetchLast(cashRegister!));
-      } on CustomException {}
-    });
-    on<CashierExportExcel>((event, emit) async {
-      try {
-        var documentDirectory = await getApplicationDocumentsDirectory();
-
-        var filePath = await FilePicker.platform.saveFile(
-          fileName:
-              "${Convert.fromDateToString(DateTime.now())} Liste des caisses.xlsx",
-          initialDirectory: documentDirectory.path,
-        );
-
-        if (filePath == null) {
-          return;
-        }
-
-        final data = await _detailsForExport(
-          event.start,
-          event.end,
-        );
-
-        var excel = Excel.createExcel();
-
-        var sheet = excel['liste'];
-
-        excel.delete("Sheet1");
-
-        sheet.appendRow([
-          TextCellValue(''),
-          TextCellValue('Produit'),
-          TextCellValue('Quantité'),
-          TextCellValue("Montant"),
-        ]);
-
-        int cpt = 1;
-
-        for (var value in data) {
-          sheet.appendRow([
-            IntCellValue(cpt),
-            TextCellValue(value.product),
-            IntCellValue(value.quantity),
-            IntCellValue(value.amount),
-          ]);
-
-          cpt++;
-        }
-
-        var bytes = excel.save(fileName: filePath);
-
-        var file = File(filePath);
-
-        file.createSync(recursive: true);
-        file.writeAsBytesSync(bytes!);
-
-        emit(CashierSuccess("Exportation terminée"));
-      } on CustomException catch (e) {
-        emit(CashierError(e.message));
-      }
-    });
-
-    on<CashierGetSpendsAndPaymentsEvent>(
-      (event, emit) async {},
-    );
+    on<CashierGetList>(_getList);
+    on<CashierGetLast>(_getLast);
+    on<CashierGetExpense>(_getExpense);
+    on<CashierGetAmount>(_getAmount);
+    on<CashierExportExcel>(_exportExcel);
   }
 
-  Future<void> _getSpend(CashierGetSpent event, Emitter emit) async {
+  Future<void> _getExpense(CashierGetExpense event, Emitter emit) async {
     try {
-      spends = await _controller.getSpendsByCashier(event.cashRegisterId);
+      emit(CashierLoadExpense());
+      final cashier =
+          await _controller.getExpenseByCashier(event.cashRegisterId);
+      emit(CashierExposeExpense());
     } on CustomException catch (e) {
-      emit(CashierError(e.message));
+      emit(CashierFail(e.message));
+    }
+  }
+
+  Future<void> _getAmount(CashierGetAmount event, Emitter emit) async {
+    try {
+      emit(CashierLoadAmount());
+      final cashier =
+          await _controller.getExpenseByCashier(event.cashRegisterId);
+      emit(CashierExposeAmount());
+    } on CustomException catch (e) {
+      emit(CashierFail(e.message));
+    }
+  }
+
+  Future<void> _exportExcel(CashierExportExcel event, Emitter emit) async {
+    try {
+      var documentDirectory = await getApplicationDocumentsDirectory();
+
+      var filePath = await FilePicker.platform.saveFile(
+        fileName:
+            "${Convert.fromDateToString(DateTime.now())} Liste des caisses.xlsx",
+        initialDirectory: documentDirectory.path,
+      );
+
+      if (filePath == null) {
+        return;
+      }
+
+      final data = await _controller.getAllData(
+        event.start,
+        event.end,
+      );
+
+      var excel = Excel.createExcel();
+
+      var sheet = excel['liste'];
+
+      excel.delete("Sheet1");
+
+      sheet.appendRow([
+        TextCellValue(''),
+        TextCellValue('Produit'),
+        TextCellValue('Quantité'),
+        TextCellValue("Montant"),
+      ]);
+
+      int cpt = 1;
+
+      for (var value in data) {
+        sheet.appendRow([
+          IntCellValue(cpt),
+          TextCellValue(value.product),
+          IntCellValue(value.quantity),
+          IntCellValue(value.amount),
+        ]);
+
+        cpt++;
+      }
+
+      var bytes = excel.save(fileName: filePath);
+
+      var file = File(filePath);
+
+      file.createSync(recursive: true);
+      file.writeAsBytesSync(bytes!);
+
+      emit(CashierSuccess("Exportation terminée"));
+    } on CustomException catch (e) {
+      emit(CashierFail(e.message));
+    }
+  }
+
+  Future<void> _getLast(CashierGetLast event, Emitter emit) async {
+    try {
+      final cashRegister = await _controller.getLast();
+      emit(CashierProvideLast(cashRegister));
+    } on CustomException catch (e) {
+      emit(CashierFail(e.message));
+    }
+  }
+
+  Future<void> _getList(CashierGetList event, Emitter emit) async {
+    try {
+      emit(CashierLoad());
+      cashRegisters = await _controller.getAll();
+
+      int total = 0;
+      int spent = 0;
+
+      for (var register in cashRegisters) {
+        total += register.amount;
+        spent += register.spent;
+      }
+      emit(CashierUpdated(cashRegisters, {
+        'total': total,
+        'spent': spent,
+      }));
+    } on CustomException catch (e) {
+      emit(CashierFail(e.message));
     }
   }
 }

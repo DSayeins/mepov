@@ -5,11 +5,11 @@ sealed class CashierEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-final class CashierFetchListEvent extends CashierEvent {}
+final class CashierGetList extends CashierEvent {}
 
 final class CashierAdd extends CashierEvent {}
 
-final class CashierGetLastEvent extends CashierEvent {}
+final class CashierGetLast extends CashierEvent {}
 
 final class CashierExportExcel extends CashierEvent {
   final DateTime? start;
@@ -33,8 +33,14 @@ final class CashierGetSpendsAndPaymentsEvent extends CashierEvent {
   List<Object?> get props => [cashRegisterId];
 }
 
-final class CashierGetSpent extends CashierEvent {
+final class CashierGetExpense extends CashierEvent {
   final int cashRegisterId;
 
-  CashierGetSpent(this.cashRegisterId);
+  CashierGetExpense(this.cashRegisterId);
+}
+
+final class CashierGetAmount extends CashierEvent {
+  final int cashRegisterId;
+
+  CashierGetAmount(this.cashRegisterId);
 }

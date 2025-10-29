@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:mepov/features/spent/presentation/bloc/spent_bloc.dart';
-import 'package:mepov/features/spent/presentation/components/spent_form_add.dart';
-import 'package:mepov/features/spent/presentation/components/spent_list_section.dart';
+import 'package:mepov/features/expense/presentation/bloc/expense_bloc.dart';
+import 'package:mepov/features/expense/presentation/components/spent_form_add.dart';
+import 'package:mepov/features/expense/presentation/components/spent_list_section.dart';
 
 class SpentBody extends StatefulWidget {
   const SpentBody({super.key});
@@ -15,7 +15,7 @@ class SpentBody extends StatefulWidget {
 class _SpentBodyState extends State<SpentBody> {
   @override
   void initState() {
-    context.read<SpentBloc>().add(SpentGetAllEvent());
+    context.read<ExpenseBloc>().add(ExpenseGetAllEvent());
     super.initState();
   }
 
@@ -53,7 +53,7 @@ class _SpentBodyState extends State<SpentBody> {
                     ),
                     IconButton(
                       onPressed: () {
-                        context.read<SpentBloc>().add(SpentExportEvent());
+                        context.read<ExpenseBloc>().add(ExpenseExportEvent());
                       },
                       icon: const FaIcon(FontAwesomeIcons.fileExcel),
                     )

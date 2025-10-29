@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mepov/cores/components/custom_text_form_field.dart';
 import 'package:mepov/cores/helpers/app_text.dart';
 import 'package:mepov/cores/models/cashier.dart';
 import 'package:mepov/cores/models/expense.dart';
-import 'package:mepov/features/_shared/components/custom_text_form_field.dart';
 import 'package:mepov/features/cash_register/presentation/bloc/cashier_bloc.dart';
-import 'package:mepov/features/spent/presentation/bloc/spent_bloc.dart';
+import 'package:mepov/features/expense/presentation/bloc/expense_bloc.dart';
 
 class SpentFormAdd extends StatefulWidget {
   const SpentFormAdd({super.key});
@@ -23,7 +23,7 @@ class _SpentFormAddState extends State<SpentFormAdd> {
   @override
   void initState() {
     super.initState();
-    context.read<CashRegisterBloc>().add(CashRegisterGetLastEvent());
+    context.read<CashierBloc>().add(CashierGetLast());
   }
 
   @override
@@ -35,11 +35,11 @@ class _SpentFormAddState extends State<SpentFormAdd> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<CashRegisterBloc, CashRegisterState>(
+    return BlocBuilder<CashierBloc, CashierState>(
       builder: (context, state) {
         late Cashier cashregister;
 
-        if (state is CashRegisterFetchLast) {
+        if (state is CashierProvideLast) {
           cashregister = state.last;
         }
 
@@ -101,7 +101,7 @@ class _SpentFormAddState extends State<SpentFormAdd> {
                       description: description,
                     );
 
-                    context.read<SpentBloc>().add(SpentAddEvent(spent));
+                    context.read<ExpenseBloc>().add(ExpenseAddEvent(spent));
 
                     descController.clear();
                     amountController.clear();

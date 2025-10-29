@@ -1,4 +1,4 @@
-import 'package:mepov/features/spent/domain/repository/spent_repo.dart';
+import 'package:mepov/features/expense/domain/repository/spent_repo.dart';
 
 class SpentDelete {
   final SpentRepo _repo;

@@ -5,7 +5,7 @@ import 'package:mepov/features/bring_back/presentation/bring_back_screen.dart';
 import 'package:mepov/features/cash_register/presentation/cash_register_screen.dart';
 import 'package:mepov/features/dashboard/view/dashboard_screen.dart';
 import 'package:mepov/features/products/presentation/product_screen.dart';
-import 'package:mepov/features/spent/presentation/spent_screen.dart';
+import 'package:mepov/features/expense/presentation/spent_screen.dart';
 import 'package:mepov/features/sale/home/presentation/sale_screen.dart';
 import 'package:mepov/features/stocks/presentation/stock_screen.dart';
 
