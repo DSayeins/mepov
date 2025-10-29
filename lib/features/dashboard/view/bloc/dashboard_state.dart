@@ -8,7 +8,7 @@ final class DashboardInitial extends DashboardState {}
 final class DashboardLoad extends DashboardState {}
 
 final class DashboardValue extends DashboardState {
-  final CashRegister? register;
+  final Cashier? register;
   final int count;
 
   DashboardValue(this.register, this.count);

@@ -1,4 +1,4 @@
-import 'package:mepov/cores/models/cash_register.dart';
+import 'package:mepov/cores/models/cashier.dart';
 import 'package:mepov/features/cash_register/domain/repository/cash_register_repo.dart';
 
 class CashRegisterGetAll {
@@ -6,7 +6,7 @@ class CashRegisterGetAll {
 
   CashRegisterGetAll(this.repo);
 
-  Future<List<CashRegister>> call() async {
+  Future<List<Cashier>> call() async {
     return await repo.getAll();
   }
 }

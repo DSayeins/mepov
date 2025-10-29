@@ -23,7 +23,7 @@ class StockRequest {
         'price',
         'barcode as code',
       ],
-      innerJoins: [
+      joins: [
         'inner join products on stocks.product_id=products.id',
       ],
     );
@@ -77,7 +77,7 @@ class StockRequest {
         'description',
       ],
       conditions: 'quantity<=:limit',
-      innerJoins: [
+      joins: [
         'inner join products on stocks.product_id=products.id',
       ],
       params: {'limit': limit},

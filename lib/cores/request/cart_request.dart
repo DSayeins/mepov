@@ -24,7 +24,7 @@ class CartRequest {
         'carts.*',
         'products.name',
       ],
-      innerJoins: ['inner join products on carts.product_id=products.id'],
+      joins: ['inner join products on carts.product_id=products.id'],
       conditions: 'payment_id=:id',
       params: {'id': paymentID},
     );

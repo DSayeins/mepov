@@ -6,7 +6,7 @@ import 'package:excel/excel.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:mepov/cores/config/exeptions/custom_exception.dart';
-import 'package:mepov/cores/models/spent.dart';
+import 'package:mepov/cores/models/expense.dart';
 import 'package:mepov/features/spent/domain/usecases/spent_delete.dart';
 import 'package:mepov/features/spent/domain/usecases/spent_get_all.dart';
 import 'package:mepov/features/spent/domain/usecases/spent_get_all_by_casher.dart';
@@ -23,7 +23,7 @@ class SpentBloc extends Bloc<SpentEvent, SpentState> {
   final SpentDelete _delete;
   final SpentGetAllByCasher _allByCasher;
 
-  List<Spent> spends = [];
+  List<Expense> spends = [];
 
   SpentBloc({getAll, store, delete, allByCasher})
       : _getAll = getAll,
@@ -67,11 +67,14 @@ class SpentBloc extends Bloc<SpentEvent, SpentState> {
         var filePath = await FilePicker.platform.saveFile(
           dialogTitle: "Selectionner un fichier de sortie.",
           initialDirectory: documentDirectory.path,
-          fileName: "${DateFormat("yy MM dd").format(DateTime.now())} Liste des dépenses.xlsx",
+          fileName:
+              "${DateFormat("yy MM dd").format(DateTime.now())} Liste des dépenses.xlsx",
         );
 
         if (filePath == null) {
-          throw CustomException(message: "Vous devez definir un chemin pour enregistrer votre fichier");
+          throw CustomException(
+              message:
+                  "Vous devez definir un chemin pour enregistrer votre fichier");
         }
 
         var excel = Excel.createExcel();
@@ -122,8 +125,11 @@ class SpentBloc extends Bloc<SpentEvent, SpentState> {
       emit(SpentDisplayList(spends));
     });
     on<SpentSearchEvent>((event, emit) {
-      final search =
-          spends.where((spent) => spent.description.toLowerCase().contains(event.value.toLowerCase())).toList();
+      final search = spends
+          .where((spent) => spent.description
+              .toLowerCase()
+              .contains(event.value.toLowerCase()))
+          .toList();
 
       emit(SpentSearchState(search));
     });

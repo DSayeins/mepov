@@ -2,14 +2,13 @@ import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:mepov/cores/config/exeptions/custom_exception.dart';
 import 'package:mepov/cores/models/bring_back.dart';
-import 'package:mepov/cores/models/cash_register.dart';
+import 'package:mepov/cores/models/cashier.dart';
 import 'package:mepov/cores/models/product.dart';
 import 'package:mepov/features/bring_back/domain/usecases/bring_back_delete.dart';
 import 'package:mepov/features/bring_back/domain/usecases/bring_back_get_all.dart';
 import 'package:mepov/features/bring_back/domain/usecases/bring_back_get_by_id.dart';
 import 'package:mepov/features/bring_back/domain/usecases/bring_back_store.dart';
 import 'package:mepov/features/bring_back/domain/usecases/bring_back_update.dart';
-import 'package:meta/meta.dart';
 
 part 'bring_back_event.dart';
 part 'bring_back_state.dart';
@@ -48,9 +47,15 @@ class BringBackBloc extends Bloc<BringBackEvent, BringBackState> {
       List<BringBack> search = [];
 
       if (!event.isDescription) {
-        search = bringBacks.where((bringBack) => bringBack.productName.toLowerCase().contains(event.value)).toList();
+        search = bringBacks
+            .where((bringBack) =>
+                bringBack.productName.toLowerCase().contains(event.value))
+            .toList();
       } else {
-        search = bringBacks.where((bringBack) => bringBack.description.toLowerCase().contains(event.value)).toList();
+        search = bringBacks
+            .where((bringBack) =>
+                bringBack.description.toLowerCase().contains(event.value))
+            .toList();
       }
 
       emit(BringBackSearchState(search));

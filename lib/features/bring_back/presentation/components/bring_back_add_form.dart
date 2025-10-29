@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mepov/cores/helpers/app_text.dart';
 import 'package:mepov/cores/models/bring_back.dart';
-import 'package:mepov/cores/models/cash_register.dart';
+import 'package:mepov/cores/models/cashier.dart';
 import 'package:mepov/cores/models/product.dart';
 import 'package:mepov/features/_shared/components/custom_text_form_field.dart';
 import 'package:mepov/features/bring_back/presentation/bloc/bring_back_bloc.dart';
@@ -67,7 +67,7 @@ class _BringBackAddFormState extends State<BringBackAddForm> {
     return BlocBuilder<BringBackAddBloc, BringBackAddState>(
       builder: (context, state) {
         List<Product> products = [];
-        late CashRegister register;
+        late Cashier register;
 
         if (state is BringBackAddInitFinished) {
           products = state.products;
@@ -109,7 +109,9 @@ class _BringBackAddFormState extends State<BringBackAddForm> {
                   value: _selectedItem,
                   items: products
                       .map((product) => DropdownMenuItem<Product>(
-                          value: product, child: Text("${product.name} (${product.description})")))
+                          value: product,
+                          child:
+                              Text("${product.name} (${product.description})")))
                       .toList(),
                 ),
               ),

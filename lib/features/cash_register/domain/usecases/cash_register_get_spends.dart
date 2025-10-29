@@ -1,4 +1,4 @@
-import 'package:mepov/cores/models/spent.dart';
+import 'package:mepov/cores/models/expense.dart';
 import 'package:mepov/features/cash_register/domain/repository/cash_register_repo.dart';
 
 class CashRegisterGetSpends {
@@ -6,7 +6,7 @@ class CashRegisterGetSpends {
 
   CashRegisterGetSpends(this._repo);
 
-  Future<List<Spent>> call(int cashRegisterId) async {
+  Future<List<Expense>> call(int cashRegisterId) async {
     return await _repo.getSpendsByCashRegister(cashRegisterId);
   }
 }

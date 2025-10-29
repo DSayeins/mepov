@@ -11,7 +11,7 @@ class BringBackRequest {
         'products.name as product_name',
         'products.description as product_description',
       ],
-      innerJoins: ['inner join products on bring_backs.product_id=products.id'],
+      joins: ['inner join products on bring_backs.product_id=products.id'],
       orderBy: 'bring_backs.date',
     );
 

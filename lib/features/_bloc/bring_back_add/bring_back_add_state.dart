@@ -9,7 +9,7 @@ final class BringBackAddLoaad extends BringBackAddState {}
 
 final class BringBackAddInitFinished extends BringBackAddState {
   final List<Product> products;
-  final CashRegister register;
+  final Cashier register;
 
   BringBackAddInitFinished(this.products, this.register);
 }

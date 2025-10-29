@@ -1,6 +1,6 @@
 import 'package:mepov/cores/config/exeptions/custom_exception.dart';
-import 'package:mepov/cores/models/spent.dart';
-import 'package:mepov/cores/request/cash_register_request.dart';
+import 'package:mepov/cores/models/expense.dart';
+import 'package:mepov/cores/request/cashier_request.dart';
 import 'package:mepov/cores/request/spent_request.dart';
 import 'package:mepov/features/spent/domain/repository/spent_repo.dart';
 
@@ -9,12 +9,12 @@ class SpentRepoImpl extends SpentRepo {
   final spentRequest = SpentRequest();
 
   @override
-  Future<List<Spent>> getAll() async {
+  Future<List<Expense>> getAll() async {
     return await spentRequest.getAll();
   }
 
   @override
-  Future<void> store(Spent spent) async {
+  Future<void> store(Expense spent) async {
     final cashRegister = await cashRegisterRequest.getLast();
 
     if (cashRegister == null) {
@@ -42,7 +42,8 @@ class SpentRepoImpl extends SpentRepo {
     final spent = await spentRequest.getById(id);
 
     if (spent == null) {
-      throw CustomException(message: "Impossible, d'effectuer cette opération.");
+      throw CustomException(
+          message: "Impossible, d'effectuer cette opération.");
     }
 
     await cashRegisterRequest.update(
@@ -56,7 +57,7 @@ class SpentRepoImpl extends SpentRepo {
   }
 
   @override
-  Future<List<Spent>> getAllByCasher(int id) {
-    return spentRequest.getAllByCashRegister(id);
+  Future<List<Expense>> getAllByCasher(int id) {
+    return spentRequest.getAllByCashier(id);
   }
 }

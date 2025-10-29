@@ -14,7 +14,7 @@ class Request extends MysqlConfig {
     String? orderBy,
     String? groupBy,
     int? limits,
-    List<String>? innerJoins,
+    List<String>? joins,
     Map<String, dynamic>? params,
   }) async {
     try {
@@ -28,8 +28,8 @@ class Request extends MysqlConfig {
         query += ", ${tables.join(',')}";
       }
 
-      if (innerJoins != null) {
-        query += ' ${innerJoins.join(' ')}';
+      if (joins != null) {
+        query += ' ${joins.join(' ')}';
       }
 
       if (conditions != null) {

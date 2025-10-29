@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:mepov/cores/models/cash_register.dart';
+import 'package:mepov/cores/models/cashier.dart';
 import 'package:mepov/features/_shared/components/custom_circ_bar.dart';
 import 'package:mepov/features/_shared/components/text_no_data_found.dart';
-import 'package:mepov/features/cash_register/presentation/bloc/cash_register_bloc.dart';
+import 'package:mepov/features/cash_register/presentation/bloc/cashier_bloc.dart';
 import 'package:mepov/features/cash_register/presentation/components/cash_register_export_form.dart';
 import 'package:mepov/features/cash_register/presentation/components/cash_register_list_item.dart';
 
@@ -12,11 +12,12 @@ class CashRegisterListSection extends StatefulWidget {
   const CashRegisterListSection({super.key});
 
   @override
-  State<CashRegisterListSection> createState() => _CashRegisterListSectionState();
+  State<CashRegisterListSection> createState() =>
+      _CashRegisterListSectionState();
 }
 
 class _CashRegisterListSectionState extends State<CashRegisterListSection> {
-  List<CashRegister> cashRegisters = [];
+  List<Cashier> cashRegisters = [];
 
   @override
   void initState() {
@@ -40,7 +41,9 @@ class _CashRegisterListSectionState extends State<CashRegisterListSection> {
               Text("Caisses", style: Theme.of(context).textTheme.headlineSmall),
               IconButton(
                 onPressed: () {
-                  showDialog(context: context, builder: (context) => const CashRegisterExportForm());
+                  showDialog(
+                      context: context,
+                      builder: (context) => const CashRegisterExportForm());
                 },
                 icon: const FaIcon(FontAwesomeIcons.fileExcel),
               ),
@@ -66,7 +69,8 @@ class _CashRegisterListSectionState extends State<CashRegisterListSection> {
                           final cashRegister = cashRegisters[index];
                           return Container(
                             decoration: const BoxDecoration(
-                              border: Border.fromBorderSide(BorderSide(width: 2)),
+                              border:
+                                  Border.fromBorderSide(BorderSide(width: 2)),
                             ),
                             margin: EdgeInsets.only(top: index > 0 ? 10 : 0),
                             child: CashRegisterListItem(

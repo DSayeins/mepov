@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mepov/cores/helpers/app_text.dart';
-import 'package:mepov/cores/models/cash_register.dart';
-import 'package:mepov/cores/models/spent.dart';
+import 'package:mepov/cores/models/cashier.dart';
+import 'package:mepov/cores/models/expense.dart';
 import 'package:mepov/features/_shared/components/custom_text_form_field.dart';
-import 'package:mepov/features/cash_register/presentation/bloc/cash_register_bloc.dart';
+import 'package:mepov/features/cash_register/presentation/bloc/cashier_bloc.dart';
 import 'package:mepov/features/spent/presentation/bloc/spent_bloc.dart';
 
 class SpentFormAdd extends StatefulWidget {
@@ -37,7 +37,7 @@ class _SpentFormAddState extends State<SpentFormAdd> {
   Widget build(BuildContext context) {
     return BlocBuilder<CashRegisterBloc, CashRegisterState>(
       builder: (context, state) {
-        late CashRegister cashregister;
+        late Cashier cashregister;
 
         if (state is CashRegisterFetchLast) {
           cashregister = state.last;
@@ -93,7 +93,7 @@ class _SpentFormAddState extends State<SpentFormAdd> {
                     final date = DateTime.now();
                     final description = descController.text;
 
-                    final spent = Spent(
+                    final spent = Expense(
                       id: 0,
                       cashRegisterId: 0,
                       amount: amount,

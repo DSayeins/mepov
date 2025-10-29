@@ -1,54 +1,75 @@
-import 'package:mepov/cores/models/spent.dart';
-import 'package:mepov/cores/config/request/request.dart';
+import 'package:mepov/cores/config/database/mysql_utils_config.dart';
+import 'package:mepov/cores/config/exeptions/custom_exception.dart';
+import 'package:mepov/cores/models/expense.dart';
 
 class SpentRequest {
-  final _request = Request('spends');
+  final _table = 'expenses';
 
-  Future<List<Spent>> getAllByCashRegister(int id) async {
-    final list = await _request.getAll(
-      conditions: 'cash_register_id=:id',
-      orderBy: 'id desc',
-      params: {'id': id},
-    );
-
-    return list.map((map) => Spent.fromMap(map)).toList();
+  Future<List<Expense>> getAllByCashier(int id) async {
+    final db = MysqlUtilsConfig.init();
+    try {
+      final result = await db.getAll(
+          table: _table, where: {'cashier_id': id}, order: 'id desc');
+      return result.map((map) => Expense.fromMap(map)).toList();
+    } catch (e) {
+      throw CustomException(message: 'Error fetching expenses by cashier: $e');
+    } finally {
+      db.close();
+    }
   }
 
-  Future<List<Spent>> getAll() async {
-    final list = await _request.getAll(
-      orderBy: 'id desc',
-    );
+  Future<List<Expense>> getAll() async {
+    final db = MysqlUtilsConfig.init();
 
-    return list.map((map) => Spent.fromMap(map)).toList();
+    try {
+      final result = await db.getAll(table: _table, order: 'id desc');
+      return result.map((map) => Expense.fromMap(map)).toList();
+    } catch (e) {
+      throw CustomException(message: 'Error fetching expenses by cashier: $e');
+    } finally {
+      db.close();
+    }
   }
 
-  Future<void> store(Spent spent) async {
-    await _request.store(
-      columns: [
-        'cash_register_id=:cash_register_id',
-        'description=:description',
-        'amount=:amount',
-        'date=:date',
-      ],
-      params: spent.toMap(),
-    );
+  Future<void> store(Expense expense) async {
+    final db = MysqlUtilsConfig.init();
+
+    try {
+      await db.insert(table: _table, insertData: expense.toMap());
+    } catch (e) {
+      throw CustomException(message: 'Error fetching expenses by cashier: $e');
+    } finally {
+      db.close();
+    }
   }
 
   Future<void> delete(int id) async {
-    await _request.delete(
-      condition: 'id=:id',
-      params: {'id': id},
-    );
+    final db = MysqlUtilsConfig.init();
+
+    try {
+      await db.delete(table: _table, where: {'id': id});
+    } catch (e) {
+      throw CustomException(message: 'Error fetching expenses by cashier: $e');
+    } finally {
+      db.close();
+    }
   }
 
-  Future<Spent?> getById(int id) async {
-    final map = await _request.getOne(
-      conditions: 'id=:id',
-      params: {'id': id},
-    );
+  Future<Expense?> getById(int id) async {
+    final db = MysqlUtilsConfig.init();
 
-    if (map == null) return null;
+    try {
+      final result = await db.getOne(table: _table, where: {'id': id});
 
-    return Spent.fromMap(map);
+      if (result.isEmpty) {
+        return Expense.fromMap(result);
+      }
+
+      return null;
+    } catch (e) {
+      throw CustomException(message: 'Error fetching expenses by cashier: $e');
+    } finally {
+      db.close();
+    }
   }
 }

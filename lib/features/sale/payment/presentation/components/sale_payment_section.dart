@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mepov/cores/constantes/custom_convert.dart';
-import 'package:mepov/cores/models/cash_register.dart';
+import 'package:mepov/cores/models/cashier.dart';
 import 'package:mepov/features/_shared/components/custom_button.dart';
 import 'package:mepov/features/_shared/components/custom_question_dialog.dart';
-import 'package:mepov/features/cash_register/presentation/bloc/cash_register_bloc.dart';
+import 'package:mepov/features/cash_register/presentation/bloc/cashier_bloc.dart';
 import 'package:mepov/features/sale/payment/presentation/bloc/payment_bloc.dart';
 import 'package:mepov/features/sale/cart/presentation/bloc/cart_bloc.dart';
 import 'package:mepov/features/sale/home/presentation/bloc/sale_bloc.dart';
@@ -82,7 +82,9 @@ class _SalePaymentSectionState extends State<SalePaymentSection> {
                     if (state is PaymentNotifier) {
                       context.read<CartBloc>().add(CartEmptyEvent());
                       context.read<SaleBloc>().add(SaleDisplayListEvent());
-                      context.read<CashRegisterBloc>().add(CashRegisterGetLastEvent());
+                      context
+                          .read<CashRegisterBloc>()
+                          .add(CashRegisterGetLastEvent());
                     }
                   },
                 ),
@@ -101,7 +103,8 @@ class _SalePaymentSectionState extends State<SalePaymentSection> {
                           context: context,
                           builder: (context) {
                             return CustomDialog(
-                              contentName: "Voulez-vous effectuer ce paiement ?",
+                              contentName:
+                                  "Voulez-vous effectuer ce paiement ?",
                               action: () {
                                 context.read<PaymentBloc>().add(SavePayment());
                                 Navigator.of(context).pop();
@@ -121,7 +124,7 @@ class _SalePaymentSectionState extends State<SalePaymentSection> {
             children: [
               BlocBuilder<CashRegisterBloc, CashRegisterState>(
                 builder: (context, state) {
-                  CashRegister? last;
+                  Cashier? last;
 
                   if (state is CashRegisterFetchLast) {
                     last = state.last;
@@ -129,7 +132,8 @@ class _SalePaymentSectionState extends State<SalePaymentSection> {
 
                   return Text(
                     "Gains: ${Convert.toCurrency(last != null ? last.amount + last.spent : 0)} | Dépenses: ${Convert.toCurrency(last != null ? last.spent : 0)} | Reste: ${Convert.toCurrency(last != null ? last.amount : 0)}",
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                        fontSize: 16, fontWeight: FontWeight.bold),
                   );
                 },
               ),

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:mepov/cores/models/spent.dart';
+import 'package:mepov/cores/models/expense.dart';
 import 'package:mepov/features/spent/presentation/bloc/spent_bloc.dart';
 
 class SpentListItem extends StatelessWidget {
   const SpentListItem({super.key, required this.spent, required this.index});
 
-  final Spent spent;
+  final Expense spent;
   final int index;
 
   @override
@@ -37,14 +37,17 @@ class SpentListItem extends StatelessWidget {
                 return SimpleDialog(
                   contentPadding: const EdgeInsets.all(20),
                   children: [
-                    Text("Voulez-vous supprimer l'enregistrement ${index + 1} ?"),
+                    Text(
+                        "Voulez-vous supprimer l'enregistrement ${index + 1} ?"),
                     const SizedBox(height: 15),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
                         OutlinedButton(
                           onPressed: () {
-                            context.read<SpentBloc>().add(SpentDeleteEvent(spent.id!));
+                            context
+                                .read<SpentBloc>()
+                                .add(SpentDeleteEvent(spent.id!));
 
                             Navigator.of(context).pop();
                           },

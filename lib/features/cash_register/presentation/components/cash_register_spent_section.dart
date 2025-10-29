@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mepov/cores/constantes/custom_convert.dart';
 import 'package:mepov/cores/helpers/app_text.dart';
-import 'package:mepov/cores/models/spent.dart';
-import 'package:mepov/features/cash_register/presentation/bloc/cash_register_bloc.dart';
+import 'package:mepov/cores/models/expense.dart';
+import 'package:mepov/features/cash_register/presentation/bloc/cashier_bloc.dart';
 
 class CashRegisterSpentSection extends StatelessWidget {
   const CashRegisterSpentSection({super.key});
@@ -26,7 +26,7 @@ class CashRegisterSpentSection extends StatelessWidget {
             Expanded(
               child: BlocBuilder<CashRegisterBloc, CashRegisterState>(
                 builder: (context, state) {
-                  List<Spent> spends = [];
+                  List<Expense> spends = [];
 
                   if (state is CashRegisterLoad) {
                     return const Center(
@@ -48,11 +48,13 @@ class CashRegisterSpentSection extends StatelessWidget {
                             return Container(
                               margin: EdgeInsets.only(top: index > 0 ? 10 : 0),
                               decoration: const BoxDecoration(
-                                border: Border.fromBorderSide(BorderSide(width: 2)),
+                                border:
+                                    Border.fromBorderSide(BorderSide(width: 2)),
                               ),
                               child: ListTile(
                                 title: Text(spent.description),
-                                subtitle: Text(Convert.toCurrency(spent.amount)),
+                                subtitle:
+                                    Text(Convert.toCurrency(spent.amount)),
                               ),
                             );
                           },

@@ -1,4 +1,4 @@
-import 'package:mepov/cores/models/spent.dart';
+import 'package:mepov/cores/models/expense.dart';
 import 'package:mepov/features/spent/domain/repository/spent_repo.dart';
 
 class SpentStore {
@@ -6,7 +6,7 @@ class SpentStore {
 
   SpentStore({repo}) : _repo = repo;
 
-  Future<void> call(Spent spent) async {
+  Future<void> call(Expense spent) async {
     await _repo.store(spent);
   }
 }

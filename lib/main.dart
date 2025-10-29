@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:mepov/features/app/presentation/bloc/app_bloc.dart';
-import 'package:mepov/features/_bloc/best_seller/best_seller_bloc.dart';
+import 'package:mepov/cores/models/cashier.dart';
+import 'package:mepov/features/app/controller/app_controller.dart';
+import 'package:mepov/features/app/view/bloc/app_bloc.dart';
 import 'package:mepov/features/bring_back/presentation/bloc/bring_back_bloc.dart';
 import 'package:mepov/features/_bloc/bring_back_add/bring_back_add_bloc.dart';
 import 'package:mepov/features/cash_register/domain/usecases/cash_register_get_details_for_export.dart';
 import 'package:mepov/features/cash_register/domain/usecases/cash_register_get_payments.dart';
 import 'package:mepov/features/cash_register/domain/usecases/cash_register_get_spends.dart';
+import 'package:mepov/features/dashboard/controller/dashboard_controller.dart';
 import 'package:mepov/features/sale/cart/presentation/bloc/cart_bloc.dart';
-import 'package:mepov/features/cash_register/presentation/bloc/cash_register_bloc.dart';
+import 'package:mepov/features/cash_register/presentation/bloc/cashier_bloc.dart';
 import 'package:mepov/features/_bloc/cash_register_history/cash_register_history__bloc.dart';
-import 'package:mepov/features/dashboard/ui/bloc/dashboard_bloc.dart';
-import 'package:mepov/features/_bloc/out_of_stock/out_of_stock_bloc.dart';
+import 'package:mepov/features/dashboard/view/bloc/dashboard_bloc.dart';
 import 'package:mepov/features/sale/payment/presentation/bloc/payment_bloc.dart';
 import 'package:mepov/features/products/presentation/bloc/product_bloc.dart';
 import 'package:mepov/features/sale/home/presentation/bloc/sale_bloc.dart';
@@ -20,7 +21,7 @@ import 'package:mepov/features/spent/presentation/bloc/spent_bloc.dart';
 import 'package:mepov/features/stock_history/presentation/bloc/stock_history_bloc.dart';
 import 'package:mepov/features/bring_back/data/bring_back_repo_impl.dart';
 import 'package:mepov/features/sale/cart/data/cart_repo_impl.dart';
-import 'package:mepov/features/cash_register/data/cash_register_repo_impl.dart';
+import 'package:mepov/features/cash_register/controller/cashier_controller.dart';
 import 'package:mepov/features/sale/payment/controller/payment_repo_impl.dart';
 import 'package:mepov/features/products/data/product_repository_impl.dart';
 import 'package:mepov/features/spent/data/spent_repo_impl.dart';
@@ -35,9 +36,6 @@ import 'package:mepov/features/sale/cart/domain/usecases/cart_get_all_by_payment
 import 'package:mepov/features/cash_register/domain/usecases/cash_register_get_all.dart';
 import 'package:mepov/features/cash_register/domain/usecases/cash_register_get_last.dart';
 import 'package:mepov/features/cash_register/domain/usecases/cash_register_store.dart';
-import 'package:mepov/features/dashboard/domain/usecases/get_best_sellers.dart';
-import 'package:mepov/features/dashboard/domain/usecases/get_product_count.dart';
-import 'package:mepov/features/dashboard/domain/usecases/get_product_out_of_stock.dart';
 import 'package:mepov/features/sale/payment/domain/usecases/payment_get_all.dart';
 import 'package:mepov/features/sale/payment/domain/usecases/payment_save.dart';
 import 'package:mepov/features/products/domain/usecases/product_delete.dart';
@@ -51,7 +49,7 @@ import 'package:mepov/features/spent/domain/usecases/spent_store.dart';
 import 'package:mepov/features/stocks/domain/usecases/stock_add.dart';
 import 'package:mepov/features/stocks/domain/usecases/stock_get_all.dart';
 import 'package:mepov/features/stock_history/domain/usecases/stock_history_get_all.dart';
-import 'package:mepov/features/app/presentation/app_screen.dart';
+import 'package:mepov/features/app/view/app_screen.dart';
 import 'package:mepov/features/stocks/domain/usecases/stock_retrieve.dart';
 import 'package:mepov/features/stocks/presentation/bloc/stock_bloc.dart';
 import 'package:window_manager/window_manager.dart';
@@ -76,13 +74,23 @@ Future<void> main() async {
           create: (_) => AppBloc()..add(OnDisplayDashboard()),
         ),
 
-        RepositoryProvider<ProductRepositoryImpl>(create: (context) => ProductRepositoryImpl()),
-        RepositoryProvider<BringBackRepoImpl>(create: (context) => BringBackRepoImpl()),
+        RepositoryProvider<ProductRepositoryImpl>(
+            create: (context) => ProductRepositoryImpl()),
+        RepositoryProvider<BringBackRepoImpl>(
+            create: (context) => BringBackRepoImpl()),
         RepositoryProvider<StockRepoImpl>(create: (context) => StockRepoImpl()),
-        RepositoryProvider<StockHistoryRepoImpl>(create: (context) => StockHistoryRepoImpl()),
-        RepositoryProvider<PaymentRepoImpl>(create: (context) => PaymentRepoImpl()),
+        RepositoryProvider<StockHistoryRepoImpl>(
+            create: (context) => StockHistoryRepoImpl()),
+        RepositoryProvider<PaymentRepoImpl>(
+            create: (context) => PaymentRepoImpl()),
         RepositoryProvider<SpentRepoImpl>(create: (_) => SpentRepoImpl()),
-        RepositoryProvider<CashRegisterRepoImpl>(create: (_) => CashRegisterRepoImpl()),
+        RepositoryProvider<CashRegisterController>(
+            create: (_) => CashRegisterController()),
+
+        RepositoryProvider<DashboardController>(
+            create: (_) => DashboardController()),
+        RepositoryProvider<AppController>(create: (_) => AppController()),
+        RepositoryProvider<Cashier>(create: (_) => AppController()),
 
         // products usecases
         RepositoryProvider<ProductGetAll>(create: (context) {
@@ -168,27 +176,27 @@ Future<void> main() async {
 
         // cash_register usecases
         RepositoryProvider<CashRegisterGetAll>(create: (context) {
-          final repo = context.read<CashRegisterRepoImpl>();
+          final repo = context.read<CashRegisterController>();
           return CashRegisterGetAll(repo);
         }),
         RepositoryProvider<CashRegisterStore>(create: (context) {
-          final repo = context.read<CashRegisterRepoImpl>();
+          final repo = context.read<CashRegisterController>();
           return CashRegisterStore(repo);
         }),
         RepositoryProvider<CashRegisterGetLast>(create: (context) {
-          final repo = context.read<CashRegisterRepoImpl>();
+          final repo = context.read<CashRegisterController>();
           return CashRegisterGetLast(repo);
         }),
         RepositoryProvider<CashRegisterGetDetailsForExport>(create: (context) {
-          final repo = context.read<CashRegisterRepoImpl>();
+          final repo = context.read<CashRegisterController>();
           return CashRegisterGetDetailsForExport(repo);
         }),
         RepositoryProvider<CashRegisterGetSpends>(create: (context) {
-          final repo = context.read<CashRegisterRepoImpl>();
+          final repo = context.read<CashRegisterController>();
           return CashRegisterGetSpends(repo);
         }),
         RepositoryProvider<CashRegisterGetPayments>(create: (context) {
-          final repo = context.read<CashRegisterRepoImpl>();
+          final repo = context.read<CashRegisterController>();
           return CashRegisterGetPayments(repo);
         }),
 
@@ -214,25 +222,10 @@ Future<void> main() async {
           return BringBackDelete(repo: repo);
         }),
 
-        RepositoryProvider<GetProductCount>(create: (context) {
-          final repo = context.read<CartRepoImpl>();
-          return GetProductCount(repo);
-        }),
-        RepositoryProvider<GetProductOutOfStock>(create: (context) {
-          final repo = context.read<StockRepoImpl>();
-          return GetProductOutOfStock(repo);
-        }),
-        RepositoryProvider<GetBestSellers>(create: (context) {
-          final repo = context.read<PaymentRepoImpl>();
-          return GetBestSellers(repo);
-        }),
-
         // bloc section
-        BlocProvider<DashboardBloc>(create: (context) {
-          final getLast = context.read<CashRegisterGetLast>();
-          final count = context.read<GetProductCount>();
-          return DashboardBloc(registerGetLast: getLast, productCount: count);
-        }),
+        BlocProvider<DashboardBloc>(
+          create: (context) => DashboardBloc(context.read()),
+        ),
         BlocProvider<CashRegisterHistoryBloc>(create: (context) {
           final getAll = context.read<CashRegisterGetAll>();
           final last = context.read<CashRegisterGetLast>();
@@ -260,19 +253,12 @@ Future<void> main() async {
             paymentGetAll,
           );
         }),
-        BlocProvider<BestSellerBloc>(create: (context) {
-          final getB = context.read<GetBestSellers>();
-          return BestSellerBloc(getB);
-        }),
-        BlocProvider<OutOfStockBloc>(create: (context) {
-          final getP = context.read<GetProductOutOfStock>();
-          return OutOfStockBloc(getP);
-        }),
         BlocProvider<BringBackAddBloc>(create: (context) {
           final productGetAll = context.read<ProductGetAll>();
           final cashRegisterLast = context.read<CashRegisterGetLast>();
 
-          return BringBackAddBloc(productGetAll: productGetAll, registerGetLast: cashRegisterLast);
+          return BringBackAddBloc(
+              productGetAll: productGetAll, registerGetLast: cashRegisterLast);
         }),
         BlocProvider<BringBackBloc>(create: (context) {
           final getAll = context.read<BringBackGetAll>();
@@ -280,8 +266,6 @@ Future<void> main() async {
           final store = context.read<BringBackStore>();
           final update = context.read<BringBackUpdate>();
           final delete = context.read<BringBackDelete>();
-          final productGetAll = context.read<ProductGetAll>();
-          final cashRegisterLast = context.read<CashRegisterGetLast>();
 
           return BringBackBloc(
             getAll: getAll,
@@ -353,7 +337,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
+      title: 'Mepov',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
         useMaterial3: true,

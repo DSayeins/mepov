@@ -6,7 +6,7 @@ sealed class SpentEvent {}
 final class SpentGetAllEvent extends SpentEvent {}
 
 final class SpentAddEvent extends SpentEvent {
-  final Spent spent;
+  final Expense spent;
 
   SpentAddEvent(this.spent);
 }

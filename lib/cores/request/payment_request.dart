@@ -41,7 +41,7 @@ class PaymentRequest {
         'products.description',
         'sum(carts.quantity) as quantity',
       ],
-      innerJoins: [
+      joins: [
         'inner join products on carts.product_id=products.id',
         'inner join payments on carts.payment_id=payments.id',
         'inner join cash_registers on payments.cash_register_id=cash_registers.id',

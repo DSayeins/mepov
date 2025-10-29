@@ -1,0 +1,104 @@
+import 'package:mepov/cores/config/database/mysql_utils_config.dart';
+import 'package:mepov/cores/config/exeptions/custom_exception.dart';
+import 'package:mepov/cores/models/cashier.dart';
+import 'package:mepov/cores/models/detail_data_to_export.dart';
+
+class CashierRequest {
+  final _table = "cashiers";
+
+  Future<void> store(Cashier register) async {
+    final db = MysqlUtilsConfig.init();
+    try {
+      await db.insert(
+        table: _table,
+        insertData: register.toMap(),
+      );
+    } catch (e) {
+      throw CustomException(message: "Message: $e");
+    } finally {
+      db.close();
+    }
+  }
+
+  Future<void> update(Cashier register) async {
+    final db = MysqlUtilsConfig.init();
+    try {
+      await db.update(
+        table: _table,
+        updateData: register.toMap(),
+        where: {'id': register.id},
+      );
+    } catch (e) {
+      throw CustomException(message: "Message: $e");
+    } finally {
+      db.close();
+    }
+  }
+
+  Future<Cashier?> getLast() async {
+    final db = MysqlUtilsConfig.init();
+    try {
+      final result = await db.getAll(table: _table, limit: 1, order: 'id desc');
+
+      if (result.isNotEmpty) {
+        return Cashier.fromMap(result.first);
+      }
+
+      return null;
+    } catch (e) {
+      throw CustomException(message: "Message: $e");
+    } finally {
+      db.close();
+    }
+  }
+
+  Future<List<Cashier>> getAll() async {
+    final db = MysqlUtilsConfig.init();
+
+    try {
+      final result = await db.getAll(table: _table, order: 'date desc');
+      return result.map((value) => Cashier.fromMap(value)).toList();
+    } catch (e) {
+      throw CustomException(message: "Message: $e");
+    } finally {
+      db.close();
+    }
+  }
+
+  Future<List<DetailDataToExport>> getAllDetail(
+      DateTime? start, DateTime? end) async {
+    Map<String, dynamic> conditions = {};
+
+    if (start != null && end == null) {
+      conditions = {
+        'cash_registers.date': ['>=', start]
+      };
+    } else if (start == null && end != null) {
+      conditions = {
+        'cash_registers.date': ['<=', end]
+      };
+    } else if (start != null && end != null) {
+      conditions = {
+        'cash_registers.date': ['between', start, end]
+      };
+    } else {
+      conditions = {};
+    }
+
+    final db = MysqlUtilsConfig.init();
+
+    try {
+      final result = await db.getAll(
+        table:
+            "products.name as product, sum(carts.quantity) as quantity, sum(carts.total) as amount",
+        where: conditions,
+      );
+
+      return result.map((value) => DetailDataToExport.fromMap(value)).toList();
+    } catch (e) {
+      throw CustomException(message: "Message: $e");
+    } finally {
+      db.close();
+    }
+  }
+}

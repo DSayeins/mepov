@@ -7,7 +7,7 @@ import 'package:mepov/features/_shared/components/custom_checkbox.dart';
 import 'package:mepov/features/_shared/components/height.dart';
 import 'package:mepov/features/_shared/components/medium_title.dart';
 import 'package:mepov/features/_shared/components/large_title.dart';
-import 'package:mepov/features/cash_register/presentation/bloc/cash_register_bloc.dart';
+import 'package:mepov/features/cash_register/presentation/bloc/cashier_bloc.dart';
 
 class CashRegisterExportForm extends StatefulWidget {
   const CashRegisterExportForm({super.key});
@@ -102,11 +102,16 @@ class _CashRegisterExportFormState extends State<CashRegisterExportForm> {
                               if (key.currentState!.validate()) {
                                 final start = startController.text.isEmpty
                                     ? null
-                                    : Convert.fromStringToDate(startController.text);
-                                final end =
-                                    endController.text.isEmpty ? null : Convert.fromStringToDate(endController.text);
+                                    : Convert.fromStringToDate(
+                                        startController.text);
+                                final end = endController.text.isEmpty
+                                    ? null
+                                    : Convert.fromStringToDate(
+                                        endController.text);
 
-                                context.read<CashRegisterBloc>().add(CashRegisterExportExcel(start, end, isChecked));
+                                context.read<CashRegisterBloc>().add(
+                                    CashRegisterExportExcel(
+                                        start, end, isChecked));
                               }
                             },
                             child: const Text("Exporter"),

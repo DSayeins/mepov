@@ -47,6 +47,7 @@ dependencies:
   excel: ^4.0.6
   file_picker: ^8.1.4
   path_provider: ^2.1.5
+  mysql_utils: ^2.1.12
 
 dev_dependencies:
   flutter_test:

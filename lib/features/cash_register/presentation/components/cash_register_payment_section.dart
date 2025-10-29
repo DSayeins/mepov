@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mepov/cores/models/payment.dart';
 import 'package:mepov/features/_shared/components/text_no_data_found.dart';
-import 'package:mepov/features/cash_register/presentation/bloc/cash_register_bloc.dart';
+import 'package:mepov/features/cash_register/presentation/bloc/cashier_bloc.dart';
 import 'package:mepov/features/cash_register/presentation/components/cash_register_payment_list_item.dart';
 
 class CashRegisterPaymentSection extends StatelessWidget {
@@ -38,7 +38,8 @@ class CashRegisterPaymentSection extends StatelessWidget {
                           return Container(
                             margin: EdgeInsets.only(top: index > 0 ? 20 : 0),
                             decoration: const BoxDecoration(
-                              border: Border.fromBorderSide(BorderSide(width: 2)),
+                              border:
+                                  Border.fromBorderSide(BorderSide(width: 2)),
                             ),
                             child: CashRegisterPaymentListItem(
                               payment: payment,

@@ -1,11 +1,11 @@
-import 'package:mepov/cores/models/spent.dart';
+import 'package:mepov/cores/models/expense.dart';
 
 abstract class SpentRepo {
-  Future<List<Spent>> getAll();
+  Future<List<Expense>> getAll();
 
-  Future<List<Spent>> getAllByCasher(int id);
+  Future<List<Expense>> getAllByCasher(int id);
 
-  Future<void> store(Spent spent);
+  Future<void> store(Expense spent);
 
   Future<void> delete(int id);
 }

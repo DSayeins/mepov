@@ -65,6 +65,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.19.1"
+  convert:
+    dependency: transitive
+    description:
+      name: convert
+      sha256: b30acd5944035672bc15c6b7a8b47d773e41e2f17de064350988c5d02adb1c68
+      url: "https://pub.dev"
+    source: hosted
+    version: "3.1.2"
   cross_file:
     dependency: transitive
     description:
@@ -264,6 +272,22 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.0.27"
+  mysql_client_plus:
+    dependency: transitive
+    description:
+      name: mysql_client_plus
+      sha256: "92cd4a97a55087e3327ce817448b84b77ee1106f9886b20398185611e40af4b5"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.2"
+  mysql_utils:
+    dependency: "direct main"
+    description:
+      name: mysql_utils
+      sha256: fca517b3f10d7cce75ef3949b11c4f7161fc94349277d615df940182508c2cdf
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.1.12"
   nested:
     dependency: transitive
     description:
@@ -352,6 +376,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.1.8"
+  pointycastle:
+    dependency: transitive
+    description:
+      name: pointycastle
+      sha256: "92aa3841d083cc4b0f4709b5c74fd6409a3e6ba833ffc7dc6a8fee096366acf5"
+      url: "https://pub.dev"
+    source: hosted
+    version: "4.0.0"
   provider:
     dependency: transitive
     description:

@@ -1,33 +1,30 @@
 import 'package:mepov/cores/config/exeptions/custom_exception.dart';
-import 'package:mepov/cores/models/cash_register.dart';
+import 'package:mepov/cores/models/cashier.dart';
 import 'package:mepov/cores/models/detail_data_to_export.dart';
 import 'package:mepov/cores/models/payment.dart';
 import 'package:mepov/cores/models/spent.dart';
-import 'package:mepov/cores/request/cash_register_request.dart';
+import 'package:mepov/cores/request/cashier_request.dart';
 import 'package:mepov/cores/request/payment_request.dart';
 import 'package:mepov/cores/request/spent_request.dart';
-import 'package:mepov/features/cash_register/domain/repository/cash_register_repo.dart';
 
-class CashRegisterRepoImpl extends CashRegisterRepo {
-  final cashRegisterRequest = CashRegisterRequest();
+class CashierController {
+  final cashRegisterRequest = CashierRequest();
   final spentRequest = SpentRequest();
 
-  @override
-  Future<List<CashRegister>> getAll() async {
+  Future<List<Cashier>> getAll() async {
     return await cashRegisterRequest.getAll();
   }
 
-  @override
   Future<void> store() async {
     var lastRegister = await cashRegisterRequest.getLast();
 
-    late CashRegister register;
+    late Cashier register;
 
     if (lastRegister != null) {
       var tabNumber = lastRegister.number.split('-');
       var number = "${tabNumber[0]}-${int.parse(tabNumber[1]) + 1}";
 
-      register = CashRegister(
+      register = Cashier(
         id: 0,
         number: number,
         date: DateTime.now(),
@@ -35,9 +32,9 @@ class CashRegisterRepoImpl extends CashRegisterRepo {
         spent: 0,
       );
     } else {
-      register = CashRegister(
+      register = Cashier(
         id: 0,
-        number: 'falabi-1',
+        number: 'CSH-1',
         date: DateTime.now(),
         amount: 0,
         spent: 0,
@@ -47,8 +44,7 @@ class CashRegisterRepoImpl extends CashRegisterRepo {
     await cashRegisterRequest.store(register);
   }
 
-  @override
-  Future<CashRegister> getLast() async {
+  Future<Cashier> getLast() async {
     final register = await cashRegisterRequest.getLast();
 
     if (register == null) {
@@ -58,22 +54,20 @@ class CashRegisterRepoImpl extends CashRegisterRepo {
     return register;
   }
 
-  @override
-  Future<List<DetailDataToExport>> getAllData(DateTime? start, DateTime? end) async {
+  Future<List<DetailDataToExport>> getAllData(
+      DateTime? start, DateTime? end) async {
     final list = await cashRegisterRequest.getAllDetail(start, end);
     return list;
   }
 
-  @override
-  Future<List<Spent>> getSpendsByCashRegister(int cashRegisterId) async {
-    final spends = await spentRequest.getAllByCashRegister(cashRegisterId);
+  Future<List<Expense>> getSpendsByCashier(int cashRegisterId) async {
+    final spends = await spentRequest.getAllByCashier(cashRegisterId);
 
     return spends;
   }
 
-  @override
   Future<List<Payment>> getPayments(int cashRegisterId) async {
     final request = PaymentRequest();
-    return await request.getAllByCashRegister(cashRegisterId);
+    return await request.getAllByCashier(cashRegisterId);
   }
 }

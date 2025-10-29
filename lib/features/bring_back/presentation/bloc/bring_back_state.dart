@@ -24,7 +24,7 @@ final class BringBackLoad extends BringBackState {}
 
 final class BringBackInitFinished extends BringBackState {
   final List<Product> products;
-  final CashRegister register;
+  final Cashier register;
 
   BringBackInitFinished(this.products, this.register);
 }

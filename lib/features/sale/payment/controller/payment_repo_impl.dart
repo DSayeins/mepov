@@ -1,10 +1,10 @@
 import 'package:mepov/cores/models/best_seller.dart';
 import 'package:mepov/cores/models/cart.dart';
-import 'package:mepov/cores/models/cash_register.dart';
+import 'package:mepov/cores/models/cashier.dart';
 import 'package:mepov/cores/models/payment.dart';
 import 'package:mepov/cores/models/stock_history.dart';
 import 'package:mepov/cores/request/cart_request.dart';
-import 'package:mepov/cores/request/cash_register_request.dart';
+import 'package:mepov/cores/request/cashier_request.dart';
 import 'package:mepov/cores/request/payment_request.dart';
 import 'package:mepov/cores/request/stock_history_request.dart';
 import 'package:mepov/cores/request/stock_request.dart';
@@ -26,7 +26,7 @@ class PaymentRepoImpl extends PaymentRepo {
 
     // if register is null we create a new one
     if (register == null) {
-      await cashRegisterRequest.store(CashRegister(
+      await cashRegisterRequest.store(Cashier(
         number: 'CASH-1',
         amount: 0,
         spent: 0,
@@ -46,7 +46,7 @@ class PaymentRepoImpl extends PaymentRepo {
       var tabNumber = register.number.split('-');
       var number = "${tabNumber[0]}-${int.parse(tabNumber[1]) + 1}";
 
-      register = CashRegister(
+      register = Cashier(
         id: 0,
         number: number,
         date: DateTime.now(),

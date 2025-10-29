@@ -10,7 +10,7 @@ sealed class SpentState extends Equatable {
 final class SpentInitial extends SpentState {}
 
 final class SpentDisplayList extends SpentState {
-  final List<Spent> spends;
+  final List<Expense> spends;
 
   SpentDisplayList(this.spends);
 }
@@ -24,7 +24,7 @@ final class SpentCatchException extends SpentState {
 }
 
 final class SpentSearchState extends SpentState {
-  final List<Spent> spends;
+  final List<Expense> spends;
 
   SpentSearchState(this.spends);
 

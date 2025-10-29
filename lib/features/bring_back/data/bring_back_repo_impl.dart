@@ -1,8 +1,8 @@
 import 'package:mepov/cores/models/bring_back.dart';
-import 'package:mepov/cores/models/spent.dart';
+import 'package:mepov/cores/models/expense.dart';
 import 'package:mepov/cores/models/stock_history.dart';
 import 'package:mepov/cores/request/bring_back_request.dart';
-import 'package:mepov/cores/request/cash_register_request.dart';
+import 'package:mepov/cores/request/cashier_request.dart';
 import 'package:mepov/cores/request/spent_request.dart';
 import 'package:mepov/cores/request/stock_history_request.dart';
 import 'package:mepov/cores/request/stock_request.dart';
@@ -43,7 +43,7 @@ class BringBackRepoImpl extends BringBackRepo {
 
     final cashRegister = await cashRegisterRequest.getLast();
 
-    await spentRequest.store(Spent(
+    await spentRequest.store(Expense(
       cashRegisterId: cashRegister!.id!,
       amount: bringBack.amount,
       date: DateTime.now(),
@@ -52,7 +52,8 @@ class BringBackRepoImpl extends BringBackRepo {
 
     await cashRegisterRequest.update(
       cashRegister.copyWith(
-          amount: (cashRegister.amount - bringBack.amount), spent: (cashRegister.spent + bringBack.amount)),
+          amount: (cashRegister.amount - bringBack.amount),
+          spent: (cashRegister.spent + bringBack.amount)),
     );
 
     await bringBackRequest.store(bringBack);

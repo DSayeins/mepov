@@ -1,18 +1,18 @@
-import 'package:mepov/cores/models/cash_register.dart';
+import 'package:mepov/cores/models/cashier.dart';
 import 'package:mepov/cores/models/detail_data_to_export.dart';
 import 'package:mepov/cores/models/payment.dart';
-import 'package:mepov/cores/models/spent.dart';
+import 'package:mepov/cores/models/expense.dart';
 
 abstract class CashRegisterRepo {
-  Future<List<CashRegister>> getAll();
+  Future<List<Cashier>> getAll();
 
   Future<void> store();
 
-  Future<CashRegister?> getLast();
+  Future<Cashier?> getLast();
 
   Future<List<DetailDataToExport>> getAllData(DateTime? start, DateTime? end);
 
-  Future<List<Spent>> getSpendsByCashRegister(int cashRegisterId);
+  Future<List<Expense>> getSpendsByCashRegister(int cashRegisterId);
 
   Future<List<Payment>> getPayments(int cashRegisterId);
 }

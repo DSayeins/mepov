@@ -1,5 +1,5 @@
 import 'package:bloc/bloc.dart';
-import 'package:mepov/cores/models/cash_register.dart';
+import 'package:mepov/cores/models/cashier.dart';
 import 'package:mepov/cores/models/product.dart';
 import 'package:mepov/features/cash_register/domain/usecases/cash_register_get_last.dart';
 import 'package:mepov/features/products/domain/usecases/product_get_all.dart';

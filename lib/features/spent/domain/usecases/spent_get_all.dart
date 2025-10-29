@@ -1,4 +1,4 @@
-import 'package:mepov/cores/models/spent.dart';
+import 'package:mepov/cores/models/expense.dart';
 import 'package:mepov/features/spent/domain/repository/spent_repo.dart';
 
 class SpentGetAll {
@@ -6,7 +6,7 @@ class SpentGetAll {
 
   SpentGetAll({repo}) : _repo = repo;
 
-  Future<List<Spent>> call() async {
+  Future<List<Expense>> call() async {
     return await _repo.getAll();
   }
 }
