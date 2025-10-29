@@ -1,88 +1,118 @@
+import 'package:mepov/cores/config/database/mysql_utils_config.dart';
 import 'package:mepov/cores/models/stock.dart';
-import 'package:mepov/cores/config/request/request.dart';
+import 'package:mepov/cores/models/stock_data.dart';
 
 class StockRequest {
-  final _request = Request('stocks');
+  static final _table = 'stocks';
 
-  Future<void> store(Stock stock) async {
-    await _request.store(
-      columns: [
-        'product_id=:product_id',
-        'quantity=:quantity',
-      ],
-      params: stock.toMap(),
-    );
+  static Future<void> store(Stock stock) async {
+    final db = MysqlUtilsConfig.init();
+
+    try {
+      await db.insert(table: _table, insertData: stock.toMap());
+    } catch (e) {
+      throw Exception('message: $e');
+    } finally {
+      await db.close();
+    }
   }
 
-  Future<List<Stock>> getAll() async {
-    final list = await _request.getAll(
-      columns: [
-        'stocks.*',
-        'name',
-        'description',
-        'price',
-        'barcode as code',
-      ],
-      joins: [
-        'inner join products on stocks.product_id=products.id',
-      ],
-    );
+  static Future<List<StockData>> getAll() async {
+    final db = MysqlUtilsConfig.init();
 
-    return list.map((map) => Stock.fromMap(map)).toList();
+    try {
+      final result = await db.query(
+          "select  from stocks inner join products on stocks.product_id=products.id order by name ASC");
+
+      final data = result.rows;
+
+      print(data);
+
+      // return data.map((map) => Stock.fromMap(map)).toList();
+      return [];
+    } catch (e) {
+      throw Exception('message: $e');
+    } finally {
+      await db.close();
+    }
   }
 
-  Future<Stock> getByProduct(int id) async {
-    final map = await _request.getOne(
-      conditions: 'product_id=:id',
-      params: {'id': id},
-    );
+  static Future<Stock?> getByProduct(int id) async {
+    final db = MysqlUtilsConfig.init();
 
-    return Stock.fromMap(map!);
+    try {
+      final result = await db.getOne(table: _table, where: {'product_id': id});
+
+      if (result.isNotEmpty) {
+        return Stock.fromMap(result);
+      }
+      return null;
+    } catch (e) {
+      throw Exception('message: $e');
+    } finally {
+      await db.close();
+    }
   }
 
-  Future<Stock?> getById(int id) async {
-    final map = await _request.getOne(
-      conditions: 'id=:id',
-      params: {'id': id},
-    );
+  static Future<Stock?> getById(int id) async {
+    final db = MysqlUtilsConfig.init();
 
-    if (map == null) return null;
+    try {
+      final result = await db.getOne(table: _table, where: {'product_id': id});
 
-    return Stock.fromMap(map);
+      if (result.isNotEmpty) {
+        return Stock.fromMap(result);
+      }
+      return null;
+    } catch (e) {
+      throw Exception('message: $e');
+    } finally {
+      await db.close();
+    }
   }
 
-  Future<void> update(Stock stock) async {
-    await _request.update(
-      columns: [
-        'product_id=:product_id',
-        'quantity=:quantity',
-      ],
-      condition: 'id=:id',
-      params: stock.toMap(),
-    );
+  static Future<void> update(Stock stock) async {
+    final db = MysqlUtilsConfig.init();
+
+    try {
+      await db.update(
+          table: _table, updateData: stock.toMap(), where: {'id': stock.id});
+    } catch (e) {
+      throw Exception('message: $e');
+    } finally {
+      await db.close();
+    }
   }
 
-  Future<void> delete(int id) async {
-    await _request.delete(
-      condition: 'id=:id',
-      params: {'id': id},
-    );
+  static Future<void> delete(int id) async {
+    final db = MysqlUtilsConfig.init();
+
+    try {
+      await db.delete(table: _table, where: {'id': id});
+    } catch (e) {
+      throw Exception('message: $e');
+    } finally {
+      await db.close();
+    }
   }
 
-  Future<List<Stock>> outOfStock(int limit) async {
-    final list = await _request.getAll(
-      columns: [
-        'stocks.*',
-        'name',
-        'description',
-      ],
-      conditions: 'quantity<=:limit',
-      joins: [
-        'inner join products on stocks.product_id=products.id',
-      ],
-      params: {'limit': limit},
-    );
+  // Todo: a reprendre
+  static Future<List<Stock>> outOfStock(int limit) async {
+    final db = MysqlUtilsConfig.init();
 
-    return list.map((map) => Stock.fromMap(map)).toList();
+    try {
+      final result = await db.getAll(
+        table: _table,
+        where: {
+          'quantity': ['<=', limit]
+        },
+      );
+
+      return result.map((map) => Stock.fromMap(map)).toList();
+    } catch (e) {
+      throw Exception('message: $e');
+    } finally {
+      await db.close();
+    }
   }
 }

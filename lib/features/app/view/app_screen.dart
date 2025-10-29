@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:mepov/cores/components/background.dart';
 import 'package:mepov/features/bring_back/presentation/bring_back_screen.dart';
-import 'package:mepov/features/cash_register/presentation/cash_register_screen.dart';
+import 'package:mepov/features/cash_register/view/cashier_screen.dart';
 import 'package:mepov/features/dashboard/view/dashboard_screen.dart';
-import 'package:mepov/features/products/presentation/product_screen.dart';
-import 'package:mepov/features/expense/presentation/spent_screen.dart';
+import 'package:mepov/features/products/view/product_screen.dart';
+import 'package:mepov/features/expense/view/spent_screen.dart';
 import 'package:mepov/features/sale/home/presentation/sale_screen.dart';
 import 'package:mepov/features/stocks/presentation/stock_screen.dart';
 
@@ -24,7 +24,7 @@ class _AppScreenState extends State<AppScreen> {
     const SaleScreen(),
     const ProductScreen(),
     const StockScreen(),
-    const CashRegisterScreen(),
+    const CashierScreen(),
     const SpentScreen(),
     const BringBackScreen(),
   ];

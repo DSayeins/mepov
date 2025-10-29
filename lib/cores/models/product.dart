@@ -15,7 +15,7 @@ class Product extends Equatable {
     required this.price,
   });
 
-  static Product fromMap(Map<String, dynamic> map) {
+  static Product fromMap(Map<dynamic, dynamic> map) {
     return Product(
       id: int.parse(map['id']),
       name: map['name'],
@@ -27,7 +27,6 @@ class Product extends Equatable {
 
   Map<String, dynamic> toMap() {
     return {
-      'id': id,
       'name': name,
       'description': description,
       'price': price,

@@ -1,69 +1,126 @@
+import 'package:mepov/cores/config/database/mysql_utils_config.dart';
+import 'package:mepov/cores/config/exeptions/custom_exception.dart';
 import 'package:mepov/cores/models/product.dart';
-import 'package:mepov/cores/config/request/request.dart';
 
 class ProductRequest {
-  final _request = Request('products');
+  static final _table = 'products';
 
-  Future<List<Product>> getAll() async {
-    final list = await _request.getAll();
-    return list.map((map) => Product.fromMap(map)).toList();
+  static Future<List<Product>> getAll() async {
+    final db = MysqlUtilsConfig.init();
+
+    try {
+      final result = await db.getAll(table: _table, order: 'name');
+      return result.map((value) => Product.fromMap(value)).toList();
+    } catch (e) {
+      throw CustomException(message: "message: $e");
+    } finally {
+      await db.close();
+    }
   }
 
-  Future<void> update(Product product) async {
-    await _request.update(
-      columns: [
-        'name=:name',
-        'description=:description',
-        'price=:price',
-      ],
-      condition: 'id=:id',
-      params: product.toMap(),
-    );
+  static Future<void> update(Product product) async {
+    final db = MysqlUtilsConfig.init();
+
+    try {
+      await db.update(
+        table: _table,
+        updateData: product.toMap(),
+        where: {'id': product.id},
+      );
+    } catch (e) {
+      throw CustomException(message: "message: $e");
+    } finally {
+      await db.close();
+    }
   }
 
-  Future<void> store(Product product) async {
-    await _request.store(
-      columns: [
-        'name=:name',
-        'description=:description',
-        'price=:price',
-      ],
-      params: product.toMap(),
-    );
+  static Future<void> store(Product product) async {
+    final db = MysqlUtilsConfig.init();
+
+    try {
+      await db.insert(
+        table: _table,
+        insertData: product.toMap(),
+      );
+    } catch (e) {
+      throw CustomException(message: "message: $e");
+    } finally {
+      await db.close();
+    }
   }
 
-  Future<Product?> getSame(Product product) async {
-    final map = await _request.getOne(
-      conditions: 'name=:name and description=:description and price=:price',
-      params: product.toMap(),
-    );
+  static Future<Product?> getSame(Product product) async {
+    final db = MysqlUtilsConfig.init();
 
-    if (map == null) return null;
+    try {
+      final result = await db.getOne(
+        table: _table,
+        where: {
+          'name': product.name,
+          'description': product.description,
+          'barcode': product.barcode,
+        },
+      );
 
-    return Product.fromMap(map);
+      if (result.isNotEmpty) {
+        return Product.fromMap(result);
+      }
+
+      return null;
+    } catch (e) {
+      throw CustomException(message: "message: $e");
+    } finally {
+      await db.close();
+    }
   }
 
-  Future<Product> getById(int id) async {
-    final map = await _request.getOne(
-      conditions: 'id=:id',
-      params: {'id': id},
-    );
+  static Future<Product?> getById(int id) async {
+    final db = MysqlUtilsConfig.init();
 
-    return Product.fromMap(map!);
+    try {
+      final result = await db.getOne(table: _table, where: {
+        'id': id,
+      });
+
+      if (result.isNotEmpty) {
+        return Product.fromMap(result);
+      }
+
+      return null;
+    } catch (e) {
+      throw CustomException(message: "message: $e");
+    } finally {
+      await db.close();
+    }
   }
 
-  Future<Product> getLast() async {
-    final map = await _request.getOne(
-      orderBy: 'id desc',
-    );
+  static Future<Product?> getLast() async {
+    final db = MysqlUtilsConfig.init();
 
-    return Product.fromMap(map!);
+    try {
+      final result = await db.getAll(table: _table, order: 'id desc', limit: 1);
+
+      if (result.isNotEmpty) {
+        return Product.fromMap(result.first);
+      }
+
+      return null;
+    } catch (e) {
+      throw CustomException(message: "message: $e");
+    } finally {
+      await db.close();
+    }
   }
 
-  Future<void> delete(int id) async {
-    await _request.delete(
-      condition: 'id=:id',
-      params: {'id': id},
-    );
+  static Future<void> delete(int id) async {
+    final db = MysqlUtilsConfig.init();
+
+    try {
+      await db.delete(table: _table, where: {'id': id});
+    } catch (e) {
+      throw CustomException(message: "message: $e");
+    } finally {
+      await db.close();
+    }
   }
 }

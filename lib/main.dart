@@ -6,21 +6,20 @@ import 'package:mepov/features/bring_back/presentation/bloc/bring_back_bloc.dart
 import 'package:mepov/features/_bloc/bring_back_add/bring_back_add_bloc.dart';
 import 'package:mepov/features/dashboard/controller/dashboard_controller.dart';
 import 'package:mepov/features/sale/cart/presentation/bloc/cart_bloc.dart';
-import 'package:mepov/features/cash_register/presentation/bloc/cashier_bloc.dart';
-import 'package:mepov/features/_bloc/cash_register_history/cash_register_history__bloc.dart';
+import 'package:mepov/features/cash_register/view/bloc/cashier_bloc.dart';
 import 'package:mepov/features/dashboard/view/bloc/dashboard_bloc.dart';
 import 'package:mepov/features/sale/payment/presentation/bloc/payment_bloc.dart';
-import 'package:mepov/features/products/presentation/bloc/product_bloc.dart';
+import 'package:mepov/features/products/view/bloc/product_bloc.dart';
 import 'package:mepov/features/sale/home/presentation/bloc/sale_bloc.dart';
 import 'package:mepov/features/setting/presentation/bloc/setting_bloc.dart';
-import 'package:mepov/features/expense/presentation/bloc/expense_bloc.dart';
+import 'package:mepov/features/expense/view/bloc/expense_bloc.dart';
 import 'package:mepov/features/stock_history/presentation/bloc/stock_history_bloc.dart';
 import 'package:mepov/features/bring_back/data/bring_back_repo_impl.dart';
 import 'package:mepov/features/sale/cart/data/cart_repo_impl.dart';
 import 'package:mepov/features/cash_register/controller/cashier_controller.dart';
 import 'package:mepov/features/sale/payment/controller/payment_repo_impl.dart';
-import 'package:mepov/features/products/data/product_repository_impl.dart';
-import 'package:mepov/features/expense/data/expense_controller.dart';
+import 'package:mepov/features/products/controller/product_controller.dart';
+import 'package:mepov/features/expense/controller/expense_controller.dart';
 import 'package:mepov/features/stock_history/data/stock_history_repo_impl.dart';
 import 'package:mepov/features/stocks/data/stock_repo_impl.dart';
 import 'package:mepov/features/bring_back/domain/usecases/bring_back_delete.dart';
@@ -29,14 +28,8 @@ import 'package:mepov/features/bring_back/domain/usecases/bring_back_get_by_id.d
 import 'package:mepov/features/bring_back/domain/usecases/bring_back_store.dart';
 import 'package:mepov/features/bring_back/domain/usecases/bring_back_update.dart';
 import 'package:mepov/features/sale/cart/domain/usecases/cart_get_all_by_payment.dart';
-import 'package:mepov/features/cash_register/domain/usecases/cash_register_get_all.dart';
-import 'package:mepov/features/cash_register/domain/usecases/cash_register_get_last.dart';
 import 'package:mepov/features/sale/payment/domain/usecases/payment_get_all.dart';
 import 'package:mepov/features/sale/payment/domain/usecases/payment_save.dart';
-import 'package:mepov/features/products/domain/usecases/product_delete.dart';
-import 'package:mepov/features/products/domain/usecases/product_get_all.dart';
-import 'package:mepov/features/products/domain/usecases/product_store.dart';
-import 'package:mepov/features/products/domain/usecases/product_update.dart';
 import 'package:mepov/features/stocks/domain/usecases/stock_add.dart';
 import 'package:mepov/features/stocks/domain/usecases/stock_get_all.dart';
 import 'package:mepov/features/stock_history/domain/usecases/stock_history_get_all.dart';
@@ -65,8 +58,8 @@ Future<void> main() async {
           create: (_) => AppBloc()..add(OnDisplayDashboard()),
         ),
 
-        RepositoryProvider<ProductRepositoryImpl>(
-            create: (context) => ProductRepositoryImpl()),
+        RepositoryProvider<ProductController>(
+            create: (context) => ProductController()),
         RepositoryProvider<BringBackRepoImpl>(
             create: (context) => BringBackRepoImpl()),
         RepositoryProvider<StockRepoImpl>(create: (context) => StockRepoImpl()),
@@ -82,24 +75,8 @@ Future<void> main() async {
             create: (_) => CashierController()),
         RepositoryProvider<ExpenseController>(
             create: (_) => ExpenseController()),
-
-        // products usecases
-        RepositoryProvider<ProductGetAll>(create: (context) {
-          final repo = context.read<ProductRepositoryImpl>();
-          return ProductGetAll(repo);
-        }),
-        RepositoryProvider<ProductUpdate>(create: (context) {
-          final repo = context.read<ProductRepositoryImpl>();
-          return ProductUpdate(repo);
-        }),
-        RepositoryProvider<ProductStore>(create: (context) {
-          final repo = context.read<ProductRepositoryImpl>();
-          return ProductStore(repo);
-        }),
-        RepositoryProvider<ProductDelete>(create: (context) {
-          final repo = context.read<ProductRepositoryImpl>();
-          return ProductDelete(repo);
-        }),
+        RepositoryProvider<ProductController>(
+            create: (_) => ProductController()),
 
         // stock usecases
         RepositoryProvider<StockGetAll>(create: (context) {
@@ -173,24 +150,13 @@ Future<void> main() async {
         BlocProvider<DashboardBloc>(
           create: (context) => DashboardBloc(context.read()),
         ),
-        BlocProvider<CashRegisterHistoryBloc>(create: (context) {
-          final getAll = context.read<CashRegisterGetAll>();
-          final last = context.read<CashRegisterGetLast>();
-          return CashRegisterHistoryBloc(getAll: getAll, last: last);
-        }),
-        BlocProvider<ProductBloc>(create: (context) {
-          final getAll = context.read<ProductGetAll>();
-          final update = context.read<ProductUpdate>();
-          final store = context.read<ProductStore>();
-          final delete = context.read<ProductDelete>();
-
-          return ProductBloc(
-            getAll,
-            update,
-            store,
-            delete,
-          );
-        }),
+        // BlocProvider<CashRegisterHistoryBloc>(create: (context) {
+        //   final getAll = context.read<CashRegisterGetAll>();
+        //   final last = context.read<CashRegisterGetLast>();
+        //   return CashRegisterHistoryBloc(getAll: getAll, last: last);
+        // }),
+        BlocProvider<ProductBloc>(
+            create: (context) => ProductBloc(context.read())),
         BlocProvider<PaymentBloc>(create: (context) {
           final salePayment = context.read<PaymentSave>();
           final paymentGetAll = context.read<PaymentGetAll>();
@@ -202,7 +168,7 @@ Future<void> main() async {
         }),
         BlocProvider<BringBackAddBloc>(create: (context) {
           final productGetAll = context.read<ProductGetAll>();
-          final cashRegisterLast = context.read<CashRegisterGetLast>();
+          final cashRegisterLast = context.read<CashierGetLast>();
 
           return BringBackAddBloc(
               productGetAll: productGetAll, registerGetLast: cashRegisterLast);

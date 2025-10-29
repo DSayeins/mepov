@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mepov/cores/components/custom_button.dart';
+import 'package:mepov/cores/components/custom_question_dialog.dart';
 import 'package:mepov/cores/constantes/custom_convert.dart';
 import 'package:mepov/cores/models/cashier.dart';
-import 'package:mepov/features/_shared/components/custom_button.dart';
-import 'package:mepov/features/_shared/components/custom_question_dialog.dart';
-import 'package:mepov/features/cash_register/presentation/bloc/cashier_bloc.dart';
+import 'package:mepov/features/cash_register/view/bloc/cashier_bloc.dart';
 import 'package:mepov/features/sale/payment/presentation/bloc/payment_bloc.dart';
 import 'package:mepov/features/sale/cart/presentation/bloc/cart_bloc.dart';
 import 'package:mepov/features/sale/home/presentation/bloc/sale_bloc.dart';
@@ -82,9 +82,7 @@ class _SalePaymentSectionState extends State<SalePaymentSection> {
                     if (state is PaymentNotifier) {
                       context.read<CartBloc>().add(CartEmptyEvent());
                       context.read<SaleBloc>().add(SaleDisplayListEvent());
-                      context
-                          .read<CashRegisterBloc>()
-                          .add(CashRegisterGetLastEvent());
+                      context.read<CashierBloc>().add(CashierGetLast());
                     }
                   },
                 ),
@@ -122,11 +120,11 @@ class _SalePaymentSectionState extends State<SalePaymentSection> {
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              BlocBuilder<CashRegisterBloc, CashRegisterState>(
+              BlocBuilder<CashierBloc, CashierState>(
                 builder: (context, state) {
                   Cashier? last;
 
-                  if (state is CashRegisterFetchLast) {
+                  if (state is CashierProvideLast) {
                     last = state.last;
                   }
 
