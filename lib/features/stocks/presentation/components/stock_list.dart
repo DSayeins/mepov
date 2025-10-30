@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mepov/cores/components/custom_circ_bar.dart';
+import 'package:mepov/cores/components/custom_error_handling_dialog.dart';
+import 'package:mepov/cores/components/excel_button.dart';
+import 'package:mepov/cores/components/height.dart';
+import 'package:mepov/cores/components/large_title.dart';
 import 'package:mepov/cores/helpers/app_text.dart';
 import 'package:mepov/cores/models/stock.dart';
-import 'package:mepov/features/_shared/components/custom_circ_bar.dart';
-import 'package:mepov/features/_shared/components/custom_error_handling_dialog.dart';
-import 'package:mepov/features/_shared/components/excel_button.dart';
-import 'package:mepov/features/_shared/components/height.dart';
-import 'package:mepov/features/_shared/components/large_title.dart';
 import 'package:mepov/features/stocks/presentation/bloc/stock_bloc.dart';
 import 'package:mepov/features/stocks/presentation/components/stock_list_item.dart';
 
@@ -22,7 +22,7 @@ class _StockListState extends State<StockList> {
 
   @override
   void initState() {
-    context.read<StockBloc>().add(StockFetchList());
+    context.read<StockBloc>().add(StockGetList());
     super.initState();
   }
 
@@ -39,7 +39,7 @@ class _StockListState extends State<StockList> {
               children: [
                 const LargeTitle(text: "Liste des stocks"),
                 ExcelButton(action: () {
-                  context.read<StockBloc>().add(StockToExcelEvent());
+                  context.read<StockBloc>().add(StockExportToExcel());
                 }),
               ],
             ),
@@ -51,9 +51,7 @@ class _StockListState extends State<StockList> {
                     return const CustomCircBar();
                   }
 
-                  if (state is StockListData) {
-                    stocks = state.stocks;
-                  }
+                  if (state is StockProvideData) {}
 
                   return stocks.isEmpty
                       ? Center(
@@ -74,7 +72,10 @@ class _StockListState extends State<StockList> {
                 listener: (context, state) {
                   if (state is StockError) {
                     showDialog(
-                        context: context, builder: (context) => CustomErrorHandlingDialog(content: state.message));
+                      context: context,
+                      builder: (context) =>
+                          CustomErrorHandlingDialog(content: state.message),
+                    );
                   }
                 },
               ),

@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:mepov/cores/components/background.dart';
-import 'package:mepov/features/bring_back/presentation/bring_back_screen.dart';
+import 'package:mepov/features/refund/presentation/refund_screen.dart';
 import 'package:mepov/features/cash_register/view/cashier_screen.dart';
 import 'package:mepov/features/dashboard/view/dashboard_screen.dart';
 import 'package:mepov/features/products/view/product_screen.dart';
 import 'package:mepov/features/expense/view/spent_screen.dart';
-import 'package:mepov/features/sale/home/presentation/sale_screen.dart';
 import 'package:mepov/features/stocks/presentation/stock_screen.dart';
 
 class AppScreen extends StatefulWidget {
@@ -21,12 +20,11 @@ class _AppScreenState extends State<AppScreen> {
 
   List<Widget> widgets = [
     const DashboardScreen(),
-    const SaleScreen(),
     const ProductScreen(),
     const StockScreen(),
     const CashierScreen(),
     const SpentScreen(),
-    const BringBackScreen(),
+    const RefundScreen(),
   ];
 
   @override

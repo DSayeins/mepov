@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 class Cashier extends Equatable {
-  final int? id;
+  final int id;
   final String number;
   final DateTime date;
   final int amount;

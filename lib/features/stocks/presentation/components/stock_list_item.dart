@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:mepov/cores/components/add_button.dart';
+import 'package:mepov/cores/components/history_button.dart';
+import 'package:mepov/cores/components/retrieve_button.dart';
 import 'package:mepov/cores/models/stock.dart';
-import 'package:mepov/features/_shared/components/add_button.dart';
-import 'package:mepov/features/_shared/components/history_button.dart';
-import 'package:mepov/features/_shared/components/retrieve_button.dart';
 import 'package:mepov/features/stocks/presentation/components/stock_form_add.dart';
-import 'package:mepov/features/stock_history/presentation/stock_history_screen.dart';
 import 'package:mepov/features/stocks/presentation/components/stock_form_retrieve.dart';
 
 class StockListItem extends StatelessWidget {
@@ -35,24 +34,26 @@ class StockListItem extends StatelessWidget {
           border: Border.all(width: 2),
         ),
         child: ListTile(
-          title: Text("${stock.name} - ${stock.description}"),
+          title: Text(""),
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               AddButton(
                 action: () {
-                  showDialog(context: context, builder: (context) => StockFormAdd(stock: stock));
+                  showDialog(
+                      context: context,
+                      builder: (context) => StockFormAdd(stock: stock));
                 },
               ),
               RetrieveButton(
                 action: () {
-                  showDialog(context: context, builder: (context) => StockFormRetrieve(stock: stock));
+                  showDialog(
+                      context: context,
+                      builder: (context) => StockFormRetrieve(stock: stock));
                 },
               ),
               HistoryButton(
-                action: () {
-                  showDialog(context: context, builder: (context) => StockHistoryScreen(id: stock.id));
-                },
+                action: () {},
               ),
             ],
           ),

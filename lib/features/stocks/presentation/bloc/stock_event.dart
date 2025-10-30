@@ -7,27 +7,27 @@ sealed class StockEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-final class StockFetchList extends StockEvent {}
+final class StockGetList extends StockEvent {}
 
-final class StockStoreEvent extends StockEvent {
+final class StockStore extends StockEvent {
   final Map<String, dynamic> map;
 
-  const StockStoreEvent(this.map);
+  const StockStore(this.map);
 }
 
-final class StockSearchEvent extends StockEvent {
+final class StockSearch extends StockEvent {
   final String value;
 
-  const StockSearchEvent(this.value);
+  const StockSearch(this.value);
 
   @override
   List<Object?> get props => [value];
 }
 
-final class StockToExcelEvent extends StockEvent {}
+final class StockExportToExcel extends StockEvent {}
 
-final class StockRetrieveEvent extends StockEvent {
+final class StockRetrieve extends StockEvent {
   final Map<String, dynamic> map;
 
-  const StockRetrieveEvent(this.map);
+  const StockRetrieve(this.map);
 }

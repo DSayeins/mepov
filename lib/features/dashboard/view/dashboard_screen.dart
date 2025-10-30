@@ -3,9 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:mepov/cores/models/cashier.dart';
-import 'package:mepov/features/_bloc/best_seller/best_seller_bloc.dart';
 import 'package:mepov/features/dashboard/view/bloc/dashboard_bloc.dart';
-import 'package:mepov/features/_bloc/out_of_stock/out_of_stock_bloc.dart';
 import 'package:mepov/features/dashboard/view/components/best_seller_section.dart';
 import 'package:mepov/features/dashboard/view/components/dayli_summary.dart';
 import 'package:mepov/features/dashboard/view/components/out_of_stock_section.dart';
@@ -22,8 +20,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
   void initState() {
     super.initState();
     context.read<DashboardBloc>().add(DashboardInitHimself());
-    context.read<OutOfStockBloc>().add(OutOfStockInit());
-    context.read<BestSellerBloc>().add(BestSellerInit());
   }
 
   @override

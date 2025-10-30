@@ -7,12 +7,6 @@ class LargeTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: const TextStyle(
-        fontSize: 25,
-        fontWeight: FontWeight.bold,
-      ),
-    );
+    return Text(text, style: Theme.of(context).textTheme.headlineLarge);
   }
 }

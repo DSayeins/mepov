@@ -9,10 +9,7 @@ class SmallTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: TextStyle(
-        fontSize: 14,
-        fontWeight: bold ? FontWeight.bold : null,
-      ),
+      style: Theme.of(context).textTheme.headlineSmall,
     );
   }
 }

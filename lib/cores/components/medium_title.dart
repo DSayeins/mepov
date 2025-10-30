@@ -14,10 +14,7 @@ class MediumTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: TextStyle(
-        fontSize: 18,
-        fontWeight: bold ? FontWeight.bold : FontWeight.w600,
-      ),
+      style: Theme.of(context).textTheme.headlineMedium,
     );
   }
 }

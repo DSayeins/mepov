@@ -11,10 +11,10 @@ final class StockInitial extends StockState {}
 
 final class StockLoad extends StockState {}
 
-final class StockListData extends StockState {
-  final List<Stock> stocks;
+final class StockProvideData extends StockState {
+  final List<StockData> stocks;
 
-  const StockListData({required this.stocks});
+  const StockProvideData({required this.stocks});
 
   @override
   List<Object> get props => [stocks];

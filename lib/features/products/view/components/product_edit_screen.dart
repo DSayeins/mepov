@@ -27,7 +27,6 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
 
     nameController.text = widget.product.name;
     descController.text = widget.product.description ?? "";
-    priceController.text = widget.product.price.toString();
     barcodeController.text = widget.product.barcode.toString();
   }
 
@@ -84,7 +83,6 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
                 var id = widget.product.id;
                 var name = nameController.text;
                 var description = descController.text;
-                var price = int.parse(priceController.text);
                 var barcode = barcodeController.text;
 
                 var product = Product(
@@ -92,7 +90,6 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
                   name: name,
                   description: description,
                   barcode: barcode,
-                  price: price,
                 );
 
                 context

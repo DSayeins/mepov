@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:mepov/cores/constantes/custom_convert.dart';
 import 'package:mepov/cores/models/payment.dart';
-import 'package:mepov/features/sale/cart/presentation/bloc/cart_bloc.dart';
 import 'package:mepov/features/cash_register/view/components/cash_register_cart_list.dart';
 
 class CashierPaymentListItem extends StatelessWidget {
@@ -14,11 +11,9 @@ class CashierPaymentListItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      title: Text("${index + 1} - ${Convert.toCurrency(payment.amount)}"),
+      title: Text("${index + 1}"),
       trailing: IconButton(
         onPressed: () {
-          context.read<CartBloc>().add(CartGetAllByPaymentEvent(payment.id!));
-
           showDialog(
               context: context,
               builder: (context) {

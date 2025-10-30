@@ -35,13 +35,13 @@ class _StockSearchFormState extends State<StockSearchForm> {
                 suffixIcon: IconButton(
                   onPressed: () {
                     searchController.text = '';
-                    context.read<StockBloc>().add(const StockSearchEvent(''));
+                    context.read<StockBloc>().add(const StockSearch(''));
                   },
                   icon: const Icon(Icons.cancel),
                 ),
               ),
               onChanged: (value) {
-                context.read<StockBloc>().add(StockSearchEvent(value));
+                context.read<StockBloc>().add(StockSearch(value));
               },
             ),
           ),

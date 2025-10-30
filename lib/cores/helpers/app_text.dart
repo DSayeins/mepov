@@ -20,4 +20,6 @@ class AppText {
       "Cet enregistrement existe deja en base de donnee.";
 
   static String get noDataFound => "Aucune donnée n'a été trouver.";
+  static String get productNotFound => "Aucun produit n'a été trouver.";
+  static String get stockNotFound => "Aucun stock n'a été trouver.";
 }

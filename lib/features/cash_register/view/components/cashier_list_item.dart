@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:mepov/cores/constantes/custom_convert.dart';
+import 'package:mepov/cores/constantes/convert.dart';
 import 'package:mepov/cores/models/cashier.dart';
 import 'package:mepov/features/cash_register/view/bloc/cashier_bloc.dart';
 

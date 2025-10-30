@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:mepov/cores/constantes/custom_convert.dart';
 import 'package:mepov/cores/models/product.dart';
 import 'package:mepov/features/products/view/components/product_edit_screen.dart';
 
@@ -47,10 +46,6 @@ class ProductListItem extends StatelessWidget {
                 },
               ),
             ],
-          ),
-          subtitle: Text(
-            Convert.toCurrency(product.price),
-            style: const TextStyle(fontWeight: FontWeight.bold),
           ),
         ),
       ),

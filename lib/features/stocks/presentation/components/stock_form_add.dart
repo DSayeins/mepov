@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mepov/cores/components/height.dart';
+import 'package:mepov/cores/components/medium_title.dart';
 import 'package:mepov/cores/constantes/custom_input_decoration.dart';
 import 'package:mepov/cores/helpers/app_text.dart';
 import 'package:mepov/cores/models/stock.dart';
-import 'package:mepov/features/_shared/components/height.dart';
-import 'package:mepov/features/_shared/components/medium_title.dart';
 import 'package:mepov/features/stocks/presentation/bloc/stock_bloc.dart';
 
 class StockFormAdd extends StatefulWidget {
@@ -86,7 +86,7 @@ class _StockFormAddState extends State<StockFormAdd> {
                 final origin = originController.text;
 
                 context.read<StockBloc>().add(
-                      StockStoreEvent({
+                      StockStore({
                         'stock': Stock(
                           id: widget.stock.id,
                           productId: widget.stock.productId,

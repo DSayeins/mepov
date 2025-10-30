@@ -5,14 +5,12 @@ class Product extends Equatable {
   final String name;
   final String? description;
   final String? barcode;
-  final int price;
 
   const Product({
     required this.id,
     required this.name,
     required this.description,
     required this.barcode,
-    required this.price,
   });
 
   static Product fromMap(Map<dynamic, dynamic> map) {
@@ -21,7 +19,6 @@ class Product extends Equatable {
       name: map['name'],
       description: map['description'],
       barcode: map['barcode'],
-      price: int.parse(map['price']),
     );
   }
 
@@ -29,7 +26,6 @@ class Product extends Equatable {
     return {
       'name': name,
       'description': description,
-      'price': price,
       'barcode': barcode,
     };
   }
@@ -46,10 +42,9 @@ class Product extends Equatable {
       name: name ?? this.name,
       description: description ?? this.description,
       barcode: barcode ?? this.barcode,
-      price: price ?? this.price,
     );
   }
 
   @override
-  List<Object?> get props => [id, name, price];
+  List<Object?> get props => [id, name];
 }

@@ -4,7 +4,7 @@ import 'package:equatable/equatable.dart';
 import 'package:excel/excel.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:mepov/cores/config/exeptions/custom_exception.dart';
-import 'package:mepov/cores/constantes/custom_convert.dart';
+import 'package:mepov/cores/constantes/convert.dart';
 import 'package:mepov/cores/models/cashier.dart';
 import 'package:mepov/cores/models/payment.dart';
 import 'package:mepov/cores/models/expense.dart';

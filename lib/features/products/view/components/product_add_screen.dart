@@ -95,7 +95,6 @@ class _ProductAddScreenState extends State<ProductAddScreen> {
                 var name = nameController.text;
                 var description = descController.text;
                 var barcode = barcodeController.text;
-                var price = int.parse(priceController.text);
 
                 context.read<ProductBloc>().add(
                       ProductAdding(
@@ -104,7 +103,6 @@ class _ProductAddScreenState extends State<ProductAddScreen> {
                           name: name,
                           description: description,
                           barcode: barcode,
-                          price: price,
                         ),
                       ),
                     );

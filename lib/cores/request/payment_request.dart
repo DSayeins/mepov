@@ -1,54 +1,76 @@
+import 'package:mepov/cores/config/database/mysql_utils_config.dart';
+import 'package:mepov/cores/config/exeptions/custom_exception.dart';
 import 'package:mepov/cores/models/best_seller.dart';
 import 'package:mepov/cores/models/payment.dart';
-import 'package:mepov/cores/config/request/request.dart';
 
 class PaymentRequest {
-  final _request = Request('payments');
+  static final _table = 'payments';
 
-  Future<void> store(Payment payment) async {
-    await _request.store(
-      columns: [
-        'cash_register_id=:cash_register_id',
-        'amount=:amount',
-        'date=:date'
-      ],
-      params: payment.toMap(),
-    );
+  static Future<void> store(Payment payment) async {
+    final db = MysqlUtilsConfig.init();
+
+    try {
+      await db.insert(table: _table, insertData: payment.toMap());
+    } catch (e) {
+      throw CustomException(message: "message: $e");
+    } finally {
+      await db.close();
+    }
   }
 
-  Future<Payment> getlast() async {
-    final map = await _request.getOne(
-      orderBy: 'id desc',
-    );
+  static Future<Payment> getlast() async {
+    final db = MysqlUtilsConfig.init();
 
-    return Payment.fromMap(map!);
+    try {
+      final result = await db.getOne(table: _table, order: 'id desc');
+      return Payment.fromMap(result);
+    } catch (e) {
+      throw CustomException(message: "message: $e");
+    } finally {
+      await db.close();
+    }
   }
 
-  Future<List<Payment>> getAllByCashRegister(int cashRegisterID) async {
-    final list = await _request.getAll(
-      conditions: 'cash_register_id=:id ',
-      orderBy: 'date',
-      params: {'id': cashRegisterID},
-    );
+  static Future<List<Payment>> getAllByCashRegister(int id) async {
+    final db = MysqlUtilsConfig.init();
 
-    return list.map((map) => Payment.fromMap(map)).toList();
+    try {
+      final result = await db.getAll(table: _table, where: {'id': id});
+      return result.map((value) => Payment.fromMap(value)).toList();
+    } catch (e) {
+      throw CustomException(message: "message: $e");
+    } finally {
+      await db.close();
+    }
   }
 
-  Future<List<BestSeller>> getBestSellers() async {
-    final list = await _request.getAll(
-      columns: [
-        'products.name',
-        'products.description',
-        'sum(carts.quantity) as quantity',
-      ],
-      joins: [
-        'inner join products on carts.product_id=products.id',
-        'inner join payments on carts.payment_id=payments.id',
-        'inner join cash_registers on payments.cash_register_id=cash_registers.id',
-      ],
-      groupBy: 'products.name',
-    );
+  static Future<List<BestSeller>> getBestSellers() async {
+    final db = MysqlUtilsConfig.init();
 
-    return list.map((map) => BestSeller.fromMap(map)).toList();
+    try {
+      final result = await db.query(
+          "select products.name, products.description, sum(carts.quantity) as quantity from products inner join");
+      final rows = result.rowsAssoc;
+      return rows.map((value) => BestSeller.fromMap(value)).toList();
+    } catch (e) {
+      throw CustomException(message: "message: $e");
+    } finally {
+      await db.close();
+    }
+    // final list = await _request.getAll(
+    //   columns: [
+    //     'products.name',
+    //     'products.description',
+    //     'sum(carts.quantity) as quantity',
+    //   ],
+    //   joins: [
+    //     'inner join products on carts.product_id=products.id',
+    //     'inner join payments on carts.payment_id=payments.id',
+    //     'inner join cash_registers on payments.cash_register_id=cash_registers.id',
+    //   ],
+    //   groupBy: 'products.name',
+    // );
+
+    // return list.map((map) => BestSeller.fromMap(map)).toList();
   }
 }

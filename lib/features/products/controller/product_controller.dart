@@ -3,7 +3,6 @@ import 'package:mepov/cores/helpers/app_text.dart';
 import 'package:mepov/cores/models/product.dart';
 import 'package:mepov/cores/models/stock.dart';
 import 'package:mepov/cores/request/product_request.dart';
-import 'package:mepov/cores/request/stock_history_request.dart';
 import 'package:mepov/cores/request/stock_request.dart';
 
 class ProductController {
@@ -42,23 +41,12 @@ class ProductController {
   }
 
   Future<void> delete(int id) async {
-    final historyRequest = StockHistoryRequest();
-
     final product = await ProductRequest.getById(id);
 
     if (product == null) {
-      throw CustomException(message: AppText.noDataFound);
+      throw CustomException(message: AppText.productNotFound);
     }
 
-    final stock = await StockRequest.getByProduct(product.id);
-
-    if (stock == null) {
-      throw CustomException(message: AppText.noDataFound);
-    }
-
-    await historyRequest.deleteByStock(stock.id);
-
-    await StockRequest.delete(stock.id);
     await ProductRequest.delete(id);
   }
 }

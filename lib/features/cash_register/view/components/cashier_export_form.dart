@@ -4,7 +4,7 @@ import 'package:mepov/cores/components/custom_checkbox.dart';
 import 'package:mepov/cores/components/height.dart';
 import 'package:mepov/cores/components/large_title.dart';
 import 'package:mepov/cores/components/medium_title.dart';
-import 'package:mepov/cores/constantes/custom_convert.dart';
+import 'package:mepov/cores/constantes/convert.dart';
 import 'package:mepov/cores/constantes/custom_input_decoration.dart';
 import 'package:mepov/cores/constantes/validators.dart';
 import 'package:mepov/features/cash_register/view/bloc/cashier_bloc.dart';
