@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
+import 'package:mepov/cores/components/height.dart';
+import 'package:mepov/cores/components/width.dart';
 import 'package:mepov/cores/models/cashier.dart';
 import 'package:mepov/features/dashboard/view/bloc/dashboard_bloc.dart';
 import 'package:mepov/features/dashboard/view/components/best_seller_section.dart';
@@ -62,7 +64,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 10),
+        const Height(value: 15),
         BlocConsumer<DashboardBloc, DashboardState>(
           builder: (context, state) {
             Cashier? register;
@@ -82,7 +84,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   details:
                       formatter.format(register != null ? register.amount : 0),
                 ),
-                const SizedBox(width: 10),
+                const Width(value: 15),
                 DayliSummary(
                   color: Colors.redAccent,
                   icon: const FaIcon(FontAwesomeIcons.moneyBillTransfer),
@@ -90,7 +92,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   details:
                       formatter.format(register != null ? register.spent : 0),
                 ),
-                const SizedBox(width: 10),
+                const Width(value: 15),
                 DayliSummary(
                   color: Colors.blue,
                   icon: const FaIcon(FontAwesomeIcons.boxesPacking),
@@ -116,12 +118,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
             }
           },
         ),
-        const SizedBox(height: 10),
+        const Height(value: 15),
         const Expanded(
           child: Row(
             children: [
               OutOfStockSection(),
-              SizedBox(width: 10),
+              Width(value: 15),
               BestSellerSection(),
             ],
           ),

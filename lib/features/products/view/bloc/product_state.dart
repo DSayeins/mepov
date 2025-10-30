@@ -9,25 +9,25 @@ sealed class ProductState extends Equatable {
 
 final class ProductInitial extends ProductState {}
 
-final class ProductDisplayList extends ProductState {
+final class ProductProvideData extends ProductState {
   final List<Product> products;
 
-  const ProductDisplayList({required this.products});
+  const ProductProvideData({required this.products});
 
   @override
   List<Object> get props => [products];
 }
 
-final class ProductListLoaded extends ProductState {}
+final class ProductLoad extends ProductState {}
 
-final class ProductError extends ProductState {
+final class ProductFail extends ProductState {
   final String message;
 
-  const ProductError({required this.message});
+  const ProductFail({required this.message});
 }
 
-final class ProductSuccess extends ProductState {
-  final String message;
+final class ProductSuccess extends ProductState {}
 
-  const ProductSuccess({required this.message});
-}
+final class ProductProcess extends ProductState {}
+
+final class ProductDeleteSuccess extends ProductState {}

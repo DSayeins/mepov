@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mepov/cores/components/question_dialog.dart';
 import 'package:mepov/cores/models/product.dart';
-import 'package:mepov/features/products/view/components/product_edit_screen.dart';
+import 'package:mepov/features/products/view/bloc/product_bloc.dart';
+import 'package:mepov/features/products/view/components/product_edit_form.dart';
 
 class ProductListItem extends StatelessWidget {
-  const ProductListItem(
-      {super.key, required this.product, required this.index});
+  const ProductListItem({
+    super.key,
+    required this.product,
+    required this.index,
+  });
 
   final Product product;
   final int index;
@@ -28,7 +34,14 @@ class ProductListItem extends StatelessWidget {
           border: Border.all(width: 2),
         ),
         child: ListTile(
-          title: Text("$index - ${product.name} (${product.description})"),
+          title: Text(
+            product.name,
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          subtitle:
+              Text(product.description.isEmpty ? '???' : product.description),
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -38,13 +51,35 @@ class ProductListItem extends StatelessWidget {
                   showDialog(
                     context: context,
                     builder: (context_) {
-                      return ProductEditScreen(
+                      return ProductEditForm(
                         product: product,
                       );
                     },
                   );
                 },
               ),
+              IconButton(
+                onPressed: () {
+                  showDialog(
+                    context: context,
+                    builder: (ctx) => QuestionDialog(
+                      question:
+                          "Voulez-vous supprimer le produit (${product.name}) ?",
+                      action: () {
+                        context
+                            .read<ProductBloc>()
+                            .add(ProductDelete(id: product.id));
+
+                        Navigator.pop(ctx);
+                      },
+                    ),
+                  );
+                },
+                icon: Icon(
+                  Icons.delete,
+                  color: Colors.red,
+                ),
+              )
             ],
           ),
         ),

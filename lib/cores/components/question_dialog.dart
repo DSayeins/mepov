@@ -1,15 +1,21 @@
 import 'package:flutter/material.dart';
 
-class CustomDialog extends StatelessWidget {
-  const CustomDialog({super.key, required this.contentName, this.action});
+class QuestionDialog extends StatelessWidget {
+  const QuestionDialog({super.key, required this.question, this.action});
 
-  final String contentName;
+  final String question;
   final void Function()? action;
 
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      content: Text(contentName),
+      content: SizedBox(
+        width: 350,
+        child: Text(
+          question,
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        ),
+      ),
       actions: [
         OutlinedButton(
           onPressed: action,

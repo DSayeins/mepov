@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:mepov/cores/components/height.dart';
 
-class CustomErrorHandlingDialog extends StatelessWidget {
-  const CustomErrorHandlingDialog({super.key, required this.content});
+class ErrorModal extends StatelessWidget {
+  const ErrorModal({super.key, required this.content});
 
   final String content;
 

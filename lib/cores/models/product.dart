@@ -3,8 +3,8 @@ import 'package:equatable/equatable.dart';
 class Product extends Equatable {
   final int id;
   final String name;
-  final String? description;
-  final String? barcode;
+  final String description;
+  final String barcode;
 
   const Product({
     required this.id,
@@ -13,29 +13,11 @@ class Product extends Equatable {
     required this.barcode,
   });
 
-  static Product fromMap(Map<dynamic, dynamic> map) {
-    return Product(
-      id: int.parse(map['id']),
-      name: map['name'],
-      description: map['description'],
-      barcode: map['barcode'],
-    );
-  }
-
-  Map<String, dynamic> toMap() {
-    return {
-      'name': name,
-      'description': description,
-      'barcode': barcode,
-    };
-  }
-
   Product copyWith({
     int? id,
     String? name,
     String? description,
     String? barcode,
-    int? price,
   }) {
     return Product(
       id: id ?? this.id,
@@ -45,6 +27,23 @@ class Product extends Equatable {
     );
   }
 
+  Map<String, dynamic> toMap() {
+    return <String, dynamic>{
+      'name': name,
+      'description': description,
+      'barcode': barcode,
+    };
+  }
+
+  factory Product.fromMap(Map<dynamic, dynamic> map) {
+    return Product(
+      id: (map['id'] ?? 0) as int,
+      name: (map['name'] ?? '') as String,
+      description: (map['description'] ?? '???') as String,
+      barcode: (map['barcode'] ?? '???') as String,
+    );
+  }
+
   @override
-  List<Object?> get props => [id, name];
+  List<Object> get props => [id, name, description, barcode];
 }

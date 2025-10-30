@@ -7,24 +7,24 @@ sealed class ProductEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-final class ProductFetchAllEvent extends ProductEvent {}
+final class ProductInit extends ProductEvent {}
 
-final class ProductEditing extends ProductEvent {
+final class ProductUpdate extends ProductEvent {
   final Product product;
 
-  const ProductEditing({required this.product});
+  const ProductUpdate({required this.product});
 }
 
-final class ProductAdding extends ProductEvent {
-  final Product product;
+final class ProductStore extends ProductEvent {
+  final Map<String, dynamic> data;
 
-  const ProductAdding({required this.product});
+  const ProductStore({required this.data});
 }
 
-final class ProductDeleting extends ProductEvent {
+final class ProductDelete extends ProductEvent {
   final int id;
 
-  const ProductDeleting({required this.id});
+  const ProductDelete({required this.id});
 }
 
 final class ProductSearching extends ProductEvent {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:mepov/features/products/view/components/product_list.dart';
+import 'package:mepov/cores/components/height.dart';
+import 'package:mepov/features/products/view/components/product_list_view.dart';
 import 'package:mepov/features/products/view/components/product_search_form.dart';
 
 class ProductScreen extends StatelessWidget {
@@ -12,8 +13,8 @@ class ProductScreen extends StatelessWidget {
       body: Column(
         children: [
           ProductSearchForm(),
-          Divider(),
-          ProductList(),
+          Height(value: 15),
+          ProductListView(),
         ],
       ),
     );

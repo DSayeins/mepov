@@ -1,5 +1,6 @@
 class AppText {
   static String get save => "Enregistrer";
+  static String get update => "Mettre à jour";
 
   static String get emptyField => "Ce champ ne doit pas etre vide.";
 
@@ -21,5 +22,10 @@ class AppText {
 
   static String get noDataFound => "Aucune donnée n'a été trouver.";
   static String get productNotFound => "Aucun produit n'a été trouver.";
+  static String get productRegistered =>
+      "Votre produit a été enregistrer avec succes.";
+  static String get productUpdated => "Votre produit a été modifier.";
+  static String get productDeleted => "Votre produit a été supprimer.";
   static String get stockNotFound => "Aucun stock n'a été trouver.";
+  static String get process => "Encours de traitement ...";
 }

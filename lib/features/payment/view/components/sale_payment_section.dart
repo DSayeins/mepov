@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mepov/cores/components/custom_button.dart';
-import 'package:mepov/cores/components/custom_question_dialog.dart';
+import 'package:mepov/cores/components/question_dialog.dart';
 import 'package:mepov/cores/constantes/convert.dart';
 import 'package:mepov/cores/models/cashier.dart';
 import 'package:mepov/features/cash_register/view/bloc/cashier_bloc.dart';
@@ -90,9 +90,8 @@ class _SalePaymentSectionState extends State<SalePaymentSection> {
                         showDialog(
                           context: context,
                           builder: (context) {
-                            return CustomDialog(
-                              contentName:
-                                  "Voulez-vous effectuer ce paiement ?",
+                            return QuestionDialog(
+                              question: "Voulez-vous effectuer ce paiement ?",
                               action: () {
                                 context.read<PaymentBloc>().add(SavePayment());
                                 Navigator.of(context).pop();

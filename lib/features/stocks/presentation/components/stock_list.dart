@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mepov/cores/components/custom_circ_bar.dart';
-import 'package:mepov/cores/components/custom_error_handling_dialog.dart';
+import 'package:mepov/cores/components/error_modal.dart';
 import 'package:mepov/cores/components/excel_button.dart';
 import 'package:mepov/cores/components/height.dart';
 import 'package:mepov/cores/components/large_title.dart';
@@ -73,8 +73,7 @@ class _StockListState extends State<StockList> {
                   if (state is StockError) {
                     showDialog(
                       context: context,
-                      builder: (context) =>
-                          CustomErrorHandlingDialog(content: state.message),
+                      builder: (context) => ErrorModal(content: state.message),
                     );
                   }
                 },

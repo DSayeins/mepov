@@ -1,7 +1,6 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:mepov/cores/config/exeptions/custom_exception.dart';
-import 'package:mepov/cores/helpers/app_text.dart';
 import 'package:mepov/cores/models/product.dart';
 import 'package:mepov/features/products/controller/product_controller.dart';
 part 'product_event.dart';
@@ -15,58 +14,51 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
   String query = '';
 
   ProductBloc(this._controller) : super(ProductInitial()) {
-    on<ProductFetchAllEvent>(_onProductFetchAll);
-    on<ProductEditing>(_onProductEditing);
-    on<ProductAdding>(_onProductAdding);
-    on<ProductDeleting>(_onProductDeleting);
+    on<ProductInit>(_onGetList);
+    on<ProductUpdate>(_onUpdate);
+    on<ProductStore>(_onStore);
+    on<ProductDelete>(_onDelete);
     on<ProductSearch>(_onProductSearching);
   }
 
-  Future<void> _onProductFetchAll(
-      ProductFetchAllEvent event, Emitter emit) async {
+  Future<void> _onGetList(ProductInit event, Emitter emit) async {
     try {
-      emit(ProductListLoaded());
+      emit(ProductLoad());
       products = await _controller.getAll();
       _search(value: query);
-      emit(ProductDisplayList(products: products));
+      emit(ProductProvideData(products: products));
     } on CustomException catch (e) {
-      emit(ProductError(message: e.message));
+      emit(ProductFail(message: e.message));
     }
   }
 
-  Future<void> _onProductEditing(ProductEditing event, Emitter emit) async {
+  Future<void> _onUpdate(ProductUpdate event, Emitter emit) async {
     try {
+      emit(ProductProcess());
       await _controller.update(event.product);
-      emit(ProductSuccess(message: AppText.successfullUpdated));
-      products = await _controller.getAll();
-      _search(value: query);
-      emit(ProductDisplayList(products: search));
+      emit(ProductSuccess());
     } on CustomException catch (e) {
-      emit(ProductError(message: e.message));
+      emit(ProductFail(message: e.message));
     }
   }
 
-  Future<void> _onProductAdding(ProductAdding event, Emitter emit) async {
+  Future<void> _onStore(ProductStore event, Emitter emit) async {
     try {
-      await _controller.store(event.product);
-      emit(ProductSuccess(message: AppText.successfullAdded));
-      products = await _controller.getAll();
-      _search(value: query);
-      emit(ProductDisplayList(products: search));
+      emit(ProductProcess());
+      await _controller.store(Product.fromMap(event.data));
+      emit(ProductSuccess());
     } on CustomException catch (e) {
-      emit(ProductError(message: e.message));
+      emit(ProductFail(message: e.message));
     }
   }
 
-  Future<void> _onProductDeleting(ProductDeleting event, Emitter emit) async {
+  Future<void> _onDelete(ProductDelete event, Emitter emit) async {
     try {
+      emit(ProductLoad());
       await _controller.delete(event.id);
-      emit(ProductSuccess(message: AppText.successfullDeleted));
-      products = await _controller.getAll();
-      _search(value: query);
-      emit(ProductDisplayList(products: search));
+      emit(ProductDeleteSuccess());
     } on CustomException catch (e) {
-      emit(ProductError(message: e.message));
+      emit(ProductFail(message: e.message));
     }
   }
 
@@ -77,7 +69,7 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
             product.name.toLowerCase().contains(query.toLowerCase()))
         .toList();
 
-    emit(ProductDisplayList(products: search));
+    emit(ProductProvideData(products: search));
   }
 
   Future<void> _search({String value = ''}) async {

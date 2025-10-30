@@ -41,12 +41,6 @@ class ProductController {
   }
 
   Future<void> delete(int id) async {
-    final product = await ProductRequest.getById(id);
-
-    if (product == null) {
-      throw CustomException(message: AppText.productNotFound);
-    }
-
     await ProductRequest.delete(id);
   }
 }

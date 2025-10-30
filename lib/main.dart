@@ -8,7 +8,6 @@ import 'package:mepov/features/cash_register/view/bloc/cashier_bloc.dart';
 import 'package:mepov/features/dashboard/view/bloc/dashboard_bloc.dart';
 import 'package:mepov/features/payment/view/bloc/payment_bloc.dart';
 import 'package:mepov/features/products/view/bloc/product_bloc.dart';
-import 'package:mepov/features/setting/presentation/bloc/setting_bloc.dart';
 import 'package:mepov/features/expense/view/bloc/expense_bloc.dart';
 import 'package:mepov/features/refund/controller/refund_controller.dart';
 import 'package:mepov/features/cash_register/controller/cashier_controller.dart';
@@ -29,6 +28,8 @@ Future<void> main() async {
   );
 
   windowManager.waitUntilReadyToShow(options, () async {
+    await windowManager.setTitle('Mepov');
+    await windowManager.maximize();
     await windowManager.show();
     await windowManager.focus();
   });
@@ -89,7 +90,6 @@ Future<void> main() async {
         BlocProvider<CashierBloc>(
             create: (context) => CashierBloc(context.read())),
 
-        BlocProvider<SettingBloc>(create: (_) => SettingBloc()),
         BlocProvider<StockBloc>(create: (context) => StockBloc(context.read())),
       ],
       child: const MyApp(),
