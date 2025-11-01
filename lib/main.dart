@@ -19,6 +19,8 @@ import 'package:mepov/features/app/view/app_screen.dart';
 import 'package:mepov/features/stock/presentation/bloc/stock_bloc.dart';
 import 'package:mepov/features/stock_history/entry/controller/entry_controller.dart';
 import 'package:mepov/features/stock_history/entry/view/bloc/entry_bloc.dart';
+import 'package:mepov/features/stock_history/exit/controller/exit_controller.dart';
+import 'package:mepov/features/stock_history/exit/view/bloc/exit_bloc.dart';
 import 'package:window_manager/window_manager.dart';
 
 Future<void> main() async {
@@ -73,6 +75,7 @@ Future<void> main() async {
             create: (_) => ProductController()),
 
         RepositoryProvider<EntryController>(create: (_) => EntryController()),
+        RepositoryProvider<ExitController>(create: (_) => ExitController()),
 
         // bloc section
         BlocProvider<DashboardBloc>(
@@ -95,8 +98,8 @@ Future<void> main() async {
             create: (context) => CashierBloc(context.read())),
 
         BlocProvider<StockBloc>(create: (context) => StockBloc(context.read())),
-
         BlocProvider<EntryBloc>(create: (context) => EntryBloc(context.read())),
+        BlocProvider<ExitBloc>(create: (context) => ExitBloc(context.read())),
       ],
       child: const MyApp(),
     ),

@@ -7,6 +7,6 @@ class EntryController {
   }
 
   Future<List<Entry>> getAllByStock(int stockId) async {
-    return await EntryRequest.getAll();
+    return await EntryRequest.getAllByStock(stockId);
   }
 }

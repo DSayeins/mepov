@@ -70,6 +70,20 @@ class ExitRequest {
     }
   }
 
+  static Future<List<Exit>> getAllByStock(int stockId) async {
+    final db = MysqlUtilsConfig.init();
+
+    try {
+      final result =
+          await db.getAll(table: _table, where: {'stockId': stockId});
+      return result.map((value) => Exit.fromMap(value)).toList();
+    } catch (e) {
+      throw CustomException(message: "message: $e");
+    } finally {
+      await db.close();
+    }
+  }
+
   static Future<Exit?> getById(int id) async {
     final db = MysqlUtilsConfig.init();
 

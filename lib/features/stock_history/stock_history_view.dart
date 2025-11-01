@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:mepov/cores/components/large_title.dart';
 import 'package:mepov/cores/models/stock_data.dart';
 import 'package:mepov/features/stock_history/entry/view/entry_view.dart';
+import 'package:mepov/features/stock_history/exit/view/exit_view.dart';
 
 class StockHistoryView extends StatefulWidget {
   const StockHistoryView({super.key, required this.stockData});
@@ -42,7 +43,7 @@ class _StockHistoryViewState extends State<StockHistoryView> {
                       child: TabBarView(
                         children: [
                           EntryView(stockId: stockData.id),
-                          Placeholder(),
+                          ExitView(stockId: stockData.id),
                         ],
                       ),
                     ),

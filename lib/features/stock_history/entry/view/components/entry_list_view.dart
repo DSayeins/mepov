@@ -25,8 +25,8 @@ class EntryListView extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               CustomCell(title: "Quantité", value: "${entry.quantity}"),
-              CustomCell(title: "Type", value: entry.type),
               CustomCell(title: "Origine", value: entry.origin),
+              CustomCell(title: "Type", value: entry.type),
               CustomCell(title: "Date", value: entry.date.toString()),
               IconButton(
                 onPressed: () {

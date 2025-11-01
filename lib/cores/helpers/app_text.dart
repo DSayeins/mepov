@@ -29,4 +29,5 @@ class AppText {
   static String get stockNotFound => "Aucun stock n'a été trouver.";
   static String get process => "Encours de traitement ...";
   static String get entryDeleted => "Entrée supprimer.";
+  static String get exitDeleted => "Sortie supprimer.";
 }
