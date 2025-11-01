@@ -70,6 +70,20 @@ class EntryRequest {
     }
   }
 
+  static Future<List<Entry>> getAllByStock(int stockId) async {
+    final db = MysqlUtilsConfig.init();
+
+    try {
+      final result =
+          await db.getAll(table: _table, where: {'stockId': stockId});
+      return result.map((value) => Entry.fromMap(value)).toList();
+    } catch (e) {
+      throw CustomException(message: "message: $e");
+    } finally {
+      await db.close();
+    }
+  }
+
   static Future<Entry?> getById(int id) async {
     final db = MysqlUtilsConfig.init();
 

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:mepov/cores/components/height.dart';
 
-class ErrorModal extends StatelessWidget {
-  const ErrorModal({super.key, required this.content});
+class ErrorDialog extends StatelessWidget {
+  const ErrorDialog({super.key, required this.content});
 
   final String content;
 
@@ -11,19 +11,26 @@ class ErrorModal extends StatelessWidget {
     return SimpleDialog(
       contentPadding: const EdgeInsets.all(20),
       children: [
-        SizedBox(
-          width: 250,
+        Container(
+          width: 300,
+          decoration: BoxDecoration(
+            color: Colors.red,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
                 "Une erreur est survenue",
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                  color: Colors.white,
+                ),
               ),
-              const Height(value: 10),
+              const Height(),
               Text(
                 content,
-                style: const TextStyle(fontSize: 13),
+                style: const TextStyle(fontSize: 13, color: Colors.white),
               ),
               const Height(value: 20),
               FilledButton(

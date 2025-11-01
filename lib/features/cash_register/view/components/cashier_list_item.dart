@@ -18,7 +18,7 @@ class CashierListItem extends StatelessWidget {
         children: [
           Text("${cashRegister.date}"),
           Text(
-              "Gains: ${Convert.toCurrency(cashRegister.amount)} | Dépenses: ${Convert.toCurrency(cashRegister.spent)}"),
+              "Gains: ${Convert.intToCurrency(cashRegister.amount)} | Dépenses: ${Convert.intToCurrency(cashRegister.spent)}"),
         ],
       ),
       trailing: IconButton(

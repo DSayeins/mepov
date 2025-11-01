@@ -34,14 +34,16 @@ class ProductRequest {
     }
   }
 
-  static Future<void> store(Product product) async {
+  static Future<int> store(Product product) async {
     final db = MysqlUtilsConfig.init();
 
     try {
-      await db.insert(
+      final id = await db.insert(
         table: _table,
         insertData: product.toMap(),
       );
+
+      return id.toInt();
     } catch (e) {
       throw CustomException(message: "message: $e");
     } finally {

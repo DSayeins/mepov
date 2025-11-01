@@ -53,7 +53,7 @@ class _CashierExportFormState extends State<CashierExportForm> {
                           }
 
                           try {
-                            Convert.fromStringToDate(value);
+                            Convert.stringToDate(value);
                           } catch (e) {
                             return "La date saisie est invalide.";
                           }
@@ -73,7 +73,7 @@ class _CashierExportFormState extends State<CashierExportForm> {
                           }
 
                           try {
-                            Convert.fromStringToDate(value);
+                            Convert.stringToDate(value);
                           } catch (e) {
                             return "La date saisie est invalide.";
                           }
@@ -102,12 +102,11 @@ class _CashierExportFormState extends State<CashierExportForm> {
                               if (key.currentState!.validate()) {
                                 final start = startController.text.isEmpty
                                     ? null
-                                    : Convert.fromStringToDate(
+                                    : Convert.stringToDate(
                                         startController.text);
                                 final end = endController.text.isEmpty
                                     ? null
-                                    : Convert.fromStringToDate(
-                                        endController.text);
+                                    : Convert.stringToDate(endController.text);
 
                                 context.read<CashierBloc>().add(
                                     CashierExportExcel(start, end, isChecked));

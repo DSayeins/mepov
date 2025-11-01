@@ -1,5 +1,6 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'package:equatable/equatable.dart';
+import 'package:mepov/cores/models/stock.dart';
 
 class StockData extends Equatable {
   final int id;
@@ -7,8 +8,8 @@ class StockData extends Equatable {
   final int quantity;
   final String name;
   final String description;
-  final int price;
   final String barcode;
+  final int price;
 
   const StockData({
     required this.id,
@@ -16,8 +17,8 @@ class StockData extends Equatable {
     required this.quantity,
     required this.name,
     required this.description,
-    required this.price,
     required this.barcode,
+    required this.price,
   });
 
   StockData copyWith({
@@ -26,8 +27,8 @@ class StockData extends Equatable {
     int? quantity,
     String? name,
     String? description,
-    int? price,
     String? barcode,
+    int? price,
   }) {
     return StockData(
       id: id ?? this.id,
@@ -35,20 +36,19 @@ class StockData extends Equatable {
       quantity: quantity ?? this.quantity,
       name: name ?? this.name,
       description: description ?? this.description,
-      price: price ?? this.price,
       barcode: barcode ?? this.barcode,
+      price: price ?? this.price,
     );
   }
 
   Map<String, dynamic> toMap() {
     return <String, dynamic>{
-      'id': id,
       'productId': productId,
       'quantity': quantity,
       'name': name,
       'description': description,
-      'price': price,
       'barcode': barcode,
+      'price': price,
     };
   }
 
@@ -59,10 +59,17 @@ class StockData extends Equatable {
       quantity: (map['quantity'] ?? 0) as int,
       name: (map['name'] ?? '') as String,
       description: (map['description'] ?? '') as String,
-      price: (map['price'] ?? 0) as int,
       barcode: (map['barcode'] ?? '') as String,
+      price: (map['price'] ?? 0) as int,
     );
   }
+
+  Stock toStock() => Stock(
+        id: id,
+        productId: productId,
+        quantity: quantity,
+        price: price,
+      );
 
   @override
   List<Object> get props {
@@ -72,8 +79,8 @@ class StockData extends Equatable {
       quantity,
       name,
       description,
-      price,
       barcode,
+      price,
     ];
   }
 }

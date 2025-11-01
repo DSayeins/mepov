@@ -14,9 +14,11 @@ import 'package:mepov/features/cash_register/controller/cashier_controller.dart'
 import 'package:mepov/features/payment/controller/payment_controller.dart';
 import 'package:mepov/features/products/controller/product_controller.dart';
 import 'package:mepov/features/expense/controller/expense_controller.dart';
-import 'package:mepov/features/stocks/controller/stock_controller.dart';
+import 'package:mepov/features/stock/controller/stock_controller.dart';
 import 'package:mepov/features/app/view/app_screen.dart';
-import 'package:mepov/features/stocks/presentation/bloc/stock_bloc.dart';
+import 'package:mepov/features/stock/presentation/bloc/stock_bloc.dart';
+import 'package:mepov/features/stock_history/entry/controller/entry_controller.dart';
+import 'package:mepov/features/stock_history/entry/view/bloc/entry_bloc.dart';
 import 'package:window_manager/window_manager.dart';
 
 Future<void> main() async {
@@ -70,6 +72,8 @@ Future<void> main() async {
         RepositoryProvider<ProductController>(
             create: (_) => ProductController()),
 
+        RepositoryProvider<EntryController>(create: (_) => EntryController()),
+
         // bloc section
         BlocProvider<DashboardBloc>(
           create: (context) => DashboardBloc(context.read()),
@@ -91,6 +95,8 @@ Future<void> main() async {
             create: (context) => CashierBloc(context.read())),
 
         BlocProvider<StockBloc>(create: (context) => StockBloc(context.read())),
+
+        BlocProvider<EntryBloc>(create: (context) => EntryBloc(context.read())),
       ],
       child: const MyApp(),
     ),

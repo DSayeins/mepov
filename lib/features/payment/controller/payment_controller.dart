@@ -57,11 +57,11 @@ class PaymentController {
       var stock = await StockRequest.getByProduct(cart.productId);
 
       if (stock != null) {
-        await StockRequest.update(
-          stock.copyWith(
-            quantity: (stock.quantity - cart.quantity),
-          ),
-        );
+        // await StockRequest.retrieve(
+        //   stock.copyWith(
+        //     quantity: (stock.quantity - cart.quantity),
+        //   ),
+        // );
 
         await ExitRequest.store(
           Exit(

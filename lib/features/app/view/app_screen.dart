@@ -5,7 +5,7 @@ import 'package:mepov/features/cash_register/view/cashier_screen.dart';
 import 'package:mepov/features/dashboard/view/dashboard_screen.dart';
 import 'package:mepov/features/products/view/product_screen.dart';
 import 'package:mepov/features/expense/view/spent_screen.dart';
-import 'package:mepov/features/stocks/presentation/stock_screen.dart';
+import 'package:mepov/features/stock/presentation/stock_screen.dart';
 
 class AppScreen extends StatefulWidget {
   const AppScreen({super.key});

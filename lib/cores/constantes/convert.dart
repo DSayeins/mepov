@@ -1,26 +1,36 @@
 import 'package:intl/intl.dart';
 
 class Convert {
-  static String toCurrency(int value) {
-    final currencyFormatter = NumberFormat.simpleCurrency(
-      locale: 'fr_NE',
-      name: 'CFA',
-      decimalDigits: 0,
-    );
+  static final _currencyFormatter = NumberFormat.simpleCurrency(
+    locale: 'fr_NE',
+    name: 'CFA',
+    decimalDigits: 0,
+  );
 
-    return currencyFormatter.format(value);
+  static String intToCurrency(int value) {
+    return _currencyFormatter.format(value);
   }
 
-  static int fromCurrencyToInt(String value) {
-    return int.parse(value.replaceAll(RegExp(r"[^0-9]"), ''));
+  static int currencyToInt(String value) {
+    final toString = value.replaceAll(RegExp(r"[^0-9]"), '');
+
+    if (toString.isEmpty) {
+      return 0;
+    }
+
+    return int.parse(toString);
   }
 
-  static DateTime fromStringToDate(String value) {
+  static int toint(String value) {
+    return int.parse(value);
+  }
+
+  static DateTime stringToDate(String value) {
     final dateformat = DateFormat('dd/MM/yyyy');
     return dateformat.parse(value);
   }
 
-  static String fromDateToString(DateTime date) {
+  static String dateToString(DateTime date) {
     final format = DateFormat('yy MM dd');
     return format.format(date);
   }

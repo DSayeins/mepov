@@ -51,7 +51,7 @@ class _SalePaymentSectionState extends State<SalePaymentSection> {
                     return Align(
                       alignment: Alignment.centerRight,
                       child: Text(
-                        Convert.toCurrency(amount),
+                        Convert.intToCurrency(amount),
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 18,
@@ -118,7 +118,7 @@ class _SalePaymentSectionState extends State<SalePaymentSection> {
                   }
 
                   return Text(
-                    "Gains: ${Convert.toCurrency(last != null ? last.amount + last.spent : 0)} | Dépenses: ${Convert.toCurrency(last != null ? last.spent : 0)} | Reste: ${Convert.toCurrency(last != null ? last.amount : 0)}",
+                    "Gains: ${Convert.intToCurrency(last != null ? last.amount + last.spent : 0)} | Dépenses: ${Convert.intToCurrency(last != null ? last.spent : 0)} | Reste: ${Convert.intToCurrency(last != null ? last.amount : 0)}",
                     style: const TextStyle(
                         fontSize: 16, fontWeight: FontWeight.bold),
                   );

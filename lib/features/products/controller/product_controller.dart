@@ -25,18 +25,13 @@ class ProductController {
 
     if (product_ != null) throw CustomException(message: AppText.issetData);
 
-    await ProductRequest.store(product);
-
-    final last = await ProductRequest.getLast();
-
-    if (last == null) {
-      throw CustomException(message: AppText.noDataFound);
-    }
+    final id = await ProductRequest.store(product);
 
     await StockRequest.store(Stock(
       id: 0,
-      productId: last.id,
+      productId: id,
       quantity: 0,
+      price: 0,
     ));
   }
 

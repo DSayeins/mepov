@@ -59,7 +59,7 @@ class CashierBloc extends Bloc<CashierEvent, CashierState> {
 
       var filePath = await FilePicker.platform.saveFile(
         fileName:
-            "${Convert.fromDateToString(DateTime.now())} Liste des caisses.xlsx",
+            "${Convert.dateToString(DateTime.now())} Liste des caisses.xlsx",
         initialDirectory: documentDirectory.path,
       );
 

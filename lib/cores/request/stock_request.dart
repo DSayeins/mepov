@@ -1,4 +1,6 @@
 import 'package:mepov/cores/config/database/mysql_utils_config.dart';
+import 'package:mepov/cores/models/entry.dart';
+import 'package:mepov/cores/models/exit.dart';
 import 'package:mepov/cores/models/stock.dart';
 import 'package:mepov/cores/models/stock_data.dart';
 
@@ -22,14 +24,11 @@ class StockRequest {
 
     try {
       final result = await db.query(
-          "select  from stocks inner join products on stocks.product_id=products.id order by name ASC");
+          "select products.name, products.description, products.barcode, stocks.* from stocks inner join products on stocks.productId=products.id order by name ASC");
 
-      final data = result.rows;
+      final rows = result.rows;
 
-      print(data);
-
-      // return data.map((map) => Stock.fromMap(map)).toList();
-      return [];
+      return rows.map((map) => StockData.fromMap(map)).toList();
     } catch (e) {
       throw Exception('message: $e');
     } finally {
@@ -71,12 +70,59 @@ class StockRequest {
     }
   }
 
+  static Future<void> add(Stock stock, Entry entry) async {
+    final db = MysqlUtilsConfig.init();
+
+    try {
+      await db.startTrans();
+
+      await db.update(
+        table: _table,
+        updateData: stock.toMap(),
+        where: {'id': stock.id},
+      );
+
+      await db.insert(table: 'entries', insertData: entry.toMap());
+
+      await db.commit();
+    } catch (e) {
+      throw Exception('message: $e');
+    } finally {
+      await db.close();
+    }
+  }
+
+  static Future<void> retrieve(Stock stock, Exit exit) async {
+    final db = MysqlUtilsConfig.init();
+
+    try {
+      await db.startTrans();
+
+      await db.update(
+        table: _table,
+        updateData: stock.toMap(),
+        where: {'id': stock.id},
+      );
+
+      await db.insert(table: 'exits', insertData: exit.toMap());
+
+      await db.commit();
+    } catch (e) {
+      throw Exception('message: $e');
+    } finally {
+      await db.close();
+    }
+  }
+
   static Future<void> update(Stock stock) async {
     final db = MysqlUtilsConfig.init();
 
     try {
       await db.update(
-          table: _table, updateData: stock.toMap(), where: {'id': stock.id});
+        table: _table,
+        updateData: stock.toMap(),
+        where: {'id': stock.id},
+      );
     } catch (e) {
       throw Exception('message: $e');
     } finally {

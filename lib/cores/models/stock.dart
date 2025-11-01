@@ -5,22 +5,26 @@ class Stock extends Equatable {
   final int id;
   final int productId;
   final int quantity;
+  final int price;
 
   const Stock({
     required this.id,
     required this.productId,
     required this.quantity,
+    required this.price,
   });
 
   Stock copyWith({
     int? id,
     int? productId,
     int? quantity,
+    int? price,
   }) {
     return Stock(
       id: id ?? this.id,
       productId: productId ?? this.productId,
       quantity: quantity ?? this.quantity,
+      price: price ?? this.price,
     );
   }
 
@@ -28,6 +32,7 @@ class Stock extends Equatable {
     return <String, dynamic>{
       'productId': productId,
       'quantity': quantity,
+      'price': price,
     };
   }
 
@@ -36,6 +41,7 @@ class Stock extends Equatable {
       id: (map['id'] ?? 0) as int,
       productId: (map['productId'] ?? 0) as int,
       quantity: (map['quantity'] ?? 0) as int,
+      price: (map['price'] ?? 0) as int,
     );
   }
 

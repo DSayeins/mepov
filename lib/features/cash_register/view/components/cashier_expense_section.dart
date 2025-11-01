@@ -54,7 +54,7 @@ class CashierSpentSection extends StatelessWidget {
                               child: ListTile(
                                 title: Text(spent.description),
                                 subtitle:
-                                    Text(Convert.toCurrency(spent.amount)),
+                                    Text(Convert.intToCurrency(spent.amount)),
                               ),
                             );
                           },

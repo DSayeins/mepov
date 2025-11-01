@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:mepov/cores/components/custom_circ_bar.dart';
-import 'package:mepov/cores/components/error_modal.dart';
+import 'package:mepov/cores/components/error_dialog.dart';
 import 'package:mepov/cores/components/height.dart';
 import 'package:mepov/cores/components/large_title.dart';
 import 'package:mepov/cores/components/success_snackbar.dart';
@@ -101,7 +101,7 @@ class _ProductListViewState extends State<ProductListView> {
                       showDialog(
                         context: context,
                         builder: (context) =>
-                            ErrorModal(content: state.message),
+                            ErrorDialog(content: state.message),
                       );
                     }
 
