@@ -59,14 +59,21 @@ class _PaymentScreenState extends State<PaymentScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              FilledButton(
-                onPressed: () {
-                  showDialog(
-                    context: context,
-                    builder: (ctx) => PaymentSaveScreen(amount: amount),
+              BlocBuilder<PaymentBloc, PaymentState>(
+                builder: (context, state) {
+                  return FilledButton(
+                    onPressed: amount == 0
+                        ? null
+                        : () {
+                            showDialog(
+                              context: context,
+                              builder: (ctx) =>
+                                  PaymentSaveScreen(amount: amount),
+                            );
+                          },
+                    child: Text("Encaisser"),
                   );
                 },
-                child: Text("Encaisser"),
               )
             ],
           )

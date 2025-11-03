@@ -13,7 +13,7 @@ final class CalculateAmount extends PaymentEvent {
 }
 
 final class PaymentStore extends PaymentEvent {
-  final Map<String, int> data;
+  final Map<String, dynamic> data;
 
   PaymentStore(this.data);
 }

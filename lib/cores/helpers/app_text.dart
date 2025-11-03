@@ -4,6 +4,7 @@ class AppText {
   static String get add => "Ajouter";
 
   static String get emptyField => "Ce champ ne doit pas etre vide.";
+  static String get required => "Ce champ est obligatoire.";
 
   static String get shortWord => "Ce mot est trop court.";
 

@@ -11,10 +11,11 @@ import 'package:mepov/cores/request/payment_request.dart';
 import 'package:mepov/cores/request/stock_request.dart';
 
 class PaymentController {
-  Future<void> store(List<CartData> carts, Map<String, int> data) async {
+  Future<void> store(List<CartData> carts, Map<String, dynamic> data) async {
     int amount = data['amount']!;
     int net = data['net']!;
     int discount = data['discount']!;
+    String type = data['type'];
 
     //get last cash register
     var cashier = await CashierRequest.getLast();
@@ -75,6 +76,7 @@ class PaymentController {
         date: DateTime.now(),
         discount: discount,
         net: net,
+        type: type,
       ),
     );
 

@@ -28,6 +28,8 @@ class _PaymentSaveScreenState extends State<PaymentSaveScreen> {
   final netController = TextEditingController();
 
   final formkey = GlobalKey<FormState>();
+  final kinds = ['Espèce', 'Nita', 'AmanaTa'];
+  String? selectedKind;
 
   bool process = false;
 
@@ -36,6 +38,7 @@ class _PaymentSaveScreenState extends State<PaymentSaveScreen> {
     super.initState();
     amountController.text = Convert.intToCurrency(amount);
     netController.text = Convert.intToCurrency(amount);
+    selectedKind = kinds.first;
   }
 
   @override
@@ -59,6 +62,25 @@ class _PaymentSaveScreenState extends State<PaymentSaveScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                DropdownButtonFormField(
+                  initialValue: selectedKind,
+                  decoration: customInputDecoration(label: "Type de paiement"),
+                  items: kinds
+                      .map((kind) =>
+                          DropdownMenuItem(value: kind, child: Text(kind)))
+                      .toList(),
+                  onChanged: (value) {
+                    setState(() {
+                      selectedKind = value;
+                    });
+                  },
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return AppText.required;
+                    }
+                  },
+                ),
+                Height(),
                 TextFormField(
                   controller: amountController,
                   readOnly: true,
@@ -142,6 +164,7 @@ class _PaymentSaveScreenState extends State<PaymentSaveScreen> {
                                       'amount': amount,
                                       'discount': discount,
                                       'net': net,
+                                      'type': selectedKind,
                                     }));
                               }
                             },

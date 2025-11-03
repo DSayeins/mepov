@@ -8,15 +8,16 @@ class Payment extends Equatable {
   final int discount;
   final int brut;
   final DateTime date;
+  final String type;
 
-  const Payment({
-    required this.id,
-    required this.cashierId,
-    required this.net,
-    required this.discount,
-    required this.brut,
-    required this.date,
-  });
+  const Payment(
+      {required this.id,
+      required this.cashierId,
+      required this.net,
+      required this.discount,
+      required this.brut,
+      required this.date,
+      required this.type});
 
   Payment copyWith({
     int? id,
@@ -25,6 +26,7 @@ class Payment extends Equatable {
     int? discount,
     int? brut,
     DateTime? date,
+    String? type,
   }) {
     return Payment(
       id: id ?? this.id,
@@ -33,6 +35,7 @@ class Payment extends Equatable {
       discount: discount ?? this.discount,
       brut: brut ?? this.brut,
       date: date ?? this.date,
+      type: type ?? this.type,
     );
   }
 
@@ -43,6 +46,7 @@ class Payment extends Equatable {
       'discount': discount,
       'brut': brut,
       'date': date.millisecondsSinceEpoch,
+      'type': type,
     };
   }
 
@@ -54,6 +58,7 @@ class Payment extends Equatable {
       discount: (map['discount'] ?? 0) as int,
       brut: (map['brut'] ?? 0) as int,
       date: DateTime.fromMillisecondsSinceEpoch((map['date'] ?? 0) as int),
+      type: (map['type'] ?? '') as String,
     );
   }
 
@@ -66,6 +71,7 @@ class Payment extends Equatable {
       discount,
       brut,
       date,
+      type,
     ];
   }
 }
