@@ -6,13 +6,16 @@ import 'package:mepov/cores/models/detail_data_to_export.dart';
 class CashierRequest {
   static final _table = "cashiers";
 
-  static Future<void> store(Cashier register) async {
+  static Future<int> store(Cashier register) async {
     final db = MysqlUtilsConfig.init();
+
     try {
-      await db.insert(
+      final id = await db.insert(
         table: _table,
         insertData: register.toMap(),
       );
+
+      return id.toInt();
     } catch (e) {
       throw CustomException(message: "Message: $e");
     } finally {
@@ -37,11 +40,12 @@ class CashierRequest {
 
   static Future<Cashier?> getLast() async {
     final db = MysqlUtilsConfig.init();
+
     try {
-      final result = await db.getAll(table: _table, limit: 1, order: 'id desc');
+      final result = await db.getOne(table: _table, order: 'id desc');
 
       if (result.isNotEmpty) {
-        return Cashier.fromMap(result.first);
+        return Cashier.fromMap(result);
       }
 
       return null;
@@ -95,6 +99,24 @@ class CashierRequest {
       );
 
       return result.map((value) => DetailDataToExport.fromMap(value)).toList();
+    } catch (e) {
+      throw CustomException(message: "Message: $e");
+    } finally {
+      db.close();
+    }
+  }
+
+  static Future<Cashier> getOne(int id) async {
+    final db = MysqlUtilsConfig.init();
+
+    try {
+      final result = await db.getOne(
+        table: _table,
+        where: {'id': id},
+        order: 'id desc',
+      );
+
+      return Cashier.fromMap(result);
     } catch (e) {
       throw CustomException(message: "Message: $e");
     } finally {

@@ -7,6 +7,8 @@ class Convert {
     decimalDigits: 0,
   );
 
+  static final _dateTimeFormatter = DateFormat("y/MM/dd");
+
   static String intToCurrency(int value) {
     return _currencyFormatter.format(value);
   }
@@ -33,5 +35,10 @@ class Convert {
   static String dateToString(DateTime date) {
     final format = DateFormat('yy MM dd');
     return format.format(date);
+  }
+
+  static DateTime dateTimeToDate(DateTime dateTime) {
+    final date = _dateTimeFormatter.format(dateTime);
+    return _dateTimeFormatter.parse(date);
   }
 }

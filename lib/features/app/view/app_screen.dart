@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:mepov/features/app/view/bloc/app_bloc.dart';
 import 'package:mepov/features/refund/presentation/refund_screen.dart';
-import 'package:mepov/features/cash_register/view/cashier_screen.dart';
+import 'package:mepov/features/cashier/view/cashier_screen.dart';
 import 'package:mepov/features/dashboard/view/dashboard_screen.dart';
 import 'package:mepov/features/products/view/product_screen.dart';
 import 'package:mepov/features/expense/view/spent_screen.dart';
+import 'package:mepov/features/sale/sale_screen.dart';
 import 'package:mepov/features/stock/presentation/stock_screen.dart';
 
 class AppScreen extends StatefulWidget {
@@ -19,7 +22,7 @@ class _AppScreenState extends State<AppScreen> {
 
   List<Widget?> widgets = [
     const DashboardScreen(),
-    null,
+    const SaleScreen(),
     const ProductScreen(),
     const StockScreen(),
     const CashierScreen(),
@@ -29,6 +32,12 @@ class _AppScreenState extends State<AppScreen> {
   ];
 
   final style = TextStyle(color: Colors.white);
+
+  @override
+  void initState() {
+    super.initState();
+    context.read<AppBloc>().add(AppInit());
+  }
 
   @override
   Widget build(BuildContext context) {

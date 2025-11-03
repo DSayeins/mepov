@@ -4,16 +4,20 @@ import 'package:mepov/features/app/controller/app_controller.dart';
 import 'package:mepov/features/app/view/bloc/app_bloc.dart';
 import 'package:mepov/features/refund/presentation/bloc/refund_bloc.dart';
 import 'package:mepov/features/dashboard/controller/dashboard_controller.dart';
-import 'package:mepov/features/cash_register/view/bloc/cashier_bloc.dart';
+import 'package:mepov/features/cashier/view/bloc/cashier_bloc.dart';
 import 'package:mepov/features/dashboard/view/bloc/dashboard_bloc.dart';
-import 'package:mepov/features/payment/view/bloc/payment_bloc.dart';
+import 'package:mepov/features/sale/payment/view/bloc/payment_bloc.dart';
 import 'package:mepov/features/products/view/bloc/product_bloc.dart';
 import 'package:mepov/features/expense/view/bloc/expense_bloc.dart';
 import 'package:mepov/features/refund/controller/refund_controller.dart';
-import 'package:mepov/features/cash_register/controller/cashier_controller.dart';
-import 'package:mepov/features/payment/controller/payment_controller.dart';
+import 'package:mepov/features/cashier/controller/cashier_controller.dart';
+import 'package:mepov/features/sale/payment/controller/payment_controller.dart';
 import 'package:mepov/features/products/controller/product_controller.dart';
 import 'package:mepov/features/expense/controller/expense_controller.dart';
+import 'package:mepov/features/sale/cart/controller/cart_controller.dart';
+import 'package:mepov/features/sale/cart/view/bloc/cart_bloc.dart';
+import 'package:mepov/features/sale/product/controller/sale_product_controller.dart';
+import 'package:mepov/features/sale/product/view/bloc/sale_product_bloc.dart';
 import 'package:mepov/features/stock/controller/stock_controller.dart';
 import 'package:mepov/features/app/view/app_screen.dart';
 import 'package:mepov/features/stock/presentation/bloc/stock_bloc.dart';
@@ -41,10 +45,6 @@ Future<void> main() async {
   runApp(
     MultiBlocProvider(
       providers: [
-        BlocProvider(
-          create: (_) => AppBloc()..add(OnDisplayDashboard()),
-        ),
-
         RepositoryProvider<ProductController>(
             create: (context) => ProductController()),
 
@@ -76,6 +76,10 @@ Future<void> main() async {
 
         RepositoryProvider<EntryController>(create: (_) => EntryController()),
         RepositoryProvider<ExitController>(create: (_) => ExitController()),
+        RepositoryProvider<AppController>(create: (_) => AppController()),
+        RepositoryProvider<CartController>(create: (_) => CartController()),
+        RepositoryProvider<SaleProductController>(
+            create: (_) => SaleProductController()),
 
         // bloc section
         BlocProvider<DashboardBloc>(
@@ -100,6 +104,10 @@ Future<void> main() async {
         BlocProvider<StockBloc>(create: (context) => StockBloc(context.read())),
         BlocProvider<EntryBloc>(create: (context) => EntryBloc(context.read())),
         BlocProvider<ExitBloc>(create: (context) => ExitBloc(context.read())),
+        BlocProvider<AppBloc>(create: (context) => AppBloc(context.read())),
+        BlocProvider<CartBloc>(create: (context) => CartBloc(context.read())),
+        BlocProvider<SaleProductBloc>(
+            create: (context) => SaleProductBloc(context.read())),
       ],
       child: const MyApp(),
     ),

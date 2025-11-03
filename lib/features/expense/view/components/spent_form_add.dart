@@ -5,7 +5,7 @@ import 'package:mepov/cores/components/custom_text_form_field.dart';
 import 'package:mepov/cores/helpers/app_text.dart';
 import 'package:mepov/cores/models/cashier.dart';
 import 'package:mepov/cores/models/expense.dart';
-import 'package:mepov/features/cash_register/view/bloc/cashier_bloc.dart';
+import 'package:mepov/features/cashier/view/bloc/cashier_bloc.dart';
 import 'package:mepov/features/expense/view/bloc/expense_bloc.dart';
 
 class SpentFormAdd extends StatefulWidget {

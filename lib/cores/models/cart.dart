@@ -1,78 +1,51 @@
+// ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'package:equatable/equatable.dart';
 
 class Cart extends Equatable {
-  final int? id;
-  final String? name;
-  final String? description;
+  final int id;
   final int productId;
-  final int quantity;
   final int paymentId;
-  final int unitAmount;
-  final int discount;
-  final int total;
+  final int quantity;
 
   const Cart({
     required this.id,
-    required this.name,
-    required this.description,
     required this.productId,
-    required this.quantity,
     required this.paymentId,
-    required this.unitAmount,
-    required this.discount,
-    required this.total,
+    required this.quantity,
   });
 
+  Cart copyWith({
+    int? id,
+    int? productId,
+    int? paymentId,
+    int? quantity,
+  }) {
+    return Cart(
+      id: id ?? this.id,
+      productId: productId ?? this.productId,
+      paymentId: paymentId ?? this.paymentId,
+      quantity: quantity ?? this.quantity,
+    );
+  }
+
   Map<String, dynamic> toMap() {
-    return {
-      'id': id!,
-      'product_id': productId,
+    return <String, dynamic>{
+      'id': id,
+      'productId': productId,
+      'paymentId': paymentId,
       'quantity': quantity,
-      'total': total,
-      'payment_id': paymentId,
-      'discount': discount,
-      'unit_amount': unitAmount,
     };
   }
 
   factory Cart.fromMap(Map<String, dynamic> map) {
     return Cart(
-      id: int.parse(map['id']),
-      productId: int.parse(map['product_id']),
-      quantity: int.parse(map['quantity']),
-      unitAmount: int.parse(map['unit_amount']),
-      paymentId: int.parse(map['payment_id']),
-      total: int.parse(map['total']),
-      discount: int.parse(map['discount']),
-      name: map['name'],
-      description: map['description'],
-    );
-  }
-
-  Cart copyWith({
-    int? id,
-    String? name,
-    String? description,
-    int? productId,
-    int? quantity,
-    int? paymentId,
-    int? unitAmount,
-    int? discount,
-    int? total,
-  }) {
-    return Cart(
-      id: id ?? this.id,
-      name: name ?? this.name,
-      description: description ?? this.description,
-      productId: productId ?? this.productId,
-      quantity: quantity ?? this.quantity,
-      paymentId: paymentId ?? this.paymentId,
-      unitAmount: unitAmount ?? this.unitAmount,
-      discount: discount ?? this.discount,
-      total: total ?? this.total,
+      id: (map['id'] ?? 0) as int,
+      productId: (map['productId'] ?? 0) as int,
+      paymentId: (map['paymentId'] ?? 0) as int,
+      quantity: (map['quantity'] ?? 0) as int,
     );
   }
 
   @override
-  List<Object?> get props => [productId];
+  List<Object> get props => [id, productId, paymentId, quantity];
 }

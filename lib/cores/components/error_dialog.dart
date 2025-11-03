@@ -9,13 +9,11 @@ class ErrorDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SimpleDialog(
+      backgroundColor: Colors.red,
       contentPadding: const EdgeInsets.all(20),
       children: [
-        Container(
+        SizedBox(
           width: 300,
-          decoration: BoxDecoration(
-            color: Colors.red,
-          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -33,11 +31,14 @@ class ErrorDialog extends StatelessWidget {
                 style: const TextStyle(fontSize: 13, color: Colors.white),
               ),
               const Height(value: 20),
-              FilledButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-                child: const Text("OK"),
+              Align(
+                alignment: Alignment.bottomRight,
+                child: FilledButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                  child: const Text("OK"),
+                ),
               )
             ],
           ),

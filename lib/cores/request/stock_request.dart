@@ -36,16 +36,13 @@ class StockRequest {
     }
   }
 
-  static Future<Stock?> getByProduct(int id) async {
+  static Future<Stock> getByProduct(int id) async {
     final db = MysqlUtilsConfig.init();
 
     try {
-      final result = await db.getOne(table: _table, where: {'product_id': id});
+      final result = await db.getOne(table: _table, where: {'productId': id});
 
-      if (result.isNotEmpty) {
-        return Stock.fromMap(result);
-      }
-      return null;
+      return Stock.fromMap(result);
     } catch (e) {
       throw Exception('message: $e');
     } finally {

@@ -90,7 +90,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   icon: const FaIcon(FontAwesomeIcons.moneyBillTransfer),
                   title: "Dépenses",
                   details:
-                      formatter.format(register != null ? register.spent : 0),
+                      formatter.format(register != null ? register.expense : 0),
                 ),
                 const Width(value: 15),
                 DayliSummary(

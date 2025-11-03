@@ -1,46 +1,25 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:mepov/cores/config/exeptions/custom_exception.dart';
+import 'package:mepov/features/app/controller/app_controller.dart';
 
 part 'app_event.dart';
 part 'app_state.dart';
 
 class AppBloc extends Bloc<AppEvent, AppState> {
-  AppBloc() : super(AppInitial()) {
-    on<OnDisplayDashboard>(_onDisplayDashboard);
-    on<OnDisplayProduct>(_onDisplayProduct);
-    on<OnDisplaySale>(_onDisplaySale);
-    on<OnDisplayStock>(_onDisplayStock);
-    on<OnDisplayCashRegister>((event, emit) {
-      emit(AppDisplayCashRegister());
-    });
-    on<OnDisplaySpent>((event, emit) {
-      emit(AppDisplaySpent());
-    });
+  final AppController _controller;
 
-    on<OnDisplayBringBackScreen>((event, emit) {
-      emit(AppDisplayBringBackScreen());
-    });
+  AppBloc(this._controller) : super(AppInitial()) {
+    on<AppInit>(_onInit);
   }
 
-  Future<void> _onDisplayDashboard(
-    OnDisplayDashboard event,
-    Emitter emit,
-  ) async {
-    emit(AppDisplayDashboard());
-  }
-
-  Future<void> _onDisplayProduct(
-    OnDisplayProduct event,
-    Emitter emit,
-  ) async {
-    emit(AppDisplayProduct());
-  }
-
-  Future<void> _onDisplaySale(OnDisplaySale event, Emitter emit) async {
-    emit(AppDisplaySale());
-  }
-
-  Future<void> _onDisplayStock(OnDisplayStock event, Emitter emit) async {
-    emit(AppDisplayStock());
+  Future<void> _onInit(AppInit event, Emitter emit) async {
+    try {
+      emit(AppLoad());
+      await _controller.setCashier();
+      emit(AppSuccess());
+    } on CustomException catch (e) {
+      emit(AppFail(e.message));
+    }
   }
 }

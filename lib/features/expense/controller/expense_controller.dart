@@ -17,7 +17,7 @@ class ExpenseController {
 
     await CashierRequest.update(
       cashRegister.copyWith(
-        spent: cashRegister.spent + spent.amount,
+        expense: cashRegister.expense + spent.amount,
         amount: cashRegister.amount - spent.amount,
       ),
     );
@@ -41,7 +41,7 @@ class ExpenseController {
 
     await CashierRequest.update(
       cashier.copyWith(
-        spent: (cashier.spent - expense.amount),
+        expense: (cashier.expense - expense.amount),
         amount: (cashier.amount + expense.amount),
       ),
     );

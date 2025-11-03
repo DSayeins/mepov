@@ -8,12 +8,14 @@ class CustomCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(title),
-        Text(value, style: TextStyle(fontWeight: FontWeight.bold))
-      ],
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title),
+          Text(value, style: TextStyle(fontWeight: FontWeight.bold))
+        ],
+      ),
     );
   }
 }

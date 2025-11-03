@@ -9,18 +9,12 @@ sealed class AppState extends Equatable {
 
 final class AppInitial extends AppState {}
 
-final class AppDisplayDashboard extends AppState {}
+final class AppLoad extends AppState {}
 
-final class AppDisplayProduct extends AppState {}
+final class AppFail extends AppState {
+  final String message;
 
-final class AppDisplaySale extends AppState {}
+  const AppFail(this.message);
+}
 
-final class AppDisplayStock extends AppState {}
-
-final class AppDisplayStatistic extends AppState {}
-
-final class AppDisplayCashRegister extends AppState {}
-
-final class AppDisplaySpent extends AppState {}
-
-final class AppDisplayBringBackScreen extends AppState {}
+final class AppSuccess extends AppState {}

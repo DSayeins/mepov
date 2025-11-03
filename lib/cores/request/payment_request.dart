@@ -6,11 +6,12 @@ import 'package:mepov/cores/models/payment.dart';
 class PaymentRequest {
   static final _table = 'payments';
 
-  static Future<void> store(Payment payment) async {
+  static Future<int> store(Payment payment) async {
     final db = MysqlUtilsConfig.init();
 
     try {
-      await db.insert(table: _table, insertData: payment.toMap());
+      final id = await db.insert(table: _table, insertData: payment.toMap());
+      return id.toInt();
     } catch (e) {
       throw CustomException(message: "message: $e");
     } finally {
@@ -23,6 +24,19 @@ class PaymentRequest {
 
     try {
       final result = await db.getOne(table: _table, order: 'id desc');
+      return Payment.fromMap(result);
+    } catch (e) {
+      throw CustomException(message: "message: $e");
+    } finally {
+      await db.close();
+    }
+  }
+
+  static Future<Payment> getOne(int id) async {
+    final db = MysqlUtilsConfig.init();
+
+    try {
+      final result = await db.getOne(table: _table, where: {'id': id});
       return Payment.fromMap(result);
     } catch (e) {
       throw CustomException(message: "message: $e");

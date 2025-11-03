@@ -1,6 +1,7 @@
 class AppText {
   static String get save => "Enregistrer";
   static String get update => "Mettre à jour";
+  static String get add => "Ajouter";
 
   static String get emptyField => "Ce champ ne doit pas etre vide.";
 
