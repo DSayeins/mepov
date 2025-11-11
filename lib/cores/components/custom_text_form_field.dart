@@ -17,13 +17,13 @@ class CustomTextFormField extends StatelessWidget {
 
   final TextEditingController? controller;
   final String? value;
-  final String? Function(String?)? validator;
+  final String? Function(String? value)? validator;
   final String title;
   final TextInputType? keyboardType;
   final List<TextInputFormatter>? inputFormatters;
   final bool capitalization;
   final bool readOnly;
-  final void Function(String)? onChanged;
+  final void Function(String value)? onChanged;
 
   @override
   Widget build(BuildContext context) {

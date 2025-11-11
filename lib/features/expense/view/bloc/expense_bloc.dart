@@ -19,105 +19,23 @@ class ExpenseBloc extends Bloc<ExpenseEvent, ExpenseState> {
   List<Expense> expenses = [];
 
   ExpenseBloc(this._controller) : super(ExpenseInitial()) {
-    on<ExpenseGetAllEvent>((event, emit) async {
-      try {
-        emit(ExpenseLoaded());
-        expenses = await _controller.getAll();
-        emit(ExpenseDisplayList(expenses));
-      } on CustomException catch (e) {
-        emit(ExpenseCatchException(e.message));
-      }
-    });
+    on<ExpenseGetAll>(_onGetAll);
 
-    on<ExpenseAddEvent>((event, emit) async {
-      try {
-        emit(ExpenseLoaded());
-        await _controller.store(event.expense);
-        expenses = await _controller.getAll();
-        emit(ExpenseDisplayList(expenses));
-      } on CustomException catch (e) {
-        emit(ExpenseCatchException(e.message));
-      }
-    });
+    on<ExpenseStore>(_onStore);
 
-    on<ExpenseDeleteEvent>((event, emit) async {
-      try {
-        emit(ExpenseLoaded());
-        await _controller.delete(event.id);
-        expenses = await _controller.getAll();
-        emit(ExpenseDisplayList(expenses));
-      } on CustomException catch (e) {
-        emit(ExpenseCatchException(e.message));
-      }
-    });
+    on<ExpenseUpdate>(_onUpdate);
 
-    on<ExpenseExportEvent>((event, emit) async {
-      try {
-        var documentDirectory = await getApplicationDocumentsDirectory();
+    on<ExpenseDelete>(_onDelete);
 
-        var filePath = await FilePicker.platform.saveFile(
-          dialogTitle: "Selectionner un fichier de sortie.",
-          initialDirectory: documentDirectory.path,
-          fileName:
-              "${DateFormat("yy MM dd").format(DateTime.now())} Liste des dépenses.xlsx",
-        );
+    on<ExpenseExportToExcel>(_exportExcel);
 
-        if (filePath == null) {
-          throw CustomException(
-              message:
-                  "Vous devez definir un chemin pour enregistrer votre fichier");
-        }
-
-        var excel = Excel.createExcel();
-
-        var headerStyle = CellStyle(
-          bold: true,
-          fontSize: 18,
-        );
-
-        var sheet = excel['liste des depenses'];
-
-        excel.delete('Sheet1');
-
-        sheet.appendRow([
-          TextCellValue(""),
-          TextCellValue("Description"),
-          TextCellValue("Montant"),
-          TextCellValue("Date"),
-        ]);
-
-        int cpt = 1;
-        for (var spent in expenses) {
-          sheet.appendRow(
-            [
-              IntCellValue(cpt),
-              TextCellValue(spent.description),
-              IntCellValue(spent.amount),
-              DateCellValue.fromDateTime(spent.date)
-            ],
-          );
-
-          cpt++;
-        }
-
-        var bytes = excel.save(fileName: filePath);
-
-        var file = File(filePath);
-
-        file.createSync(recursive: true);
-        file.writeAsBytesSync(bytes!);
-      } on CustomException catch (e) {
-        emit(ExpenseCatchException(e.message));
-      }
-    });
-
-    on<ExpenseGetAllByCasherEvent>((event, emit) async {
-      emit(ExpenseLoaded());
+    on<ExpenseGetAllByCasher>((event, emit) async {
+      emit(ExpenseLoad());
       expenses = await _controller.getAllByCasher(event.id);
-      emit(ExpenseDisplayList(expenses));
+      emit(ExpenseProvideData(expenses));
     });
 
-    on<ExpenseSearchEvent>((event, emit) {
+    on<ExpenseSearch>((event, emit) {
       final search = expenses
           .where((spent) => spent.description
               .toLowerCase()
@@ -126,5 +44,100 @@ class ExpenseBloc extends Bloc<ExpenseEvent, ExpenseState> {
 
       emit(ExpenseSearchState(search));
     });
+  }
+
+  Future<void> _onGetAll(ExpenseGetAll event, Emitter emit) async {
+    try {
+      emit(ExpenseLoad());
+      expenses = await _controller.getAll();
+      emit(ExpenseProvideData(expenses));
+    } on CustomException catch (e) {
+      emit(ExpenseFail(e.message));
+    }
+  }
+
+  Future<void> _onDelete(ExpenseDelete event, Emitter emit) async {
+    try {
+      emit(ExpenseLoad());
+      await _controller.delete(event.id);
+      emit(ExpenseDeleted());
+    } on CustomException catch (e) {
+      emit(ExpenseFail(e.message));
+    }
+  }
+
+  Future<void> _onStore(ExpenseStore event, Emitter emit) async {
+    try {
+      emit(ExpenseProcess());
+      await _controller.store(Expense.fromMap(event.map));
+      emit(ExpenseSuccess());
+    } on CustomException catch (e) {
+      emit(ExpenseFail(e.message));
+    }
+  }
+
+  Future<void> _onUpdate(ExpenseUpdate event, Emitter emit) async {
+    try {
+      emit(ExpenseProcess());
+      await _controller.update(Expense.fromMap(event.map));
+      emit(ExpenseSuccess());
+    } on CustomException catch (e) {
+      emit(ExpenseFail(e.message));
+    }
+  }
+
+  Future<void> _exportExcel(ExpenseExportToExcel event, Emitter emit) async {
+    try {
+      var documentDirectory = await getApplicationDocumentsDirectory();
+
+      var filePath = await FilePicker.platform.saveFile(
+        dialogTitle: "Selectionner un fichier de sortie.",
+        initialDirectory: documentDirectory.path,
+        fileName:
+            "${DateFormat("yy MM dd").format(DateTime.now())} Liste des dépenses.xlsx",
+      );
+
+      if (filePath == null) {
+        throw CustomException(
+            message:
+                "Vous devez definir un chemin pour enregistrer votre fichier");
+      }
+
+      var excel = Excel.createExcel();
+
+      var sheet = excel['liste des depenses'];
+
+      excel.delete('Sheet1');
+
+      sheet.appendRow([
+        TextCellValue(""),
+        TextCellValue("Description"),
+        TextCellValue("Montant"),
+        TextCellValue("Date"),
+      ]);
+
+      int cpt = 1;
+      for (var spent in expenses) {
+        sheet.appendRow(
+          [
+            IntCellValue(cpt),
+            TextCellValue(spent.description),
+            IntCellValue(spent.amount),
+            DateCellValue.fromDateTime(spent.date)
+          ],
+        );
+
+        cpt++;
+      }
+
+      var bytes = excel.save(fileName: filePath);
+
+      var file = File(filePath);
+
+      file.createSync(recursive: true);
+      file.writeAsBytesSync(bytes!);
+    } on CustomException catch (e) {
+      emit(ExpenseFail(e.message));
+    }
   }
 }

@@ -24,7 +24,13 @@ class Convert {
   }
 
   static int toint(String value) {
-    return int.parse(value);
+    final toString = value.replaceAll(RegExp(r"[^0-9]"), '');
+
+    if (toString.isEmpty) {
+      return 0;
+    }
+
+    return int.parse(toString);
   }
 
   static DateTime stringToDate(String value) {
@@ -33,12 +39,17 @@ class Convert {
   }
 
   static String dateToString(DateTime date) {
-    final format = DateFormat('yy MM dd');
+    final format = DateFormat('y/MM/dd');
     return format.format(date);
   }
 
   static DateTime dateTimeToDate(DateTime dateTime) {
     final date = _dateTimeFormatter.format(dateTime);
     return _dateTimeFormatter.parse(date);
+  }
+
+  static int dateTimeToint(DateTime dateTime) {
+    final date = _dateTimeFormatter.format(dateTime);
+    return _dateTimeFormatter.parse(date).millisecondsSinceEpoch;
   }
 }

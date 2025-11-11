@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:mepov/features/app/view/bloc/app_bloc.dart';
-import 'package:mepov/features/refund/presentation/refund_screen.dart';
+import 'package:mepov/features/credit/view/credit_screen.dart';
 import 'package:mepov/features/cashier/view/cashier_screen.dart';
+import 'package:mepov/features/customer/view/customer_screen.dart';
 import 'package:mepov/features/dashboard/view/dashboard_screen.dart';
 import 'package:mepov/features/products/view/product_screen.dart';
-import 'package:mepov/features/expense/view/spent_screen.dart';
-import 'package:mepov/features/sale/sale_screen.dart';
+import 'package:mepov/features/expense/view/expense_screen.dart';
+import 'package:mepov/features/sale/home/view/sale_screen.dart';
 import 'package:mepov/features/stock/presentation/stock_screen.dart';
 
 class AppScreen extends StatefulWidget {
@@ -26,9 +27,9 @@ class _AppScreenState extends State<AppScreen> {
     const ProductScreen(),
     const StockScreen(),
     const CashierScreen(),
-    null,
-    const SpentScreen(),
-    const RefundScreen(),
+    const ExpenseScreen(),
+    const CreditScreen(),
+    const CustomerScreen(),
   ];
 
   final style = TextStyle(color: Colors.white);
@@ -71,8 +72,12 @@ class _AppScreenState extends State<AppScreen> {
                 label: Text("Dépenses", style: style),
               ),
               NavigationRailDestination(
-                icon: FaIcon(Icons.currency_exchange),
-                label: Text("Remboursement", style: style),
+                icon: FaIcon(FontAwesomeIcons.handHoldingDollar),
+                label: Text("Crédit", style: style),
+              ),
+              NavigationRailDestination(
+                icon: FaIcon(FontAwesomeIcons.person),
+                label: Text("Client", style: style),
               ),
             ],
             labelType: NavigationRailLabelType.selected,

@@ -6,7 +6,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:mepov/cores/config/exeptions/custom_exception.dart';
 import 'package:mepov/cores/constantes/convert.dart';
 import 'package:mepov/cores/models/cashier.dart';
-import 'package:mepov/cores/models/payment.dart';
+import 'package:mepov/cores/models/transaction.dart';
 import 'package:mepov/cores/models/expense.dart';
 import 'package:mepov/features/cashier/controller/cashier_controller.dart';
 import 'package:path_provider/path_provider.dart';
@@ -15,16 +15,16 @@ part 'cashier_event.dart';
 part 'cashier_state.dart';
 
 class CashierBloc extends Bloc<CashierEvent, CashierState> {
-  List<Cashier> cashRegisters = [];
+  List<Cashier> cashiers = [];
   List<Expense> spends = [];
-  List<Payment> payments = [];
+  List<Transaction> payments = [];
 
   final CashierController _controller;
 
   CashierBloc(
     this._controller,
   ) : super(CashierInitial()) {
-    on<CashierGetList>(_getList);
+    on<CashierInit>(_getInit);
     on<CashierGetLast>(_getLast);
     on<CashierGetExpense>(_getExpense);
     on<CashierGetAmount>(_getAmount);
@@ -120,22 +120,11 @@ class CashierBloc extends Bloc<CashierEvent, CashierState> {
     }
   }
 
-  Future<void> _getList(CashierGetList event, Emitter emit) async {
+  Future<void> _getInit(CashierInit event, Emitter emit) async {
     try {
       emit(CashierLoad());
-      cashRegisters = await _controller.getAll();
-
-      int total = 0;
-      int spent = 0;
-
-      for (var register in cashRegisters) {
-        total += register.amount;
-        spent += register.expense;
-      }
-      emit(CashierUpdated(cashRegisters, {
-        'total': total,
-        'spent': spent,
-      }));
+      cashiers = await _controller.getAll();
+      emit(CashierProvideData(cashiers));
     } on CustomException catch (e) {
       emit(CashierFail(e.message));
     }

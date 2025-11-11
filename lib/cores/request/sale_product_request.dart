@@ -14,6 +14,8 @@ class SaleProductRequest {
       return data.map((value) => SaleProduct.fromMap(value)).toList();
     } catch (e) {
       throw CustomException(message: "message: $e");
-    } finally {}
+    } finally {
+      await db.close();
+    }
   }
 }

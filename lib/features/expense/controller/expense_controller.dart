@@ -22,7 +22,26 @@ class ExpenseController {
       ),
     );
 
-    await ExpenseRequest.store(spent.copyWith(cashRegisterId: cashRegister.id));
+    await ExpenseRequest.store(
+        spent.copyWith(cashierId: cashRegister.id, date: DateTime.now()));
+  }
+
+  Future<void> update(Expense spent) async {
+    final cashRegister = await CashierRequest.getLast();
+
+    if (cashRegister == null) {
+      throw CustomException(message: "Veuillez créer une caisse");
+    }
+
+    await CashierRequest.update(
+      cashRegister.copyWith(
+        expense: cashRegister.expense + spent.amount,
+        amount: cashRegister.amount - spent.amount,
+      ),
+    );
+
+    await ExpenseRequest.store(
+        spent.copyWith(cashierId: cashRegister.id, date: DateTime.now()));
   }
 
   Future<void> delete(int id) async {

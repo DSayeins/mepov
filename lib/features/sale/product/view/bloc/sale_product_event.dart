@@ -8,3 +8,9 @@ sealed class SaleProductEvent extends Equatable {
 }
 
 final class SaleProductInit extends SaleProductEvent {}
+
+final class SaleProductSearch extends SaleProductEvent {
+  final String value;
+
+  const SaleProductSearch(this.value);
+}

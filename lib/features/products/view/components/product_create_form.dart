@@ -53,7 +53,7 @@ class _ProductCreateFormState extends State<ProductCreateForm> {
                     }
 
                     if (e.length < 3) {
-                      return AppText.shortWord;
+                      return AppText.toShort;
                     }
 
                     return null;

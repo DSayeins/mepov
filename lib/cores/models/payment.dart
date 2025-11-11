@@ -3,62 +3,51 @@ import 'package:equatable/equatable.dart';
 
 class Payment extends Equatable {
   final int id;
-  final int cashierId;
-  final int net;
-  final int discount;
-  final int brut;
-  final DateTime date;
+  final int transactionId;
+  final int amount;
   final String type;
+  final DateTime date;
 
-  const Payment(
-      {required this.id,
-      required this.cashierId,
-      required this.net,
-      required this.discount,
-      required this.brut,
-      required this.date,
-      required this.type});
+  const Payment({
+    required this.id,
+    required this.transactionId,
+    required this.amount,
+    required this.type,
+    required this.date,
+  });
 
   Payment copyWith({
     int? id,
-    int? cashierId,
-    int? net,
-    int? discount,
-    int? brut,
-    DateTime? date,
+    int? transactionId,
+    int? amount,
     String? type,
+    DateTime? date,
   }) {
     return Payment(
       id: id ?? this.id,
-      cashierId: cashierId ?? this.cashierId,
-      net: net ?? this.net,
-      discount: discount ?? this.discount,
-      brut: brut ?? this.brut,
-      date: date ?? this.date,
+      transactionId: transactionId ?? this.transactionId,
+      amount: amount ?? this.amount,
       type: type ?? this.type,
+      date: date ?? this.date,
     );
   }
 
   Map<String, dynamic> toMap() {
     return <String, dynamic>{
-      'cashierId': cashierId,
-      'net': net,
-      'discount': discount,
-      'brut': brut,
-      'date': date.millisecondsSinceEpoch,
+      'transactionId': transactionId,
+      'amount': amount,
       'type': type,
+      'date': date.millisecondsSinceEpoch,
     };
   }
 
-  factory Payment.fromMap(Map<dynamic, dynamic> map) {
+  factory Payment.fromMap(Map<String, dynamic> map) {
     return Payment(
       id: (map['id'] ?? 0) as int,
-      cashierId: (map['cashierId'] ?? 0) as int,
-      net: (map['net'] ?? 0) as int,
-      discount: (map['discount'] ?? 0) as int,
-      brut: (map['brut'] ?? 0) as int,
-      date: DateTime.fromMillisecondsSinceEpoch((map['date'] ?? 0) as int),
+      transactionId: (map['transactionId'] ?? 0) as int,
+      amount: (map['amount'] ?? 0) as int,
       type: (map['type'] ?? '') as String,
+      date: DateTime.fromMillisecondsSinceEpoch((map['date'] ?? 0) as int),
     );
   }
 
@@ -66,12 +55,10 @@ class Payment extends Equatable {
   List<Object> get props {
     return [
       id,
-      cashierId,
-      net,
-      discount,
-      brut,
-      date,
+      transactionId,
+      amount,
       type,
+      date,
     ];
   }
 }

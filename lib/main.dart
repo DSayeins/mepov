@@ -2,16 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mepov/features/app/controller/app_controller.dart';
 import 'package:mepov/features/app/view/bloc/app_bloc.dart';
-import 'package:mepov/features/refund/presentation/bloc/refund_bloc.dart';
+import 'package:mepov/features/customer/controller/customer_controller.dart';
+import 'package:mepov/features/customer/view/bloc/customer_bloc.dart';
 import 'package:mepov/features/dashboard/controller/dashboard_controller.dart';
 import 'package:mepov/features/cashier/view/bloc/cashier_bloc.dart';
 import 'package:mepov/features/dashboard/view/bloc/dashboard_bloc.dart';
-import 'package:mepov/features/sale/payment/view/bloc/payment_bloc.dart';
+import 'package:mepov/features/sale/home/controller/sale_controller.dart';
+import 'package:mepov/features/sale/home/view/bloc/sale_bloc.dart';
+import 'package:mepov/features/sale/transaction/view/bloc/transaction_bloc.dart';
 import 'package:mepov/features/products/view/bloc/product_bloc.dart';
 import 'package:mepov/features/expense/view/bloc/expense_bloc.dart';
-import 'package:mepov/features/refund/controller/refund_controller.dart';
 import 'package:mepov/features/cashier/controller/cashier_controller.dart';
-import 'package:mepov/features/sale/payment/controller/payment_controller.dart';
+import 'package:mepov/features/sale/transaction/controller/transaction_controller.dart';
 import 'package:mepov/features/products/controller/product_controller.dart';
 import 'package:mepov/features/expense/controller/expense_controller.dart';
 import 'package:mepov/features/sale/cart/controller/cart_controller.dart';
@@ -48,14 +50,11 @@ Future<void> main() async {
         RepositoryProvider<ProductController>(
             create: (context) => ProductController()),
 
-        RepositoryProvider<RefundController>(
-            create: (context) => RefundController()),
-
         RepositoryProvider<StockController>(
             create: (context) => StockController()),
 
-        RepositoryProvider<PaymentController>(
-            create: (context) => PaymentController()),
+        RepositoryProvider<TransactionController>(
+            create: (context) => TransactionController()),
 
         RepositoryProvider<DashboardController>(
             create: (_) => DashboardController()),
@@ -78,6 +77,9 @@ Future<void> main() async {
         RepositoryProvider<ExitController>(create: (_) => ExitController()),
         RepositoryProvider<AppController>(create: (_) => AppController()),
         RepositoryProvider<CartController>(create: (_) => CartController()),
+        RepositoryProvider<SaleController>(create: (_) => SaleController()),
+        RepositoryProvider<CustomerController>(
+            create: (_) => CustomerController()),
         RepositoryProvider<SaleProductController>(
             create: (_) => SaleProductController()),
 
@@ -89,11 +91,8 @@ Future<void> main() async {
         BlocProvider<ProductBloc>(
             create: (context) => ProductBloc(context.read())),
 
-        BlocProvider<PaymentBloc>(
-            create: (context) => PaymentBloc(context.read())),
-
-        BlocProvider<RefundBloc>(
-            create: (context) => RefundBloc(context.read())),
+        BlocProvider<TransactionBloc>(
+            create: (context) => TransactionBloc(context.read())),
 
         BlocProvider<ExpenseBloc>(
             create: (context) => ExpenseBloc(context.read())),
@@ -105,7 +104,10 @@ Future<void> main() async {
         BlocProvider<EntryBloc>(create: (context) => EntryBloc(context.read())),
         BlocProvider<ExitBloc>(create: (context) => ExitBloc(context.read())),
         BlocProvider<AppBloc>(create: (context) => AppBloc(context.read())),
-        BlocProvider<CartBloc>(create: (context) => CartBloc(context.read())),
+        BlocProvider<CartBloc>(create: (_) => CartBloc()),
+        BlocProvider<SaleBloc>(create: (context) => SaleBloc(context.read())),
+        BlocProvider<CustomerBloc>(
+            create: (context) => CustomerBloc(context.read())),
         BlocProvider<SaleProductBloc>(
             create: (context) => SaleProductBloc(context.read())),
       ],

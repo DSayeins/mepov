@@ -5,7 +5,7 @@ sealed class CashierEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-final class CashierGetList extends CashierEvent {}
+final class CashierInit extends CashierEvent {}
 
 final class CashierAdd extends CashierEvent {}
 

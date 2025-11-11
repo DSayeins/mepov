@@ -14,6 +14,7 @@ class SaleProductBloc extends Bloc<SaleProductEvent, SaleProductState> {
 
   SaleProductBloc(this._controller) : super(SaleProductInitial()) {
     on<SaleProductInit>(_onInit);
+    on<SaleProductSearch>(_onSearch);
   }
 
   Future<void> _onInit(SaleProductInit event, Emitter emit) async {
@@ -21,6 +22,22 @@ class SaleProductBloc extends Bloc<SaleProductEvent, SaleProductState> {
       emit(SaleProductLoad());
       products = await _controller.getAll();
       emit(SaleProductProvideData(products));
+    } on CustomException catch (e) {
+      emit(SaleProductFail(e.message));
+    }
+  }
+
+  Future<void> _onSearch(SaleProductSearch event, Emitter emit) async {
+    try {
+      emit(SaleProductProcess());
+
+      final value = event.value;
+      final result = products
+          .where((product) =>
+              product.name.toLowerCase().contains(value.toLowerCase()))
+          .toList();
+
+      emit(SaleProductProvideData(result));
     } on CustomException catch (e) {
       emit(SaleProductFail(e.message));
     }

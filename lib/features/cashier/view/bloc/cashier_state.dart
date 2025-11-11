@@ -20,6 +20,12 @@ final class CashierFail extends CashierState {
   CashierFail(this.message);
 }
 
+final class CashierProvideData extends CashierState {
+  final List<Cashier> cashiers;
+
+  CashierProvideData(this.cashiers);
+}
+
 final class CashierProcess extends CashierState {}
 
 final class CashierLoad extends CashierState {}
@@ -45,7 +51,7 @@ final class CashierSuccess extends CashierState {
 
 final class CashierGetSpendsAndPaymentState extends CashierState {
   final List<Expense> spends;
-  final List<Payment> payments;
+  final List<Transaction> payments;
 
   CashierGetSpendsAndPaymentState(
       {required this.spends, required this.payments});

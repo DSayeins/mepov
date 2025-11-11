@@ -6,7 +6,7 @@ class AppText {
   static String get emptyField => "Ce champ ne doit pas etre vide.";
   static String get required => "Ce champ est obligatoire.";
 
-  static String get shortWord => "Ce mot est trop court.";
+  static String get toShort => "Ce mot est trop court.";
 
   static String get equalToZero => "Veuillez inserer une valeur > 0";
 
@@ -32,4 +32,5 @@ class AppText {
   static String get process => "Encours de traitement ...";
   static String get entryDeleted => "Entrée supprimer.";
   static String get exitDeleted => "Sortie supprimer.";
+  static String get invalidPhoneNumber => "Numéro de telephone invalide.";
 }

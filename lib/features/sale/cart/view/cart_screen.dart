@@ -7,7 +7,7 @@ import 'package:mepov/cores/components/text_no_data_found.dart';
 import 'package:mepov/cores/models/cart_item.dart';
 import 'package:mepov/features/sale/cart/view/bloc/cart_bloc.dart';
 import 'package:mepov/features/sale/cart/view/components/cart_list_view.dart';
-import 'package:mepov/features/sale/payment/view/bloc/payment_bloc.dart';
+import 'package:mepov/features/sale/home/view/bloc/sale_bloc.dart';
 
 class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
@@ -18,6 +18,13 @@ class CartScreen extends StatefulWidget {
 
 class _CartScreenState extends State<CartScreen> {
   List<CartData> carts = [];
+
+  @override
+  void initState() {
+    super.initState();
+
+    carts = [];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -53,9 +60,7 @@ class _CartScreenState extends State<CartScreen> {
                 }
 
                 if (state is CartProvideData) {
-                  context
-                      .read<PaymentBloc>()
-                      .add(PaymentCalculate(state.carts));
+                  context.read<SaleBloc>().add(SaleCalculate(state.carts));
                 }
               },
               builder: (context, state) {
@@ -69,26 +74,6 @@ class _CartScreenState extends State<CartScreen> {
               },
             ),
           ),
-          // Container(
-          //   padding: const EdgeInsets.all(20),
-          //   decoration: BoxDecoration(
-          //     color: Colors.teal,
-          //     borderRadius: BorderRadius.circular(12),
-          //   ),
-          //   child: Row(
-          //     mainAxisAlignment: MainAxisAlignment.end,
-          //     children: [
-          //       Text(
-          //         "Total: ",
-          //         style: TextStyle(color: Colors.white, fontSize: 20),
-          //       ),
-          //       Text(
-          //         Convert.intToCurrency(0),
-          //         style: TextStyle(color: Colors.white, fontSize: 20),
-          //       ),
-          //     ],
-          //   ),
-          // ),
         ],
       ),
     );

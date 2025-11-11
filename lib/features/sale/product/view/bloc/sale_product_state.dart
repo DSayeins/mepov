@@ -11,6 +11,8 @@ final class SaleProductInitial extends SaleProductState {}
 
 final class SaleProductLoad extends SaleProductState {}
 
+final class SaleProductProcess extends SaleProductState {}
+
 final class SaleProductFail extends SaleProductState {
   final String message;
 

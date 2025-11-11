@@ -2,30 +2,36 @@ part of 'expense_bloc.dart';
 
 sealed class ExpenseEvent {}
 
-final class ExpenseGetAllEvent extends ExpenseEvent {}
+final class ExpenseGetAll extends ExpenseEvent {}
 
-final class ExpenseAddEvent extends ExpenseEvent {
-  final Expense expense;
+final class ExpenseStore extends ExpenseEvent {
+  final Map<String, dynamic> map;
 
-  ExpenseAddEvent(this.expense);
+  ExpenseStore(this.map);
 }
 
-final class ExpenseDeleteEvent extends ExpenseEvent {
+final class ExpenseUpdate extends ExpenseEvent {
+  final Map<String, dynamic> map;
+
+  ExpenseUpdate(this.map);
+}
+
+final class ExpenseDelete extends ExpenseEvent {
   final int id;
 
-  ExpenseDeleteEvent(this.id);
+  ExpenseDelete(this.id);
 }
 
-final class ExpenseExportEvent extends ExpenseEvent {}
+final class ExpenseExportToExcel extends ExpenseEvent {}
 
-final class ExpenseGetAllByCasherEvent extends ExpenseEvent {
+final class ExpenseGetAllByCasher extends ExpenseEvent {
   final int id;
 
-  ExpenseGetAllByCasherEvent(this.id);
+  ExpenseGetAllByCasher(this.id);
 }
 
-final class ExpenseSearchEvent extends ExpenseEvent {
+final class ExpenseSearch extends ExpenseEvent {
   final String value;
 
-  ExpenseSearchEvent(this.value);
+  ExpenseSearch(this.value);
 }
