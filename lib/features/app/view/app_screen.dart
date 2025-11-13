@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:mepov/features/app/view/bloc/app_bloc.dart';
-import 'package:mepov/features/credit/view/credit_screen.dart';
 import 'package:mepov/features/cashier/view/cashier_screen.dart';
 import 'package:mepov/features/customer/view/customer_screen.dart';
 import 'package:mepov/features/dashboard/view/dashboard_screen.dart';
@@ -10,6 +9,7 @@ import 'package:mepov/features/products/view/product_screen.dart';
 import 'package:mepov/features/expense/view/expense_screen.dart';
 import 'package:mepov/features/sale/home/view/sale_screen.dart';
 import 'package:mepov/features/stock/presentation/stock_screen.dart';
+import 'package:mepov/features/transaction_history/transaction_history_screen.dart';
 
 class AppScreen extends StatefulWidget {
   const AppScreen({super.key});
@@ -28,7 +28,7 @@ class _AppScreenState extends State<AppScreen> {
     const StockScreen(),
     const CashierScreen(),
     const ExpenseScreen(),
-    const CreditScreen(),
+    const TransactionHistoryScreen(),
     const CustomerScreen(),
   ];
 
@@ -72,8 +72,8 @@ class _AppScreenState extends State<AppScreen> {
                 label: Text("Dépenses", style: style),
               ),
               NavigationRailDestination(
-                icon: FaIcon(FontAwesomeIcons.handHoldingDollar),
-                label: Text("Crédit", style: style),
+                icon: FaIcon(FontAwesomeIcons.arrowRightArrowLeft),
+                label: Text("Transactions", style: style),
               ),
               NavigationRailDestination(
                 icon: FaIcon(FontAwesomeIcons.person),

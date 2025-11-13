@@ -25,8 +25,8 @@ final class SaleStoreRefund extends SaleEvent {
   const SaleStoreRefund(this.data);
 }
 
-final class SaleStoreBorrow extends SaleEvent {
+final class SaleStoreCredit extends SaleEvent {
   final Map<String, dynamic> data;
 
-  const SaleStoreBorrow(this.data);
+  const SaleStoreCredit(this.data);
 }

@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mepov/cores/components/custom_cell.dart';
@@ -13,7 +11,9 @@ import 'package:mepov/cores/constantes/convert.dart';
 import 'package:mepov/cores/constantes/custom_input_decoration.dart';
 import 'package:mepov/cores/helpers/app_text.dart';
 import 'package:mepov/cores/models/customer.dart';
+import 'package:mepov/features/sale/cart/view/bloc/cart_bloc.dart';
 import 'package:mepov/features/sale/home/view/bloc/sale_bloc.dart';
+import 'package:mepov/features/sale/product/view/bloc/sale_product_bloc.dart';
 import 'package:mepov/features/sale/transaction/view/bloc/transaction_bloc.dart';
 
 class TransactionCreditForm extends StatefulWidget {
@@ -218,7 +218,16 @@ class _TransactionCreditFormState extends State<TransactionCreditForm> {
                           listener: (context, state) {
                             if (state is SaleSuccess) {
                               discountController.clear();
+                              context.read<CartBloc>().add(CartEmpty());
+                              context
+                                  .read<SaleProductBloc>()
+                                  .add(SaleProductInit());
                               Navigator.pop(context);
+                            } else if (state is SaleFail) {
+                              showDialog(
+                                  context: context,
+                                  builder: (ctx) =>
+                                      ErrorDialog(content: state.message));
                             }
                           },
                           builder: (context, state) {
@@ -245,14 +254,20 @@ class _TransactionCreditFormState extends State<TransactionCreditForm> {
                                   final brut =
                                       Convert.toint(brutController.text);
 
-                                  context.read<SaleBloc>().add(SaleStoreBorrow({
+                                  context.read<SaleBloc>().add(SaleStoreCredit({
                                         'customerId': customerId,
                                         'discount': discount,
                                         'net': net,
                                         'brut': brut,
-                                        'type': 'Espèce',
-                                        'description': 'crédit',
+                                        'paymentType': 'espèce',
+                                        'transactionType': 'crédit',
                                       }));
+                                } else if (selectedCustomer == null) {
+                                  showDialog(
+                                      context: context,
+                                      builder: (ctx) => ErrorDialog(
+                                          content:
+                                              "Veuillez choisir un client"));
                                 }
                               },
                               label: Text(AppText.save),

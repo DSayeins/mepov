@@ -7,6 +7,7 @@ import 'package:mepov/cores/models/payment.dart';
 import 'package:mepov/cores/models/transaction.dart';
 import 'package:mepov/cores/models/transaction_item.dart';
 import 'package:mepov/cores/request/payment_request.dart';
+import 'package:mepov/cores/request/sale_request.dart';
 import 'package:mepov/cores/request/transaction_item_request.dart';
 import 'package:mepov/cores/request/cashier_request.dart';
 import 'package:mepov/cores/request/entry_request.dart';
@@ -201,13 +202,6 @@ class SaleController {
 
   Future<void> storeCredit(
       List<CartData> carts, Map<String, dynamic> data) async {
-    int brut = data['brut']!;
-    int net = data['net']!;
-    int discount = data['discount']!;
-    String paymentType = data['paymentType'];
-    String transactionType = data['transactionType'];
-    int customerId = data['customerId'];
-
     //get last cash register
     var cashier = await CashierRequest.getLast();
 
@@ -232,57 +226,6 @@ class SaleController {
       cashier = await CashierRequest.getOne(id);
     }
 
-    // updating stocks quantity and adding an action to history
-    for (var cart in carts) {
-      var stock = await StockRequest.getByProduct(cart.productId);
-
-      await StockRequest.update(
-          stock.copyWith(quantity: (stock.quantity - cart.quantity)));
-
-      await ExitRequest.store(
-        Exit(
-          id: 0,
-          stockId: stock.id,
-          quantity: cart.quantity,
-          type: 'crédit',
-          date: DateTime.now(),
-          destination: 'client',
-        ),
-      );
-    }
-
-    // store payment
-    final transactionId = await TransactionRequest.store(
-      Transaction(
-        id: 0,
-        cashierId: cashier.id,
-        customerId: customerId,
-        brut: brut,
-        date: DateTime.now(),
-        discount: discount,
-        net: net,
-        type: transactionType,
-      ),
-    );
-
-    PaymentRequest.store(Payment(
-      id: 0,
-      transactionId: transactionId,
-      amount: net,
-      date: Convert.dateTimeToDate(DateTime.now()),
-      type: paymentType,
-    ));
-
-    // code to add list of transaction item
-    for (final cart in carts) {
-      await TransactionItemRequest.store(
-        TransactionItem(
-          id: 0,
-          productId: cart.productId,
-          transactionId: transactionId,
-          quantity: cart.quantity,
-        ),
-      );
-    }
+    SaleRequest.storeCredit(carts, data, cashier);
   }
 }

@@ -4,7 +4,7 @@ import 'package:mepov/cores/models/best_seller.dart';
 import 'package:mepov/cores/models/transaction.dart';
 
 class TransactionRequest {
-  static final _table = 'payments';
+  static final _table = 'transactions';
 
   static Future<int> store(Transaction transaction) async {
     final db = MysqlUtilsConfig.init();

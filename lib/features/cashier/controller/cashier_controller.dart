@@ -4,7 +4,6 @@ import 'package:mepov/cores/models/detail_data_to_export.dart';
 import 'package:mepov/cores/models/transaction.dart';
 import 'package:mepov/cores/models/expense.dart';
 import 'package:mepov/cores/request/cashier_request.dart';
-import 'package:mepov/cores/request/transaction_request.dart';
 import 'package:mepov/cores/request/expense_request.dart';
 
 class CashierController {
@@ -64,7 +63,7 @@ class CashierController {
   }
 
   Future<List<Transaction>> getPayments(int cashRegisterId) async {
-    final request = TransactionRequest();
+    // final request = TransactionRequest();
     // return await ExpenseRequest.getAllByCashier(cashRegisterId);
     throw UnimplementedError();
   }

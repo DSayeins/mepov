@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mepov/cores/components/custom_text_form_field.dart';
 import 'package:mepov/cores/components/height.dart';
 import 'package:mepov/cores/components/medium_title.dart';
+import 'package:mepov/cores/components/small_title.dart';
 import 'package:mepov/cores/constantes/convert.dart';
 import 'package:mepov/cores/helpers/app_text.dart';
 import 'package:mepov/cores/models/cart_item.dart';
@@ -36,7 +37,14 @@ class _CartAddFormState extends State<CartAddForm> {
   @override
   Widget build(BuildContext context) {
     return SimpleDialog(
-      title: MediumTitle(text: "Ajout au panier (${product.name})"),
+      title: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          MediumTitle(text: "Ajout au panier"),
+          Height(),
+          SmallTitle(text: "Produit: ${product.name}")
+        ],
+      ),
       contentPadding: const EdgeInsets.all(20),
       children: [
         SizedBox(

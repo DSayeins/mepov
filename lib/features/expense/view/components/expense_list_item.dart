@@ -48,7 +48,7 @@ class ExpenseListItem extends StatelessWidget {
                           onPressed: () {
                             context
                                 .read<ExpenseBloc>()
-                                .add(ExpenseDelete(expense.id!));
+                                .add(ExpenseDelete(expense.id));
 
                             Navigator.of(context).pop();
                           },

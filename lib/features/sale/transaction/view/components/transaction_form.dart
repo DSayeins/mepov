@@ -28,11 +28,11 @@ class _TransactionFormState extends State<TransactionForm> {
   final netController = TextEditingController();
 
   final formkey = GlobalKey<FormState>();
-  final kinds = ['Espèce', 'Nita', 'AmanaTa'];
-  final descriptions = ['vente', 'credit', 'remboursement'];
+  final kinds = ['espèce', 'nita', 'amanata'];
+  final descriptions = ['vente', 'remboursement'];
 
-  String? selectedKind;
-  String? selectedDescription;
+  String? selectedPaymentType;
+  String? selectedTransactionType;
   bool process = false;
 
   @override
@@ -41,8 +41,8 @@ class _TransactionFormState extends State<TransactionForm> {
     amountController.text = Convert.intToCurrency(amount);
     netController.text = Convert.intToCurrency(amount);
 
-    selectedKind = kinds.first;
-    selectedDescription = descriptions.first;
+    selectedPaymentType = kinds.first;
+    selectedTransactionType = descriptions.first;
   }
 
   @override
@@ -67,7 +67,7 @@ class _TransactionFormState extends State<TransactionForm> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 DropdownButtonFormField(
-                  initialValue: selectedKind,
+                  initialValue: selectedPaymentType,
                   decoration: customInputDecoration(label: "Type de paiement"),
                   items: kinds
                       .map((kind) =>
@@ -75,7 +75,7 @@ class _TransactionFormState extends State<TransactionForm> {
                       .toList(),
                   onChanged: (value) {
                     setState(() {
-                      selectedKind = value;
+                      selectedPaymentType = value;
                     });
                   },
                   validator: (value) {
@@ -88,15 +88,16 @@ class _TransactionFormState extends State<TransactionForm> {
                 ),
                 Height(),
                 DropdownButtonFormField(
-                  initialValue: selectedDescription,
-                  decoration: customInputDecoration(label: "Description"),
+                  initialValue: selectedTransactionType,
+                  decoration:
+                      customInputDecoration(label: "Type de transaction"),
                   items: descriptions
                       .map((description) => DropdownMenuItem(
                           value: description, child: Text(description)))
                       .toList(),
                   onChanged: (value) {
                     setState(() {
-                      selectedDescription = value;
+                      selectedTransactionType = value;
                     });
                   },
                   validator: (value) {
@@ -193,9 +194,9 @@ class _TransactionFormState extends State<TransactionForm> {
                                       'amount': amount,
                                       'discount': discount,
                                       'net': net,
-                                      'type': selectedKind,
-                                      'description': selectedDescription,
-                                      'comment': ''
+                                      'paymentType': selectedPaymentType,
+                                      'transactionType':
+                                          selectedTransactionType,
                                     }));
                               }
                             },

@@ -15,7 +15,7 @@ class SaleBloc extends Bloc<SaleEvent, SaleState> {
   SaleBloc(this._controller) : super(SaleInitial()) {
     on<SaleCalculate>(_onCalculate);
     on<SaleStoreTransaction>(_onStoreTransaction);
-    on<SaleStoreBorrow>(_onStoreBorrow);
+    on<SaleStoreCredit>(_onStoreCredit);
   }
 
   Future<void> _onCalculate(SaleCalculate event, Emitter emit) async {
@@ -52,9 +52,10 @@ class SaleBloc extends Bloc<SaleEvent, SaleState> {
     }
   }
 
-  Future<void> _onStoreBorrow(SaleStoreBorrow event, Emitter emit) async {
+  Future<void> _onStoreCredit(SaleStoreCredit event, Emitter emit) async {
     try {
       emit(SaleProcess());
+      print('credit bloc');
       await _controller.storeCredit(carts, event.data);
       emit(SaleSuccess());
     } on CustomException catch (e) {

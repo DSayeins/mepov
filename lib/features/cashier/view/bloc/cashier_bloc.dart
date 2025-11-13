@@ -34,8 +34,8 @@ class CashierBloc extends Bloc<CashierEvent, CashierState> {
   Future<void> _getExpense(CashierGetExpense event, Emitter emit) async {
     try {
       emit(CashierLoadExpense());
-      final cashier =
-          await _controller.getExpenseByCashier(event.cashRegisterId);
+      // final cashier =
+      //     await _controller.getExpenseByCashier(event.cashRegisterId);
       emit(CashierExposeExpense());
     } on CustomException catch (e) {
       emit(CashierFail(e.message));
@@ -45,8 +45,8 @@ class CashierBloc extends Bloc<CashierEvent, CashierState> {
   Future<void> _getAmount(CashierGetAmount event, Emitter emit) async {
     try {
       emit(CashierLoadAmount());
-      final cashier =
-          await _controller.getExpenseByCashier(event.cashRegisterId);
+      // final cashier =
+      //     await _controller.getExpenseByCashier(event.cashRegisterId);
       emit(CashierExposeAmount());
     } on CustomException catch (e) {
       emit(CashierFail(e.message));
