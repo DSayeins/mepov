@@ -11,10 +11,6 @@ class ExpenseController {
   Future<void> store(Expense spent) async {
     final cashRegister = await CashierRequest.getLast();
 
-    if (cashRegister == null) {
-      throw CustomException(message: "Veuillez créer une caisse");
-    }
-
     await CashierRequest.update(
       cashRegister.copyWith(
         expense: cashRegister.expense + spent.amount,
@@ -29,10 +25,6 @@ class ExpenseController {
   Future<void> update(Expense spent) async {
     final cashRegister = await CashierRequest.getLast();
 
-    if (cashRegister == null) {
-      throw CustomException(message: "Veuillez créer une caisse");
-    }
-
     await CashierRequest.update(
       cashRegister.copyWith(
         expense: cashRegister.expense + spent.amount,
@@ -46,10 +38,6 @@ class ExpenseController {
 
   Future<void> delete(int id) async {
     final cashier = await CashierRequest.getLast();
-
-    if (cashier == null) {
-      throw CustomException(message: "Veuillez créer une caisse");
-    }
 
     final expense = await ExpenseRequest.getById(id);
 

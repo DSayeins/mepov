@@ -21,38 +21,29 @@ class _ProductSearchFormState extends State<ProductSearchForm> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 30),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(
-            width: 300,
-            child: TextField(
-              controller: searchController,
-              decoration: customInputDecoration(
-                label: "Recherche",
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: IconButton(
-                  onPressed: () {
-                    searchController.text = '';
-                    context.read<ProductBloc>().add(const ProductSearch(''));
-                  },
-                  icon: const Icon(Icons.cancel),
-                ),
+    return Row(
+      children: [
+        SizedBox(
+          width: 500,
+          child: TextField(
+            controller: searchController,
+            decoration: customInputDecoration(
+              label: "Recherche",
+              prefixIcon: const Icon(Icons.search),
+              suffixIcon: IconButton(
+                onPressed: () {
+                  searchController.text = '';
+                  context.read<ProductBloc>().add(const ProductSearch(''));
+                },
+                icon: const Icon(Icons.cancel),
               ),
-              onChanged: (value) {
-                context.read<ProductBloc>().add(ProductSearch(value));
-              },
             ),
-          )
-        ],
-      ),
+            onChanged: (value) {
+              context.read<ProductBloc>().add(ProductSearch(value));
+            },
+          ),
+        )
+      ],
     );
   }
 }

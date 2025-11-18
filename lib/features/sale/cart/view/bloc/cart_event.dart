@@ -9,8 +9,9 @@ sealed class CartEvent extends Equatable {
 
 final class CartAdd extends CartEvent {
   final CartData cart;
+  final int stockQuantity;
 
-  const CartAdd(this.cart);
+  const CartAdd(this.cart, this.stockQuantity);
 
   @override
   List<Object> get props => [cart];

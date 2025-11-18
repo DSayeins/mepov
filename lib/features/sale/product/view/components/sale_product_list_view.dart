@@ -15,6 +15,7 @@ class SaleProductListView extends StatelessWidget {
       itemCount: products.length,
       itemBuilder: (context, index) {
         final product = products[index];
+        final enabled = product.quantity > 0;
 
         return Container(
           padding: const EdgeInsets.all(10),
@@ -30,7 +31,7 @@ class SaleProductListView extends StatelessWidget {
               CustomCell(
                   title: "Prix", value: Convert.intToCurrency(product.price)),
               IconButton(
-                onPressed: product.quantity <= 0
+                onPressed: !enabled
                     ? null
                     : () {
                         showDialog(

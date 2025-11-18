@@ -1,9 +1,8 @@
 import 'package:mepov/cores/config/exeptions/custom_exception.dart';
+import 'package:mepov/cores/constantes/convert.dart';
 import 'package:mepov/cores/helpers/app_text.dart';
 import 'package:mepov/cores/models/product.dart';
-import 'package:mepov/cores/models/stock.dart';
 import 'package:mepov/cores/request/product_request.dart';
-import 'package:mepov/cores/request/stock_request.dart';
 
 class ProductController {
   Future<List<Product>> getAll() async {
@@ -14,7 +13,7 @@ class ProductController {
     var product_ = await ProductRequest.getSame(product);
 
     if (product_ != null && product_.id != product.id) {
-      throw CustomException(message: AppText.issetData);
+      throw CustomException(message: AppText.productExist);
     }
 
     await ProductRequest.update(product);
@@ -23,16 +22,11 @@ class ProductController {
   Future<void> store(Product product) async {
     var product_ = await ProductRequest.getSame(product);
 
-    if (product_ != null) throw CustomException(message: AppText.issetData);
+    if (product_ != null) throw CustomException(message: AppText.productExist);
 
-    final id = await ProductRequest.store(product);
+    final date = Convert.dateTimeToDate(DateTime.now());
 
-    await StockRequest.store(Stock(
-      id: 0,
-      productId: id,
-      quantity: 0,
-      price: 0,
-    ));
+    await ProductRequest.store(product.copyWith(date: date));
   }
 
   Future<void> delete(int id) async {

@@ -24,16 +24,16 @@ class CartBloc extends Bloc<CartEvent, CartState> {
         carts.add(event.cart);
       } else {
         if (!carts.contains(event.cart)) {
+          if (event.cart.quantity > event.stockQuantity) {
+            emit(
+              CartFail(
+                  "La quantité saisie est supérieur à la quantité du stock."),
+            );
+          }
+
           carts.add(event.cart);
         } else {
-          carts = carts.map((cart) {
-            if (cart == event.cart) {
-              return cart.copyWith(
-                  quantity: cart.quantity + event.cart.quantity);
-            }
-
-            return cart;
-          }).toList();
+          emit(CartFail("Ce produit est deja present dans le panier."));
         }
       }
 

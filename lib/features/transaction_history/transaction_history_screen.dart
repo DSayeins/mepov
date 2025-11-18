@@ -3,6 +3,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:mepov/cores/components/background.dart';
 import 'package:mepov/cores/components/height.dart';
 import 'package:mepov/cores/components/large_title.dart';
+import 'package:mepov/features/transaction_history/view/components/transaction_history_list_view.dart';
 import 'package:mepov/features/transaction_history/view/components/transaction_history_search_view.dart';
 
 class TransactionHistoryScreen extends StatelessWidget {
@@ -13,26 +14,29 @@ class TransactionHistoryScreen extends StatelessWidget {
     return Column(
       children: [
         Background(
-          child: Column(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  LargeTitle(text: "Transactions"),
-                  OutlinedButton.icon(
-                    onPressed: () {},
-                    label: Text("Exporter vers excel"),
-                    icon: Icon(FontAwesomeIcons.fileExcel),
-                  )
-                ],
-              ),
-              Height(),
-              TransactionHistorySearchView(),
+              LargeTitle(text: "Transactions"),
+              OutlinedButton.icon(
+                onPressed: () {},
+                label: Text("Exporter vers excel"),
+                icon: Icon(FontAwesomeIcons.fileExcel),
+              )
             ],
           ),
         ),
         Height(),
-        Expanded(child: Background()),
+        Expanded(
+            child: Background(
+          child: Column(
+            children: [
+              TransactionHistorySearchView(),
+              Height(),
+              Expanded(child: TransactionHistoryListView()),
+            ],
+          ),
+        )),
       ],
     );
   }

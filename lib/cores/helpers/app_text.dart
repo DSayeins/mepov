@@ -28,6 +28,7 @@ class AppText {
       "Votre produit a été enregistrer avec succes.";
   static String get productUpdated => "Votre produit a été modifier.";
   static String get productDeleted => "Votre produit a été supprimer.";
+  static String get productExist => "Ce produit existe en base de donnee.";
   static String get stockNotFound => "Aucun stock n'a été trouver.";
   static String get process => "Encours de traitement ...";
   static String get entryDeleted => "Entrée supprimer.";

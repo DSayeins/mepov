@@ -13,7 +13,6 @@ import 'package:mepov/cores/request/cashier_request.dart';
 import 'package:mepov/cores/request/entry_request.dart';
 import 'package:mepov/cores/request/exist_request.dart';
 import 'package:mepov/cores/request/transaction_request.dart';
-import 'package:mepov/cores/request/stock_request.dart';
 
 class SaleController {
   Future<void> storeSale(
@@ -27,19 +26,18 @@ class SaleController {
     //get last cash register
     var cashier = await CashierRequest.getLast();
 
-    final lastDate = cashier!.date;
-    final nowDate = DateTime.now();
+    final nowDate = Convert.dateTimeToDate(DateTime.now());
+    final lastDate = Convert.dateTimeToDate(cashier.date);
 
     // if now date is recent than last register date, we add a new one
-    if (DateTime(nowDate.year, nowDate.month, nowDate.day)
-        .isAfter(DateTime(lastDate.year, lastDate.month, lastDate.day))) {
+    if (nowDate.isAfter(lastDate)) {
       var tabNumber = cashier.number.split('-');
       var number = "${tabNumber[0]}-${int.parse(tabNumber[1]) + 1}";
 
       cashier = Cashier(
         id: 0,
         number: number,
-        date: DateTime.now(),
+        date: nowDate,
         amount: 0,
         expense: 0,
       );
@@ -49,23 +47,7 @@ class SaleController {
     }
 
     // updating stocks quantity and adding an action to history
-    for (var cart in carts) {
-      var stock = await StockRequest.getByProduct(cart.productId);
-
-      await StockRequest.update(
-          stock.copyWith(quantity: (stock.quantity - cart.quantity)));
-
-      await ExitRequest.store(
-        Exit(
-          id: 0,
-          stockId: stock.id,
-          quantity: cart.quantity,
-          type: 'vente',
-          date: DateTime.now(),
-          destination: 'client',
-        ),
-      );
-    }
+    for (var cart in carts) {}
 
     // updating cash register
     CashierRequest.update(
@@ -78,19 +60,21 @@ class SaleController {
     final transactionId = await TransactionRequest.store(
       Transaction(
         id: 0,
-        cashierId: cashier.id,
         brut: amount,
         date: DateTime.now(),
         discount: discount,
         net: net,
         type: transactionType,
+        status: 'payer',
+        description: '',
       ),
     );
 
     PaymentRequest.store(Payment(
       id: 0,
       transactionId: transactionId,
-      amount: amount,
+      cashierId: cashier.id,
+      amount: net,
       date: Convert.dateTimeToDate(DateTime.now()),
       type: paymentType,
     ));
@@ -119,7 +103,7 @@ class SaleController {
     //get last cash register
     var cashier = await CashierRequest.getLast();
 
-    final lastDate = cashier!.date;
+    final lastDate = cashier.date;
     final nowDate = DateTime.now();
 
     // if now date is recent than last register date, we add a new one
@@ -141,28 +125,13 @@ class SaleController {
     }
 
     // updating stocks quantity and adding an action to history
-    for (var cart in carts) {
-      var stock = await StockRequest.getByProduct(cart.productId);
-
-      await StockRequest.update(
-          stock.copyWith(quantity: (stock.quantity + cart.quantity)));
-
-      await EntryRequest.store(
-        Entry(
-          id: 0,
-          stockId: stock.id,
-          quantity: cart.quantity,
-          type: 'remboursement',
-          date: DateTime.now(),
-          origin: 'client',
-        ),
-      );
-    }
+    for (var cart in carts) {}
 
     // updating cash register
     CashierRequest.update(
       cashier.copyWith(
         amount: (cashier.amount - net),
+        expense: (cashier.expense + net),
       ),
     );
 
@@ -170,18 +139,20 @@ class SaleController {
     final transactionId = await TransactionRequest.store(
       Transaction(
         id: 0,
-        cashierId: cashier.id,
         brut: amount,
         date: DateTime.now(),
         discount: discount,
         net: net,
         type: transactionType,
+        status: 'payer',
+        description: '',
       ),
     );
 
     PaymentRequest.store(Payment(
       id: 0,
       transactionId: transactionId,
+      cashierId: cashier.id,
       amount: amount,
       date: Convert.dateTimeToDate(DateTime.now()),
       type: paymentType,
@@ -205,7 +176,7 @@ class SaleController {
     //get last cash register
     var cashier = await CashierRequest.getLast();
 
-    final lastDate = cashier!.date;
+    final lastDate = cashier.date;
     final nowDate = DateTime.now();
 
     // if now date is recent than last register date, we add a new one
@@ -227,5 +198,56 @@ class SaleController {
     }
 
     SaleRequest.storeCredit(carts, data, cashier);
+  }
+
+  Future<void> storeExpense(Transaction transaction) async {
+    //get last cash register
+    var cashier = await CashierRequest.getLast();
+
+    final nowDate = Convert.dateTimeToDate(DateTime.now());
+    final lastDate = Convert.dateTimeToDate(cashier.date);
+
+    // if now date is recent than last register date, we add a new one
+    if (nowDate.isAfter(lastDate)) {
+      var tabNumber = cashier.number.split('-');
+      var number = "${tabNumber[0]}-${int.parse(tabNumber[1]) + 1}";
+
+      cashier = Cashier(
+        id: 0,
+        number: number,
+        date: nowDate,
+        amount: 0,
+        expense: 0,
+      );
+
+      final id = await CashierRequest.store(cashier);
+      cashier = await CashierRequest.getOne(id);
+    }
+
+    final transactionId = await TransactionRequest.store(
+      transaction.copyWith(
+        date: Convert.dateTimeToDate(DateTime.now()),
+        cashierId: cashier.id,
+      ),
+    );
+
+    // updating cash register
+    CashierRequest.update(
+      cashier.copyWith(
+        amount: (cashier.amount - transaction.net),
+        expense: (cashier.expense + transaction.net),
+      ),
+    );
+
+    PaymentRequest.store(
+      Payment(
+        id: 0,
+        transactionId: transactionId,
+        cashierId: cashier.id,
+        amount: transaction.net,
+        type: "espèce",
+        date: transaction.date,
+      ),
+    );
   }
 }

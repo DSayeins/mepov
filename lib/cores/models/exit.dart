@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 
 class Exit extends Equatable {
   final int id;
-  final int stockId;
+  final int productId;
   final int quantity;
   final String type;
   final String destination;
@@ -10,7 +10,7 @@ class Exit extends Equatable {
 
   const Exit({
     required this.id,
-    required this.stockId,
+    required this.productId,
     required this.quantity,
     required this.type,
     required this.destination,
@@ -19,7 +19,7 @@ class Exit extends Equatable {
 
   Exit copyWith({
     int? id,
-    int? stockId,
+    int? productId,
     int? quantity,
     String? type,
     String? destination,
@@ -27,7 +27,7 @@ class Exit extends Equatable {
   }) {
     return Exit(
       id: id ?? this.id,
-      stockId: stockId ?? this.stockId,
+      productId: productId ?? this.productId,
       quantity: quantity ?? this.quantity,
       type: type ?? this.type,
       destination: destination ?? this.destination,
@@ -37,7 +37,7 @@ class Exit extends Equatable {
 
   Map<String, dynamic> toMap() {
     return <String, dynamic>{
-      'stockId': stockId,
+      'productId': productId,
       'quantity': quantity,
       'type': type,
       'destination': destination,
@@ -48,7 +48,7 @@ class Exit extends Equatable {
   factory Exit.fromMap(Map<dynamic, dynamic> map) {
     return Exit(
       id: (map['id'] ?? 0) as int,
-      stockId: (map['stockId'] ?? 0) as int,
+      productId: (map['productId'] ?? 0) as int,
       quantity: (map['quantity'] ?? 0) as int,
       type: (map['type'] ?? '') as String,
       destination: (map['destination'] ?? '') as String,
@@ -60,7 +60,7 @@ class Exit extends Equatable {
   List<Object> get props {
     return [
       id,
-      stockId,
+      productId,
       quantity,
       type,
       destination,

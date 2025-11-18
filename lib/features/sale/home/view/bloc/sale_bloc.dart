@@ -2,6 +2,7 @@ import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:mepov/cores/config/exeptions/custom_exception.dart';
 import 'package:mepov/cores/models/cart_item.dart';
+import 'package:mepov/cores/models/transaction.dart';
 import 'package:mepov/features/sale/home/controller/sale_controller.dart';
 
 part 'sale_event.dart';
@@ -16,6 +17,7 @@ class SaleBloc extends Bloc<SaleEvent, SaleState> {
     on<SaleCalculate>(_onCalculate);
     on<SaleStoreTransaction>(_onStoreTransaction);
     on<SaleStoreCredit>(_onStoreCredit);
+    on<SaleStoreExpense>(_onStoreExpense);
   }
 
   Future<void> _onCalculate(SaleCalculate event, Emitter emit) async {
@@ -41,7 +43,7 @@ class SaleBloc extends Bloc<SaleEvent, SaleState> {
 
       emit(SaleProcess());
 
-      if (data['description'] == 'vente') {
+      if (data['transactionType'] == 'vente') {
         await _controller.storeSale(carts, event.data);
       } else {
         await _controller.storeRefund(carts, data);
@@ -55,8 +57,17 @@ class SaleBloc extends Bloc<SaleEvent, SaleState> {
   Future<void> _onStoreCredit(SaleStoreCredit event, Emitter emit) async {
     try {
       emit(SaleProcess());
-      print('credit bloc');
       await _controller.storeCredit(carts, event.data);
+      emit(SaleSuccess());
+    } on CustomException catch (e) {
+      emit(SaleFail(e.message));
+    }
+  }
+
+  Future<void> _onStoreExpense(SaleStoreExpense event, Emitter emit) async {
+    try {
+      emit(SaleProcess());
+      await _controller.storeExpense(Transaction.fromMap(event.data));
       emit(SaleSuccess());
     } on CustomException catch (e) {
       emit(SaleFail(e.message));

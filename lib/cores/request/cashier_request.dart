@@ -38,7 +38,7 @@ class CashierRequest {
     }
   }
 
-  static Future<Cashier?> getLast() async {
+  static Future<Cashier> getLast() async {
     final db = MysqlUtilsConfig.init();
 
     try {
@@ -48,7 +48,15 @@ class CashierRequest {
         return Cashier.fromMap(result);
       }
 
-      return null;
+      final id = await store(Cashier(
+        id: 0,
+        number: 'CASH-1',
+        date: DateTime.now(),
+        amount: 0,
+        expense: 0,
+      ));
+
+      return await getOne(id);
     } catch (e) {
       throw CustomException(message: "Message: $e");
     } finally {

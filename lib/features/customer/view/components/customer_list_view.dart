@@ -22,7 +22,10 @@ class CustomerListView extends StatelessWidget {
         return Container(
           padding: const EdgeInsets.all(12),
           margin: EdgeInsets.only(top: index > 0 ? 10 : 0),
-          decoration: BoxDecoration(border: Border.all()),
+          decoration: BoxDecoration(
+            border: Border.all(),
+            borderRadius: BorderRadius.circular(12),
+          ),
           child: Row(
             children: [
               CustomCell(title: "Nom", value: customer.firstname),

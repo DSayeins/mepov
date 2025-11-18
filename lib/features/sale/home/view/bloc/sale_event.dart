@@ -30,3 +30,9 @@ final class SaleStoreCredit extends SaleEvent {
 
   const SaleStoreCredit(this.data);
 }
+
+final class SaleStoreExpense extends SaleEvent {
+  final Map<String, dynamic> data;
+
+  const SaleStoreExpense(this.data);
+}

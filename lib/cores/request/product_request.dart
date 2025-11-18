@@ -76,7 +76,7 @@ class ProductRequest {
     }
   }
 
-  static Future<Product?> getById(int id) async {
+  static Future<Product> getById(int id) async {
     final db = MysqlUtilsConfig.init();
 
     try {
@@ -84,11 +84,7 @@ class ProductRequest {
         'id': id,
       });
 
-      if (result.isNotEmpty) {
-        return Product.fromMap(result);
-      }
-
-      return null;
+      return Product.fromMap(result);
     } catch (e) {
       throw CustomException(message: "message: $e");
     } finally {

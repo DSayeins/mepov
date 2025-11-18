@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mepov/cores/components/custom_text_form_field.dart';
+import 'package:mepov/cores/components/error_dialog.dart';
 import 'package:mepov/cores/components/height.dart';
 import 'package:mepov/cores/components/medium_title.dart';
 import 'package:mepov/cores/components/small_title.dart';
@@ -69,6 +70,21 @@ class _CartAddFormState extends State<CartAddForm> {
 
                     return null;
                   },
+                  onChanged: (value) {
+                    if (value.isNotEmpty) {
+                      final intvalue = Convert.toint(value);
+                      if (intvalue > product.quantity) {
+                        showDialog(
+                          context: context,
+                          builder: (ctx) => ErrorDialog(
+                              content:
+                                  "La quantité saisie est supérieur à celle du stock."),
+                        );
+
+                        quantityController.text = "${product.quantity}";
+                      }
+                    }
+                  },
                 ),
                 Height(),
                 BlocConsumer<CartBloc, CartState>(
@@ -79,6 +95,7 @@ class _CartAddFormState extends State<CartAddForm> {
 
                     if (state is CartFail) {
                       process = false;
+                      Navigator.pop(context);
                     }
 
                     if (state is CartProvideData) {
@@ -95,16 +112,17 @@ class _CartAddFormState extends State<CartAddForm> {
                                 final quantity =
                                     Convert.toint(quantityController.text);
 
-                                context
-                                    .read<CartBloc>()
-                                    .add(CartAdd(CartData.fromMap({
+                                context.read<CartBloc>().add(CartAdd(
+                                    CartData.fromMap({
                                       'id': product.id,
                                       'name': product.name,
                                       'description': product.description,
                                       'barcode': product.barcode,
                                       'quantity': quantity,
                                       'price': product.price,
-                                    })));
+                                      'max': product.quantity,
+                                    }),
+                                    product.quantity));
                               }
                             },
                       label: Text(process ? AppText.process : AppText.add),

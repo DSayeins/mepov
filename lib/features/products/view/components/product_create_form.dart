@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mepov/cores/components/custom_text_form_field.dart';
 import 'package:mepov/cores/components/height.dart';
 import 'package:mepov/cores/components/medium_title.dart';
 import 'package:mepov/cores/components/success_snackbar.dart';
+import 'package:mepov/cores/constantes/convert.dart';
 import 'package:mepov/cores/helpers/app_text.dart';
 import 'package:mepov/features/products/view/bloc/product_bloc.dart';
 
@@ -18,6 +20,8 @@ class _ProductCreateFormState extends State<ProductCreateForm> {
   final nameController = TextEditingController();
   final descController = TextEditingController();
   final barcodeController = TextEditingController();
+  final quantityController = TextEditingController();
+  final priceController = TextEditingController();
   final key = GlobalKey<FormState>();
 
   bool process = false;
@@ -29,6 +33,8 @@ class _ProductCreateFormState extends State<ProductCreateForm> {
     nameController.dispose();
     descController.dispose();
     barcodeController.dispose();
+    quantityController.dispose();
+    priceController.dispose();
   }
 
   @override
@@ -42,6 +48,7 @@ class _ProductCreateFormState extends State<ProductCreateForm> {
           child: Form(
             key: key,
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 CustomTextFormField(
                   title: "Titre",
@@ -63,6 +70,7 @@ class _ProductCreateFormState extends State<ProductCreateForm> {
                 CustomTextFormField(
                   title: "Description",
                   controller: descController,
+                  maxLines: 3,
                 ),
                 const Height(),
                 CustomTextFormField(
@@ -70,18 +78,44 @@ class _ProductCreateFormState extends State<ProductCreateForm> {
                   controller: barcodeController,
                 ),
                 const Height(),
-                BlocConsumer<ProductBloc, ProductState>(
-                  listener: (context, state) {
-                    if (state is ProductProcess) {
-                      process = true;
+                CustomTextFormField(
+                  title: "Prix",
+                  controller: priceController,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  onChanged: (value) {
+                    if (value.isNotEmpty) {
+                      final intvalue = Convert.toint(value);
+                      final currency = Convert.intToCurrency(intvalue);
+
+                      priceController.value = TextEditingValue(
+                        text: currency,
+                        selection: TextSelection.collapsed(
+                            offset: currency.length - 4),
+                      );
+                    }
+                  },
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return AppText.emptyField;
                     }
 
+                    if (value == '0 CFA') {
+                      return AppText.equalToZero;
+                    }
+
+                    return null;
+                  },
+                ),
+                const Height(),
+                BlocConsumer<ProductBloc, ProductState>(
+                  listener: (context, state) {
                     if (state is ProductSuccess) {
                       process = false;
 
                       nameController.clear();
                       descController.clear();
                       barcodeController.clear();
+                      priceController.clear();
 
                       ScaffoldMessenger.of(context).showSnackBar(
                         successSnackbar(message: AppText.productRegistered),
@@ -89,20 +123,24 @@ class _ProductCreateFormState extends State<ProductCreateForm> {
 
                       context.read<ProductBloc>().add(ProductInit());
                     }
-
-                    if (state is ProductFail) {
-                      process = false;
-                    }
                   },
                   builder: (context, state) {
+                    if (state is ProductProcess) {
+                      process = true;
+                    } else if (state is ProductSuccess) {
+                    } else if (state is ProductFail) {
+                      process = false;
+                    }
+
                     return FilledButton.icon(
                       onPressed: process
                           ? null
                           : () {
                               if (key.currentState!.validate()) {
-                                var name = nameController.text;
-                                var description = descController.text;
-                                var barcode = barcodeController.text;
+                                final name = nameController.text;
+                                final description = descController.text;
+                                final barcode = barcodeController.text;
+                                final price = priceController.text;
 
                                 context
                                     .read<ProductBloc>()
@@ -111,6 +149,8 @@ class _ProductCreateFormState extends State<ProductCreateForm> {
                                       'name': name,
                                       'description': description,
                                       'barcode': barcode,
+                                      'price': Convert.currencyToInt(price),
+                                      'quantity': 0,
                                     }));
                               }
                             },

@@ -48,4 +48,21 @@ class PaymentRequest {
       await db.close();
     }
   }
+
+  static Future<List<Payment>> getAllByTransaction(int id) async {
+    final db = MysqlUtilsConfig.init();
+
+    try {
+      final rows = await db.getAll(
+        table: _table,
+        where: {'transactionId': id},
+      );
+
+      return rows.map((row) => Payment.fromMap(row)).toList();
+    } catch (e) {
+      throw CustomException(message: "message: $e");
+    } finally {
+      await db.close();
+    }
+  }
 }

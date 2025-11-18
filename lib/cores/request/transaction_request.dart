@@ -20,6 +20,21 @@ class TransactionRequest {
     }
   }
 
+  static Future<void> update(Transaction transaction) async {
+    final db = MysqlUtilsConfig.init();
+
+    try {
+      await db.update(
+          table: _table,
+          updateData: transaction.toMap(),
+          where: {'id': transaction.id});
+    } catch (e) {
+      throw CustomException(message: "message: $e");
+    } finally {
+      await db.close();
+    }
+  }
+
   static Future<Transaction> getlast() async {
     final db = MysqlUtilsConfig.init();
 

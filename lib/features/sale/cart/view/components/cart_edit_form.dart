@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mepov/cores/components/custom_text_form_field.dart';
+import 'package:mepov/cores/components/error_dialog.dart';
 import 'package:mepov/cores/components/height.dart';
 import 'package:mepov/cores/components/medium_title.dart';
 import 'package:mepov/cores/components/small_title.dart';
@@ -73,6 +74,22 @@ class _CartEditFormState extends State<CartEditForm> {
                     }
 
                     return null;
+                  },
+                  onChanged: (value) {
+                    if (value.isNotEmpty) {
+                      final intvalue = Convert.toint(value);
+
+                      if (intvalue > cart.max) {
+                        showDialog(
+                          context: context,
+                          builder: (ctx) => ErrorDialog(
+                              content:
+                                  "La quantité saisie est supérieur à celle du stock."),
+                        );
+
+                        quantityController.text = "${cart.max}";
+                      }
+                    }
                   },
                 ),
                 Height(),

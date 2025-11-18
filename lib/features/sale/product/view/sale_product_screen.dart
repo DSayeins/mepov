@@ -19,6 +19,7 @@ class SaleProductScreen extends StatefulWidget {
 
 class _SaleProductScreenState extends State<SaleProductScreen> {
   List<SaleProduct> products = [];
+
   final searchController = TextEditingController();
 
   @override
@@ -79,9 +80,7 @@ class _SaleProductScreenState extends State<SaleProductScreen> {
               builder: (context, state) {
                 if (state is SaleProductLoad) {
                   return CustomCircBar();
-                }
-
-                if (state is SaleProductProvideData) {
+                } else if (state is SaleProductProvideData) {
                   products = state.products;
                 }
 

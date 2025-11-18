@@ -45,11 +45,11 @@ class EntryRequest {
     }
   }
 
-  static Future<void> deleteByStock(int id) async {
+  static Future<void> deleteByProduct(int id) async {
     final db = MysqlUtilsConfig.init();
 
     try {
-      await db.delete(table: _table, where: {'stockId': id});
+      await db.delete(table: _table, where: {'productId': id});
     } catch (e) {
       throw CustomException(message: "message: $e");
     } finally {
@@ -70,12 +70,12 @@ class EntryRequest {
     }
   }
 
-  static Future<List<Entry>> getAllByStock(int stockId) async {
+  static Future<List<Entry>> getAllByProduct(int productId) async {
     final db = MysqlUtilsConfig.init();
 
     try {
       final result =
-          await db.getAll(table: _table, where: {'stockId': stockId});
+          await db.getAll(table: _table, where: {'productId': productId});
       return result.map((value) => Entry.fromMap(value)).toList();
     } catch (e) {
       throw CustomException(message: "message: $e");

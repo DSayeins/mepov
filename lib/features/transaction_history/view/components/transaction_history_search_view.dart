@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mepov/cores/components/width.dart';
 import 'package:mepov/cores/constantes/custom_input_decoration.dart';
+import 'package:mepov/features/transaction_history/view/bloc/transaction_history_bloc.dart';
 
 class TransactionHistorySearchView extends StatefulWidget {
   const TransactionHistorySearchView({super.key});
@@ -12,17 +14,40 @@ class TransactionHistorySearchView extends StatefulWidget {
 
 class _TransactionHistorySearchViewState
     extends State<TransactionHistorySearchView> {
-  final filters = ['aucun', 'espèce', 'crédit', 'remboursement'];
+  final filters = ['aucun', 'dépense', 'crédit', 'remboursement', 'vente'];
 
-  final startController = TextEditingController();
-  final endController = TextEditingController();
+  final dateController = TextEditingController();
 
   String? selectedFilter;
+  DateTime? selectedDate;
 
   @override
   void initState() {
     super.initState();
+
     selectedFilter = filters.first;
+  }
+
+  Future<void> _selectedDate(BuildContext context) async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: selectedDate ?? DateTime.now(),
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2030),
+    );
+
+    if (picked != null && picked != selectedDate) {
+      setState(() {
+        selectedDate = picked;
+        dateController.text = picked.toString().split(" ")[0];
+      });
+
+      if (!context.mounted) return;
+
+      context
+          .read<TransactionHistoryBloc>()
+          .add(TransactionHistoryFilterByDate(selectedDate));
+    }
   }
 
   @override
@@ -41,9 +66,11 @@ class _TransactionHistorySearchViewState
                     ))
                 .toList(),
             onChanged: (value) {
-              setState(() {
-                selectedFilter = value;
-              });
+              if (value != null) {
+                context
+                    .read<TransactionHistoryBloc>()
+                    .add(TransactionHistoryFilterByType(value));
+              }
             },
           ),
         ),
@@ -51,51 +78,30 @@ class _TransactionHistorySearchViewState
         SizedBox(
           width: 300,
           child: TextField(
-            controller: startController,
+            controller: dateController,
+            onChanged: (value) {},
             decoration: customInputDecoration(
-              label: "Date de début",
-              suffixIcon: IconButton(
-                onPressed: () async {
-                  DateTime? picked = await showDatePicker(
-                    context: context,
-                    firstDate: DateTime(2020),
-                    lastDate: DateTime(2030),
-                  );
+              label: "Par date",
+              suffixIcon: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    onPressed: () {
+                      context
+                          .read<TransactionHistoryBloc>()
+                          .add(TransactionHistoryFilterByDate(null));
 
-                  if (picked != null) {
-                    setState(() {
-                      startController.text = picked.toString().split(" ")[0];
-                    });
-                  }
-                },
-                icon: Icon(Icons.calendar_month),
-              ),
-            ),
-            readOnly: true,
-          ),
-        ),
-        Width(),
-        SizedBox(
-          width: 300,
-          child: TextField(
-            controller: endController,
-            decoration: customInputDecoration(
-              label: "Date de fin",
-              suffixIcon: IconButton(
-                onPressed: () async {
-                  DateTime? picked = await showDatePicker(
-                    context: context,
-                    firstDate: DateTime(2020),
-                    lastDate: DateTime(2030),
-                  );
-
-                  if (picked != null) {
-                    setState(() {
-                      endController.text = picked.toString().split(" ")[0];
-                    });
-                  }
-                },
-                icon: Icon(Icons.calendar_month),
+                      dateController.text = '';
+                    },
+                    icon: Icon(Icons.cancel),
+                  ),
+                  IconButton(
+                    onPressed: () {
+                      _selectedDate(context);
+                    },
+                    icon: Icon(Icons.calendar_month),
+                  ),
+                ],
               ),
             ),
             readOnly: true,

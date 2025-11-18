@@ -7,6 +7,7 @@ class CartData extends Equatable {
   final String description;
   final int quantity;
   final int price;
+  final int max;
 
   const CartData({
     required this.productId,
@@ -14,6 +15,7 @@ class CartData extends Equatable {
     required this.description,
     required this.quantity,
     required this.price,
+    required this.max,
   });
 
   CartData copyWith({
@@ -22,6 +24,7 @@ class CartData extends Equatable {
     String? description,
     int? quantity,
     int? price,
+    int? max,
   }) {
     return CartData(
       productId: productId ?? this.productId,
@@ -29,6 +32,7 @@ class CartData extends Equatable {
       description: description ?? this.description,
       quantity: quantity ?? this.quantity,
       price: price ?? this.price,
+      max: max ?? this.max,
     );
   }
 
@@ -38,6 +42,7 @@ class CartData extends Equatable {
       'description': description,
       'quantity': quantity,
       'price': price,
+      'max': max,
     };
   }
 
@@ -48,6 +53,7 @@ class CartData extends Equatable {
       description: (map['description'] ?? '') as String,
       quantity: (map['quantity'] ?? 0) as int,
       price: (map['price'] ?? 0) as int,
+      max: (map['max'] ?? 0) as int,
     );
   }
 

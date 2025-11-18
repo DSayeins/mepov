@@ -13,6 +13,7 @@ class CustomTextFormField extends StatelessWidget {
     this.capitalization = false,
     this.readOnly = false,
     this.onChanged,
+    this.maxLines,
   });
 
   final TextEditingController? controller;
@@ -23,6 +24,7 @@ class CustomTextFormField extends StatelessWidget {
   final List<TextInputFormatter>? inputFormatters;
   final bool capitalization;
   final bool readOnly;
+  final int? maxLines;
   final void Function(String value)? onChanged;
 
   @override
@@ -43,6 +45,7 @@ class CustomTextFormField extends StatelessWidget {
         ),
       ),
       onChanged: onChanged,
+      maxLines: maxLines,
     );
   }
 }
