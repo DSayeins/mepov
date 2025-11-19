@@ -26,3 +26,11 @@ final class EntryProvideData extends EntryState {
 
   const EntryProvideData(this.entries);
 }
+
+final class EntryProvideProduct extends EntryState {
+  final Product product;
+
+  const EntryProvideProduct(this.product);
+}
+
+final class EntryRefresh extends EntryState {}

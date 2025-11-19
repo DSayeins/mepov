@@ -74,8 +74,8 @@ class EntryRequest {
     final db = MysqlUtilsConfig.init();
 
     try {
-      final result =
-          await db.getAll(table: _table, where: {'productId': productId});
+      final result = await db.getAll(
+          table: _table, where: {'productId': productId}, order: "date desc");
       return result.map((value) => Entry.fromMap(value)).toList();
     } catch (e) {
       throw CustomException(message: "message: $e");

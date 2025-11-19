@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:mepov/cores/components/custom_cell.dart';
 import 'package:mepov/cores/components/custom_circ_bar.dart';
 import 'package:mepov/cores/components/error_dialog.dart';
 import 'package:mepov/cores/components/height.dart';
 import 'package:mepov/cores/components/large_title.dart';
-import 'package:mepov/cores/components/success_snackbar.dart';
 import 'package:mepov/cores/components/text_no_data_found.dart';
+import 'package:mepov/cores/components/width.dart';
 import 'package:mepov/cores/constantes/convert.dart';
-import 'package:mepov/cores/helpers/app_text.dart';
 import 'package:mepov/cores/models/entry.dart';
 import 'package:mepov/cores/models/product.dart';
 import 'package:mepov/features/entry/view/bloc/entry_bloc.dart';
@@ -25,13 +25,14 @@ class EntryScreen extends StatefulWidget {
 }
 
 class _EntryScreenState extends State<EntryScreen> {
-  Product get product => widget.product;
+  late Product product;
 
   List<Entry> entries = [];
 
   @override
   void initState() {
     super.initState();
+    product = widget.product;
     context.read<EntryBloc>().add(EntryInit(product.id));
   }
 
@@ -47,9 +48,7 @@ class _EntryScreenState extends State<EntryScreen> {
             children: [
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  LargeTitle(text: "Information produit"),
-                ],
+                children: [LargeTitle(text: "Information produit")],
               ),
               Height(),
               Container(
@@ -62,14 +61,13 @@ class _EntryScreenState extends State<EntryScreen> {
                   children: [
                     CustomCell(title: "Nom", value: product.name),
                     CustomCell(
-                        title: "Quantité", value: product.quantity.toString()),
+                      title: "Quantité",
+                      value: product.quantity.toString(),
+                    ),
                     CustomCell(
-                        title: "Prix",
-                        value: Convert.intToCurrency(product.price)),
-                    CustomCell(
-                      title: "Date",
-                      value: Convert.dateToString(product.date),
-                    )
+                      title: "Prix",
+                      value: Convert.intToCurrency(product.price),
+                    ),
                   ],
                 ),
               ),
@@ -78,28 +76,34 @@ class _EntryScreenState extends State<EntryScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   LargeTitle(text: "Entrée de stock"),
-                  OutlinedButton.icon(
-                    onPressed: () {
-                      showDialog(
-                        context: context,
-                        builder: (ctx) =>
-                            EntryCreateForm(productId: product.id),
-                      );
-                    },
-                    label: Text("Ajouter"),
-                    icon: Icon(Icons.add),
-                  )
+                  Row(
+                    children: [
+                      OutlinedButton.icon(
+                        onPressed: () {
+                          showDialog(
+                            context: context,
+                            builder: (ctx) =>
+                                EntryCreateForm(productId: product.id),
+                          );
+                        },
+                        label: Text("Ajouter"),
+                        icon: Icon(Icons.add),
+                      ),
+                      Width(),
+                      OutlinedButton.icon(
+                        onPressed: () {},
+                        label: Text("Vers excel"),
+                        icon: Icon(FontAwesomeIcons.fileExcel),
+                      ),
+                    ],
+                  ),
                 ],
               ),
               Height(),
               BlocConsumer<EntryBloc, EntryState>(
                 listener: (context, state) {
-                  if (state is EntrySuccess) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      successSnackbar(message: AppText.entryDeleted),
-                    );
-
-                    context.read<EntryBloc>().add(EntryInit(product.id));
+                  if (state is EntryProvideProduct) {
+                    product = state.product;
                   }
 
                   if (state is EntryFail) {
@@ -124,10 +128,10 @@ class _EntryScreenState extends State<EntryScreen> {
                         : EntryListView(entries: entries),
                   );
                 },
-              )
+              ),
             ],
           ),
-        )
+        ),
       ],
     );
   }

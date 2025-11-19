@@ -4,15 +4,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mepov/cores/components/custom_text_form_field.dart';
 import 'package:mepov/cores/components/height.dart';
 import 'package:mepov/cores/components/large_title.dart';
+import 'package:mepov/cores/components/success_snackbar.dart';
 import 'package:mepov/cores/constantes/convert.dart';
 import 'package:mepov/cores/helpers/app_text.dart';
 import 'package:mepov/features/entry/view/bloc/entry_bloc.dart';
 
 class EntryCreateForm extends StatefulWidget {
-  const EntryCreateForm({
-    super.key,
-    required this.productId,
-  });
+  const EntryCreateForm({super.key, required this.productId});
 
   final int productId;
 
@@ -77,7 +75,15 @@ class _EntryCreateFormState extends State<EntryCreateForm> {
                       quantityController.clear();
                       originController.clear();
 
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        successSnackbar(message: AppText.entryAdded),
+                      );
+
                       context.read<EntryBloc>().add(EntryInit(productId));
+                      context.read<EntryBloc>().add(
+                        EntryRefreshProduct(productId),
+                      );
+
                       Navigator.pop(context);
                     } else if (state is EntryFail) {
                       process = false;
@@ -85,7 +91,7 @@ class _EntryCreateFormState extends State<EntryCreateForm> {
                   },
                   builder: (context, state) {
                     if (state is EntryProcess) {
-                      process = false;
+                      process = true;
                     }
 
                     return FilledButton.icon(
@@ -93,26 +99,30 @@ class _EntryCreateFormState extends State<EntryCreateForm> {
                           ? null
                           : () {
                               if (formkey.currentState!.validate()) {
-                                final quantity =
-                                    Convert.toint(quantityController.text);
+                                final quantity = Convert.toint(
+                                  quantityController.text,
+                                );
                                 final origin = originController.text;
 
-                                context.read<EntryBloc>().add(EntryStore({
-                                      'quantity': quantity,
-                                      'origin': origin,
-                                      'productId': productId,
-                                    }));
+                                context.read<EntryBloc>().add(
+                                  EntryStore({
+                                    'quantity': quantity,
+                                    'origin': origin,
+                                    'type': 'stockage',
+                                    'productId': productId,
+                                  }),
+                                );
                               }
                             },
                       label: Text(process ? AppText.process : AppText.save),
                       icon: Icon(Icons.save),
                     );
                   },
-                )
+                ),
               ],
             ),
           ),
-        )
+        ),
       ],
     );
   }

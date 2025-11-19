@@ -8,13 +8,19 @@ sealed class ExitEvent extends Equatable {
 }
 
 final class ExitInit extends ExitEvent {
-  final int stockId;
+  final int productId;
 
-  const ExitInit(this.stockId);
+  const ExitInit(this.productId);
 }
 
 final class ExitDelete extends ExitEvent {
   final int id;
 
   const ExitDelete(this.id);
+}
+
+final class ExitStore extends ExitEvent {
+  final Map<String, dynamic> data;
+
+  const ExitStore(this.data);
 }

@@ -20,7 +20,7 @@ class ExitBloc extends Bloc<ExitEvent, ExitState> {
   Future<void> _onInit(ExitInit event, Emitter emit) async {
     try {
       emit(ExitLoad());
-      exits = await _controller.getAllByStock(event.stockId);
+      exits = await _controller.getAllByStock(event.productId);
       emit(ExitProvideData(exits));
     } on CustomException catch (e) {
       emit(ExitFail(e.message));

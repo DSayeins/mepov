@@ -2,6 +2,7 @@ import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:mepov/cores/config/exeptions/custom_exception.dart';
 import 'package:mepov/cores/models/entry.dart';
+import 'package:mepov/cores/models/product.dart';
 import 'package:mepov/features/entry/controller/entry_controller.dart';
 
 part 'entry_event.dart';
@@ -43,6 +44,19 @@ class EntryBloc extends Bloc<EntryEvent, EntryState> {
       emit(EntryProcess());
       await _controller.store(Entry.fromMap(event.data));
       emit(EntrySuccess());
+    } on CustomException catch (e) {
+      emit(EntryFail(e.message));
+    }
+  }
+
+  Future<void> _onRefreshProduct(
+    EntryRefreshProduct event,
+    Emitter emit,
+  ) async {
+    try {
+      emit(EntryRefresh());
+      final product = await _controller.getProduct(event.productId);
+      emit(EntryProvideProduct(product));
     } on CustomException catch (e) {
       emit(EntryFail(e.message));
     }

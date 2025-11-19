@@ -24,3 +24,9 @@ final class EntryStore extends EntryEvent {
 
   const EntryStore(this.data);
 }
+
+final class EntryRefreshProduct extends EntryEvent {
+  final int productId;
+
+  const EntryRefreshProduct(this.productId);
+}

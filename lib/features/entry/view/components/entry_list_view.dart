@@ -20,7 +20,10 @@ class EntryListView extends StatelessWidget {
         return Container(
           margin: EdgeInsets.only(top: index > 0 ? 10 : 0),
           padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(border: Border.all()),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            color: Colors.teal.shade100,
+          ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [

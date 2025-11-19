@@ -4,6 +4,7 @@ import 'package:mepov/cores/components/width.dart';
 import 'package:mepov/cores/constantes/convert.dart';
 import 'package:mepov/cores/models/product.dart';
 import 'package:mepov/features/entry/view/entry_screen.dart';
+import 'package:mepov/features/exit/view/exit_screen.dart';
 import 'package:mepov/features/products/view/components/product_edit_form.dart';
 
 class ProductListItem extends StatelessWidget {
@@ -89,18 +90,24 @@ class ProductListItem extends StatelessWidget {
                     },
                     child: Row(
                       children: [
-                        Icon(Icons.add),
+                        Icon(Icons.arrow_downward),
                         Width(),
-                        Text("Ajouter une quantité"),
+                        Text("Voir les entrées"),
                       ],
                     ),
                   ),
                   PopupMenuItem(
+                    onTap: () {
+                      showDialog(
+                        context: context,
+                        builder: (ctx) => ExitScreen(product: product),
+                      );
+                    },
                     child: Row(
                       children: [
-                        Icon(Icons.remove),
+                        Icon(Icons.arrow_upward),
                         Width(),
-                        Text("Retirer une quantité"),
+                        Text("Voir les sorties"),
                       ],
                     ),
                   ),
