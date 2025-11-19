@@ -24,3 +24,9 @@ final class ExitStore extends ExitEvent {
 
   const ExitStore(this.data);
 }
+
+final class ExitRefreshProduct extends ExitEvent {
+  final int productId;
+
+  const ExitRefreshProduct(this.productId);
+}

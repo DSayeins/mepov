@@ -20,10 +20,7 @@ class EntryListView extends StatelessWidget {
         return Container(
           margin: EdgeInsets.only(top: index > 0 ? 10 : 0),
           padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            color: Colors.teal.shade100,
-          ),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: Colors.teal.shade100),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -36,8 +33,7 @@ class EntryListView extends StatelessWidget {
                   showDialog(
                     context: context,
                     builder: (ctx) => QuestionDialog(
-                      question:
-                          "Voulez supprimez l'entrée du (${entry.date}) ?",
+                      question: "Voulez supprimez l'entrée du (${entry.date}) ?",
                       action: () {
                         context.read<EntryBloc>().add(EntryDelete(entry.id));
                       },
@@ -45,7 +41,7 @@ class EntryListView extends StatelessWidget {
                   );
                 },
                 icon: Icon(Icons.delete, color: Colors.red),
-              )
+              ),
             ],
           ),
         );

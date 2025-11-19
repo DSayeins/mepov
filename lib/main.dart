@@ -35,9 +35,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await windowManager.ensureInitialized();
 
-  WindowOptions options = const WindowOptions(
-    minimumSize: Size(1366, 720),
-  );
+  WindowOptions options = const WindowOptions(minimumSize: Size(1366, 720));
 
   windowManager.waitUntilReadyToShow(options, () async {
     await windowManager.setTitle('Mepov');
@@ -49,68 +47,39 @@ Future<void> main() async {
   runApp(
     MultiBlocProvider(
       providers: [
-        RepositoryProvider<ProductController>(
-            create: (context) => ProductController()),
-
-        RepositoryProvider<TransactionController>(
-            create: (context) => TransactionController()),
-
-        RepositoryProvider<DashboardController>(
-            create: (_) => DashboardController()),
-
+        RepositoryProvider<ProductController>(create: (context) => ProductController()),
+        RepositoryProvider<TransactionController>(create: (context) => TransactionController()),
+        RepositoryProvider<DashboardController>(create: (_) => DashboardController()),
         RepositoryProvider<AppController>(create: (_) => AppController()),
-
-        RepositoryProvider<CashierController>(
-            create: (_) => CashierController()),
-
-        RepositoryProvider<ExpenseController>(
-            create: (_) => ExpenseController()),
-
-        RepositoryProvider<ProductController>(
-            create: (_) => ProductController()),
-
-        RepositoryProvider<ProductController>(
-            create: (_) => ProductController()),
-
+        RepositoryProvider<CashierController>(create: (_) => CashierController()),
+        RepositoryProvider<ExpenseController>(create: (_) => ExpenseController()),
+        RepositoryProvider<ProductController>(create: (_) => ProductController()),
+        RepositoryProvider<ProductController>(create: (_) => ProductController()),
         RepositoryProvider<EntryController>(create: (_) => EntryController()),
         RepositoryProvider<ExitController>(create: (_) => ExitController()),
         RepositoryProvider<AppController>(create: (_) => AppController()),
         RepositoryProvider<CartController>(create: (_) => CartController()),
         RepositoryProvider<SaleController>(create: (_) => SaleController()),
-        RepositoryProvider<PaymentController>(
-            create: (_) => PaymentController()),
-        RepositoryProvider<TransactionHistoryController>(
-            create: (_) => TransactionHistoryController()),
-        RepositoryProvider<CustomerController>(
-            create: (_) => CustomerController()),
-        RepositoryProvider<SaleProductController>(
-            create: (_) => SaleProductController()),
+        RepositoryProvider<PaymentController>(create: (_) => PaymentController()),
+        RepositoryProvider<TransactionHistoryController>(create: (_) => TransactionHistoryController()),
+        RepositoryProvider<CustomerController>(create: (_) => CustomerController()),
+        RepositoryProvider<SaleProductController>(create: (_) => SaleProductController()),
 
         // bloc section
-        BlocProvider<DashboardBloc>(
-          create: (context) => DashboardBloc(context.read()),
-        ),
-        BlocProvider<ProductBloc>(
-            create: (context) => ProductBloc(context.read())),
-        BlocProvider<TransactionBloc>(
-            create: (context) => TransactionBloc(context.read())),
-        BlocProvider<ExpenseBloc>(
-            create: (context) => ExpenseBloc(context.read())),
-        BlocProvider<CashierBloc>(
-            create: (context) => CashierBloc(context.read())),
+        BlocProvider<DashboardBloc>(create: (context) => DashboardBloc(context.read())),
+        BlocProvider<ProductBloc>(create: (context) => ProductBloc(context.read())),
+        BlocProvider<TransactionBloc>(create: (context) => TransactionBloc(context.read())),
+        BlocProvider<ExpenseBloc>(create: (context) => ExpenseBloc(context.read())),
+        BlocProvider<CashierBloc>(create: (context) => CashierBloc(context.read())),
         BlocProvider<EntryBloc>(create: (context) => EntryBloc(context.read())),
         BlocProvider<ExitBloc>(create: (context) => ExitBloc(context.read())),
         BlocProvider<AppBloc>(create: (context) => AppBloc(context.read())),
-        BlocProvider<PaymentBloc>(
-            create: (context) => PaymentBloc(context.read())),
+        BlocProvider<PaymentBloc>(create: (context) => PaymentBloc(context.read())),
         BlocProvider<CartBloc>(create: (_) => CartBloc()),
         BlocProvider<SaleBloc>(create: (context) => SaleBloc(context.read())),
-        BlocProvider<TransactionHistoryBloc>(
-            create: (context) => TransactionHistoryBloc(context.read())),
-        BlocProvider<CustomerBloc>(
-            create: (context) => CustomerBloc(context.read())),
-        BlocProvider<SaleProductBloc>(
-            create: (context) => SaleProductBloc(context.read())),
+        BlocProvider<TransactionHistoryBloc>(create: (context) => TransactionHistoryBloc(context.read())),
+        BlocProvider<CustomerBloc>(create: (context) => CustomerBloc(context.read())),
+        BlocProvider<SaleProductBloc>(create: (context) => SaleProductBloc(context.read())),
       ],
       child: const MyApp(),
     ),
@@ -125,10 +94,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Mepov',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
-        useMaterial3: true,
-      ),
+      theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal), useMaterial3: true),
       debugShowCheckedModeBanner: false,
       home: const AppScreen(),
     );

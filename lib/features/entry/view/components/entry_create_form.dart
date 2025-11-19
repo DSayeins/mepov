@@ -27,6 +27,13 @@ class _EntryCreateFormState extends State<EntryCreateForm> {
   bool process = false;
 
   @override
+  void dispose() {
+    super.dispose();
+    quantityController.dispose();
+    originController.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return SimpleDialog(
       title: const LargeTitle(text: "Ajouter une quantité"),
@@ -75,14 +82,10 @@ class _EntryCreateFormState extends State<EntryCreateForm> {
                       quantityController.clear();
                       originController.clear();
 
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        successSnackbar(message: AppText.entryAdded),
-                      );
+                      ScaffoldMessenger.of(context).showSnackBar(successSnackbar(message: AppText.entryAdded));
 
                       context.read<EntryBloc>().add(EntryInit(productId));
-                      context.read<EntryBloc>().add(
-                        EntryRefreshProduct(productId),
-                      );
+                      context.read<EntryBloc>().add(EntryRefreshProduct(productId));
 
                       Navigator.pop(context);
                     } else if (state is EntryFail) {
@@ -99,9 +102,7 @@ class _EntryCreateFormState extends State<EntryCreateForm> {
                           ? null
                           : () {
                               if (formkey.currentState!.validate()) {
-                                final quantity = Convert.toint(
-                                  quantityController.text,
-                                );
+                                final quantity = Convert.toint(quantityController.text);
                                 final origin = originController.text;
 
                                 context.read<EntryBloc>().add(
