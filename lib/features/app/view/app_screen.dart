@@ -3,10 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:mepov/features/app/view/bloc/app_bloc.dart';
 import 'package:mepov/features/cashier/view/cashier_screen.dart';
+import 'package:mepov/features/credit/view/credit_screen.dart';
 import 'package:mepov/features/dashboard/view/dashboard_screen.dart';
+import 'package:mepov/features/expense/view/expense_screen.dart';
 import 'package:mepov/features/products/view/product_screen.dart';
 import 'package:mepov/features/sale/home/view/sale_screen.dart';
-import 'package:mepov/features/transaction_history/transaction_history_screen.dart';
 
 class AppScreen extends StatefulWidget {
   const AppScreen({super.key});
@@ -20,10 +21,11 @@ class _AppScreenState extends State<AppScreen> {
 
   List<Widget?> widgets = [
     const DashboardScreen(),
-    const SaleScreen(),
     const ProductScreen(),
+    const SaleScreen(),
+    const ExpenseScreen(),
     const CashierScreen(),
-    const TransactionHistoryScreen(),
+    const CreditScreen(),
   ];
 
   final style = TextStyle(color: Colors.white);
@@ -46,20 +48,24 @@ class _AppScreenState extends State<AppScreen> {
                 label: Text("Tableau de bord", style: style),
               ),
               NavigationRailDestination(
+                icon: FaIcon(FontAwesomeIcons.boxesPacking),
+                label: Text("Article", style: style),
+              ),
+              NavigationRailDestination(
                 icon: FaIcon(FontAwesomeIcons.shop),
                 label: Text("Vente", style: style),
               ),
               NavigationRailDestination(
-                icon: FaIcon(FontAwesomeIcons.boxesPacking),
-                label: Text("Article", style: style),
+                icon: FaIcon(Icons.money),
+                label: Text("Dépense", style: style),
               ),
               NavigationRailDestination(
                 icon: FaIcon(FontAwesomeIcons.clockRotateLeft),
                 label: Text("Historique \n de caisse", style: style),
               ),
               NavigationRailDestination(
-                icon: FaIcon(FontAwesomeIcons.arrowRightArrowLeft),
-                label: Text("Transactions", style: style),
+                icon: FaIcon(FontAwesomeIcons.creditCard),
+                label: Text("Crédit", style: style),
               ),
             ],
             labelType: NavigationRailLabelType.selected,
@@ -75,9 +81,7 @@ class _AppScreenState extends State<AppScreen> {
             flex: 4,
             child: Container(
               padding: const EdgeInsets.all(15),
-              decoration: BoxDecoration(
-                color: Colors.grey[300],
-              ),
+              decoration: BoxDecoration(color: Colors.grey[300]),
               child: widgets[index] ?? Placeholder(),
             ),
           ),

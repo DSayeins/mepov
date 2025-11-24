@@ -12,31 +12,50 @@ final class CashierAdd extends CashierEvent {}
 final class CashierGetLast extends CashierEvent {}
 
 final class CashierExportExcel extends CashierEvent {
-  final DateTime? start;
-  final DateTime? end;
-  final bool maxDetail;
+  final List<Cashier> cashiers;
 
-  CashierExportExcel(this.start, this.end, this.maxDetail);
+  CashierExportExcel(this.cashiers);
+}
 
-  @override
-  List<Object?> get props => [start, end, maxDetail];
+final class CashierExpenseExportExcel extends CashierEvent {
+  final List<Expense> expenses;
+  final Cashier cashier;
+
+  CashierExpenseExportExcel(this.cashier, this.expenses);
+}
+
+final class CashierRefundExportExcel extends CashierEvent {
+  final List<Refund> refunds;
+  final Cashier cashier;
+
+  CashierRefundExportExcel(this.cashier, this.refunds);
+}
+
+final class CashierPaymentExportExcel extends CashierEvent {
+  final List<Payment> payments;
+  final Cashier cashier;
+
+  CashierPaymentExportExcel(this.cashier, this.payments);
 }
 
 final class CashierTotalCount extends CashierEvent {}
 
-final class CashierGetSpendsAndPaymentsEvent extends CashierEvent {
-  final int cashRegisterId;
+final class CashierGetExpense extends CashierEvent {
+  final int cashierId;
 
-  CashierGetSpendsAndPaymentsEvent(this.cashRegisterId);
-
-  @override
-  List<Object?> get props => [cashRegisterId];
+  CashierGetExpense(this.cashierId);
 }
 
-final class CashierGetExpense extends CashierEvent {
-  final int cashRegisterId;
+final class CashierGetRefunds extends CashierEvent {
+  final int cashierId;
 
-  CashierGetExpense(this.cashRegisterId);
+  CashierGetRefunds(this.cashierId);
+}
+
+final class CashierGetPayments extends CashierEvent {
+  final int cashierId;
+
+  CashierGetPayments(this.cashierId);
 }
 
 final class CashierGetAmount extends CashierEvent {

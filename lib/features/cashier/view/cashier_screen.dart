@@ -6,7 +6,9 @@ import 'package:mepov/cores/components/custom_circ_bar.dart';
 import 'package:mepov/cores/components/error_dialog.dart';
 import 'package:mepov/cores/components/height.dart';
 import 'package:mepov/cores/components/large_title.dart';
+import 'package:mepov/cores/components/success_snackbar.dart';
 import 'package:mepov/cores/components/text_no_data_found.dart';
+import 'package:mepov/cores/helpers/app_text.dart';
 import 'package:mepov/cores/models/cashier.dart';
 import 'package:mepov/features/cashier/view/bloc/cashier_bloc.dart';
 import 'package:mepov/features/cashier/view/components/cashier_list_view.dart';
@@ -37,10 +39,12 @@ class _CashierScreenState extends State<CashierScreen> {
             children: [
               LargeTitle(text: "Liste des caisses"),
               OutlinedButton.icon(
-                onPressed: () {},
+                onPressed: () {
+                  context.read<CashierBloc>().add(CashierExportExcel(cashiers));
+                },
                 label: Text("Exporter vers excel"),
                 icon: Icon(FontAwesomeIcons.fileExcel),
-              )
+              ),
             ],
           ),
           Height(),
@@ -52,6 +56,8 @@ class _CashierScreenState extends State<CashierScreen> {
                     context: context,
                     builder: (ctx) => ErrorDialog(content: state.message),
                   );
+                } else if (state is CashierExportSuccess) {
+                  ScaffoldMessenger.of(context).showSnackBar(successSnackbar(message: AppText.exportSuccess));
                 }
               },
               builder: (context, state) {
@@ -63,12 +69,10 @@ class _CashierScreenState extends State<CashierScreen> {
                   cashiers = state.cashiers;
                 }
 
-                return cashiers.isEmpty
-                    ? TextNoDataFound()
-                    : CashierListView(cashiers: cashiers);
+                return cashiers.isEmpty ? TextNoDataFound() : CashierListView(cashiers: cashiers);
               },
             ),
-          )
+          ),
         ],
       ),
     );

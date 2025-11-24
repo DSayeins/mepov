@@ -6,7 +6,8 @@ import 'package:mepov/cores/components/width.dart';
 import 'package:mepov/features/sale/home/view/components/sale_price_view.dart';
 import 'package:mepov/features/sale/transaction/view/bloc/transaction_bloc.dart';
 import 'package:mepov/features/sale/transaction/view/components/transaction_credit_form.dart';
-import 'package:mepov/features/sale/transaction/view/components/transaction_form.dart';
+import 'package:mepov/features/sale/transaction/view/components/transaction_refund_form.dart';
+import 'package:mepov/features/sale/transaction/view/components/transaction_sale_form.dart';
 
 class TransactionScreen extends StatefulWidget {
   const TransactionScreen({super.key});
@@ -25,10 +26,7 @@ class _TransactionScreenState extends State<TransactionScreen> {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-      ),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
       child: Column(
         children: [
           SalePriceView(),
@@ -48,8 +46,29 @@ class _TransactionScreenState extends State<TransactionScreen> {
                           : () {
                               showDialog(
                                 context: context,
-                                builder: (ctx) =>
-                                    TransactionCreditForm(amount: amount),
+                                builder: (ctx) => TransactionRefundForm(amount: amount),
+                              );
+                            },
+                      label: Text("Remboursement"),
+                    );
+                  },
+                ),
+              ),
+              Width(),
+              Expanded(
+                child: BlocBuilder<TransactionBloc, TransactionState>(
+                  builder: (context, state) {
+                    if (state is TransactionUpdated) {
+                      amount = state.amount;
+                    }
+
+                    return OutlinedButton.icon(
+                      onPressed: amount == 0
+                          ? null
+                          : () {
+                              showDialog(
+                                context: context,
+                                builder: (ctx) => TransactionCreditForm(amount: amount),
                               );
                             },
                       label: Text("Crédit"),
@@ -71,18 +90,17 @@ class _TransactionScreenState extends State<TransactionScreen> {
                           : () {
                               showDialog(
                                 context: context,
-                                builder: (ctx) =>
-                                    TransactionForm(amount: amount),
+                                builder: (ctx) => TransactionSaleForm(amount: amount),
                               );
                             },
-                      label: Text("Transaction"),
+                      label: Text("Vente"),
                       icon: Icon(FontAwesomeIcons.moneyBillTransfer),
                     );
                   },
                 ),
-              )
+              ),
             ],
-          )
+          ),
         ],
       ),
     );

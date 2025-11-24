@@ -15,13 +15,7 @@ class AppController {
       var newNumber = "${numberTab[0]}-${number + 1}";
 
       await CashierRequest.store(
-        Cashier(
-          id: 0,
-          number: newNumber,
-          date: nowDate,
-          amount: 0,
-          expense: 0,
-        ),
+        Cashier(id: 0, number: newNumber, date: nowDate, payment: 0, expense: 0, refund: 0, total: 0),
       );
     }
   }

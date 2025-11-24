@@ -1,11 +1,7 @@
 import 'package:intl/intl.dart';
 
 class Convert {
-  static final _currencyFormatter = NumberFormat.simpleCurrency(
-    locale: 'fr_NE',
-    name: 'CFA',
-    decimalDigits: 0,
-  );
+  static final _currencyFormatter = NumberFormat.simpleCurrency(locale: 'fr_NE', name: 'CFA', decimalDigits: 0);
 
   static final _dateTimeFormatter = DateFormat("y/MM/dd");
 
@@ -40,6 +36,11 @@ class Convert {
 
   static String dateToString(DateTime date) {
     final format = DateFormat('y/MM/dd');
+    return format.format(date);
+  }
+
+  static String dateToStringForDocument(DateTime date) {
+    final format = DateFormat('y MM dd');
     return format.format(date);
   }
 

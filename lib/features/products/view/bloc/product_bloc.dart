@@ -19,6 +19,7 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     on<ProductStore>(_onStore);
     on<ProductDelete>(_onDelete);
     on<ProductSearch>(_onProductSearching);
+    on<ProductExportExcel>(_onExportExcel);
   }
 
   Future<void> _onGetList(ProductInit event, Emitter emit) async {
@@ -64,18 +65,22 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
 
   Future<void> _onProductSearching(ProductSearch event, Emitter emit) async {
     query = event.value;
-    search = products
-        .where((product) =>
-            product.name.toLowerCase().contains(query.toLowerCase()))
-        .toList();
+    search = products.where((product) => product.name.toLowerCase().contains(query.toLowerCase())).toList();
 
     emit(ProductProvideData(products: search));
   }
 
   Future<void> _search({String value = ''}) async {
-    search = products
-        .where((product) =>
-            product.name.toLowerCase().contains(value.toLowerCase()))
-        .toList();
+    search = products.where((product) => product.name.toLowerCase().contains(value.toLowerCase())).toList();
+  }
+
+  Future<void> _onExportExcel(ProductExportExcel event, Emitter emit) async {
+    try {
+      emit(ProductProcess());
+      await _controller.exportExcel(event.products);
+      emit(ProductExportSuccess());
+    } on CustomException catch (e) {
+      emit(ProductFail(message: e.message));
+    }
   }
 }

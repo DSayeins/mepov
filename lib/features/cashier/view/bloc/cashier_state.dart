@@ -30,6 +30,30 @@ final class CashierProcess extends CashierState {}
 
 final class CashierLoad extends CashierState {}
 
+final class CashierLoadExpense extends CashierState {}
+
+final class CashierLoadRefund extends CashierState {}
+
+final class CashierLoadPayment extends CashierState {}
+
+final class CashierProvideExpenses extends CashierState {
+  final List<Expense> expenses;
+
+  CashierProvideExpenses(this.expenses);
+}
+
+final class CashierProvideRefunds extends CashierState {
+  final List<Refund> refunds;
+
+  CashierProvideRefunds(this.refunds);
+}
+
+final class CashierProvidePayment extends CashierState {
+  final List<Payment> payments;
+
+  CashierProvidePayment(this.payments);
+}
+
 final class CashierProvideLast extends CashierState {
   final Cashier last;
 
@@ -51,16 +75,13 @@ final class CashierSuccess extends CashierState {
 
 final class CashierGetSpendsAndPaymentState extends CashierState {
   final List<Expense> spends;
-  final List<Transaction> payments;
+  final List<Sale> payments;
 
-  CashierGetSpendsAndPaymentState(
-      {required this.spends, required this.payments});
+  CashierGetSpendsAndPaymentState({required this.spends, required this.payments});
 
   @override
   List<Object?> get props => [spends, payments];
 }
-
-final class CashierLoadExpense extends CashierState {}
 
 final class CashierExposeExpense extends CashierState {
   final int expense;
@@ -74,3 +95,9 @@ final class CashierExposeAmount extends CashierState {
 
   CashierExposeAmount({this.amount = 0});
 }
+
+final class CashierExportSuccess extends CashierState {}
+
+final class CashierExportExpenseSuccess extends CashierState {}
+
+final class CashierExportPaymentSuccess extends CashierState {}

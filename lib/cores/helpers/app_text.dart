@@ -13,24 +13,19 @@ class AppText {
 
   static String get equalToZero => "Veuillez inserer une valeur > 0";
 
-  static String get successfullAdded =>
-      "Enregistrement, effectuer avec succes.";
+  static String get successfullAdded => "Enregistrement, effectuer avec succes.";
 
-  static String get successfullDeleted =>
-      "Enregistrement, supprimer avec succes.";
+  static String get successfullDeleted => "Enregistrement, supprimer avec succes.";
 
-  static String get successfullUpdated =>
-      "Enregistrement, modifier avec succes.";
+  static String get successfullUpdated => "Enregistrement, modifier avec succes.";
 
-  static String get issetData =>
-      "Cet enregistrement existe deja en base de donnee.";
+  static String get issetData => "Cet enregistrement existe deja en base de donnee.";
 
   static String get noDataFound => "Aucune donnée n'a été trouver.";
 
   static String get productNotFound => "Aucun produit n'a été trouver.";
 
-  static String get productRegistered =>
-      "Votre produit a été enregistrer avec succes.";
+  static String get productRegistered => "Votre produit a été enregistrer avec succes.";
 
   static String get productUpdated => "Votre produit a été modifier.";
 
@@ -46,7 +41,11 @@ class AppText {
 
   static String get entryAdded => "Entrée ajouter.";
 
+  static String get exitAdded => "Sortie ajouter.";
+
   static String get exitDeleted => "Sortie supprimer.";
 
   static String get invalidPhoneNumber => "Numéro de telephone invalide.";
+
+  static String get exportSuccess => "Le fichier a été créer dans le dossier mes documents.";
 }

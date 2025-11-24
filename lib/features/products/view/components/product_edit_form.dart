@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mepov/cores/components/custom_text_form_field.dart';
 import 'package:mepov/cores/components/height.dart';
@@ -23,6 +24,7 @@ class _ProductEditFormState extends State<ProductEditForm> {
   final descController = TextEditingController();
   final priceController = TextEditingController();
   final barcodeController = TextEditingController();
+  final alertController = TextEditingController();
   final key = GlobalKey<FormState>();
 
   late Product product;
@@ -38,6 +40,7 @@ class _ProductEditFormState extends State<ProductEditForm> {
     descController.text = product.description;
     barcodeController.text = product.barcode;
     priceController.text = Convert.intToCurrency(product.price);
+    alertController.text = product.alert.toString();
   }
 
   @override
@@ -48,6 +51,7 @@ class _ProductEditFormState extends State<ProductEditForm> {
     descController.dispose();
     barcodeController.dispose();
     priceController.dispose();
+    alertController.dispose();
   }
 
   @override
@@ -75,19 +79,27 @@ class _ProductEditFormState extends State<ProductEditForm> {
                   },
                 ),
                 Height(),
-                CustomTextFormField(
-                  controller: descController,
-                  title: 'Description',
-                ),
+                CustomTextFormField(controller: descController, title: 'Description'),
+                Height(),
+                CustomTextFormField(controller: barcodeController, title: 'Barcode'),
                 Height(),
                 CustomTextFormField(
-                  controller: barcodeController,
-                  title: 'Barcode',
+                  title: "Alerte stock",
+                  controller: alertController,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return AppText.emptyField;
+                    }
+
+                    return null;
+                  },
                 ),
                 Height(),
                 CustomTextFormField(
                   controller: priceController,
                   title: 'Prix',
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   onChanged: (value) {
                     if (value.isNotEmpty) {
                       final intvalue = Convert.toint(value);
@@ -95,8 +107,7 @@ class _ProductEditFormState extends State<ProductEditForm> {
 
                       priceController.value = TextEditingValue(
                         text: currency,
-                        selection: TextSelection.collapsed(
-                            offset: currency.length - 4),
+                        selection: TextSelection.collapsed(offset: currency.length - 4),
                       );
                     }
                   },
@@ -118,9 +129,7 @@ class _ProductEditFormState extends State<ProductEditForm> {
                     if (state is ProductSuccess) {
                       process = false;
 
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        successSnackbar(message: AppText.productUpdated),
-                      );
+                      ScaffoldMessenger.of(context).showSnackBar(successSnackbar(message: AppText.productUpdated));
 
                       context.read<ProductBloc>().add(ProductInit());
 
@@ -142,27 +151,30 @@ class _ProductEditFormState extends State<ProductEditForm> {
                                 final name = nameController.text;
                                 final description = descController.text;
                                 final barcode = barcodeController.text;
-                                final price =
-                                    Convert.currencyToInt(priceController.text);
+                                final price = Convert.currencyToInt(priceController.text);
+                                final alert = Convert.toint(alertController.text);
 
-                                context.read<ProductBloc>().add(ProductUpdate(
-                                      product: product.copyWith(
-                                        name: name,
-                                        description: description,
-                                        barcode: barcode,
-                                        price: price,
-                                      ),
-                                    ));
+                                context.read<ProductBloc>().add(
+                                  ProductUpdate(
+                                    product: product.copyWith(
+                                      name: name,
+                                      description: description,
+                                      barcode: barcode,
+                                      price: price,
+                                      alert: alert,
+                                    ),
+                                  ),
+                                );
                               }
                             },
                       child: Text(process ? AppText.process : AppText.update),
                     );
                   },
-                )
+                ),
               ],
             ),
           ),
-        )
+        ),
       ],
     );
   }

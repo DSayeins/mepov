@@ -9,20 +9,20 @@ import 'package:mepov/cores/components/small_title.dart';
 import 'package:mepov/cores/constantes/convert.dart';
 import 'package:mepov/cores/helpers/app_text.dart';
 import 'package:mepov/cores/models/cart_item.dart';
-import 'package:mepov/cores/models/sale_product.dart';
+import 'package:mepov/cores/models/product.dart';
 import 'package:mepov/features/sale/cart/view/bloc/cart_bloc.dart';
 
 class CartAddForm extends StatefulWidget {
   const CartAddForm({super.key, required this.product});
 
-  final SaleProduct product;
+  final Product product;
 
   @override
   State<CartAddForm> createState() => _CartAddFormState();
 }
 
 class _CartAddFormState extends State<CartAddForm> {
-  SaleProduct get product => widget.product;
+  Product get product => widget.product;
 
   final quantityController = TextEditingController();
   final formkey = GlobalKey<FormState>();
@@ -43,7 +43,7 @@ class _CartAddFormState extends State<CartAddForm> {
         children: [
           MediumTitle(text: "Ajout au panier"),
           Height(),
-          SmallTitle(text: "Produit: ${product.name}")
+          SmallTitle(text: product.name),
         ],
       ),
       contentPadding: const EdgeInsets.all(20),
@@ -76,9 +76,7 @@ class _CartAddFormState extends State<CartAddForm> {
                       if (intvalue > product.quantity) {
                         showDialog(
                           context: context,
-                          builder: (ctx) => ErrorDialog(
-                              content:
-                                  "La quantité saisie est supérieur à celle du stock."),
+                          builder: (ctx) => ErrorDialog(content: "La quantité saisie est supérieur à celle du stock."),
                         );
 
                         quantityController.text = "${product.quantity}";
@@ -109,10 +107,10 @@ class _CartAddFormState extends State<CartAddForm> {
                           ? null
                           : () {
                               if (formkey.currentState!.validate()) {
-                                final quantity =
-                                    Convert.toint(quantityController.text);
+                                final quantity = Convert.toint(quantityController.text);
 
-                                context.read<CartBloc>().add(CartAdd(
+                                context.read<CartBloc>().add(
+                                  CartAdd(
                                     CartData.fromMap({
                                       'id': product.id,
                                       'name': product.name,
@@ -122,17 +120,19 @@ class _CartAddFormState extends State<CartAddForm> {
                                       'price': product.price,
                                       'max': product.quantity,
                                     }),
-                                    product.quantity));
+                                    product.quantity,
+                                  ),
+                                );
                               }
                             },
                       label: Text(process ? AppText.process : AppText.add),
                     );
                   },
-                )
+                ),
               ],
             ),
           ),
-        )
+        ),
       ],
     );
   }

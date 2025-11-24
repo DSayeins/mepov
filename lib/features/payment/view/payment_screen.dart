@@ -22,7 +22,7 @@ class PaymentScreen extends StatefulWidget {
 }
 
 class _PaymentScreenState extends State<PaymentScreen> {
-  TransactionHistory get transaction => widget.transaction;
+  late TransactionHistory transaction;
 
   List<Payment> payments = [];
   int paid = 0;
@@ -31,6 +31,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
   @override
   void initState() {
     super.initState();
+    transaction = widget.transaction;
     context.read<PaymentBloc>().add(PaymentInit(transaction.id));
   }
 
@@ -40,46 +41,36 @@ class _PaymentScreenState extends State<PaymentScreen> {
       contentPadding: const EdgeInsets.all(20),
       children: [
         SizedBox(
-          width: 900,
-          height: 600,
+          width: 1280,
+          height: 720,
           child: Column(
             children: [
-              Row(
-                children: [SmallTitle(text: "Transaction")],
-              ),
+              Row(children: [SmallTitle(text: "Transaction")]),
               Height(),
               Container(
                 padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.teal.shade100,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  children: [
-                    CustomCell(
-                      title: "Client",
-                      value: transaction.fullname,
-                    ),
-                    CustomCell(
-                      title: "Type",
-                      value: transaction.type,
-                    ),
-                    CustomCell(
-                      title: "Net",
-                      value: Convert.intToCurrency(transaction.net),
-                    ),
-                    CustomCell(
-                      title: "Statut",
-                      value: transaction.status,
-                    ),
-                    CustomCell(
-                      title: "Date",
-                      value: Convert.dateToString(transaction.date),
-                    ),
-                  ],
+                decoration: BoxDecoration(color: Colors.teal.shade100, borderRadius: BorderRadius.circular(12)),
+                child: BlocBuilder<PaymentBloc, PaymentState>(
+                  builder: (context, state) {
+                    if (state is PaymentProvideData) {
+                      transaction = state.transaction;
+                    }
+
+                    return Row(
+                      children: [
+                        CustomCell(title: "Client", value: transaction.fullname),
+                        CustomCell(title: "Type", value: transaction.type),
+                        CustomCell(title: "Net", value: Convert.intToCurrency(transaction.net)),
+                        CustomCell(title: "Payer", value: Convert.intToCurrency(transaction.paid)),
+                        CustomCell(title: "Restant", value: Convert.intToCurrency(transaction.remain)),
+                        CustomCell(title: "Statut", value: transaction.status),
+                        CustomCell(title: "Date", value: Convert.dateToString(transaction.date)),
+                      ],
+                    );
+                  },
                 ),
               ),
-              Height(value: 20),
+              Height(value: 50),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -96,53 +87,26 @@ class _PaymentScreenState extends State<PaymentScreen> {
                             : () {
                                 showDialog(
                                   context: context,
-                                  builder: (ctx) => PaymentCreateForm(
-                                    data: {
-                                      'id': transaction.id,
-                                      'remain': remain,
-                                    },
-                                  ),
+                                  builder: (ctx) => PaymentCreateForm(data: {'id': transaction.id, 'remain': remain}),
                                 );
                               },
                         label: Text("N. paiement"),
                         icon: Icon(Icons.add),
                       );
                     },
-                  )
+                  ),
                 ],
               ),
-              Height(),
-              Row(children: [
-                BlocBuilder<PaymentBloc, PaymentState>(
-                  builder: (context, state) {
-                    if (state is PaymentExposeCalcul) {
-                      paid = state.paid;
-                      remain = state.remain;
-                    }
 
-                    return Text(
-                      "Montant payer: ${Convert.intToCurrency(paid)} | Montant restant: ${Convert.intToCurrency(remain)}",
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    );
-                  },
-                )
-              ]),
               Height(),
               BlocConsumer<PaymentBloc, PaymentState>(
                 listener: (context, state) {
                   if (state is PaymentFail) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      errorSnackbar(message: state.message),
-                    );
+                    ScaffoldMessenger.of(context).showSnackBar(errorSnackbar(message: state.message));
                   }
 
                   if (state is PaymentSuccess) {
-                    context
-                        .read<PaymentBloc>()
-                        .add(PaymentInit(transaction.id));
+                    context.read<PaymentBloc>().add(PaymentInit(transaction.id));
                   }
                 },
                 builder: (context, state) {
@@ -150,9 +114,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                     return CustomCircBar();
                   } else if (state is PaymentProvideData) {
                     payments = state.payments;
-                    context
-                        .read<PaymentBloc>()
-                        .add(PaymentCalculate(payments, transaction.net));
+                    context.read<PaymentBloc>().add(PaymentCalculate(payments, transaction.net));
                   }
 
                   return Expanded(
@@ -165,23 +127,15 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
                               return Container(
                                 padding: const EdgeInsets.all(12),
-                                margin:
-                                    EdgeInsets.only(top: index > 0 ? 10 : 0),
+                                margin: EdgeInsets.only(top: index > 0 ? 10 : 0),
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(12),
                                   color: Colors.blue.shade200,
                                 ),
                                 child: Row(
                                   children: [
-                                    CustomCell(
-                                      title: "Montant",
-                                      value:
-                                          Convert.intToCurrency(payment.amount),
-                                    ),
-                                    CustomCell(
-                                      title: "Type",
-                                      value: payment.type,
-                                    ),
+                                    CustomCell(title: "Montant", value: Convert.intToCurrency(payment.amount)),
+                                    CustomCell(title: "Date", value: Convert.dateToString(payment.date)),
                                   ],
                                 ),
                               );
@@ -189,7 +143,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                           ),
                   );
                 },
-              )
+              ),
             ],
           ),
         ),

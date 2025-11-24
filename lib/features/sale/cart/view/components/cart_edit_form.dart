@@ -48,7 +48,7 @@ class _CartEditFormState extends State<CartEditForm> {
         children: [
           MediumTitle(text: "Modification du panier"),
           Height(),
-          SmallTitle(text: "Produit: ${cart.name}")
+          SmallTitle(text: cart.name),
         ],
       ),
       contentPadding: const EdgeInsets.all(20),
@@ -82,9 +82,7 @@ class _CartEditFormState extends State<CartEditForm> {
                       if (intvalue > cart.max) {
                         showDialog(
                           context: context,
-                          builder: (ctx) => ErrorDialog(
-                              content:
-                                  "La quantité saisie est supérieur à celle du stock."),
+                          builder: (ctx) => ErrorDialog(content: "La quantité saisie est supérieur à celle du stock."),
                         );
 
                         quantityController.text = "${cart.max}";
@@ -114,22 +112,19 @@ class _CartEditFormState extends State<CartEditForm> {
                           ? null
                           : () {
                               if (formkey.currentState!.validate()) {
-                                final quantity =
-                                    Convert.toint(quantityController.text);
+                                final quantity = Convert.toint(quantityController.text);
 
-                                context.read<CartBloc>().add(CartUpdate(
-                                      cart.copyWith(quantity: quantity),
-                                    ));
+                                context.read<CartBloc>().add(CartUpdate(cart.copyWith(quantity: quantity)));
                               }
                             },
                       label: Text(process ? AppText.process : AppText.add),
                     );
                   },
-                )
+                ),
               ],
             ),
           ),
-        )
+        ),
       ],
     );
   }

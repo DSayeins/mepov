@@ -1,3 +1,4 @@
+// ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'package:equatable/equatable.dart';
 
 class Product extends Equatable {
@@ -7,6 +8,7 @@ class Product extends Equatable {
   final String barcode;
   final int quantity;
   final int price;
+  final int alert;
   final DateTime date;
 
   const Product({
@@ -16,6 +18,7 @@ class Product extends Equatable {
     required this.barcode,
     required this.quantity,
     required this.price,
+    required this.alert,
     required this.date,
   });
 
@@ -26,6 +29,7 @@ class Product extends Equatable {
     String? barcode,
     int? quantity,
     int? price,
+    int? alert,
     DateTime? date,
   }) {
     return Product(
@@ -35,6 +39,7 @@ class Product extends Equatable {
       barcode: barcode ?? this.barcode,
       quantity: quantity ?? this.quantity,
       price: price ?? this.price,
+      alert: alert ?? this.alert,
       date: date ?? this.date,
     );
   }
@@ -46,6 +51,7 @@ class Product extends Equatable {
       'barcode': barcode,
       'quantity': quantity,
       'price': price,
+      'alert': alert,
       'date': date.millisecondsSinceEpoch,
     };
   }
@@ -58,20 +64,13 @@ class Product extends Equatable {
       barcode: (map['barcode'] ?? '') as String,
       quantity: (map['quantity'] ?? 0) as int,
       price: (map['price'] ?? 0) as int,
+      alert: (map['alert'] ?? 0) as int,
       date: DateTime.fromMillisecondsSinceEpoch((map['date'] ?? 0) as int),
     );
   }
 
   @override
   List<Object> get props {
-    return [
-      id,
-      name,
-      description,
-      barcode,
-      quantity,
-      price,
-      date,
-    ];
+    return [id, name, description, barcode, quantity, price, alert, date];
   }
 }

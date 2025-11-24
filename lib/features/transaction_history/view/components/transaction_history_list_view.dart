@@ -12,12 +12,10 @@ class TransactionHistoryListView extends StatefulWidget {
   const TransactionHistoryListView({super.key});
 
   @override
-  State<TransactionHistoryListView> createState() =>
-      _TransactionHistoryListViewState();
+  State<TransactionHistoryListView> createState() => _TransactionHistoryListViewState();
 }
 
-class _TransactionHistoryListViewState
-    extends State<TransactionHistoryListView> {
+class _TransactionHistoryListViewState extends State<TransactionHistoryListView> {
   List<TransactionHistory> transactions = [];
 
   @override
@@ -59,37 +57,18 @@ class _TransactionHistoryListViewState
                   return Container(
                     margin: EdgeInsets.only(top: index > 0 ? 10 : 0),
                     padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      color: color,
-                    ),
+                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: color),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        CustomCell(
-                          title: "Date",
-                          value: Convert.dateToString(transaction.date),
-                        ),
-                        CustomCell(
-                          title: "Client",
-                          value: transaction.fullname,
-                        ),
-                        CustomCell(
-                          title: "Type",
-                          value: transaction.type,
-                        ),
-                        CustomCell(
-                          title: "Brut",
-                          value: Convert.intToCurrency(transaction.brut),
-                        ),
-                        CustomCell(
-                          title: "Réduction",
-                          value: Convert.intToCurrency(transaction.discount),
-                        ),
-                        CustomCell(
-                          title: "Net",
-                          value: Convert.intToCurrency(transaction.net),
-                        ),
+                        CustomCell(title: "Date", value: Convert.dateToString(transaction.date)),
+                        CustomCell(title: "Client", value: transaction.fullname),
+                        CustomCell(title: "Type", value: transaction.type),
+                        CustomCell(title: "Brut", value: Convert.intToCurrency(transaction.brut)),
+                        CustomCell(title: "Réduction", value: Convert.intToCurrency(transaction.discount)),
+                        CustomCell(title: "Net", value: Convert.intToCurrency(transaction.net)),
+                        CustomCell(title: "Payer", value: Convert.intToCurrency(transaction.paid)),
+                        CustomCell(title: "Restant", value: Convert.intToCurrency(transaction.remain)),
                         SizedBox(
                           width: 80,
                           child: Column(
@@ -97,15 +76,12 @@ class _TransactionHistoryListViewState
                             children: [
                               Text("Statut"),
                               Badge(
-                                padding: EdgeInsets.only(
-                                    bottom: 3, left: 5, right: 5),
-                                backgroundColor:
-                                    transaction.status == 'payer' ||
-                                            transaction.status == 'valider'
-                                        ? Colors.green
-                                        : Colors.red,
+                                padding: EdgeInsets.only(bottom: 3, left: 5, right: 5),
+                                backgroundColor: transaction.status == 'payer' || transaction.status == 'valider'
+                                    ? Colors.green
+                                    : Colors.red,
                                 label: Text(transaction.status),
-                              )
+                              ),
                             ],
                           ),
                         ),
@@ -116,15 +92,14 @@ class _TransactionHistoryListViewState
                                 onTap: () {
                                   showDialog(
                                     context: context,
-                                    builder: (ctx) =>
-                                        PaymentScreen(transaction: transaction),
+                                    builder: (ctx) => PaymentScreen(transaction: transaction),
                                   );
                                 },
                                 child: Text("Paiements"),
-                              )
+                              ),
                             ];
                           },
-                        )
+                        ),
                       ],
                     ),
                   );

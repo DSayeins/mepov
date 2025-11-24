@@ -64,8 +64,8 @@ class _TransactionCreditFormState extends State<TransactionCreditForm> {
       contentPadding: const EdgeInsets.all(20),
       children: [
         SizedBox(
-          width: 900,
-          height: 500,
+          width: 1280,
+          height: 720,
           child: Form(
             key: formkey,
             child: Row(
@@ -74,22 +74,21 @@ class _TransactionCreditFormState extends State<TransactionCreditForm> {
                   flex: 2,
                   child: Container(
                     padding: const EdgeInsets.all(15),
-                    decoration: BoxDecoration(border: Border.all()),
+                    decoration: BoxDecoration(color: Colors.grey.shade100, borderRadius: BorderRadius.circular(12)),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        MediumTitle(text: "Liste des clients"),
-                        Height(),
-                        SizedBox(
-                          child: TextFormField(
-                            decoration:
-                                customInputDecoration(label: "Recherche"),
-                          ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [MediumTitle(text: "Liste des clients")],
                         ),
-                        Height(),
+                        Height(value: 20),
+                        SizedBox(
+                          child: TextFormField(decoration: customInputDecoration(label: "Recherche")),
+                        ),
+                        Height(value: 30),
                         Expanded(
-                          child:
-                              BlocConsumer<TransactionBloc, TransactionState>(
+                          child: BlocConsumer<TransactionBloc, TransactionState>(
                             listener: (context, state) {},
                             builder: (context, state) {
                               if (state is TransactionProvideCustomers) {
@@ -105,33 +104,27 @@ class _TransactionCreditFormState extends State<TransactionCreditForm> {
 
                                         return Container(
                                           padding: const EdgeInsets.all(12),
-                                          margin: EdgeInsets.only(
-                                              top: index > 0 ? 10 : 0),
+                                          margin: EdgeInsets.only(top: index > 0 ? 10 : 0),
                                           decoration: BoxDecoration(
-                                              border: Border.all()),
+                                            borderRadius: BorderRadius.circular(12),
+                                            color: Colors.teal.shade100,
+                                          ),
                                           child: Row(
                                             children: [
-                                              CustomCell(
-                                                  title: "Nom complet",
-                                                  value: customer.fullname),
-                                              CustomCell(
-                                                  title: "Phone",
-                                                  value: customer.phone),
+                                              CustomCell(title: "Nom complet", value: customer.fullname),
+                                              CustomCell(title: "Phone", value: customer.phone),
                                               IconButton(
-                                                onPressed: customer ==
-                                                        selectedCustomer
+                                                onPressed: customer == selectedCustomer
                                                     ? null
                                                     : () {
                                                         setState(() {
-                                                          selectedCustomer =
-                                                              customer;
+                                                          selectedCustomer = customer;
                                                         });
 
-                                                        clientController.text =
-                                                            customer.fullname;
+                                                        clientController.text = customer.fullname;
                                                       },
                                                 icon: Icon(Icons.add),
-                                              )
+                                              ),
                                             ],
                                           ),
                                         );
@@ -139,16 +132,16 @@ class _TransactionCreditFormState extends State<TransactionCreditForm> {
                                     );
                             },
                           ),
-                        )
+                        ),
                       ],
                     ),
                   ),
                 ),
-                Width(),
+                Width(value: 20),
                 Expanded(
                   child: Container(
                     padding: const EdgeInsets.all(15),
-                    decoration: BoxDecoration(border: Border.all()),
+                    decoration: BoxDecoration(color: Colors.grey.shade100, borderRadius: BorderRadius.circular(12)),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -160,8 +153,7 @@ class _TransactionCreditFormState extends State<TransactionCreditForm> {
                         Spacer(),
                         TextFormField(
                           controller: brutController,
-                          decoration:
-                              customInputDecoration(label: "Montant brut"),
+                          decoration: customInputDecoration(label: "Montant brut"),
                           readOnly: true,
                         ),
                         Height(),
@@ -174,14 +166,13 @@ class _TransactionCreditFormState extends State<TransactionCreditForm> {
 
                               if (intValue > amount) {
                                 discountController.text = "";
-                                netController.text =
-                                    Convert.intToCurrency(amount);
+                                netController.text = Convert.intToCurrency(amount);
 
                                 showDialog(
                                   context: context,
                                   builder: (ctx) => ErrorDialog(
-                                      content:
-                                          "Le montant de la remise est supérieur au montant de la vente."),
+                                    content: "Le montant de la remise est supérieur au montant de la vente.",
+                                  ),
                                 );
 
                                 return;
@@ -191,89 +182,75 @@ class _TransactionCreditFormState extends State<TransactionCreditForm> {
 
                               discountController.value = TextEditingValue(
                                 text: Convert.intToCurrency(intValue),
-                                selection: TextSelection.collapsed(
-                                  offset:
-                                      Convert.intToCurrency(intValue).length -
-                                          4,
-                                ),
+                                selection: TextSelection.collapsed(offset: Convert.intToCurrency(intValue).length - 4),
                               );
 
-                              netController.text =
-                                  Convert.intToCurrency(netValue);
+                              netController.text = Convert.intToCurrency(netValue);
                             } else {
-                              netController.text =
-                                  Convert.intToCurrency(amount);
+                              netController.text = Convert.intToCurrency(amount);
                             }
                           },
                         ),
                         Height(),
                         TextFormField(
                           controller: netController,
-                          decoration:
-                              customInputDecoration(label: "Montant net"),
+                          decoration: customInputDecoration(label: "Montant net"),
                           readOnly: true,
                         ),
                         Height(),
                         BlocConsumer<SaleBloc, SaleState>(
                           listener: (context, state) {
                             if (state is SaleSuccess) {
+                              process = false;
+
                               discountController.clear();
                               context.read<CartBloc>().add(CartEmpty());
-                              context
-                                  .read<SaleProductBloc>()
-                                  .add(SaleProductInit());
+                              context.read<SaleProductBloc>().add(SaleProductInit());
                               Navigator.pop(context);
                             } else if (state is SaleFail) {
+                              process = false;
+
                               showDialog(
-                                  context: context,
-                                  builder: (ctx) =>
-                                      ErrorDialog(content: state.message));
+                                context: context,
+                                builder: (ctx) => ErrorDialog(content: state.message),
+                              );
                             }
                           },
                           builder: (context, state) {
                             if (state is SaleProcess) {
                               process = true;
                             }
-
-                            if (state is SaleSuccess) {
-                              process = false;
-                            }
-
-                            if (state is SaleFail) {
-                              process = false;
-                            }
-
                             return FilledButton.icon(
-                              onPressed: () {
-                                if (formkey.currentState!.validate() &&
-                                    selectedCustomer != null) {
-                                  final customerId = selectedCustomer!.id;
-                                  final discount =
-                                      Convert.toint(discountController.text);
-                                  final net = Convert.toint(netController.text);
-                                  final brut =
-                                      Convert.toint(brutController.text);
+                              onPressed: process
+                                  ? null
+                                  : () {
+                                      if (formkey.currentState!.validate() && selectedCustomer != null) {
+                                        final customerId = selectedCustomer!.id;
+                                        final discount = Convert.toint(discountController.text);
+                                        final net = Convert.toint(netController.text);
+                                        final brut = Convert.toint(brutController.text);
 
-                                  context.read<SaleBloc>().add(SaleStoreCredit({
-                                        'customerId': customerId,
-                                        'discount': discount,
-                                        'net': net,
-                                        'brut': brut,
-                                        'paymentType': 'espèce',
-                                        'transactionType': 'crédit',
-                                      }));
-                                } else if (selectedCustomer == null) {
-                                  showDialog(
-                                      context: context,
-                                      builder: (ctx) => ErrorDialog(
-                                          content:
-                                              "Veuillez choisir un client"));
-                                }
-                              },
-                              label: Text(AppText.save),
+                                        context.read<SaleBloc>().add(
+                                          SaleStoreCredit({
+                                            'customerId': customerId,
+                                            'discount': discount,
+                                            'net': net,
+                                            'brut': brut,
+                                            'paymentType': 'espèce',
+                                            'transactionType': 'crédit',
+                                          }),
+                                        );
+                                      } else if (selectedCustomer == null) {
+                                        showDialog(
+                                          context: context,
+                                          builder: (ctx) => ErrorDialog(content: "Veuillez choisir un client"),
+                                        );
+                                      }
+                                    },
+                              label: Text(process ? AppText.process : AppText.save),
                             );
                           },
-                        )
+                        ),
                       ],
                     ),
                   ),
@@ -281,7 +258,7 @@ class _TransactionCreditFormState extends State<TransactionCreditForm> {
               ],
             ),
           ),
-        )
+        ),
       ],
     );
   }

@@ -22,7 +22,7 @@ final class SaleProductFail extends SaleProductState {
 final class SaleProductSuccess extends SaleProductState {}
 
 final class SaleProductProvideData extends SaleProductState {
-  final List<SaleProduct> products;
+  final List<Product> products;
 
   const SaleProductProvideData(this.products);
 }

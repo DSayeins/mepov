@@ -8,32 +8,24 @@ class ExpenseController {
     return await ExpenseRequest.getAll();
   }
 
-  Future<void> store(Expense spent) async {
-    final cashRegister = await CashierRequest.getLast();
+  Future<void> store(Expense expense) async {
+    final cashier = await CashierRequest.getLast();
 
     await CashierRequest.update(
-      cashRegister.copyWith(
-        expense: cashRegister.expense + spent.amount,
-        amount: cashRegister.amount - spent.amount,
-      ),
+      cashier.copyWith(expense: cashier.expense + expense.amount, total: cashier.total - expense.amount),
     );
 
-    await ExpenseRequest.store(
-        spent.copyWith(cashierId: cashRegister.id, date: DateTime.now()));
+    await ExpenseRequest.store(expense.copyWith(cashierId: cashier.id, date: DateTime.now()));
   }
 
-  Future<void> update(Expense spent) async {
-    final cashRegister = await CashierRequest.getLast();
+  Future<void> update(Expense expense) async {
+    final cashier = await CashierRequest.getLast();
 
     await CashierRequest.update(
-      cashRegister.copyWith(
-        expense: cashRegister.expense + spent.amount,
-        amount: cashRegister.amount - spent.amount,
-      ),
+      cashier.copyWith(expense: cashier.expense + expense.amount, total: cashier.total - expense.amount),
     );
 
-    await ExpenseRequest.store(
-        spent.copyWith(cashierId: cashRegister.id, date: DateTime.now()));
+    await ExpenseRequest.store(expense.copyWith(cashierId: cashier.id, date: DateTime.now()));
   }
 
   Future<void> delete(int id) async {
@@ -42,15 +34,11 @@ class ExpenseController {
     final expense = await ExpenseRequest.getById(id);
 
     if (expense == null) {
-      throw CustomException(
-          message: "Impossible, d'effectuer cette opération.");
+      throw CustomException(message: "Impossible, d'effectuer cette opération.");
     }
 
     await CashierRequest.update(
-      cashier.copyWith(
-        expense: (cashier.expense - expense.amount),
-        amount: (cashier.amount + expense.amount),
-      ),
+      cashier.copyWith(expense: (cashier.expense - expense.amount), total: (cashier.total + expense.amount)),
     );
 
     await ExpenseRequest.delete(id);

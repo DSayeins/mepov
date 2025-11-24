@@ -43,3 +43,9 @@ final class ProductSearch extends ProductEvent {
   @override
   List<Object?> get props => [value];
 }
+
+final class ProductExportExcel extends ProductEvent {
+  final List<Product> products;
+
+  const ProductExportExcel(this.products);
+}

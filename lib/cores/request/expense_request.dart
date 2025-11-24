@@ -8,8 +8,7 @@ class ExpenseRequest {
   static Future<List<Expense>> getAllByCashier(int id) async {
     final db = MysqlUtilsConfig.init();
     try {
-      final result = await db.getAll(
-          table: _table, where: {'cashier_id': id}, order: 'id desc');
+      final result = await db.getAll(table: _table, where: {'cashierId': id}, order: 'id desc');
       return result.map((map) => Expense.fromMap(map)).toList();
     } catch (e) {
       throw CustomException(message: 'Error fetching expenses by cashier: $e');

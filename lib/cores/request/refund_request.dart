@@ -18,6 +18,19 @@ class RefundRequest {
     }
   }
 
+  static Future<List<Refund>> getAllByCashier(int cashierId) async {
+    final db = MysqlUtilsConfig.init();
+
+    try {
+      final result = await db.getAll(table: _table, where: {'cashierId': cashierId});
+      return result.map((value) => Refund.fromMap(value)).toList();
+    } catch (e) {
+      throw CustomException(message: "message: $e");
+    } finally {
+      await db.close();
+    }
+  }
+
   static Future<Refund?> getById(int id) async {
     final db = MysqlUtilsConfig.init();
 
@@ -53,13 +66,7 @@ class RefundRequest {
     final db = MysqlUtilsConfig.init();
 
     try {
-      await db.update(
-        table: _table,
-        updateData: refund.toMap(),
-        where: {
-          'id': refund.id,
-        },
-      );
+      await db.update(table: _table, updateData: refund.toMap(), where: {'id': refund.id});
     } catch (e) {
       throw CustomException(message: "message: $e");
     } finally {

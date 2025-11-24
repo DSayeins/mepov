@@ -13,10 +13,10 @@ final class SaleCalculate extends SaleEvent {
   const SaleCalculate(this.carts);
 }
 
-final class SaleStoreTransaction extends SaleEvent {
+final class SaleStoreSale extends SaleEvent {
   final Map<String, dynamic> data;
 
-  const SaleStoreTransaction(this.data);
+  const SaleStoreSale(this.data);
 }
 
 final class SaleStoreRefund extends SaleEvent {
@@ -29,10 +29,4 @@ final class SaleStoreCredit extends SaleEvent {
   final Map<String, dynamic> data;
 
   const SaleStoreCredit(this.data);
-}
-
-final class SaleStoreExpense extends SaleEvent {
-  final Map<String, dynamic> data;
-
-  const SaleStoreExpense(this.data);
 }

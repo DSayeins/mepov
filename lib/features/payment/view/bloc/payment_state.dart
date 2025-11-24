@@ -30,6 +30,7 @@ final class PaymentFail extends PaymentState {
 
 final class PaymentProvideData extends PaymentState {
   final List<Payment> payments;
+  final TransactionHistory transaction;
 
-  const PaymentProvideData(this.payments);
+  const PaymentProvideData(this.payments, this.transaction);
 }

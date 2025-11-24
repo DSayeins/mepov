@@ -28,7 +28,7 @@ final class TransactionProcess extends TransactionState {}
 final class TransactionSuccess extends TransactionState {}
 
 final class TransactionProvideData extends TransactionState {
-  final List<Transaction> payments;
+  final List<Sale> payments;
 
   TransactionProvideData(this.payments);
 }

@@ -54,9 +54,7 @@ class _ExpenseCreateFormState extends State<ExpenseCreateForm> {
 
                       amountController.value = TextEditingValue(
                         text: currencyValue,
-                        selection: TextSelection.collapsed(
-                          offset: currencyValue.length - 4,
-                        ),
+                        selection: TextSelection.collapsed(offset: currencyValue.length - 4),
                       );
                     }
                   },
@@ -93,23 +91,19 @@ class _ExpenseCreateFormState extends State<ExpenseCreateForm> {
                 BlocConsumer<ExpenseBloc, ExpenseState>(
                   listener: (context, state) {
                     if (state is ExpenseSuccess) {
+                      process = false;
+
                       amountController.clear();
                       descController.clear();
 
                       context.read<ExpenseBloc>().add(ExpenseGetAll());
+                    } else if (state is ExpenseFail) {
+                      process = false;
                     }
                   },
                   builder: (context, state) {
-                    if (state is ExpenseSuccess) {
-                      process = false;
-                    }
-
                     if (state is ExpenseProcess) {
                       process = true;
-                    }
-
-                    if (state is ExpenseFail) {
-                      process = false;
                     }
 
                     return FilledButton.icon(
@@ -117,14 +111,12 @@ class _ExpenseCreateFormState extends State<ExpenseCreateForm> {
                           ? null
                           : () {
                               if (formkey.currentState!.validate()) {
-                                final amount =
-                                    Convert.toint(amountController.text);
+                                final amount = Convert.toint(amountController.text);
                                 final description = descController.text;
 
-                                context.read<ExpenseBloc>().add(ExpenseStore({
-                                      'amount': amount,
-                                      'description': description,
-                                    }));
+                                context.read<ExpenseBloc>().add(
+                                  ExpenseStore({'amount': amount, 'description': description}),
+                                );
                               }
                             },
                       label: Text(process ? AppText.process : AppText.save),
@@ -135,7 +127,7 @@ class _ExpenseCreateFormState extends State<ExpenseCreateForm> {
               ],
             ),
           ),
-        )
+        ),
       ],
     );
   }

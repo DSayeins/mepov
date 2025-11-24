@@ -22,11 +22,7 @@ class PaymentRequest {
     final db = MysqlUtilsConfig.init();
 
     try {
-      await db.update(
-        table: _table,
-        updateData: payment.toMap(),
-        where: {'id': payment.id},
-      );
+      await db.update(table: _table, updateData: payment.toMap(), where: {'id': payment.id});
     } catch (e) {
       throw CustomException(message: "message: $e");
     } finally {
@@ -38,10 +34,7 @@ class PaymentRequest {
     final db = MysqlUtilsConfig.init();
 
     try {
-      await db.delete(
-        table: _table,
-        where: {'id': id},
-      );
+      await db.delete(table: _table, where: {'id': id});
     } catch (e) {
       throw CustomException(message: "message: $e");
     } finally {
@@ -49,14 +42,25 @@ class PaymentRequest {
     }
   }
 
-  static Future<List<Payment>> getAllByTransaction(int id) async {
+  static Future<List<Payment>> getAllByCashier(int cashierId) async {
     final db = MysqlUtilsConfig.init();
 
     try {
-      final rows = await db.getAll(
-        table: _table,
-        where: {'transactionId': id},
-      );
+      final rows = await db.getAll(table: _table, where: {'cashierId': cashierId});
+
+      return rows.map((row) => Payment.fromMap(row)).toList();
+    } catch (e) {
+      throw CustomException(message: "message: $e");
+    } finally {
+      await db.close();
+    }
+  }
+
+  static Future<List<Payment>> getAllBySale(int saleId) async {
+    final db = MysqlUtilsConfig.init();
+
+    try {
+      final rows = await db.getAll(table: _table, where: {'saleId': saleId});
 
       return rows.map((row) => Payment.fromMap(row)).toList();
     } catch (e) {

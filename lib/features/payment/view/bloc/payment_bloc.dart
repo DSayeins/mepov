@@ -2,6 +2,7 @@ import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:mepov/cores/config/exeptions/custom_exception.dart';
 import 'package:mepov/cores/models/payment.dart';
+import 'package:mepov/cores/models/transaction_history.dart';
 import 'package:mepov/features/payment/controller/payment_controller.dart';
 
 part 'payment_event.dart';
@@ -20,7 +21,8 @@ class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
     try {
       emit(PaymentLoad());
       final payments = await _controller.getAll(event.transactionId);
-      emit(PaymentProvideData(payments));
+      final transaction = await _controller.getTransaction(event.transactionId);
+      emit(PaymentProvideData(payments, transaction));
     } on CustomException catch (e) {
       emit(PaymentFail(e.message));
     }
@@ -54,7 +56,7 @@ class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
       await _controller.store(payment);
 
       if (remain == 0) {
-        await _controller.updateTransaction(payment.transactionId);
+        await _controller.updateTransaction(payment.saleId);
       }
       emit(PaymentSuccess());
     } on CustomException catch (e) {

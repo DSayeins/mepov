@@ -1,15 +1,12 @@
-import 'dart:io';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:excel/excel.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:mepov/cores/config/exeptions/custom_exception.dart';
-import 'package:mepov/cores/constantes/convert.dart';
 import 'package:mepov/cores/models/cashier.dart';
-import 'package:mepov/cores/models/transaction.dart';
+import 'package:mepov/cores/models/payment.dart';
+import 'package:mepov/cores/models/refund.dart';
+import 'package:mepov/cores/models/sale.dart';
 import 'package:mepov/cores/models/expense.dart';
 import 'package:mepov/features/cashier/controller/cashier_controller.dart';
-import 'package:path_provider/path_provider.dart';
 
 part 'cashier_event.dart';
 part 'cashier_state.dart';
@@ -17,104 +14,56 @@ part 'cashier_state.dart';
 class CashierBloc extends Bloc<CashierEvent, CashierState> {
   List<Cashier> cashiers = [];
   List<Expense> spends = [];
-  List<Transaction> payments = [];
+  List<Sale> payments = [];
 
   final CashierController _controller;
 
-  CashierBloc(
-    this._controller,
-  ) : super(CashierInitial()) {
+  CashierBloc(this._controller) : super(CashierInitial()) {
     on<CashierInit>(_getInit);
-    on<CashierGetLast>(_getLast);
-    on<CashierGetExpense>(_getExpense);
-    on<CashierGetAmount>(_getAmount);
     on<CashierExportExcel>(_exportExcel);
-  }
-
-  Future<void> _getExpense(CashierGetExpense event, Emitter emit) async {
-    try {
-      emit(CashierLoadExpense());
-      // final cashier =
-      //     await _controller.getExpenseByCashier(event.cashRegisterId);
-      emit(CashierExposeExpense());
-    } on CustomException catch (e) {
-      emit(CashierFail(e.message));
-    }
-  }
-
-  Future<void> _getAmount(CashierGetAmount event, Emitter emit) async {
-    try {
-      emit(CashierLoadAmount());
-      // final cashier =
-      //     await _controller.getExpenseByCashier(event.cashRegisterId);
-      emit(CashierExposeAmount());
-    } on CustomException catch (e) {
-      emit(CashierFail(e.message));
-    }
+    on<CashierExpenseExportExcel>(_expenseExportExcel);
+    on<CashierRefundExportExcel>(_refundExportExcel);
+    on<CashierGetExpense>(_getExpenses);
+    on<CashierGetRefunds>(_getRefunds);
+    on<CashierGetPayments>(_getPayments);
+    on<CashierPaymentExportExcel>(_saleExportExcel);
   }
 
   Future<void> _exportExcel(CashierExportExcel event, Emitter emit) async {
     try {
-      var documentDirectory = await getApplicationDocumentsDirectory();
-
-      var filePath = await FilePicker.platform.saveFile(
-        fileName:
-            "${Convert.dateToString(DateTime.now())} Liste des caisses.xlsx",
-        initialDirectory: documentDirectory.path,
-      );
-
-      if (filePath == null) {
-        return;
-      }
-
-      final data = await _controller.getAllData(
-        event.start,
-        event.end,
-      );
-
-      var excel = Excel.createExcel();
-
-      var sheet = excel['liste'];
-
-      excel.delete("Sheet1");
-
-      sheet.appendRow([
-        TextCellValue(''),
-        TextCellValue('Produit'),
-        TextCellValue('Quantité'),
-        TextCellValue("Montant"),
-      ]);
-
-      int cpt = 1;
-
-      for (var value in data) {
-        sheet.appendRow([
-          IntCellValue(cpt),
-          TextCellValue(value.product),
-          IntCellValue(value.quantity),
-          IntCellValue(value.amount),
-        ]);
-
-        cpt++;
-      }
-
-      var bytes = excel.save(fileName: filePath);
-
-      var file = File(filePath);
-
-      file.createSync(recursive: true);
-      file.writeAsBytesSync(bytes!);
-
-      emit(CashierSuccess("Exportation terminée"));
+      emit(CashierProcess());
+      await _controller.exportExcel(event.cashiers);
+      emit(CashierExportSuccess());
     } on CustomException catch (e) {
       emit(CashierFail(e.message));
     }
   }
 
-  Future<void> _getLast(CashierGetLast event, Emitter emit) async {
+  Future<void> _expenseExportExcel(CashierExpenseExportExcel event, Emitter emit) async {
     try {
-      final cashRegister = await _controller.getLast();
-      emit(CashierProvideLast(cashRegister));
+      emit(CashierProcess());
+      await _controller.expenseExportExcel(event.cashier, event.expenses);
+      emit(CashierExportExpenseSuccess());
+    } on CustomException catch (e) {
+      emit(CashierFail(e.message));
+    }
+  }
+
+  Future<void> _refundExportExcel(CashierRefundExportExcel event, Emitter emit) async {
+    try {
+      emit(CashierProcess());
+      await _controller.refundExportExcel(event.cashier, event.refunds);
+      emit(CashierExportExpenseSuccess());
+    } on CustomException catch (e) {
+      emit(CashierFail(e.message));
+    }
+  }
+
+  Future<void> _saleExportExcel(CashierPaymentExportExcel event, Emitter emit) async {
+    try {
+      emit(CashierProcess());
+      await _controller.paymentExportExcel(event.cashier, event.payments);
+      emit(CashierExportExpenseSuccess());
     } on CustomException catch (e) {
       emit(CashierFail(e.message));
     }
@@ -125,6 +74,36 @@ class CashierBloc extends Bloc<CashierEvent, CashierState> {
       emit(CashierLoad());
       cashiers = await _controller.getAll();
       emit(CashierProvideData(cashiers));
+    } on CustomException catch (e) {
+      emit(CashierFail(e.message));
+    }
+  }
+
+  Future<void> _getExpenses(CashierGetExpense event, Emitter emit) async {
+    try {
+      emit(CashierLoadExpense());
+      final expenses = await _controller.getExpenses(event.cashierId);
+      emit(CashierProvideExpenses(expenses));
+    } on CustomException catch (e) {
+      emit(CashierFail(e.message));
+    }
+  }
+
+  Future<void> _getRefunds(CashierGetRefunds event, Emitter emit) async {
+    try {
+      emit(CashierLoadRefund());
+      final refunds = await _controller.getRefunds(event.cashierId);
+      emit(CashierProvideRefunds(refunds));
+    } on CustomException catch (e) {
+      emit(CashierFail(e.message));
+    }
+  }
+
+  Future<void> _getPayments(CashierGetPayments event, Emitter emit) async {
+    try {
+      emit(CashierLoadPayment());
+      final payments = await _controller.getPayments(event.cashierId);
+      emit(CashierProvidePayment(payments));
     } on CustomException catch (e) {
       emit(CashierFail(e.message));
     }

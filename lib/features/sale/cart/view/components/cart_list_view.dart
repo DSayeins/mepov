@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mepov/cores/components/custom_cell.dart';
+import 'package:mepov/cores/components/row_background.dart';
 import 'package:mepov/cores/constantes/convert.dart';
 import 'package:mepov/cores/models/cart_item.dart';
 import 'package:mepov/features/sale/cart/view/bloc/cart_bloc.dart';
@@ -18,17 +19,15 @@ class CartListView extends StatelessWidget {
       itemBuilder: (context, index) {
         final cart = carts[index];
 
-        return Container(
-          padding: const EdgeInsets.all(20),
-          margin: EdgeInsets.only(top: index > 0 ? 10 : 0),
-          decoration: BoxDecoration(border: Border.all()),
+        return RowBackground(
+          color: Colors.blue.shade100,
+          margin: index > 0 ? 10 : 0,
           child: Row(
             children: [
               CustomCell(title: "Nom", value: cart.name),
               CustomCell(title: "Description", value: cart.description),
               CustomCell(title: "Quantité", value: "${cart.quantity}"),
-              CustomCell(
-                  title: "Prix", value: Convert.intToCurrency(cart.price)),
+              CustomCell(title: "Prix", value: Convert.intToCurrency(cart.price)),
               Row(
                 children: [
                   IconButton(
@@ -38,22 +37,16 @@ class CartListView extends StatelessWidget {
                         builder: (ctx) => CartEditForm(cart: cart),
                       );
                     },
-                    icon: Icon(
-                      Icons.edit,
-                      color: Colors.blue,
-                    ),
+                    icon: Icon(Icons.edit, color: Colors.blue),
                   ),
                   IconButton(
                     onPressed: () {
                       context.read<CartBloc>().add(CartDelete(cart));
                     },
-                    icon: Icon(
-                      Icons.delete,
-                      color: Colors.red,
-                    ),
+                    icon: Icon(Icons.delete, color: Colors.red),
                   ),
                 ],
-              )
+              ),
             ],
           ),
         );

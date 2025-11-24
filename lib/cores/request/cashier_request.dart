@@ -10,10 +10,7 @@ class CashierRequest {
     final db = MysqlUtilsConfig.init();
 
     try {
-      final id = await db.insert(
-        table: _table,
-        insertData: register.toMap(),
-      );
+      final id = await db.insert(table: _table, insertData: register.toMap());
 
       return id.toInt();
     } catch (e) {
@@ -26,11 +23,7 @@ class CashierRequest {
   static Future<void> update(Cashier register) async {
     final db = MysqlUtilsConfig.init();
     try {
-      await db.update(
-        table: _table,
-        updateData: register.toMap(),
-        where: {'id': register.id},
-      );
+      await db.update(table: _table, updateData: register.toMap(), where: {'id': register.id});
     } catch (e) {
       throw CustomException(message: "Message: $e");
     } finally {
@@ -48,13 +41,9 @@ class CashierRequest {
         return Cashier.fromMap(result);
       }
 
-      final id = await store(Cashier(
-        id: 0,
-        number: 'CASH-1',
-        date: DateTime.now(),
-        amount: 0,
-        expense: 0,
-      ));
+      final id = await store(
+        Cashier(id: 0, number: 'CASH-1', date: DateTime.now(), payment: 0, expense: 0, refund: 0, total: 0),
+      );
 
       return await getOne(id);
     } catch (e) {
@@ -77,21 +66,20 @@ class CashierRequest {
     }
   }
 
-  static Future<List<DetailDataToExport>> getAllDetail(
-      DateTime? start, DateTime? end) async {
+  static Future<List<DetailDataToExport>> getAllDetail(DateTime? start, DateTime? end) async {
     Map<String, dynamic> conditions = {};
 
     if (start != null && end == null) {
       conditions = {
-        'cash_registers.date': ['>=', start]
+        'cash_registers.date': ['>=', start],
       };
     } else if (start == null && end != null) {
       conditions = {
-        'cash_registers.date': ['<=', end]
+        'cash_registers.date': ['<=', end],
       };
     } else if (start != null && end != null) {
       conditions = {
-        'cash_registers.date': ['between', start, end]
+        'cash_registers.date': ['between', start, end],
       };
     } else {
       conditions = {};
@@ -101,8 +89,7 @@ class CashierRequest {
 
     try {
       final result = await db.getAll(
-        table:
-            "products.name as product, sum(carts.quantity) as quantity, sum(carts.total) as amount",
+        table: "products.name as product, sum(carts.quantity) as quantity, sum(carts.total) as amount",
         where: conditions,
       );
 
@@ -118,11 +105,7 @@ class CashierRequest {
     final db = MysqlUtilsConfig.init();
 
     try {
-      final result = await db.getOne(
-        table: _table,
-        where: {'id': id},
-        order: 'id desc',
-      );
+      final result = await db.getOne(table: _table, where: {'id': id}, order: 'id desc');
 
       return Cashier.fromMap(result);
     } catch (e) {

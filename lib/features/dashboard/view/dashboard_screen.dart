@@ -26,11 +26,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final formatter = NumberFormat.simpleCurrency(
-      locale: 'fr_NE',
-      name: 'CFA',
-      decimalDigits: 0,
-    );
+    final formatter = NumberFormat.simpleCurrency(locale: 'fr_NE', name: 'CFA', decimalDigits: 0);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -38,27 +34,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
         Container(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
           width: double.infinity,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-          ),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                "${DateTime.now()}",
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontStyle: FontStyle.italic,
-                ),
-              ),
+              Text("${DateTime.now()}", style: const TextStyle(fontSize: 16, fontStyle: FontStyle.italic)),
               const SizedBox(height: 5),
               const Text(
                 "Bienvenue sur votre logiciel de point de vente",
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 10),
             ],
@@ -81,16 +65,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   color: Colors.green,
                   icon: const FaIcon(FontAwesomeIcons.cashRegister),
                   title: "Caisse",
-                  details:
-                      formatter.format(register != null ? register.amount : 0),
+                  details: formatter.format(register != null ? register.payment : 0),
                 ),
                 const Width(value: 15),
                 DayliSummary(
                   color: Colors.redAccent,
                   icon: const FaIcon(FontAwesomeIcons.moneyBillTransfer),
                   title: "Dépenses",
-                  details:
-                      formatter.format(register != null ? register.expense : 0),
+                  details: formatter.format(register != null ? register.expense : 0),
                 ),
                 const Width(value: 15),
                 DayliSummary(
@@ -107,27 +89,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
               showDialog(
                 context: context,
                 builder: (context) {
-                  return SimpleDialog(
-                    contentPadding: const EdgeInsets.all(20),
-                    children: [
-                      Text(state.message),
-                    ],
-                  );
+                  return SimpleDialog(contentPadding: const EdgeInsets.all(20), children: [Text(state.message)]);
                 },
               );
             }
           },
         ),
         const Height(value: 15),
-        const Expanded(
-          child: Row(
-            children: [
-              OutOfStockSection(),
-              Width(value: 15),
-              BestSellerSection(),
-            ],
-          ),
-        )
+        const Expanded(child: Row(children: [OutOfStockSection(), Width(value: 15), BestSellerSection()])),
       ],
     );
   }

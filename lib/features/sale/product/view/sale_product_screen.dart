@@ -6,7 +6,7 @@ import 'package:mepov/cores/components/height.dart';
 import 'package:mepov/cores/components/large_title.dart';
 import 'package:mepov/cores/components/text_no_data_found.dart';
 import 'package:mepov/cores/constantes/custom_input_decoration.dart';
-import 'package:mepov/cores/models/sale_product.dart';
+import 'package:mepov/cores/models/product.dart';
 import 'package:mepov/features/sale/product/view/bloc/sale_product_bloc.dart';
 import 'package:mepov/features/sale/product/view/components/sale_product_list_view.dart';
 
@@ -18,7 +18,7 @@ class SaleProductScreen extends StatefulWidget {
 }
 
 class _SaleProductScreenState extends State<SaleProductScreen> {
-  List<SaleProduct> products = [];
+  List<Product> products = [];
 
   final searchController = TextEditingController();
 
@@ -39,10 +39,7 @@ class _SaleProductScreenState extends State<SaleProductScreen> {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-      ),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -84,12 +81,10 @@ class _SaleProductScreenState extends State<SaleProductScreen> {
                   products = state.products;
                 }
 
-                return products.isEmpty
-                    ? TextNoDataFound()
-                    : SaleProductListView(products: products);
+                return products.isEmpty ? TextNoDataFound() : SaleProductListView(products: products);
               },
             ),
-          )
+          ),
         ],
       ),
     );

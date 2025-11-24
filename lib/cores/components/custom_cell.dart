@@ -13,7 +13,11 @@ class CustomCell extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title),
-          Text(value, style: TextStyle(fontWeight: FontWeight.bold))
+          Text(
+            value,
+            style: TextStyle(fontWeight: FontWeight.bold),
+            overflow: TextOverflow.ellipsis,
+          ),
         ],
       ),
     );

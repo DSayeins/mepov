@@ -1,64 +1,38 @@
 import 'package:mepov/cores/constantes/convert.dart';
 import 'package:mepov/cores/models/cart_item.dart';
 import 'package:mepov/cores/models/cashier.dart';
-import 'package:mepov/cores/models/entry.dart';
-import 'package:mepov/cores/models/exit.dart';
+import 'package:mepov/cores/models/movement.dart';
 import 'package:mepov/cores/models/payment.dart';
-import 'package:mepov/cores/models/transaction.dart';
-import 'package:mepov/cores/models/transaction_item.dart';
+import 'package:mepov/cores/models/refund.dart';
+import 'package:mepov/cores/models/refund_item.dart';
+import 'package:mepov/cores/models/sale.dart';
+import 'package:mepov/cores/models/sale_item.dart';
+import 'package:mepov/cores/request/movement_request.dart';
 import 'package:mepov/cores/request/payment_request.dart';
-import 'package:mepov/cores/request/sale_request.dart';
+import 'package:mepov/cores/request/product_request.dart';
+import 'package:mepov/cores/request/refund_item_request.dart';
+import 'package:mepov/cores/request/refund_request.dart';
 import 'package:mepov/cores/request/transaction_item_request.dart';
 import 'package:mepov/cores/request/cashier_request.dart';
-import 'package:mepov/cores/request/entry_request.dart';
-import 'package:mepov/cores/request/exist_request.dart';
-import 'package:mepov/cores/request/transaction_request.dart';
+import 'package:mepov/cores/request/sale_request.dart';
 
 class SaleController {
-  Future<void> storeSale(
-      List<CartData> carts, Map<String, dynamic> data) async {
+  Future<void> storeSale(List<CartData> carts, Map<String, dynamic> data) async {
     int amount = data['amount']!;
     int net = data['net']!;
     int discount = data['discount']!;
     String transactionType = data['transactionType'];
-    String paymentType = data['paymentType'];
+    String paymentMethod = data['paymentMethod'];
 
     //get last cash register
-    var cashier = await CashierRequest.getLast();
-
-    final nowDate = Convert.dateTimeToDate(DateTime.now());
-    final lastDate = Convert.dateTimeToDate(cashier.date);
-
-    // if now date is recent than last register date, we add a new one
-    if (nowDate.isAfter(lastDate)) {
-      var tabNumber = cashier.number.split('-');
-      var number = "${tabNumber[0]}-${int.parse(tabNumber[1]) + 1}";
-
-      cashier = Cashier(
-        id: 0,
-        number: number,
-        date: nowDate,
-        amount: 0,
-        expense: 0,
-      );
-
-      final id = await CashierRequest.store(cashier);
-      cashier = await CashierRequest.getOne(id);
-    }
-
-    // updating stocks quantity and adding an action to history
-    for (var cart in carts) {}
+    var cashier = await _getCashier();
 
     // updating cash register
-    CashierRequest.update(
-      cashier.copyWith(
-        amount: (cashier.amount + net),
-      ),
-    );
+    await CashierRequest.update(cashier.copyWith(payment: (cashier.payment + net), total: cashier.total + net));
 
     // store payment
-    final transactionId = await TransactionRequest.store(
-      Transaction(
+    final saleId = await SaleRequest.store(
+      Sale(
         id: 0,
         brut: amount,
         date: DateTime.now(),
@@ -66,188 +40,151 @@ class SaleController {
         net: net,
         type: transactionType,
         status: 'payer',
-        description: '',
+        remain: 0,
       ),
     );
 
-    PaymentRequest.store(Payment(
-      id: 0,
-      transactionId: transactionId,
-      cashierId: cashier.id,
-      amount: net,
-      date: Convert.dateTimeToDate(DateTime.now()),
-      type: paymentType,
-    ));
-
-    // code to add list of cart
-    for (final cart in carts) {
-      await TransactionItemRequest.store(
-        TransactionItem(
-          id: 0,
-          productId: cart.productId,
-          transactionId: transactionId,
-          quantity: cart.quantity,
-        ),
-      );
-    }
-  }
-
-  Future<void> storeRefund(
-      List<CartData> carts, Map<String, dynamic> data) async {
-    int amount = data['amount']!;
-    int net = data['net']!;
-    int discount = data['discount']!;
-    String paymentType = data['paymentType'];
-    String transactionType = data['transactionType'];
-
-    //get last cash register
-    var cashier = await CashierRequest.getLast();
-
-    final lastDate = cashier.date;
-    final nowDate = DateTime.now();
-
-    // if now date is recent than last register date, we add a new one
-    if (DateTime(nowDate.year, nowDate.month, nowDate.day)
-        .isAfter(DateTime(lastDate.year, lastDate.month, lastDate.day))) {
-      var tabNumber = cashier.number.split('-');
-      var number = "${tabNumber[0]}-${int.parse(tabNumber[1]) + 1}";
-
-      cashier = Cashier(
-        id: 0,
-        number: number,
-        date: DateTime.now(),
-        amount: 0,
-        expense: 0,
-      );
-
-      final id = await CashierRequest.store(cashier);
-      cashier = await CashierRequest.getOne(id);
-    }
-
-    // updating stocks quantity and adding an action to history
-    for (var cart in carts) {}
-
-    // updating cash register
-    CashierRequest.update(
-      cashier.copyWith(
-        amount: (cashier.amount - net),
-        expense: (cashier.expense + net),
-      ),
-    );
-
-    // store payment
-    final transactionId = await TransactionRequest.store(
-      Transaction(
-        id: 0,
-        brut: amount,
-        date: DateTime.now(),
-        discount: discount,
-        net: net,
-        type: transactionType,
-        status: 'payer',
-        description: '',
-      ),
-    );
-
-    PaymentRequest.store(Payment(
-      id: 0,
-      transactionId: transactionId,
-      cashierId: cashier.id,
-      amount: amount,
-      date: Convert.dateTimeToDate(DateTime.now()),
-      type: paymentType,
-    ));
-
-    // code to add list of cart
-    for (final cart in carts) {
-      await TransactionItemRequest.store(
-        TransactionItem(
-          id: 0,
-          productId: cart.productId,
-          transactionId: transactionId,
-          quantity: cart.quantity,
-        ),
-      );
-    }
-  }
-
-  Future<void> storeCredit(
-      List<CartData> carts, Map<String, dynamic> data) async {
-    //get last cash register
-    var cashier = await CashierRequest.getLast();
-
-    final lastDate = cashier.date;
-    final nowDate = DateTime.now();
-
-    // if now date is recent than last register date, we add a new one
-    if (DateTime(nowDate.year, nowDate.month, nowDate.day)
-        .isAfter(DateTime(lastDate.year, lastDate.month, lastDate.day))) {
-      var tabNumber = cashier.number.split('-');
-      var number = "${tabNumber[0]}-${int.parse(tabNumber[1]) + 1}";
-
-      cashier = Cashier(
-        id: 0,
-        number: number,
-        date: DateTime.now(),
-        amount: 0,
-        expense: 0,
-      );
-
-      final id = await CashierRequest.store(cashier);
-      cashier = await CashierRequest.getOne(id);
-    }
-
-    SaleRequest.storeCredit(carts, data, cashier);
-  }
-
-  Future<void> storeExpense(Transaction transaction) async {
-    //get last cash register
-    var cashier = await CashierRequest.getLast();
-
-    final nowDate = Convert.dateTimeToDate(DateTime.now());
-    final lastDate = Convert.dateTimeToDate(cashier.date);
-
-    // if now date is recent than last register date, we add a new one
-    if (nowDate.isAfter(lastDate)) {
-      var tabNumber = cashier.number.split('-');
-      var number = "${tabNumber[0]}-${int.parse(tabNumber[1]) + 1}";
-
-      cashier = Cashier(
-        id: 0,
-        number: number,
-        date: nowDate,
-        amount: 0,
-        expense: 0,
-      );
-
-      final id = await CashierRequest.store(cashier);
-      cashier = await CashierRequest.getOne(id);
-    }
-
-    final transactionId = await TransactionRequest.store(
-      transaction.copyWith(
-        date: Convert.dateTimeToDate(DateTime.now()),
-        cashierId: cashier.id,
-      ),
-    );
-
-    // updating cash register
-    CashierRequest.update(
-      cashier.copyWith(
-        amount: (cashier.amount - transaction.net),
-        expense: (cashier.expense + transaction.net),
-      ),
-    );
-
-    PaymentRequest.store(
+    await PaymentRequest.store(
       Payment(
         id: 0,
-        transactionId: transactionId,
+        saleId: saleId,
         cashierId: cashier.id,
-        amount: transaction.net,
-        type: "espèce",
-        date: transaction.date,
+        amount: amount,
+        date: DateTime.now(),
+        method: paymentMethod,
       ),
     );
+
+    // updating stocks quantity and adding an action to history
+    for (var cart in carts) {
+      final product = await ProductRequest.getById(cart.productId);
+      final movement = Movement(
+        id: 0,
+        productId: cart.productId,
+        quantity: -cart.quantity,
+        origin: 'boutique',
+        destination: 'client',
+        type: 'sortie',
+        description: 'vente',
+        date: DateTime.now(),
+      );
+
+      await ProductRequest.update(product.copyWith(quantity: product.quantity - cart.quantity));
+
+      await MovementRequest.store(movement);
+
+      await SaleItemRequest.store(SaleItem(id: 0, productId: cart.productId, saleId: saleId, quantity: cart.quantity));
+    }
+  }
+
+  Future<void> storeCredit(List<CartData> carts, Map<String, dynamic> data) async {
+    int brut = data['brut']!;
+    int net = data['net']!;
+    int discount = data['discount']!;
+    int customerId = data['customerId']!;
+    String transactionType = data['transactionType'];
+
+    // store payment
+    final saleId = await SaleRequest.store(
+      Sale(
+        id: 0,
+        customerId: customerId,
+        brut: brut,
+        date: DateTime.now(),
+        discount: discount,
+        net: net,
+        type: transactionType,
+        status: 'encours',
+        remain: net,
+      ),
+    );
+
+    // updating stocks quantity and adding an action to history
+    for (var cart in carts) {
+      final product = await ProductRequest.getById(cart.productId);
+      final movement = Movement(
+        id: 0,
+        productId: cart.productId,
+        quantity: -cart.quantity,
+        origin: 'boutique',
+        destination: 'client',
+        type: 'sortie',
+        description: 'crédit',
+        date: DateTime.now(),
+      );
+
+      await ProductRequest.update(product.copyWith(quantity: product.quantity - cart.quantity));
+
+      await MovementRequest.store(movement);
+
+      await SaleItemRequest.store(SaleItem(id: 0, productId: cart.productId, saleId: saleId, quantity: cart.quantity));
+    }
+  }
+
+  Future<void> storeRefund(List<CartData> carts, Map<String, dynamic> data) async {
+    final int brut = data['brut']!;
+    final int net = data['net']!;
+    final int discount = data['discount']!;
+    final String description = data['description'];
+
+    final cashier = await _getCashier();
+    await CashierRequest.update(cashier.copyWith(total: (cashier.total - net), refund: (cashier.refund + net)));
+
+    // store refund
+    final refundId = await RefundRequest.store(
+      Refund(
+        id: 0,
+        brut: brut,
+        date: DateTime.now(),
+        discount: discount,
+        net: net,
+        cashierId: cashier.id,
+        description: description,
+      ),
+    );
+
+    // updating stocks quantity and adding an action to history
+    for (var cart in carts) {
+      final product = await ProductRequest.getById(cart.productId);
+
+      final movement = Movement(
+        id: 0,
+        productId: cart.productId,
+        quantity: cart.quantity,
+        origin: 'client',
+        destination: 'boutique',
+        type: 'entrée',
+        description: 'remboursement',
+        date: DateTime.now(),
+      );
+
+      await ProductRequest.update(product.copyWith(quantity: product.quantity + cart.quantity));
+
+      await MovementRequest.store(movement);
+
+      await RefundItemRequest.store(
+        RefundItem(id: 0, productId: cart.productId, quantity: cart.quantity, refundId: refundId),
+      );
+    }
+  }
+
+  Future<Cashier> _getCashier() async {
+    var cashier = await CashierRequest.getLast();
+
+    final lastDate = Convert.dateTimeToDate(cashier.date);
+    final nowDate = Convert.dateTimeToDate(DateTime.now());
+
+    // if now date is recent than last register date, we add a new one
+    if (nowDate.isAfter(lastDate)) {
+      var tabNumber = cashier.number.split('-');
+      var number = "${tabNumber[0]}-${int.parse(tabNumber[1]) + 1}";
+
+      cashier = Cashier(id: 0, number: number, date: DateTime.now(), payment: 0, expense: 0, refund: 0, total: 0);
+
+      final id = await CashierRequest.store(cashier);
+      cashier = await CashierRequest.getOne(id);
+    }
+
+    return cashier;
   }
 }

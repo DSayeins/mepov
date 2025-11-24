@@ -22,9 +22,17 @@ class _ProductCreateFormState extends State<ProductCreateForm> {
   final barcodeController = TextEditingController();
   final quantityController = TextEditingController();
   final priceController = TextEditingController();
+  final alertController = TextEditingController();
   final key = GlobalKey<FormState>();
 
   bool process = false;
+
+  @override
+  void initState() {
+    super.initState();
+
+    alertController.text = '0';
+  }
 
   @override
   void dispose() {
@@ -35,6 +43,7 @@ class _ProductCreateFormState extends State<ProductCreateForm> {
     barcodeController.dispose();
     quantityController.dispose();
     priceController.dispose();
+    alertController.dispose();
   }
 
   @override
@@ -67,15 +76,21 @@ class _ProductCreateFormState extends State<ProductCreateForm> {
                   },
                 ),
                 const Height(),
-                CustomTextFormField(
-                  title: "Description",
-                  controller: descController,
-                  maxLines: 3,
-                ),
+                CustomTextFormField(title: "Description", controller: descController, maxLines: 3),
+                const Height(),
+                CustomTextFormField(title: "Code barre", controller: barcodeController),
                 const Height(),
                 CustomTextFormField(
-                  title: "Code barre",
-                  controller: barcodeController,
+                  title: "Alerte stock",
+                  controller: alertController,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return AppText.emptyField;
+                    }
+
+                    return null;
+                  },
                 ),
                 const Height(),
                 CustomTextFormField(
@@ -89,8 +104,7 @@ class _ProductCreateFormState extends State<ProductCreateForm> {
 
                       priceController.value = TextEditingValue(
                         text: currency,
-                        selection: TextSelection.collapsed(
-                            offset: currency.length - 4),
+                        selection: TextSelection.collapsed(offset: currency.length - 4),
                       );
                     }
                   },
@@ -117,9 +131,7 @@ class _ProductCreateFormState extends State<ProductCreateForm> {
                       barcodeController.clear();
                       priceController.clear();
 
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        successSnackbar(message: AppText.productRegistered),
-                      );
+                      ScaffoldMessenger.of(context).showSnackBar(successSnackbar(message: AppText.productRegistered));
 
                       context.read<ProductBloc>().add(ProductInit());
                     }
@@ -140,25 +152,29 @@ class _ProductCreateFormState extends State<ProductCreateForm> {
                                 final name = nameController.text;
                                 final description = descController.text;
                                 final barcode = barcodeController.text;
-                                final price = priceController.text;
+                                final price = Convert.currencyToInt(priceController.text);
+                                final alert = Convert.toint(alertController.text);
 
-                                context
-                                    .read<ProductBloc>()
-                                    .add(ProductStore(data: {
+                                context.read<ProductBloc>().add(
+                                  ProductStore(
+                                    data: {
                                       'id': 0,
                                       'name': name,
                                       'description': description,
                                       'barcode': barcode,
-                                      'price': Convert.currencyToInt(price),
+                                      'price': price,
                                       'quantity': 0,
-                                    }));
+                                      'alert': alert,
+                                    },
+                                  ),
+                                );
                               }
                             },
                       label: Text(process ? AppText.process : AppText.save),
                       icon: Icon(Icons.save),
                     );
                   },
-                )
+                ),
               ],
             ),
           ),

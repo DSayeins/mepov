@@ -20,15 +20,7 @@ class Refund extends Equatable {
     required this.date,
   });
 
-  Refund copyWith({
-    int? id,
-    int? cashierId,
-    int? brut,
-    int? discount,
-    int? net,
-    String? description,
-    DateTime? date,
-  }) {
+  Refund copyWith({int? id, int? cashierId, int? brut, int? discount, int? net, String? description, DateTime? date}) {
     return Refund(
       id: id ?? this.id,
       cashierId: cashierId ?? this.cashierId,
@@ -65,14 +57,6 @@ class Refund extends Equatable {
 
   @override
   List<Object> get props {
-    return [
-      id,
-      cashierId,
-      brut,
-      discount,
-      net,
-      description,
-      date,
-    ];
+    return [id, cashierId, brut, discount, net, description, date];
   }
 }

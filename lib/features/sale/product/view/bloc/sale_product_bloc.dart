@@ -1,7 +1,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:mepov/cores/config/exeptions/custom_exception.dart';
-import 'package:mepov/cores/models/sale_product.dart';
+import 'package:mepov/cores/models/product.dart';
 import 'package:mepov/features/sale/product/controller/sale_product_controller.dart';
 
 part 'sale_product_event.dart';
@@ -10,7 +10,7 @@ part 'sale_product_state.dart';
 class SaleProductBloc extends Bloc<SaleProductEvent, SaleProductState> {
   final SaleProductController _controller;
 
-  List<SaleProduct> products = [];
+  List<Product> products = [];
 
   SaleProductBloc(this._controller) : super(SaleProductInitial()) {
     on<SaleProductInit>(_onInit);
@@ -32,10 +32,7 @@ class SaleProductBloc extends Bloc<SaleProductEvent, SaleProductState> {
       emit(SaleProductProcess());
 
       final value = event.value;
-      final result = products
-          .where((product) =>
-              product.name.toLowerCase().contains(value.toLowerCase()))
-          .toList();
+      final result = products.where((product) => product.name.toLowerCase().contains(value.toLowerCase())).toList();
 
       emit(SaleProductProvideData(result));
     } on CustomException catch (e) {

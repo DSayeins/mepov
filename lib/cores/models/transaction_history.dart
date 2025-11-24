@@ -1,5 +1,6 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'package:equatable/equatable.dart';
+
 import 'package:mepov/cores/constantes/convert.dart';
 
 class TransactionHistory extends Equatable {
@@ -11,6 +12,8 @@ class TransactionHistory extends Equatable {
   final int brut;
   final int discount;
   final int net;
+  final int paid;
+  final int remain;
   final DateTime date;
   final String status;
 
@@ -23,6 +26,8 @@ class TransactionHistory extends Equatable {
     required this.brut,
     required this.discount,
     required this.net,
+    required this.paid,
+    required this.remain,
     required this.date,
     required this.status,
   });
@@ -36,6 +41,8 @@ class TransactionHistory extends Equatable {
     int? brut,
     int? discount,
     int? net,
+    int? paid,
+    int? remain,
     DateTime? date,
     String? status,
   }) {
@@ -48,6 +55,8 @@ class TransactionHistory extends Equatable {
       brut: brut ?? this.brut,
       discount: discount ?? this.discount,
       net: net ?? this.net,
+      paid: paid ?? this.paid,
+      remain: remain ?? this.remain,
       date: date ?? this.date,
       status: status ?? this.status,
     );
@@ -63,11 +72,16 @@ class TransactionHistory extends Equatable {
       'brut': brut,
       'discount': discount,
       'net': net,
+      'paid': paid,
+      'remain': remain,
       'date': date.millisecondsSinceEpoch,
+      'status': status,
     };
   }
 
-  factory TransactionHistory.fromMap(Map<String, dynamic> map) {
+  factory TransactionHistory.fromMap(Map<dynamic, dynamic> map) {
+    final date = DateTime.fromMillisecondsSinceEpoch((map['date'] ?? 0) as int);
+
     return TransactionHistory(
       id: (map['id'] ?? 0) as int,
       firstname: map['firstname'] != null ? map['firstname'] as String : null,
@@ -77,15 +91,16 @@ class TransactionHistory extends Equatable {
       brut: (map['brut'] ?? 0) as int,
       discount: (map['discount'] ?? 0) as int,
       net: (map['net'] ?? 0) as int,
-      date: Convert.dateTimeToDate(
-          DateTime.fromMillisecondsSinceEpoch((map['date'] ?? 0) as int)),
+      paid: (map['paid'] ?? 0) as int,
+      remain: (map['remain'] ?? 0) as int,
+      date: Convert.dateTimeToDate(date),
       status: (map['status'] ?? '') as String,
     );
   }
 
   String get fullname {
     if (firstname == null && lastname == null) {
-      return "anonyme";
+      return "Anonyme";
     }
 
     return "$firstname $lastname";
@@ -93,13 +108,6 @@ class TransactionHistory extends Equatable {
 
   @override
   List<Object> get props {
-    return [
-      id,
-      type,
-      brut,
-      discount,
-      net,
-      date,
-    ];
+    return [id, type, brut, discount, net, paid, remain, date, status];
   }
 }

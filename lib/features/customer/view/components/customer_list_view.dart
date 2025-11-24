@@ -22,10 +22,7 @@ class CustomerListView extends StatelessWidget {
         return Container(
           padding: const EdgeInsets.all(12),
           margin: EdgeInsets.only(top: index > 0 ? 10 : 0),
-          decoration: BoxDecoration(
-            border: Border.all(),
-            borderRadius: BorderRadius.circular(12),
-          ),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: Colors.teal.shade100),
           child: Row(
             children: [
               CustomCell(title: "Nom", value: customer.firstname),
@@ -39,44 +36,28 @@ class CustomerListView extends StatelessWidget {
                       onTap: () {
                         showDialog(
                           context: context,
-                          builder: (ctx) =>
-                              CustomerEditForm(customer: customer),
+                          builder: (ctx) => CustomerEditForm(customer: customer),
                         );
                       },
-                      child: Row(
-                        children: [
-                          Icon(Icons.edit),
-                          Width(),
-                          Text("Modifier"),
-                        ],
-                      ),
+                      child: Row(children: [Icon(Icons.edit), Width(), Text("Modifier")]),
                     ),
                     PopupMenuItem(
                       onTap: () {
                         showDialog(
                           context: context,
                           builder: (ctx) => QuestionDialog(
-                            question:
-                                "Voulez-vous supprimer la fiche de ${customer.fullname} ?",
+                            question: "Voulez-vous supprimer la fiche de ${customer.fullname} ?",
                             action: () {
-                              context
-                                  .read<CustomerBloc>()
-                                  .add(CustomerDelete(customer.id));
+                              context.read<CustomerBloc>().add(CustomerDelete(customer.id));
                             },
                           ),
                         );
                       },
-                      child: Row(
-                        children: [
-                          Icon(Icons.delete),
-                          Width(),
-                          Text("Supprimer"),
-                        ],
-                      ),
-                    )
+                      child: Row(children: [Icon(Icons.delete), Width(), Text("Supprimer")]),
+                    ),
                   ];
                 },
-              )
+              ),
             ],
           ),
         );

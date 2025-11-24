@@ -31,3 +31,5 @@ final class ProductSuccess extends ProductState {}
 final class ProductProcess extends ProductState {}
 
 final class ProductDeleteSuccess extends ProductState {}
+
+final class ProductExportSuccess extends ProductState {}

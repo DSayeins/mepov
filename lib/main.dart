@@ -5,16 +5,16 @@ import 'package:mepov/features/app/view/app_screen.dart';
 import 'package:mepov/features/app/view/bloc/app_bloc.dart';
 import 'package:mepov/features/cashier/controller/cashier_controller.dart';
 import 'package:mepov/features/cashier/view/bloc/cashier_bloc.dart';
+import 'package:mepov/features/credit/controller/credit_controller.dart';
+import 'package:mepov/features/credit/view/bloc/credit_bloc.dart';
 import 'package:mepov/features/customer/controller/customer_controller.dart';
 import 'package:mepov/features/customer/view/bloc/customer_bloc.dart';
 import 'package:mepov/features/dashboard/controller/dashboard_controller.dart';
 import 'package:mepov/features/dashboard/view/bloc/dashboard_bloc.dart';
-import 'package:mepov/features/entry/controller/entry_controller.dart';
-import 'package:mepov/features/entry/view/bloc/entry_bloc.dart';
-import 'package:mepov/features/exit/controller/exit_controller.dart';
-import 'package:mepov/features/exit/view/bloc/exit_bloc.dart';
 import 'package:mepov/features/expense/controller/expense_controller.dart';
 import 'package:mepov/features/expense/view/bloc/expense_bloc.dart';
+import 'package:mepov/features/movement/controller/movement_controller.dart';
+import 'package:mepov/features/movement/view/bloc/movement_bloc.dart';
 import 'package:mepov/features/payment/controller/payment_controller.dart';
 import 'package:mepov/features/payment/view/bloc/payment_bloc.dart';
 import 'package:mepov/features/products/controller/product_controller.dart';
@@ -55,8 +55,6 @@ Future<void> main() async {
         RepositoryProvider<ExpenseController>(create: (_) => ExpenseController()),
         RepositoryProvider<ProductController>(create: (_) => ProductController()),
         RepositoryProvider<ProductController>(create: (_) => ProductController()),
-        RepositoryProvider<EntryController>(create: (_) => EntryController()),
-        RepositoryProvider<ExitController>(create: (_) => ExitController()),
         RepositoryProvider<AppController>(create: (_) => AppController()),
         RepositoryProvider<CartController>(create: (_) => CartController()),
         RepositoryProvider<SaleController>(create: (_) => SaleController()),
@@ -64,6 +62,8 @@ Future<void> main() async {
         RepositoryProvider<TransactionHistoryController>(create: (_) => TransactionHistoryController()),
         RepositoryProvider<CustomerController>(create: (_) => CustomerController()),
         RepositoryProvider<SaleProductController>(create: (_) => SaleProductController()),
+        RepositoryProvider<MovementController>(create: (_) => MovementController()),
+        RepositoryProvider<CreditController>(create: (_) => CreditController()),
 
         // bloc section
         BlocProvider<DashboardBloc>(create: (context) => DashboardBloc(context.read())),
@@ -71,8 +71,6 @@ Future<void> main() async {
         BlocProvider<TransactionBloc>(create: (context) => TransactionBloc(context.read())),
         BlocProvider<ExpenseBloc>(create: (context) => ExpenseBloc(context.read())),
         BlocProvider<CashierBloc>(create: (context) => CashierBloc(context.read())),
-        BlocProvider<EntryBloc>(create: (context) => EntryBloc(context.read())),
-        BlocProvider<ExitBloc>(create: (context) => ExitBloc(context.read())),
         BlocProvider<AppBloc>(create: (context) => AppBloc(context.read())),
         BlocProvider<PaymentBloc>(create: (context) => PaymentBloc(context.read())),
         BlocProvider<CartBloc>(create: (_) => CartBloc()),
@@ -80,6 +78,8 @@ Future<void> main() async {
         BlocProvider<TransactionHistoryBloc>(create: (context) => TransactionHistoryBloc(context.read())),
         BlocProvider<CustomerBloc>(create: (context) => CustomerBloc(context.read())),
         BlocProvider<SaleProductBloc>(create: (context) => SaleProductBloc(context.read())),
+        BlocProvider<MovementBloc>(create: (context) => MovementBloc(context.read())),
+        BlocProvider<CreditBloc>(create: (context) => CreditBloc(context.read())),
       ],
       child: const MyApp(),
     ),

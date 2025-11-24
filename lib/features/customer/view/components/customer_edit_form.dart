@@ -53,7 +53,7 @@ class _CustomerEditFormState extends State<CustomerEditForm> {
   @override
   Widget build(BuildContext context) {
     return SimpleDialog(
-      title: LargeTitle(text: "Ajouter une fiche"),
+      title: LargeTitle(text: "Modifier une fiche"),
       contentPadding: const EdgeInsets.all(20),
       children: [
         SizedBox(
@@ -114,9 +114,7 @@ class _CustomerEditFormState extends State<CustomerEditForm> {
                 TextFormField(
                   controller: phoneController,
                   decoration: customInputDecoration(label: "Téléphone"),
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp(r"^[0-9+\s]+")),
-                  ],
+                  inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r"^[0-9+\s]+"))],
                   validator: (value) {
                     if (value == null || value.isEmpty) {
                       return AppText.emptyField;
@@ -163,25 +161,27 @@ class _CustomerEditFormState extends State<CustomerEditForm> {
                                 final city = cityController.text;
                                 final phone = phoneController.text;
 
-                                context
-                                    .read<CustomerBloc>()
-                                    .add(CustomerUpdate(customer.copyWith(
+                                context.read<CustomerBloc>().add(
+                                  CustomerUpdate(
+                                    customer.copyWith(
                                       firstname: firstname,
                                       lastname: lastname,
                                       city: city,
                                       phone: phone,
-                                    )));
+                                    ),
+                                  ),
+                                );
                               }
                             },
                       label: Text(process ? AppText.process : AppText.save),
                       icon: Icon(Icons.save),
                     );
                   },
-                )
+                ),
               ],
             ),
           ),
-        )
+        ),
       ],
     );
   }
