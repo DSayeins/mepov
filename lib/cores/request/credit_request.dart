@@ -24,7 +24,7 @@ class CreditRequest {
 
     try {
       final result = await db.query(
-        "select customers.firstname, customers.lastname, customers.phone, sales.* from sales inner join customers on customers.id=sales.customerId where sales.type='crédit'",
+        "select customers.firstname, customers.lastname, customers.phone, sales.* from sales inner join customers on customers.id=sales.customerId where sales.type='crédit' order by date desc, sales.remain desc",
       );
 
       final rows = result.rows;

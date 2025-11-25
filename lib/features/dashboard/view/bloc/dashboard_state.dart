@@ -4,7 +4,31 @@ sealed class DashboardState {}
 
 final class DashboardInitial extends DashboardState {}
 
-final class DashboardLoad extends DashboardState {}
+final class DashboardLoadingCashier extends DashboardState {}
+
+final class DashboardLoading extends DashboardState {}
+
+final class DashboardLoadingLastSale extends DashboardState {}
+
+final class DashboardLoadingProducts extends DashboardState {}
+
+final class DashboardProvideCashier extends DashboardState {
+  final Cashier cashier;
+
+  DashboardProvideCashier(this.cashier);
+}
+
+final class DashboardProvideProducts extends DashboardState {
+  final List<Product> products;
+
+  DashboardProvideProducts(this.products);
+}
+
+final class DashboardProvideLastSale extends DashboardState {
+  final List<Sale> sales;
+
+  DashboardProvideLastSale(this.sales);
+}
 
 final class DashboardValue extends DashboardState {
   final Cashier? register;
@@ -13,8 +37,8 @@ final class DashboardValue extends DashboardState {
   DashboardValue(this.register, this.count);
 }
 
-final class DashboardExceptionCatch extends DashboardState {
+final class DashboardFailure extends DashboardState {
   final String message;
 
-  DashboardExceptionCatch(this.message);
+  DashboardFailure(this.message);
 }

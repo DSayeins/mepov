@@ -12,14 +12,16 @@ import 'package:mepov/cores/components/width.dart';
 import 'package:mepov/cores/constantes/convert.dart';
 import 'package:mepov/cores/models/movement.dart';
 import 'package:mepov/cores/models/product.dart';
+import 'package:mepov/cores/models/user.dart';
 import 'package:mepov/features/movement/view/bloc/movement_bloc.dart';
 import 'package:mepov/features/movement/view/components/movement_action_form.dart';
 import 'package:mepov/features/movement/view/components/movement_list_view.dart';
 
 class MovementScreen extends StatefulWidget {
-  const MovementScreen({super.key, required this.product});
+  const MovementScreen({super.key, required this.product, required this.user});
 
   final Product product;
+  final User user;
 
   @override
   State<MovementScreen> createState() => _MovementScreenState();
@@ -29,6 +31,8 @@ class _MovementScreenState extends State<MovementScreen> {
   List<Movement> movements = [];
 
   late Product product;
+
+  User get user => widget.user;
 
   @override
   void initState() {
@@ -119,7 +123,7 @@ class _MovementScreenState extends State<MovementScreen> {
                   }
 
                   return Expanded(
-                    child: movements.isEmpty ? TextNoDataFound() : MovementListView(movements: movements),
+                    child: movements.isEmpty ? TextNoDataFound() : MovementListView(user: user, movements: movements),
                   );
                 },
               ),

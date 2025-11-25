@@ -22,11 +22,7 @@ class ProductRequest {
     final db = MysqlUtilsConfig.init();
 
     try {
-      await db.update(
-        table: _table,
-        updateData: product.toMap(),
-        where: {'id': product.id},
-      );
+      await db.update(table: _table, updateData: product.toMap(), where: {'id': product.id});
     } catch (e) {
       throw CustomException(message: "message: $e");
     } finally {
@@ -38,10 +34,7 @@ class ProductRequest {
     final db = MysqlUtilsConfig.init();
 
     try {
-      final id = await db.insert(
-        table: _table,
-        insertData: product.toMap(),
-      );
+      final id = await db.insert(table: _table, insertData: product.toMap());
 
       return id.toInt();
     } catch (e) {
@@ -57,11 +50,7 @@ class ProductRequest {
     try {
       final result = await db.getOne(
         table: _table,
-        where: {
-          'name': product.name,
-          'description': product.description,
-          'barcode': product.barcode,
-        },
+        where: {'name': product.name, 'description': product.description, 'barcode': product.barcode},
       );
 
       if (result.isNotEmpty) {
@@ -80,9 +69,7 @@ class ProductRequest {
     final db = MysqlUtilsConfig.init();
 
     try {
-      final result = await db.getOne(table: _table, where: {
-        'id': id,
-      });
+      final result = await db.getOne(table: _table, where: {'id': id});
 
       return Product.fromMap(result);
     } catch (e) {
@@ -115,6 +102,21 @@ class ProductRequest {
 
     try {
       await db.delete(table: _table, where: {'id': id});
+    } catch (e) {
+      throw CustomException(message: "message: $e");
+    } finally {
+      await db.close();
+    }
+  }
+
+  static Future<List<Product>> getOutofstock() async {
+    final db = MysqlUtilsConfig.init();
+
+    try {
+      final result = await db.query("select * from products where quantity<alert+10");
+      final rows = result.rows;
+
+      return rows.map((row) => Product.fromMap(row)).toList();
     } catch (e) {
       throw CustomException(message: "message: $e");
     } finally {

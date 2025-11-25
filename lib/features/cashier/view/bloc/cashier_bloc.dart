@@ -63,7 +63,7 @@ class CashierBloc extends Bloc<CashierEvent, CashierState> {
     try {
       emit(CashierProcess());
       await _controller.paymentExportExcel(event.cashier, event.payments);
-      emit(CashierExportExpenseSuccess());
+      emit(CashierExportPaymentSuccess());
     } on CustomException catch (e) {
       emit(CashierFail(e.message));
     }

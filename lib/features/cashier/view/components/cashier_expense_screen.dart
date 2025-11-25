@@ -55,6 +55,8 @@ class _CashierExpenseScreenState extends State<CashierExpenseScreen> {
                     CustomCell(title: "Numéro", value: cashier.number),
                     CustomCell(title: "Montant", value: Convert.intToCurrency(cashier.payment)),
                     CustomCell(title: "Dépense", value: Convert.intToCurrency(cashier.expense)),
+                    CustomCell(title: "Remboursement", value: Convert.intToCurrency(cashier.refund)),
+                    CustomCell(title: "Total", value: Convert.intToCurrency(cashier.total)),
                     CustomCell(title: "Date", value: Convert.dateToString(cashier.date)),
                   ],
                 ),

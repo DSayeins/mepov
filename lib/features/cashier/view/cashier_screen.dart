@@ -14,7 +14,9 @@ import 'package:mepov/features/cashier/view/bloc/cashier_bloc.dart';
 import 'package:mepov/features/cashier/view/components/cashier_list_view.dart';
 
 class CashierScreen extends StatefulWidget {
-  const CashierScreen({super.key});
+  const CashierScreen({super.key, required this.role});
+
+  final String role;
 
   @override
   State<CashierScreen> createState() => _CashierScreenState();

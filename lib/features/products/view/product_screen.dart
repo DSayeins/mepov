@@ -11,13 +11,16 @@ import 'package:mepov/cores/components/text_no_data_found.dart';
 import 'package:mepov/cores/components/width.dart';
 import 'package:mepov/cores/helpers/app_text.dart';
 import 'package:mepov/cores/models/product.dart';
+import 'package:mepov/cores/models/user.dart';
 import 'package:mepov/features/products/view/bloc/product_bloc.dart';
 import 'package:mepov/features/products/view/components/product_create_form.dart';
 import 'package:mepov/features/products/view/components/product_list_item.dart';
 import 'package:mepov/features/products/view/components/product_search_form.dart';
 
 class ProductScreen extends StatefulWidget {
-  const ProductScreen({super.key});
+  const ProductScreen({super.key, required this.user});
+
+  final User user;
 
   @override
   State<ProductScreen> createState() => _ProductScreenState();
@@ -27,6 +30,8 @@ class _ProductScreenState extends State<ProductScreen> {
   List<Product> products = [];
 
   final pageKey = PageStorageKey("product-list");
+
+  User get user => widget.user;
 
   @override
   void initState() {
@@ -105,7 +110,7 @@ class _ProductScreenState extends State<ProductScreen> {
                                 itemCount: products.length,
                                 itemBuilder: (context, index) {
                                   var product = products[index];
-                                  return ProductListItem(product: product, index: index);
+                                  return ProductListItem(user: user, product: product, index: index);
                                 },
                               );
                       },

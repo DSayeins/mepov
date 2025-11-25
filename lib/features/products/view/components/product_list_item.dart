@@ -1,17 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:mepov/cores/components/custom_cell.dart';
+import 'package:mepov/cores/components/question_dialog.dart';
 import 'package:mepov/cores/components/width.dart';
 import 'package:mepov/cores/constantes/convert.dart';
 import 'package:mepov/cores/models/product.dart';
+import 'package:mepov/cores/models/user.dart';
 import 'package:mepov/features/movement/view/movement_screen.dart';
+import 'package:mepov/features/products/view/bloc/product_bloc.dart';
 import 'package:mepov/features/products/view/components/product_edit_form.dart';
 
 class ProductListItem extends StatelessWidget {
-  const ProductListItem({super.key, required this.product, required this.index});
+  const ProductListItem({super.key, required this.product, required this.index, required this.user});
 
   final Product product;
   final int index;
+  final User user;
 
   @override
   Widget build(BuildContext context) {
@@ -24,6 +29,48 @@ class ProductListItem extends StatelessWidget {
       color = Colors.amber.shade100;
     } else {
       color = Colors.teal.shade100;
+    }
+
+    List<PopupMenuItem> menuItems = [
+      PopupMenuItem(
+        onTap: () {
+          showDialog(
+            context: context,
+            builder: (ctx) => ProductEditForm(product: product),
+          );
+        },
+        child: Row(children: [Icon(Icons.edit), Width(), Text("Modifier")]),
+      ),
+      PopupMenuItem(
+        onTap: () {
+          showDialog(
+            context: context,
+            builder: (ctx) => MovementScreen(user: user, product: product),
+          );
+        },
+        child: Row(children: [Icon(FontAwesomeIcons.upDown), Width(), Text("Voir les mouvements")]),
+      ),
+    ];
+
+    if (user.role == 'admin') {
+      menuItems.add(
+        PopupMenuItem(
+          onTap: user.role != 'admin'
+              ? null
+              : () {
+                  showDialog(
+                    context: context,
+                    builder: (ctx) => QuestionDialog(
+                      question: "Voulez-vous supprimer l'article ${product.name} ?",
+                      action: () {
+                        context.read<ProductBloc>().add(ProductDelete(id: product.id));
+                      },
+                    ),
+                  );
+                },
+          child: Row(children: [Icon(Icons.delete), Width(), Text("Supprimer")]),
+        ),
+      );
     }
 
     return TweenAnimationBuilder<double>(
@@ -48,28 +95,7 @@ class ProductListItem extends StatelessWidget {
             CustomCell(title: "Date", value: Convert.dateToString(product.date)),
             PopupMenuButton(
               itemBuilder: (ctx) {
-                return [
-                  PopupMenuItem(
-                    onTap: () {
-                      showDialog(
-                        context: context,
-                        builder: (ctx) => ProductEditForm(product: product),
-                      );
-                    },
-                    child: Row(children: [Icon(Icons.edit), Width(), Text("Modifier")]),
-                  ),
-                  PopupMenuItem(
-                    onTap: () {
-                      showDialog(
-                        context: context,
-                        builder: (ctx) => MovementScreen(product: product),
-                      );
-                    },
-                    child: Row(children: [Icon(FontAwesomeIcons.upDown), Width(), Text("Voir les mouvements")]),
-                  ),
-
-                  PopupMenuItem(child: Row(children: [Icon(Icons.delete), Width(), Text("Supprimer")])),
-                ];
+                return menuItems;
               },
             ),
           ],

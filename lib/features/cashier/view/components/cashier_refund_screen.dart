@@ -56,6 +56,7 @@ class _CashierRefundScreenState extends State<CashierRefundScreen> {
                     CustomCell(title: "Montant", value: Convert.intToCurrency(cashier.payment)),
                     CustomCell(title: "Dépense", value: Convert.intToCurrency(cashier.expense)),
                     CustomCell(title: "Remboursement", value: Convert.intToCurrency(cashier.refund)),
+                    CustomCell(title: "Total", value: Convert.intToCurrency(cashier.total)),
                     CustomCell(title: "Date", value: Convert.dateToString(cashier.date)),
                   ],
                 ),

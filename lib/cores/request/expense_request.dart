@@ -60,7 +60,7 @@ class ExpenseRequest {
     try {
       final result = await db.getOne(table: _table, where: {'id': id});
 
-      if (result.isEmpty) {
+      if (result.isNotEmpty) {
         return Expense.fromMap(result);
       }
 

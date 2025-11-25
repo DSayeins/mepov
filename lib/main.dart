@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mepov/features/app/controller/app_controller.dart';
-import 'package:mepov/features/app/view/app_screen.dart';
 import 'package:mepov/features/app/view/bloc/app_bloc.dart';
 import 'package:mepov/features/cashier/controller/cashier_controller.dart';
 import 'package:mepov/features/cashier/view/bloc/cashier_bloc.dart';
@@ -13,6 +12,9 @@ import 'package:mepov/features/dashboard/controller/dashboard_controller.dart';
 import 'package:mepov/features/dashboard/view/bloc/dashboard_bloc.dart';
 import 'package:mepov/features/expense/controller/expense_controller.dart';
 import 'package:mepov/features/expense/view/bloc/expense_bloc.dart';
+import 'package:mepov/features/launch/controller/launch_controller.dart';
+import 'package:mepov/features/launch/views/bloc/launch_bloc.dart';
+import 'package:mepov/features/launch/views/launch_screen.dart';
 import 'package:mepov/features/movement/controller/movement_controller.dart';
 import 'package:mepov/features/movement/view/bloc/movement_bloc.dart';
 import 'package:mepov/features/payment/controller/payment_controller.dart';
@@ -29,6 +31,10 @@ import 'package:mepov/features/sale/transaction/controller/transaction_controlle
 import 'package:mepov/features/sale/transaction/view/bloc/transaction_bloc.dart';
 import 'package:mepov/features/transaction_history/controller/transaction_history_controller.dart';
 import 'package:mepov/features/transaction_history/view/bloc/transaction_history_bloc.dart';
+import 'package:mepov/features/auth/controller/auth_controller.dart';
+import 'package:mepov/features/auth/view/bloc/auth_bloc.dart';
+import 'package:mepov/features/user/controller/user_controller.dart';
+import 'package:mepov/features/user/views/bloc/user_bloc.dart';
 import 'package:window_manager/window_manager.dart';
 
 Future<void> main() async {
@@ -64,6 +70,9 @@ Future<void> main() async {
         RepositoryProvider<SaleProductController>(create: (_) => SaleProductController()),
         RepositoryProvider<MovementController>(create: (_) => MovementController()),
         RepositoryProvider<CreditController>(create: (_) => CreditController()),
+        RepositoryProvider<AuthController>(create: (_) => AuthController()),
+        RepositoryProvider<LaunchController>(create: (_) => LaunchController()),
+        RepositoryProvider<UserController>(create: (_) => UserController()),
 
         // bloc section
         BlocProvider<DashboardBloc>(create: (context) => DashboardBloc(context.read())),
@@ -80,6 +89,9 @@ Future<void> main() async {
         BlocProvider<SaleProductBloc>(create: (context) => SaleProductBloc(context.read())),
         BlocProvider<MovementBloc>(create: (context) => MovementBloc(context.read())),
         BlocProvider<CreditBloc>(create: (context) => CreditBloc(context.read())),
+        BlocProvider<AuthBloc>(create: (context) => AuthBloc(context.read())),
+        BlocProvider<LaunchBloc>(create: (context) => LaunchBloc(context.read())),
+        BlocProvider<UserBloc>(create: (context) => UserBloc(context.read())),
       ],
       child: const MyApp(),
     ),
@@ -96,7 +108,7 @@ class MyApp extends StatelessWidget {
       title: 'Mepov',
       theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal), useMaterial3: true),
       debugShowCheckedModeBanner: false,
-      home: const AppScreen(),
+      home: const LaunchScreen(),
     );
   }
 }
