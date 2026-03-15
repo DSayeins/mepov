@@ -1,0 +1,265 @@
+// ─────────────────────────────────────────────
+//  MEPOV — TEXTES DE L'APPLICATION
+//  Centralisation de tous les textes en dur
+//  Pour faciliter la maintenance et l'i18n future
+// ─────────────────────────────────────────────
+
+class AppTexts {
+  AppTexts._();
+
+  // ───────────────────────────────────────────
+  //  GÉNÉRIQUE
+  // ───────────────────────────────────────────
+
+  static const String appName = 'Mepov';
+  static const String appSubtitle = 'Point de vente intelligent';
+  static const String copyright = '© 2026 Mepov. Tous droits réservés.';
+
+  static const String loading = 'Chargement...';
+  static const String process = 'Traitement...';
+  static const String success = 'Succès';
+  static const String error = 'Erreur';
+  static const String noData = 'Aucune donnée';
+  static const String confirm = 'Confirmer';
+  static const String cancel = 'Annuler';
+  static const String delete = 'Supprimer';
+  static const String edit = 'Modifier';
+  static const String save = 'Enregistrer';
+  static const String add = 'Ajouter';
+  static const String search = 'Rechercher';
+  static const String filter = 'Filtrer';
+  static const String export = 'Exporter';
+  static const String apply = 'Appliquer';
+
+  // ───────────────────────────────────────────
+  //  AUTHENTIFICATION
+  // ───────────────────────────────────────────
+
+  static const String authTitle = 'Bon retour';
+  static const String authSubtitle = 'Connectez-vous pour accéder à votre espace';
+  static const String authLoginButton = 'Se connecter';
+  static const String authLogout = 'Se déconnecter';
+  static const String authLogoutConfirm = 'Voulez-vous vous déconnecter ?';
+
+  static const String usernameLabel = 'Nom d\'utilisateur';
+  static const String usernameHint = 'Entrez votre identifiant';
+  static const String usernameError = 'Veuillez entrer votre nom d\'utilisateur';
+
+  static const String passwordLabel = 'Mot de passe';
+  static const String passwordHint = 'Entrez votre mot de passe';
+  static const String passwordError = 'Veuillez entrer votre mot de passe';
+
+  static const String authError = 'Vos informations sont incorrectes.';
+  static const String authSessionExpired = 'La session a expirée';
+  static const String authNoSession = 'Aucune session trouvée';
+
+  // ───────────────────────────────────────────
+  //  NAVIGATION
+  // ───────────────────────────────────────────
+
+  static const String navDashboard = 'Tableau de bord';
+  static const String navProducts = 'Articles';
+  static const String navSales = 'Vente';
+  static const String navCredits = 'Crédit';
+  static const String navExpenses = 'Dépense';
+  static const String navCashierHistory = 'Historique de caisse';
+  static const String navUsers = 'Utilisateurs';
+  static const String navLogout = 'Déconnexion';
+
+  static const String navSectionPrincipal = 'Principal';
+  static const String navSectionFinances = 'Finances';
+  static const String navSectionAdmin = 'Admin';
+  static const String navSectionSession = 'Session';
+
+  // ───────────────────────────────────────────
+  //  RÔLES
+  // ───────────────────────────────────────────
+
+  static const String roleAdmin = 'Administrateur';
+  static const String roleCashier = 'Caissier';
+  static const String roleUser = 'Utilisateur';
+
+  // ───────────────────────────────────────────
+  //  CAISSE
+  // ───────────────────────────────────────────
+
+  static const String cashierTitle = 'Historique de caisse';
+  static const String cashierSubtitle = 'Consultez et exportez les données de caisse';
+  static const String cashierNumber = 'Numéro';
+  static const String cashierPayment = 'Paiement';
+  static const String cashierExpense = 'Dépense';
+  static const String cashierRefund = 'Remboursement';
+  static const String cashierTotal = 'Total';
+  static const String cashierDate = 'Date';
+
+  static const String cashierFilterTitle = 'Filtrer les données';
+  static const String cashierFilterStart = 'Début';
+  static const String cashierFilterEnd = 'Fin';
+  static const String cashierFilterButton = 'Filtrer';
+  static const String cashierFilterApply = 'Appliquer';
+
+  static const String cashierExportList = 'Liste des caisses';
+  static const String cashierExportSummary = 'Récapitulatif';
+  static const String cashierExportButton = 'Exporter les données';
+
+  static const String cashierEmptyTitle = 'Aucune caisse trouvée';
+  static const String cashierEmptySubtitle = 'Les données de caisse apparaîtront ici';
+  static const String cashierLoading = 'Chargement des caisses...';
+
+  static const String cashierExportSuccess = 'Export réussi';
+  static const String cashierExportError = 'Erreur lors de l\'export';
+
+  // ───────────────────────────────────────────
+  //  PRODUITS
+  // ───────────────────────────────────────────
+
+  static const String productTitle = 'Gestion des articles';
+  static const String productName = 'Nom';
+  static const String productDescription = 'Description';
+  static const String productPrice = 'Prix';
+  static const String productQuantity = 'Quantité';
+  static const String productBarcode = 'Code-barres';
+  static const String productAlert = 'Seuil d\'alerte';
+
+  static const String productAlreadyExists = 'Ce produit existe déjà';
+  static const String productRegistered = 'Produit enregistré avec succès';
+  static const String productUpdated = 'Produit modifié avec succès';
+  static const String productDeleted = 'Produit supprimé avec succès';
+
+  static const String customerAlreadyExists = 'Ce client existe déjà';
+  static const String customerRegistered = 'Client enregistré avec succès';
+  static const String customerUpdated = 'Client modifié avec succès';
+  static const String customerDeleted = 'Client supprimé avec succès';
+
+  // ───────────────────────────────────────────
+  //  VENTES
+  // ───────────────────────────────────────────
+
+  static const String saleTitle = 'Ventes';
+  static const String saleCart = 'Panier';
+  static const String saleTransaction = 'Transaction';
+  static const String saleBrut = 'Brut';
+  static const String saleDiscount = 'Réduction';
+  static const String saleNet = 'Net';
+  static const String saleStatus = 'Statut';
+  static const String saleType = 'Type';
+
+  // ───────────────────────────────────────────
+  //  CLIENTS
+  // ───────────────────────────────────────────
+
+  static const String customerTitle = 'Clients';
+  static const String customerFirstname = 'Prénom';
+  static const String customerLastname = 'Nom';
+  static const String customerPhone = 'Téléphone';
+  static const String customerCity = 'Ville';
+
+  // ───────────────────────────────────────────
+  //  CRÉDITS
+  // ───────────────────────────────────────────
+
+  static const String creditTitle = 'Crédits';
+  static const String creditPaid = 'Payé';
+  static const String creditRemain = 'Restant';
+  static const String creditDate = 'Date';
+
+  // ───────────────────────────────────────────
+  //  DÉPENSES
+  // ───────────────────────────────────────────
+
+  static const String expenseTitle = 'Dépenses';
+  static const String expenseAmount = 'Montant';
+  static const String expenseDescription = 'Description';
+
+  // ───────────────────────────────────────────
+  //  TABLEAU DE BORD
+  // ───────────────────────────────────────────
+
+  static const String dashboardTitle = 'Tableau de bord';
+  static const String dashboardSubtitle = 'Vue d\'ensemble de votre activité';
+  static const String dashboardBestSellers = 'Meilleures ventes';
+  static const String dashboardStats = 'Statistiques';
+
+  // ───────────────────────────────────────────
+  //  UTILISATEURS
+  // ───────────────────────────────────────────
+
+  static const String userTitle = 'Utilisateurs';
+  static const String userAdd = 'Ajouter un utilisateur';
+  static const String userEdit = 'Modifier l\'utilisateur';
+  static const String userDelete = 'Supprimer l\'utilisateur';
+  static const String userCreateError = 'Cet utilisateur existe deja.';
+  static const String usernameTaken = 'Le nom d\'utilisateur a deja été attribuer.';
+
+  // ───────────────────────────────────────────
+  //  REMBOURSEMENTS
+  // ───────────────────────────────────────────
+
+  static const String refundTitle = 'Remboursements';
+  static const String refundBrut = 'Montant brut';
+  static const String refundNet = 'Montant net';
+
+  // ───────────────────────────────────────────
+  //  MOUVEMENTS
+  // ───────────────────────────────────────────
+
+  static const String movementTitle = 'Mouvements de stock';
+  static const String movementOrigin = 'Origine';
+  static const String movementDestination = 'Destination';
+  static const String movementType = 'Type';
+
+  // ───────────────────────────────────────────
+  //  EXPORT
+  // ───────────────────────────────────────────
+
+  static const String exportSuccess = 'Export réussi';
+  static const String exportError = 'Erreur lors de l\'export';
+  static const String exportConfirm = 'Voulez-vous exporter ces données ?';
+
+  // ───────────────────────────────────────────
+  //  VALIDATION
+  // ───────────────────────────────────────────
+
+  static const String emptyField = 'Ce champ est obligatoire';
+  static const String toShort = 'Trop court';
+  static const String equalToZero = 'Doit être supérieur à zéro';
+  static const String invalidFormat = 'Format invalide';
+  static const String invalidDate = 'Date invalide';
+  static const String invalidPhone = 'Numéro de téléphone invalide';
+  static const String invalidEmail = 'Email invalide';
+  static const String invalidAmount = 'Montant invalide';
+
+  // ───────────────────────────────────────────
+  //  DATES
+  // ───────────────────────────────────────────
+
+  static const String dateToday = 'Aujourd\'hui';
+  static const String dateYesterday = 'Hier';
+  static const String dateThisWeek = 'Cette semaine';
+  static const String dateThisMonth = 'Ce mois-ci';
+  static const String dateThisYear = 'Cette année';
+
+  // ───────────────────────────────────────────
+  //  MESSAGES D'ERREUR
+  // ───────────────────────────────────────────
+
+  static const String errorGeneric = 'Une erreur est survenue';
+  static const String errorConnection = 'Erreur de connexion';
+  static const String errorDatabase = 'Erreur de base de données';
+  static const String errorNetwork = 'Problème de réseau';
+  static const String errorTimeout = 'Délai d\'attente dépassé';
+  static const String errorUnauthorized = 'Accès non autorisé';
+  static const String errorNotFound = 'Élément non trouvé';
+  static const String errorAlreadyExists = 'Cet élément existe déjà';
+
+  // ───────────────────────────────────────────
+  //  MESSAGES DE SUCCÈS
+  // ───────────────────────────────────────────
+
+  static const String successCreate = 'Création réussie';
+  static const String successUpdate = 'Modification réussie';
+  static const String successDelete = 'Suppression réussie';
+  static const String successSave = 'Enregistrement réussi';
+  static const String successLogin = 'Connexion réussie';
+  static const String successLogout = 'Déconnexion réussie';
+}

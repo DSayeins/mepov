@@ -1,5 +1,6 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter/widgets.dart';
 import 'package:mepov/cores/config/exeptions/custom_exception.dart';
 import 'package:mepov/cores/models/credit_data.dart';
 import 'package:mepov/cores/models/payment.dart';
@@ -8,66 +9,161 @@ import 'package:mepov/features/credit/controller/credit_controller.dart';
 part 'credit_event.dart';
 part 'credit_state.dart';
 
+// ─────────────────────────────────────────────
+//  CREDIT BLOC
+//  Gestion des crédits et paiements
+// ─────────────────────────────────────────────
+
 class CreditBloc extends Bloc<CreditEvent, CreditState> {
   final CreditController _controller;
 
-  CreditBloc(this._controller) : super(CreditInitial()) {
+  // Cache local
+  List<CreditData> _credits = [];
+
+  CreditBloc(this._controller) : super(const CreditInitial()) {
     on<CreditInit>(_onInit);
-    on<CreditExportExcel>(_onExportExcel);
-    on<CreditGetPayments>(_onGetPayments);
-    on<CreditStorePayment>(_onStorePayment);
-    on<CreditPaymentExportExcel>(_onPaymentExportExcel);
+    on<CreditLoadCredits>(_onLoadCredits);
+    on<CreditSearch>(_onSearch);
+    on<CreditLoadPayments>(_onLoadPayments);
+    on<CreditAddPayment>(_onAddPayment);
+    on<CreditExport>(_onExport);
+    on<CreditExportPayments>(_onExportPayments);
+    on<CreditRefresh>(_onRefresh);
   }
 
-  Future<void> _onInit(CreditInit event, Emitter emit) async {
+  // ───────────────────────────────────────────
+  //  INITIALISATION & CHARGEMENT
+  // ───────────────────────────────────────────
+
+  Future<void> _onInit(CreditInit event, Emitter<CreditState> emit) async {
+    await _loadCredits(emit);
+  }
+
+  Future<void> _onLoadCredits(CreditLoadCredits event, Emitter<CreditState> emit) async {
+    await _loadCredits(emit);
+  }
+
+  Future<void> _loadCredits(Emitter<CreditState> emit) async {
     try {
-      emit(CreditLoad());
-      final credits = await _controller.getCredits();
-      emit(CreditProvideData(credits: credits));
-    } on CustomException catch (e) {
-      emit(CreditFail(message: e.message));
+      emit(const CreditLoading());
+
+      _credits = await _controller.getAllCredits();
+
+      emit(CreditLoaded(credits: _credits));
+    } catch (e) {
+      emit(CreditError(_extractMessage(e)));
     }
   }
 
-  Future<void> _onExportExcel(CreditExportExcel event, Emitter emit) async {
+  // ───────────────────────────────────────────
+  //  RECHERCHE
+  // ───────────────────────────────────────────
+
+  Future<void> _onSearch(CreditSearch event, Emitter<CreditState> emit) async {
     try {
-      emit(CreditProcess());
-      await _controller.exportExcel(event.credits);
-      emit(CreditExportSuccess());
-    } on CustomException catch (e) {
-      emit(CreditFail(message: e.message));
+      if (event.query.isEmpty) {
+        emit(CreditLoaded(credits: _credits));
+        return;
+      }
+
+      final results = await _controller.searchCredits(event.query);
+      emit(CreditLoaded(credits: results));
+    } catch (e) {
+      emit(CreditError(_extractMessage(e)));
     }
   }
 
-  Future<void> _onPaymentExportExcel(CreditPaymentExportExcel event, Emitter emit) async {
-    try {
-      emit(CreditProcess());
-      await _controller.paymentExportExcel(event.credit, event.payments);
-      emit(CreditExportSuccess());
-    } on CustomException catch (e) {
-      emit(CreditFail(message: e.message));
-    }
-  }
+  // ───────────────────────────────────────────
+  //  PAIEMENTS
+  // ───────────────────────────────────────────
 
-  Future<void> _onGetPayments(CreditGetPayments event, Emitter emit) async {
+  Future<void> _onLoadPayments(CreditLoadPayments event, Emitter<CreditState> emit) async {
     try {
-      emit(CreditLoadPayment());
+      emit(const CreditPaymentsLoading());
+
+      final credit = await _controller.getCreditById(event.creditId);
+      if (credit == null) {
+        emit(const CreditError('Crédit introuvable'));
+        return;
+      }
+
       final payments = await _controller.getPayments(event.creditId);
-      final credit = await _controller.getCredit(event.creditId);
-      emit(CreditProvidePayments(payments: payments, credit: credit));
-    } on CustomException catch (e) {
-      emit(CreditFail(message: e.message));
+
+      emit(CreditPaymentsLoaded(credit: credit, payments: payments));
+    } catch (e) {
+      emit(CreditError(_extractMessage(e)));
     }
   }
 
-  Future<void> _onStorePayment(CreditStorePayment event, Emitter emit) async {
+  Future<void> _onAddPayment(CreditAddPayment event, Emitter<CreditState> emit) async {
     try {
-      emit(CreditProcess());
-      await _controller.storePayment(event.data);
-      emit(CreditSuccess());
-    } on CustomException catch (e) {
-      print(e.message);
-      emit(CreditFail(message: e.message));
+      emit(const CreditProcessing());
+
+      await _controller.addPayment(event.payment);
+
+      // Recharger les crédits pour mettre à jour
+      await _loadCredits(emit);
+
+      emit(const CreditPaymentAdded());
+    } catch (e) {
+      emit(CreditError(_extractMessage(e)));
     }
   }
+
+  // ───────────────────────────────────────────
+  //  EXPORTS
+  // ───────────────────────────────────────────
+
+  Future<void> _onExport(CreditExport event, Emitter<CreditState> emit) async {
+    try {
+      emit(const CreditExporting());
+
+      await _controller.exportCredits(event.credits);
+
+      emit(const CreditExported());
+    } catch (e) {
+      emit(CreditError(_extractMessage(e)));
+    }
+  }
+
+  Future<void> _onExportPayments(CreditExportPayments event, Emitter<CreditState> emit) async {
+    try {
+      emit(const CreditExporting());
+
+      await _controller.exportCreditPayments(event.credit, event.payments);
+
+      emit(const CreditExported());
+    } catch (e) {
+      emit(CreditError(_extractMessage(e)));
+    }
+  }
+
+  // ───────────────────────────────────────────
+  //  RAFRAÎCHISSEMENT
+  // ───────────────────────────────────────────
+
+  Future<void> _onRefresh(CreditRefresh event, Emitter<CreditState> emit) async {
+    await _loadCredits(emit);
+  }
+
+  // ───────────────────────────────────────────
+  //  HELPERS
+  // ───────────────────────────────────────────
+
+  String _extractMessage(dynamic exception) {
+    if (exception is CustomException) {
+      debugPrint(exception.message);
+      return exception.message;
+    }
+    return 'Une erreur est survenue';
+  }
+
+  /// Helper : retourne tous les crédits
+  List<CreditData> get credits => _credits;
+
+  /// Helper : vérifie si des données sont chargées
+  bool get hasData => _credits.isNotEmpty;
+
+  /// Helper : retourne le total des crédits restants
+  int get totalRemaining => _credits.fold(0, (sum, c) => sum + c.remain);
 }

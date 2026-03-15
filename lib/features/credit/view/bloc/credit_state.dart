@@ -1,43 +1,103 @@
 part of 'credit_bloc.dart';
 
+// ─────────────────────────────────────────────
+//  CREDIT STATES
+//  États pour la gestion des crédits
+// ─────────────────────────────────────────────
+
 sealed class CreditState extends Equatable {
   const CreditState();
 
   @override
-  List<Object> get props => [];
+  List<Object?> get props => [];
 }
 
-final class CreditInitial extends CreditState {}
+// ─────────────────────────────────────────────
+//  INITIAL
+// ─────────────────────────────────────────────
 
-final class CreditProvideData extends CreditState {
+/// État initial
+final class CreditInitial extends CreditState {
+  const CreditInitial();
+}
+
+// ─────────────────────────────────────────────
+//  CHARGEMENT
+// ─────────────────────────────────────────────
+
+/// Chargement en cours
+final class CreditLoading extends CreditState {
+  const CreditLoading();
+}
+
+/// Crédits chargés
+final class CreditLoaded extends CreditState {
+  const CreditLoaded({required this.credits});
+
   final List<CreditData> credits;
 
-  const CreditProvideData({required this.credits});
+  @override
+  List<Object?> get props => [credits];
 }
 
-final class CreditProvidePayments extends CreditState {
-  final List<Payment> payments;
+// ─────────────────────────────────────────────
+//  TRAITEMENT
+// ─────────────────────────────────────────────
+
+/// Traitement en cours
+final class CreditProcessing extends CreditState {
+  const CreditProcessing();
+}
+
+// ─────────────────────────────────────────────
+//  PAIEMENTS
+// ─────────────────────────────────────────────
+
+/// Chargement des paiements
+final class CreditPaymentsLoading extends CreditState {
+  const CreditPaymentsLoading();
+}
+
+/// Paiements chargés
+final class CreditPaymentsLoaded extends CreditState {
+  const CreditPaymentsLoaded({required this.credit, required this.payments});
+
   final CreditData credit;
+  final List<Payment> payments;
 
-  const CreditProvidePayments({required this.payments, required this.credit});
+  @override
+  List<Object?> get props => [credit, payments];
 }
 
-final class CreditLoad extends CreditState {}
+/// Paiement ajouté
+final class CreditPaymentAdded extends CreditState {
+  const CreditPaymentAdded();
+}
 
-final class CreditLoadPayment extends CreditState {}
+// ─────────────────────────────────────────────
+//  EXPORT
+// ─────────────────────────────────────────────
 
-final class CreditFail extends CreditState {
+/// Export en cours
+final class CreditExporting extends CreditState {
+  const CreditExporting();
+}
+
+/// Export réussi
+final class CreditExported extends CreditState {
+  const CreditExported();
+}
+
+// ─────────────────────────────────────────────
+//  ERREUR
+// ─────────────────────────────────────────────
+
+/// Erreur
+final class CreditError extends CreditState {
+  const CreditError(this.message);
+
   final String message;
 
-  const CreditFail({required this.message});
+  @override
+  List<Object?> get props => [message];
 }
-
-final class CreditSuccess extends CreditState {}
-
-final class CreditProcess extends CreditState {}
-
-final class CreditDeleteSuccess extends CreditState {}
-
-final class CreditExportSuccess extends CreditState {}
-
-final class CreditExportPaymentSuccess extends CreditState {}

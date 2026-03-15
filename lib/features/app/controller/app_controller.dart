@@ -3,20 +3,20 @@ import 'package:mepov/cores/models/cashier.dart';
 import 'package:mepov/cores/request/cashier_request.dart';
 
 class AppController {
-  Future<void> setCashier() async {
-    Cashier cashier = await CashierRequest.getLast();
+  final _cashierRequest = CashierRequest();
 
-    final cashierDate = Convert.dateTimeToDate(cashier.date);
+  /// Initialise la session du jour et retourne la caisse active.
+  /// Si la caisse vient d'être créée (nouveau jour), [Cashier.needsOpeningBalance] sera true.
+  Future<Cashier> setCashier() async {
+    final cashier = await _cashierRequest.getLastOrCreate();
     final nowDate = Convert.dateTimeToDate(DateTime.now());
+    final lastDate = Convert.dateTimeToDate(cashier.date);
 
-    if (nowDate.isAfter(cashierDate)) {
-      var numberTab = cashier.number.split('-');
-      var number = Convert.toint(numberTab[1]);
-      var newNumber = "${numberTab[0]}-${number + 1}";
-
-      await CashierRequest.store(
-        Cashier(id: 0, number: newNumber, date: nowDate, payment: 0, expense: 0, refund: 0, total: 0),
-      );
+    if (nowDate.isAfter(lastDate)) {
+      await _cashierRequest.createNext(cashier, nowDate);
+      return (await _cashierRequest.getLast())!;
     }
+
+    return cashier;
   }
 }

@@ -1,0 +1,8 @@
+# Roadmap — Améliorations POS (ordre valeur métier)
+
+13. Audit log — traçabilité des actions sensibles (suppression, modification prix, accès admin)
+9. Rapport de fin de journée — PDF imprimable : CA, nb ventes, dépenses, bénéfice, crédits accordés
+12. Devis / proforma — document de vente sans enregistrement en base, exportable PDF
+10. Fiche client enrichie — solde crédit total, historique achats, statut payeur visible depuis la fiche
+11. TVA / taxes configurables — taux par produit ou global, visible sur reçu et exports
+14. Variantes produits — taille/couleur/référence sans dupliquer les fiches

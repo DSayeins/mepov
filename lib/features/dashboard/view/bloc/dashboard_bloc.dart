@@ -1,49 +1,68 @@
 import 'package:bloc/bloc.dart';
+import 'package:equatable/equatable.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:mepov/cores/config/exeptions/custom_exception.dart';
-import 'package:mepov/cores/models/cashier.dart';
-import 'package:mepov/cores/models/product.dart';
-import 'package:mepov/cores/models/sale.dart';
+import 'package:mepov/cores/models/dashboard_stats.dart';
 import 'package:mepov/features/dashboard/controller/dashboard_controller.dart';
 
 part 'dashboard_event.dart';
 part 'dashboard_state.dart';
 
+// ─────────────────────────────────────────────
+//  DASHBOARD BLOC
+// ─────────────────────────────────────────────
+
 class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   final DashboardController _controller;
 
-  DashboardBloc(this._controller) : super(DashboardInitial()) {
+  DashboardBloc(this._controller) : super(const DashboardInitial()) {
     on<DashboardInit>(_onInit);
-    on<DashboardInitOutofstock>(_onInitOutofstock);
-    on<DashboardInitLastSale>(_onLastSale);
+    on<DashboardRefresh>(_onRefresh);
   }
+
+  // ───────────────────────────────────────────
+  //  INITIALISATION
+  // ───────────────────────────────────────────
 
   Future<void> _onInit(DashboardInit event, Emitter<DashboardState> emit) async {
+    await _load(emit);
+  }
+
+  // ───────────────────────────────────────────
+  //  RAFRAÎCHISSEMENT
+  // ───────────────────────────────────────────
+
+  Future<void> _onRefresh(DashboardRefresh event, Emitter<DashboardState> emit) async {
+    // ✅ Appel direct à _load — pas de add() dans un handler
+    await _load(emit);
+  }
+
+  // ───────────────────────────────────────────
+  //  CHARGEMENT COMMUN
+  // ───────────────────────────────────────────
+
+  Future<void> _load(Emitter<DashboardState> emit) async {
     try {
-      emit(DashboardLoadingCashier());
-      final cashier = await _controller.getCashier();
-      emit(DashboardProvideCashier(cashier));
-    } on CustomException catch (e) {
-      emit(DashboardFailure(e.message));
+      emit(const DashboardLoading());
+      // ✅ getStats() fait déjà tout en parallèle en interne —
+      //    inutile de refaire un Future.wait ici
+      final stats = await _controller.getStats();
+      emit(DashboardLoaded(stats));
+    } catch (e) {
+      emit(DashboardError(_extractMessage(e)));
     }
   }
 
-  Future<void> _onInitOutofstock(DashboardInitOutofstock event, Emitter<DashboardState> emit) async {
-    try {
-      emit(DashboardLoadingProducts());
-      final products = await _controller.getOutofstock();
-      emit(DashboardProvideProducts(products));
-    } on CustomException catch (e) {
-      emit(DashboardFailure(e.message));
-    }
-  }
+  // ───────────────────────────────────────────
+  //  HELPERS PRIVÉS
+  // ───────────────────────────────────────────
 
-  Future<void> _onLastSale(DashboardInitLastSale event, Emitter<DashboardState> emit) async {
-    try {
-      emit(DashboardLoadingLastSale());
-      final sales = await _controller.getLastSale();
-      emit(DashboardProvideLastSale(sales));
-    } on CustomException catch (e) {
-      emit(DashboardFailure(e.message));
+  // ✅ Gère CustomException correctement
+  String _extractMessage(dynamic e) {
+    if (e is CustomException) {
+      debugPrint(e.message);
+      return e.message;
     }
+    return 'Une erreur est survenue';
   }
 }

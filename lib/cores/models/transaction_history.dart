@@ -80,22 +80,30 @@ class TransactionHistory extends Equatable {
   }
 
   factory TransactionHistory.fromMap(Map<dynamic, dynamic> map) {
-    final date = DateTime.fromMillisecondsSinceEpoch((map['date'] ?? 0) as int);
+    final date = DateTime.fromMillisecondsSinceEpoch(_n(map['date']));
 
     return TransactionHistory(
-      id: (map['id'] ?? 0) as int,
-      firstname: map['firstname'] != null ? map['firstname'] as String : null,
-      lastname: map['lastname'] != null ? map['lastname'] as String : null,
-      username: map['username'] != null ? map['username'] as String : null,
+      id: _n(map['id']),
+      firstname: map['firstname'] != null ? '${map['firstname']}' : null,
+      lastname: map['lastname'] != null ? '${map['lastname']}' : null,
+      username: map['username'] != null ? '${map['username']}' : null,
       type: (map['type'] ?? '') as String,
-      brut: (map['brut'] ?? 0) as int,
-      discount: (map['discount'] ?? 0) as int,
-      net: (map['net'] ?? 0) as int,
-      paid: (map['paid'] ?? 0) as int,
-      remain: (map['remain'] ?? 0) as int,
+      brut: _n(map['brut']),
+      discount: _n(map['discount']),
+      net: _n(map['net']),
+      paid: _n(map['paid']),
+      remain: _n(map['remain']),
       date: Convert.dateTimeToDate(date),
       status: (map['status'] ?? '') as String,
     );
+  }
+
+  static int _n(dynamic v, [int fallback = 0]) {
+    if (v == null) return fallback;
+    if (v is int) return v;
+    if (v is double) return v.toInt();
+    final s = v.toString().trim();
+    return int.tryParse(s) ?? double.tryParse(s)?.toInt() ?? fallback;
   }
 
   String get fullname {

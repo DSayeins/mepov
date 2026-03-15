@@ -8,7 +8,9 @@ class MysqlUtilsConfig {
         port: 3306,
         user: 'root',
         password: 'medicode@1996',
+        // password: 'Medicodelab@2021',
         db: 'mepov',
+        // db: 'mepov-new',
         secure: false,
       ),
     );

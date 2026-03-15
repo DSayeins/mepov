@@ -1,93 +1,37 @@
-import 'package:mepov/cores/config/database/mysql_utils_config.dart';
-import 'package:mepov/cores/config/exeptions/custom_exception.dart';
+import 'package:mepov/cores/config/request/base_request.dart';
 import 'package:mepov/cores/models/customer.dart';
 
-class CustomerRequest {
-  static final _table = 'customers';
+// ─────────────────────────────────────────────
+//  CUSTOMER REQUEST
+//  Gestion des clients en base de données
+// ─────────────────────────────────────────────
 
-  static Future<List<Customer>> getAll() async {
-    final db = MysqlUtilsConfig.init();
+class CustomerRequest extends BaseRequest<Customer> {
+  CustomerRequest() : super(table: 'customers', fromMap: Customer.fromMap);
 
-    try {
-      final result = await db.getAll(table: _table);
-      return result.map((value) => Customer.fromMap(value)).toList();
-    } catch (e) {
-      throw CustomException(message: "Message: $e");
-    } finally {
-      db.close();
-    }
-  }
+  // ───────────────────────────────────────────
+  //  GET CUSTOMER BY NAME AND PHONE
+  // ───────────────────────────────────────────
 
-  static Future<int> store(Customer customer) async {
-    final db = MysqlUtilsConfig.init();
-
-    try {
-      final id = await db.insert(
-        table: _table,
-        insertData: customer.toMap(),
-      );
-
-      return id.toInt();
-    } catch (e) {
-      throw CustomException(message: "Message: $e");
-    } finally {
-      db.close();
-    }
-  }
-
-  static Future<void> update(Customer customer) async {
-    final db = MysqlUtilsConfig.init();
-
-    try {
-      await db.update(
-        table: _table,
-        updateData: customer.toMap(),
-        where: {'id': customer.id},
-      );
-    } catch (e) {
-      throw CustomException(message: "Message: $e");
-    } finally {
-      db.close();
-    }
-  }
-
-  static Future<void> delete(int id) async {
-    final db = MysqlUtilsConfig.init();
-
-    try {
-      await db.delete(
-        table: _table,
-        where: {'id': id},
-      );
-    } catch (e) {
-      throw CustomException(message: "Message: $e");
-    } finally {
-      db.close();
-    }
-  }
-
-  static Future<Customer?> getCustomer(Customer customer) async {
-    final db = MysqlUtilsConfig.init();
-
-    try {
+  Future<Customer?> getCustomerByNameAndPhone(String firstname, String lastname, String phone) async {
+    return run((db) async {
       final result = await db.getOne(
-        table: _table,
+        table: table,
         where: {
-          'firstname': customer.firstname,
-          'lastname': customer.firstname,
-          'phone': customer.phone,
+          'firstname': firstname,
+          'lastname': lastname,
+          'phone': phone,
         },
       );
+      return result.isNotEmpty ? Customer.fromMap(result) : null;
+    });
+  }
 
-      if (result.isEmpty) {
-        return null;
-      }
+  // ───────────────────────────────────────────
+  //  GET CUSTOMER BY EXISTING OBJECT
+  // ───────────────────────────────────────────
 
-      return Customer.fromMap(result);
-    } catch (e) {
-      throw CustomException(message: "Message: $e");
-    } finally {
-      db.close();
-    }
+  Future<Customer?> getCustomer(Customer customer) async {
+    return getCustomerByNameAndPhone(customer.firstname, customer.lastname, customer.phone);
   }
 }

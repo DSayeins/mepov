@@ -1,5 +1,10 @@
 part of 'movement_bloc.dart';
 
+// ─────────────────────────────────────────────
+//  MOVEMENT STATES
+//  États pour les mouvements de stock
+// ─────────────────────────────────────────────
+
 sealed class MovementState extends Equatable {
   const MovementState();
 
@@ -7,39 +12,82 @@ sealed class MovementState extends Equatable {
   List<Object?> get props => [];
 }
 
-final class MovementInitial extends MovementState {}
+// ─────────────────────────────────────────────
+//  INITIAL
+// ─────────────────────────────────────────────
 
-final class MovementLoad extends MovementState {}
+/// État initial
+final class MovementInitial extends MovementState {
+  const MovementInitial();
+}
 
-final class MovementProductLoad extends MovementState {}
+// ─────────────────────────────────────────────
+//  CHARGEMENT
+// ─────────────────────────────────────────────
 
-final class MovementProcess extends MovementState {}
+/// Chargement en cours
+final class MovementLoading extends MovementState {
+  const MovementLoading();
+}
 
-final class MovementProvideData extends MovementState {
+/// Données chargées
+final class MovementLoaded extends MovementState {
+  const MovementLoaded({required this.movements, required this.product});
+
   final List<Movement> movements;
   final Product product;
 
-  const MovementProvideData(this.movements, this.product);
+  @override
+  List<Object?> get props => [movements, product];
 }
 
-final class MovementProvideRefreshingData extends MovementState {
-  final List<Movement> movements;
+// ─────────────────────────────────────────────
+//  TRAITEMENT
+// ─────────────────────────────────────────────
 
-  const MovementProvideRefreshingData(this.movements);
+/// Traitement en cours
+final class MovementProcessing extends MovementState {
+  const MovementProcessing();
 }
 
-final class MovementProvideProduct extends MovementState {
-  final Product product;
+// ─────────────────────────────────────────────
+//  SUCCÈS
+// ─────────────────────────────────────────────
 
-  const MovementProvideProduct(this.product);
+/// Mouvement créé
+final class MovementCreated extends MovementState {
+  const MovementCreated();
 }
 
-final class MovementSuccess extends MovementState {}
+/// Mouvement supprimé
+final class MovementDeleted extends MovementState {
+  const MovementDeleted();
+}
 
-final class MovementExportSuccess extends MovementState {}
+/// Export réussi
+final class MovementExported extends MovementState {
+  const MovementExported();
+}
 
-final class MovementFail extends MovementState {
+// ─────────────────────────────────────────────
+//  EXPORT
+// ─────────────────────────────────────────────
+
+/// Export en cours
+final class MovementExporting extends MovementState {
+  const MovementExporting();
+}
+
+// ─────────────────────────────────────────────
+//  ERREUR
+// ─────────────────────────────────────────────
+
+/// Erreur
+final class MovementError extends MovementState {
+  const MovementError(this.message);
+
   final String message;
 
-  const MovementFail(this.message);
+  @override
+  List<Object?> get props => [message];
 }

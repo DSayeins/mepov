@@ -1,57 +1,60 @@
-import 'package:mepov/cores/config/database/mysql_utils_config.dart';
-import 'package:mepov/cores/config/exeptions/custom_exception.dart';
+import 'package:mepov/cores/config/request/base_request.dart';
 import 'package:mepov/cores/models/credit.dart';
 import 'package:mepov/cores/models/credit_data.dart';
 
-class CreditRequest {
-  static final _table = 'credits';
+// ─────────────────────────────────────────────
+//  CREDIT REQUEST
+//  Gestion des crédits en base de données
+// ─────────────────────────────────────────────
 
-  static Future<int> store(Credit borrow) async {
-    final db = MysqlUtilsConfig.init();
+class CreditRequest extends BaseRequest<Credit> {
+  CreditRequest() : super(table: 'credits', fromMap: Credit.fromMap);
 
-    try {
-      final id = await db.insert(table: _table, insertData: borrow.toMap());
-      return id.toInt();
-    } catch (e) {
-      throw CustomException(message: "message: $e");
-    } finally {
-      await db.close();
-    }
+  // ───────────────────────────────────────────
+  //  GET ALL CREDITS (avec données clients)
+  // ───────────────────────────────────────────
+
+  Future<List<CreditData>> getAllCredits() {
+    return rawQueryAs(
+      "SELECT customers.firstname, customers.lastname, customers.phone, sales.* "
+      "FROM sales "
+      "INNER JOIN customers ON customers.id = sales.customerId "
+      "WHERE sales.type = 'crédit' "
+      "ORDER BY date DESC, sales.remain DESC",
+      CreditData.fromMap,
+    );
   }
 
-  static Future<List<CreditData>> getAll() async {
-    final db = MysqlUtilsConfig.init();
+  // ───────────────────────────────────────────
+  //  GET ONE CREDIT (avec données clients)
+  // ───────────────────────────────────────────
 
-    try {
-      final result = await db.query(
-        "select customers.firstname, customers.lastname, customers.phone, sales.* from sales inner join customers on customers.id=sales.customerId where sales.type='crédit' order by date desc, sales.remain desc",
-      );
-
-      final rows = result.rows;
-
-      return rows.map((row) => CreditData.fromMap(row)).toList();
-    } catch (e) {
-      throw CustomException(message: "message: $e");
-    } finally {
-      await db.close();
-    }
+  Future<CreditData?> getCreditData(int id) {
+    return rawQueryOneAs(
+      "SELECT customers.firstname, customers.lastname, customers.phone, sales.* "
+      "FROM sales "
+      "INNER JOIN customers ON customers.id = sales.customerId "
+      "WHERE sales.id = $id",
+      CreditData.fromMap,
+    );
   }
 
-  static Future<CreditData> getOne(int id) async {
-    final db = MysqlUtilsConfig.init();
+  // ───────────────────────────────────────────
+  //  CRÉDITS EN RETARD (> seuil jours)
+  // ───────────────────────────────────────────
 
-    try {
-      final result = await db.query(
-        "select customers.firstname, customers.lastname, customers.phone, sales.* from sales inner join customers on customers.id=sales.customerId where sales.id=$id",
-      );
+  Future<List<CreditData>> getOverdueCredits({int daysThreshold = 30}) {
+    final cutoff = DateTime.now()
+        .subtract(Duration(days: daysThreshold))
+        .millisecondsSinceEpoch;
 
-      final rows = result.rows;
-
-      return CreditData.fromMap(rows.first);
-    } catch (e) {
-      throw CustomException(message: "message: $e");
-    } finally {
-      await db.close();
-    }
+    return rawQueryAs(
+      "SELECT customers.firstname, customers.lastname, customers.phone, sales.* "
+      "FROM sales "
+      "INNER JOIN customers ON customers.id = sales.customerId "
+      "WHERE sales.type = 'crédit' AND sales.remain > 0 AND sales.date < $cutoff "
+      "ORDER BY sales.date ASC",
+      CreditData.fromMap,
+    );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../themes/app_theme.dart';
 
 InputDecoration customInputDecoration({
   required String label,
@@ -10,7 +11,7 @@ InputDecoration customInputDecoration({
     prefixIcon: prefixIcon,
     suffixIcon: suffixIcon,
     border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadius.md),
     ),
   );
 }

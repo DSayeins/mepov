@@ -1,5 +1,9 @@
 part of 'transaction_history_bloc.dart';
 
+// ─────────────────────────────────────────────
+//  TRANSACTION HISTORY STATES
+// ─────────────────────────────────────────────
+
 sealed class TransactionHistoryState extends Equatable {
   const TransactionHistoryState();
 
@@ -7,20 +11,42 @@ sealed class TransactionHistoryState extends Equatable {
   List<Object> get props => [];
 }
 
-final class TransactionHistoryInitial extends TransactionHistoryState {}
-
-final class TransactionHistoryLoad extends TransactionHistoryState {}
-
-final class TransactionHistoryProvide extends TransactionHistoryState {
-  final List<TransactionHistory> transactions;
-
-  const TransactionHistoryProvide(this.transactions);
+/// État initial
+final class TransactionHistoryInitial extends TransactionHistoryState {
+  const TransactionHistoryInitial();
 }
 
-final class TransactionHistorySuccess extends TransactionHistoryState {}
+/// Chargement en cours
+final class TransactionHistoryLoading extends TransactionHistoryState {
+  const TransactionHistoryLoading();
+}
 
-final class TransactionHistoryFail extends TransactionHistoryState {
+/// Données chargées avec succès
+final class TransactionHistoryLoaded extends TransactionHistoryState {
+  final List<TransactionHistory> transactions;
+
+  const TransactionHistoryLoaded({required this.transactions});
+
+  @override
+  List<Object> get props => [transactions];
+}
+
+/// Erreur survenue
+final class TransactionHistoryError extends TransactionHistoryState {
   final String message;
 
-  const TransactionHistoryFail(this.message);
+  const TransactionHistoryError(this.message);
+
+  @override
+  List<Object> get props => [message];
+}
+
+/// Export en cours
+final class TransactionHistoryExporting extends TransactionHistoryState {
+  const TransactionHistoryExporting();
+}
+
+/// Export terminé avec succès
+final class TransactionHistoryExported extends TransactionHistoryState {
+  const TransactionHistoryExported();
 }

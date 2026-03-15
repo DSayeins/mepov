@@ -1,31 +1,29 @@
-import 'package:bcrypt/bcrypt.dart';
 import 'package:mepov/cores/config/exeptions/custom_exception.dart';
+import 'package:mepov/cores/helpers/hash.dart';
 import 'package:mepov/cores/models/session.dart';
 import 'package:mepov/cores/models/user.dart';
 import 'package:mepov/cores/request/session_request.dart';
 import 'package:mepov/cores/request/user_request.dart';
 
+// ─────────────────────────────────────────────
+//  AUTH CONTROLLER
+// ─────────────────────────────────────────────
+
 class AuthController {
-  Future<User> initializeUser() async {
-    final session = await SessionRequest.getLast();
+  final _userRequest = UserRequest();
+  final _sessionRequest = SessionRequest();
 
-    if (session == null) {
-      throw CustomException(message: "Aucune session trouvée");
-    }
-
-    final nowDate = DateTime.now();
-
-    if (nowDate.isAfter(session.time)) {
-      throw CustomException(message: "La session a expirée");
-    }
-
-    return await UserRequest.getById(session.userId);
+  /// Récupère la session active si elle existe
+  Future<User?> getSession() async {
+    return await _userRequest.getSession();
   }
 
+  /// Authentifie l'utilisateur et crée une session
   Future<User> login(Map<String, dynamic> credentials) async {
-    final user = User.fromMap(credentials);
+    final username = credentials['username'] as String;
+    final password = credentials['password'] as String;
 
-    final result = await UserRequest.login(user);
+    final result = await _userRequest.login(username, password);
 
     if (result == null) {
       throw CustomException(message: "Vos informations sont incorrectes.");
@@ -33,40 +31,34 @@ class AuthController {
 
     final date = DateTime.now().add(const Duration(hours: 1));
 
-    Session? session = await SessionRequest.getByUser(result.id);
+    // Supprime toutes les sessions actives (une seule session à la fois)
+    await _sessionRequest.deleteAll();
 
-    if (session == null) {
-      session = Session(id: 0, userId: result.id, time: date);
-      await SessionRequest.store(session);
-    } else {
-      await SessionRequest.update(session.copyWith(time: date));
-    }
+    final session = Session(id: 0, userId: result.id, time: date);
+    await _sessionRequest.store(session.toMap());
 
     return result;
   }
 
+  /// Déconnecte l'utilisateur et supprime la session
   Future<void> logout(int id) async {
-    Session? session = await SessionRequest.getByUser(id);
-
+    final session = await _sessionRequest.getByUser(id);
     if (session != null) {
-      await SessionRequest.delete(id);
+      await _sessionRequest.delete(session.id);
     }
   }
 
+  /// Crée un nouvel utilisateur (admin only)
   Future<void> store(User user) async {
-    final isset = await UserRequest.getByUsername(user.username);
+    final isset = await _userRequest.getByUsername(user.username);
 
     if (isset != null) {
       throw CustomException(message: "Cet utilisateur existe deja.");
     }
 
-    final password = _hash(user.password);
-    await UserRequest.store(user.copyWith(password: password));
-  }
-
-  String _hash(String password) {
-    final salt = BCrypt.gensalt();
-
-    return BCrypt.hashpw(password, salt);
+    final password = Hash.make(user.password);
+    final userMap = user.toMap();
+    userMap['password'] = password;
+    await _userRequest.store(userMap);
   }
 }

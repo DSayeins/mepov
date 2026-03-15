@@ -1,117 +1,101 @@
-import 'package:mepov/cores/config/database/mysql_utils_config.dart';
-import 'package:mepov/cores/config/exeptions/custom_exception.dart';
+import 'package:mepov/cores/config/request/base_request.dart';
+import 'package:mepov/cores/constantes/convert.dart';
 import 'package:mepov/cores/models/cashier.dart';
 import 'package:mepov/cores/models/detail_data_to_export.dart';
 
-class CashierRequest {
-  static final _table = "cashiers";
+class CashierRequest extends BaseRequest<Cashier> {
+  CashierRequest() : super(table: 'cashiers', fromMap: Cashier.fromMap);
 
-  static Future<int> store(Cashier register) async {
-    final db = MysqlUtilsConfig.init();
+  // ─────────────────────────────────────────────
+  //  GET LAST — avec création auto si table vide
+  // ─────────────────────────────────────────────
 
-    try {
-      final id = await db.insert(table: _table, insertData: register.toMap());
+  Future<Cashier> getLastOrCreate() async {
+    final last = await getLast();
+    if (last != null) return last;
 
-      return id.toInt();
-    } catch (e) {
-      throw CustomException(message: "Message: $e");
-    } finally {
-      db.close();
-    }
+    // Première utilisation : création de la caisse initiale
+    final id = await store(
+      Cashier(
+        id: 0,
+        number: 'CASH-1',
+        date: Convert.dateTimeToDate(DateTime.now()),
+        payment: 0,
+        expense: 0,
+        refund: 0,
+        total: 0,
+      ).toMap(),
+    );
+
+    return getOne(id);
   }
 
-  static Future<void> update(Cashier register) async {
-    final db = MysqlUtilsConfig.init();
-    try {
-      await db.update(table: _table, updateData: register.toMap(), where: {'id': register.id});
-    } catch (e) {
-      throw CustomException(message: "Message: $e");
-    } finally {
-      db.close();
-    }
+  // ─────────────────────────────────────────────
+  //  FILTER BY DATE
+  // ─────────────────────────────────────────────
+
+  Future<List<Cashier>> filterByDate(DateTime start, DateTime end) async {
+    return getAll(
+      where: {
+        'date': ['between', start.millisecondsSinceEpoch, end.millisecondsSinceEpoch],
+      },
+      order: 'id ASC',
+    );
   }
 
-  static Future<Cashier> getLast() async {
-    final db = MysqlUtilsConfig.init();
+  // ─────────────────────────────────────────────
+  //  GET ALL DETAIL (export)
+  // ─────────────────────────────────────────────
 
-    try {
-      final result = await db.getOne(table: _table, order: 'id desc');
+  Future<List<DetailDataToExport>> getAllDetail({DateTime? start, DateTime? end}) async {
+    final conditions = <String>[];
 
-      if (result.isNotEmpty) {
-        return Cashier.fromMap(result);
-      }
+    if (start != null) conditions.add('sales.date >= ${start.millisecondsSinceEpoch}');
+    if (end != null) conditions.add('sales.date <= ${end.millisecondsSinceEpoch}');
 
-      final id = await store(
-        Cashier(id: 0, number: 'CASH-1', date: DateTime.now(), payment: 0, expense: 0, refund: 0, total: 0),
-      );
+    final where = conditions.isEmpty ? '' : 'WHERE ${conditions.join(' AND ')}';
 
-      return await getOne(id);
-    } catch (e) {
-      throw CustomException(message: "Message: $e");
-    } finally {
-      db.close();
-    }
+    return rawQueryAs(
+      'SELECT products.name as product, '
+      'SUM(sale_items.quantity) as quantity, '
+      'SUM(products.price * sale_items.quantity - sale_items.discount) as amount '
+      'FROM sale_items '
+      'INNER JOIN products ON products.id = sale_items.productId '
+      'INNER JOIN sales ON sales.id = sale_items.saleId '
+      '$where '
+      'GROUP BY products.name '
+      'ORDER BY product ASC',
+      DetailDataToExport.fromMap,
+    );
   }
 
-  static Future<List<Cashier>> getAll() async {
-    final db = MysqlUtilsConfig.init();
+  // ─────────────────────────────────────────────
+  //  OPENING / CLOSING
+  // ─────────────────────────────────────────────
 
-    try {
-      final result = await db.getAll(table: _table, order: 'date desc');
-      return result.map((value) => Cashier.fromMap(value)).toList();
-    } catch (e) {
-      throw CustomException(message: "Message: $e");
-    } finally {
-      db.close();
-    }
+  Future<void> setOpeningBalance(int cashierId, int amount) {
+    return rawExecute(
+      'UPDATE cashiers SET openingBalance = $amount, openingBalanceSet = 1 WHERE id = $cashierId',
+    );
   }
 
-  static Future<List<DetailDataToExport>> getAllDetail(DateTime? start, DateTime? end) async {
-    Map<String, dynamic> conditions = {};
-
-    if (start != null && end == null) {
-      conditions = {
-        'cash_registers.date': ['>=', start],
-      };
-    } else if (start == null && end != null) {
-      conditions = {
-        'cash_registers.date': ['<=', end],
-      };
-    } else if (start != null && end != null) {
-      conditions = {
-        'cash_registers.date': ['between', start, end],
-      };
-    } else {
-      conditions = {};
-    }
-
-    final db = MysqlUtilsConfig.init();
-
-    try {
-      final result = await db.getAll(
-        table: "products.name as product, sum(carts.quantity) as quantity, sum(carts.total) as amount",
-        where: conditions,
-      );
-
-      return result.map((value) => DetailDataToExport.fromMap(value)).toList();
-    } catch (e) {
-      throw CustomException(message: "Message: $e");
-    } finally {
-      db.close();
-    }
+  Future<void> closeCashier(int cashierId, int physicalCount) {
+    return rawExecute(
+      'UPDATE cashiers SET closingBalance = $physicalCount WHERE id = $cashierId',
+    );
   }
 
-  static Future<Cashier> getOne(int id) async {
-    final db = MysqlUtilsConfig.init();
+  // ─────────────────────────────────────────────
+  //  CREATE NEXT
+  //  Crée la session du jour en incrémentant le
+  //  numéro de la dernière caisse.
+  // ─────────────────────────────────────────────
 
-    try {
-      final result = await db.getOne(table: _table, where: {'id': id}, order: 'id desc');
+  Future<void> createNext(Cashier last, DateTime date) async {
+    final parts = last.number.split('-');
+    final newNumber = '${parts[0]}-${Convert.toint(parts[1]) + 1}';
 
-      return Cashier.fromMap(result);
-    } catch (e) {
-      throw CustomException(message: "Message: $e");
-    } finally {
-      db.close();
-    }
+    await store(Cashier(id: 0, number: newNumber, date: date, payment: 0, expense: 0, refund: 0, total: 0).toMap());
   }
+
 }

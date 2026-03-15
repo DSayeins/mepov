@@ -20,27 +20,34 @@ class ExpenseEditForm extends StatefulWidget {
 }
 
 class _ExpenseEditFormState extends State<ExpenseEditForm> {
-  final formkey = GlobalKey<FormState>();
-  final descController = TextEditingController();
-  final amountController = TextEditingController();
-
-  bool process = false;
+  final _formKey = GlobalKey<FormState>();
+  final _descController = TextEditingController();
+  final _amountController = TextEditingController();
 
   Expense get expense => widget.expense;
 
   @override
   void initState() {
     super.initState();
-
-    amountController.text = Convert.intToCurrency(expense.amount);
-    descController.text = expense.description;
+    _amountController.text = Convert.intToCurrency(expense.amount);
+    _descController.text = expense.description;
   }
 
   @override
   void dispose() {
+    _descController.dispose();
+    _amountController.dispose();
     super.dispose();
-    descController.dispose();
-    amountController.dispose();
+  }
+
+  void _submit(BuildContext context) {
+    if (_formKey.currentState!.validate()) {
+      final updated = expense.copyWith(
+        amount: Convert.toint(_amountController.text),
+        description: _descController.text,
+      );
+      context.read<ExpenseBloc>().add(ExpenseUpdate(updated));
+    }
   }
 
   @override
@@ -52,99 +59,63 @@ class _ExpenseEditFormState extends State<ExpenseEditForm> {
         SizedBox(
           width: 400,
           child: Form(
-            key: formkey,
+            key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 CustomTextFormField(
-                  controller: amountController,
+                  controller: _amountController,
                   title: "Montant",
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   onChanged: (value) {
                     if (value.isNotEmpty) {
-                      final intValue = Convert.toint(value);
-                      final currencyValue = Convert.intToCurrency(intValue);
-
-                      amountController.value = TextEditingValue(
+                      final currencyValue = Convert.intToCurrency(Convert.toint(value));
+                      _amountController.value = TextEditingValue(
                         text: currencyValue,
-                        selection: TextSelection.collapsed(
-                          offset: currencyValue.length - 4,
-                        ),
+                        selection: TextSelection.collapsed(offset: currencyValue.length - 4),
                       );
                     }
                   },
                   validator: (e) {
-                    if (e!.isEmpty) {
-                      return AppText.emptyField;
-                    }
-
-                    if (e == '0') {
-                      return AppText.equalToZero;
-                    }
-
+                    if (e!.isEmpty) return AppText.emptyField;
+                    if (e == '0') return AppText.equalToZero;
                     return null;
                   },
                 ),
                 Height(),
                 TextFormField(
-                  controller: descController,
+                  controller: _descController,
                   decoration: customInputDecoration(label: "Description"),
                   maxLines: 3,
                   validator: (e) {
-                    if (e!.isEmpty) {
-                      return AppText.emptyField;
-                    }
-
-                    if (e.length < 3) {
-                      return AppText.toShort;
-                    }
-
+                    if (e!.isEmpty) return AppText.emptyField;
+                    if (e.length < 3) return AppText.toShort;
                     return null;
                   },
                 ),
                 Height(),
-                BlocConsumer<ExpenseBloc, ExpenseState>(
+                BlocListener<ExpenseBloc, ExpenseState>(
                   listener: (context, state) {
                     if (state is ExpenseSuccess) {
-                      amountController.clear();
-                      descController.clear();
-
-                      context.read<ExpenseBloc>().add(ExpenseGetAll());
+                      _amountController.clear();
+                      _descController.clear();
                     }
                   },
-                  builder: (context, state) {
-                    if (state is ExpenseSuccess) {
-                      process = false;
-                    } else if (state is ExpenseProcess) {
-                      process = true;
-                    } else if (state is ExpenseFail) {
-                      process = false;
-                    }
-
-                    return FilledButton.icon(
-                      onPressed: process
-                          ? null
-                          : () {
-                              if (formkey.currentState!.validate()) {
-                                final amount =
-                                    Convert.toint(amountController.text);
-                                final description = descController.text;
-
-                                context.read<ExpenseBloc>().add(ExpenseStore({
-                                      'amount': amount,
-                                      'description': description,
-                                    }));
-                              }
-                            },
-                      label: Text(process ? AppText.process : AppText.update),
-                      icon: Icon(Icons.save),
-                    );
-                  },
+                  child: BlocBuilder<ExpenseBloc, ExpenseState>(
+                    builder: (context, state) {
+                      final isProcessing = state is ExpenseProcessing;
+                      return FilledButton.icon(
+                        onPressed: isProcessing ? null : () => _submit(context),
+                        label: Text(isProcessing ? AppText.process : AppText.update),
+                        icon: const Icon(Icons.save),
+                      );
+                    },
+                  ),
                 ),
               ],
             ),
           ),
-        )
+        ),
       ],
     );
   }

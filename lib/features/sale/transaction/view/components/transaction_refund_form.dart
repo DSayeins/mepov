@@ -1,168 +1,213 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:mepov/cores/components/error_dialog.dart';
-import 'package:mepov/cores/components/height.dart';
-import 'package:mepov/cores/components/large_title.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:mepov/cores/constantes/convert.dart';
-import 'package:mepov/cores/constantes/custom_input_decoration.dart';
 import 'package:mepov/cores/helpers/app_text.dart';
+import 'package:mepov/cores/themes/app_theme.dart';
+import 'package:mepov/cores/widgets/base_form_layout.dart';
+import 'package:mepov/cores/widgets/base_screen_layout.dart';
+import 'package:mepov/cores/widgets/notification_mixin.dart';
 import 'package:mepov/features/sale/cart/view/bloc/cart_bloc.dart';
 import 'package:mepov/features/sale/home/view/bloc/sale_bloc.dart';
 import 'package:mepov/features/sale/product/view/bloc/sale_product_bloc.dart';
 
+// ─────────────────────────────────────────────
+//  TRANSACTION REFUND FORM
+//  Formulaire de remboursement
+// ─────────────────────────────────────────────
+
 class TransactionRefundForm extends StatefulWidget {
   const TransactionRefundForm({super.key, required this.amount});
+
   final int amount;
 
   @override
   State<TransactionRefundForm> createState() => _TransactionRefundFormState();
 }
 
-class _TransactionRefundFormState extends State<TransactionRefundForm> {
-  int get amount => widget.amount;
-
-  final amountController = TextEditingController();
-  final discountController = TextEditingController();
-  final netController = TextEditingController();
-  final descriptionController = TextEditingController();
-
-  final formkey = GlobalKey<FormState>();
-
-  bool process = false;
+class _TransactionRefundFormState extends State<TransactionRefundForm> with NotificationMixin<TransactionRefundForm> {
+  final _formKey = GlobalKey<FormState>();
+  final _discountController = TextEditingController();
+  final _netController = TextEditingController();
+  final _descriptionController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
-    amountController.text = Convert.intToCurrency(amount);
-    netController.text = Convert.intToCurrency(amount);
+    _netController.text = Convert.intToCurrency(widget.amount);
   }
 
   @override
   void dispose() {
+    _discountController.dispose();
+    _netController.dispose();
+    _descriptionController.dispose();
     super.dispose();
-    amountController.dispose();
-    discountController.dispose();
-    netController.dispose();
-    descriptionController.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return SimpleDialog(
-      contentPadding: const EdgeInsets.all(20),
-      title: LargeTitle(text: "Remboursement"),
-      children: [
-        SizedBox(
-          width: 400,
-          child: Form(
-            key: formkey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                TextFormField(
-                  controller: amountController,
-                  readOnly: true,
-                  decoration: customInputDecoration(label: "Montant brut"),
-                ),
-                Height(),
-                TextFormField(
-                  controller: discountController,
-                  decoration: customInputDecoration(label: "Réduction"),
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  onChanged: (value) {
-                    if (value.isNotEmpty) {
-                      final intValue = Convert.currencyToInt(value);
-
-                      if (intValue > amount) {
-                        discountController.text = "";
-                        netController.text = Convert.intToCurrency(amount);
-
-                        showDialog(
-                          context: context,
-                          builder: (ctx) =>
-                              ErrorDialog(content: "Le montant de la remise est supérieur au montant de la vente."),
-                        );
-
-                        return;
-                      }
-
-                      final netValue = amount - intValue;
-
-                      discountController.value = TextEditingValue(
-                        text: Convert.intToCurrency(intValue),
-                        selection: TextSelection.collapsed(offset: Convert.intToCurrency(intValue).length - 4),
-                      );
-
-                      netController.text = Convert.intToCurrency(netValue);
-                    } else {
-                      netController.text = Convert.intToCurrency(amount);
-                    }
-                  },
-                ),
-                Height(),
-                TextFormField(
-                  controller: netController,
-                  readOnly: true,
-                  decoration: customInputDecoration(label: "Montant net"),
-                ),
-                Height(),
-                TextFormField(
-                  controller: descriptionController,
-                  decoration: customInputDecoration(label: "Description"),
-                  maxLines: 3,
-                ),
-                Height(),
-                BlocConsumer<SaleBloc, SaleState>(
-                  listener: (context, state) {
-                    if (state is SaleSuccess) {
-                      process = false;
-                      context.read<CartBloc>().add(CartEmpty());
-                      context.read<SaleProductBloc>().add(SaleProductInit());
-                      Navigator.pop(context);
-                    }
-
-                    if (state is SaleFail) {
-                      process = false;
-                      showDialog(
-                        context: context,
-                        builder: (ctx) => ErrorDialog(content: state.message),
-                      );
-                    }
-                  },
-                  builder: (context, state) {
-                    if (state is SaleProcess) {
-                      process = true;
-                    }
-
-                    return FilledButton.icon(
-                      onPressed: process
-                          ? null
-                          : () {
-                              if (formkey.currentState!.validate()) {
-                                final discount = Convert.currencyToInt(discountController.text);
-                                final net = Convert.currencyToInt(netController.text);
-                                final description = descriptionController.text;
-
-                                context.read<SaleBloc>().add(
-                                  SaleStoreRefund({
-                                    'brut': amount,
-                                    'discount': discount,
-                                    'net': net,
-                                    'description': description,
-                                  }),
-                                );
-                              }
-                            },
-                      label: Text(process ? AppText.process : "Enregistrer"),
-                    );
-                  },
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
+    return BaseFormLayout(
+      title: 'Remboursement',
+      subtitle: 'Traiter un remboursement',
+      icon: FontAwesomeIcons.rotateLeft,
+      width: 450,
+      actions: [_buildSubmitButton()],
+      child: _buildForm(),
     );
+  }
+
+  Widget _buildForm() {
+    return Form(
+      key: _formKey,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _buildBrutField(),
+          const SizedBox(height: AppSpacing.md),
+          _buildDiscountField(),
+          const SizedBox(height: AppSpacing.md),
+          _buildNetField(),
+          const SizedBox(height: AppSpacing.md),
+          _buildDescriptionField(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBrutField() {
+    return TextFormField(
+      initialValue: Convert.intToCurrency(widget.amount),
+      decoration: const InputDecoration(
+        labelText: 'Montant brut',
+        prefixIcon: Icon(FontAwesomeIcons.sackDollar, size: 16),
+        filled: true,
+        fillColor: AppColors.bgElevated,
+      ),
+      readOnly: true,
+      enabled: false,
+    );
+  }
+
+  Widget _buildDiscountField() {
+    return TextFormField(
+      controller: _discountController,
+      decoration: const InputDecoration(
+        labelText: 'Réduction',
+        prefixIcon: Icon(FontAwesomeIcons.percent, size: 16),
+        hintText: '0 CFA',
+      ),
+      keyboardType: const TextInputType.numberWithOptions(decimal: false),
+      validator: (value) {
+        if (value == null || value.isEmpty) {
+          return AppText.emptyField;
+        }
+        final discount = Convert.currencyToInt(value);
+        if (discount > widget.amount) {
+          return 'La réduction ne peut pas dépasser le montant brut';
+        }
+        return null;
+      },
+      onChanged: (value) {
+        if (value.isNotEmpty) {
+          final discount = Convert.currencyToInt(value);
+
+          if (discount > widget.amount) {
+            showError('La réduction ne peut pas dépasser le montant brut');
+            _discountController.text = '0';
+            _netController.text = Convert.intToCurrency(widget.amount);
+            return;
+          }
+
+          final net = widget.amount - discount;
+          final formatted = Convert.intToCurrency(discount);
+
+          if (_discountController.text != formatted) {
+            _discountController.value = TextEditingValue(
+              text: formatted,
+              selection: TextSelection.collapsed(offset: formatted.length - 4),
+            );
+          }
+
+          _netController.text = Convert.intToCurrency(net);
+        } else {
+          _netController.text = Convert.intToCurrency(widget.amount);
+        }
+      },
+    );
+  }
+
+  Widget _buildNetField() {
+    return TextFormField(
+      controller: _netController,
+      decoration: const InputDecoration(
+        labelText: 'Montant net à rembourser',
+        prefixIcon: Icon(FontAwesomeIcons.coins, size: 16),
+        filled: true,
+        fillColor: AppColors.bgElevated,
+      ),
+      readOnly: true,
+      enabled: false,
+    );
+  }
+
+  Widget _buildDescriptionField() {
+    return TextFormField(
+      controller: _descriptionController,
+      decoration: const InputDecoration(
+        labelText: 'Description',
+        prefixIcon: Icon(FontAwesomeIcons.alignLeft, size: 16),
+        hintText: 'Motif du remboursement',
+        alignLabelWithHint: true,
+      ),
+      maxLines: 3,
+      validator: (value) {
+        if (value == null || value.isEmpty) {
+          return AppText.emptyField;
+        }
+        return null;
+      },
+    );
+  }
+
+  Widget _buildSubmitButton() {
+    return BlocConsumer<SaleBloc, SaleState>(
+      listener: (context, state) {
+        if (state is SaleCompleted) {
+          Navigator.pop(context);
+          context.read<CartBloc>().add(const CartEmpty());
+          context.read<SaleProductBloc>().add(const SaleProductInit());
+          showSuccess('Remboursement enregistré avec succès');
+        } else if (state is SaleError) {
+          showError(state.message);
+        }
+      },
+      builder: (context, state) {
+        final isLoading = state is SaleProcessing;
+
+        return SizedBox(
+          width: double.infinity,
+          child: ActionButton(
+            label: isLoading ? 'Enregistrement...' : 'Enregistrer le remboursement',
+            icon: FontAwesomeIcons.check,
+            onPressed: () {
+              if (isLoading) return;
+              _submit();
+            },
+            variant: ActionButtonVariant.danger,
+            isLoading: isLoading,
+          ),
+        );
+      },
+    );
+  }
+
+  void _submit() {
+    if (_formKey.currentState!.validate()) {
+      final net = Convert.currencyToInt(_netController.text);
+      final description = _descriptionController.text;
+
+      context.read<SaleBloc>().add(SaleRefund(net: net, description: description));
+    }
   }
 }

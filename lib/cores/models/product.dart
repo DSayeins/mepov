@@ -10,6 +10,7 @@ class Product extends Equatable {
   final int price;
   final int alert;
   final DateTime date;
+  final int categoryId;
 
   const Product({
     required this.id,
@@ -20,6 +21,7 @@ class Product extends Equatable {
     required this.price,
     required this.alert,
     required this.date,
+    this.categoryId = 0,
   });
 
   Product copyWith({
@@ -31,6 +33,7 @@ class Product extends Equatable {
     int? price,
     int? alert,
     DateTime? date,
+    int? categoryId,
   }) {
     return Product(
       id: id ?? this.id,
@@ -41,6 +44,7 @@ class Product extends Equatable {
       price: price ?? this.price,
       alert: alert ?? this.alert,
       date: date ?? this.date,
+      categoryId: categoryId ?? this.categoryId,
     );
   }
 
@@ -53,24 +57,26 @@ class Product extends Equatable {
       'price': price,
       'alert': alert,
       'date': date.millisecondsSinceEpoch,
+      'categoryId': categoryId,
     };
   }
 
   factory Product.fromMap(Map<dynamic, dynamic> map) {
     return Product(
-      id: (map['id'] ?? 0) as int,
+      id: (map['id'] as num?)?.toInt() ?? 0,
       name: (map['name'] ?? '') as String,
       description: (map['description'] ?? '') as String,
       barcode: (map['barcode'] ?? '') as String,
-      quantity: (map['quantity'] ?? 0) as int,
-      price: (map['price'] ?? 0) as int,
-      alert: (map['alert'] ?? 0) as int,
-      date: DateTime.fromMillisecondsSinceEpoch((map['date'] ?? 0) as int),
+      quantity: (map['quantity'] as num?)?.toInt() ?? 0,
+      price: (map['price'] as num?)?.toInt() ?? 0,
+      alert: (map['alert'] as num?)?.toInt() ?? 0,
+      date: DateTime.fromMillisecondsSinceEpoch((map['date'] as num?)?.toInt() ?? 0),
+      categoryId: (map['categoryId'] as num?)?.toInt() ?? 0,
     );
   }
 
   @override
   List<Object> get props {
-    return [id, name, description, barcode, quantity, price, alert, date];
+    return [id, name, description, barcode, quantity, price, alert, date, categoryId];
   }
 }

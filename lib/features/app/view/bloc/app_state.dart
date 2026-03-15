@@ -18,3 +18,17 @@ final class AppFail extends AppState {
 }
 
 final class AppSuccess extends AppState {}
+
+final class AppProvideCashier extends AppState {
+  final Cashier cashier;
+  const AppProvideCashier(this.cashier);
+}
+
+/// Émis quand la caisse du jour vient d'être créée et que le fond d'ouverture n'a pas encore été saisi.
+final class AppNeedsOpeningBalance extends AppState {
+  final Cashier cashier;
+  const AppNeedsOpeningBalance(this.cashier);
+
+  @override
+  List<Object> get props => [cashier];
+}

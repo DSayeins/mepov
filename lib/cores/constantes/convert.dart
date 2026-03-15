@@ -29,8 +29,8 @@ class Convert {
     return int.parse(toString);
   }
 
-  static DateTime stringToDate(String value) {
-    final dateformat = DateFormat('dd/MM/yyyy');
+  static DateTime stringToDate(String value, {String format = 'dd/MM/yyyy'}) {
+    final dateformat = DateFormat(format);
     return dateformat.parse(value);
   }
 
@@ -45,8 +45,10 @@ class Convert {
   }
 
   static DateTime dateTimeToDate(DateTime dateTime) {
-    final date = _dateTimeFormatter.format(dateTime);
-    return _dateTimeFormatter.parse(date);
+    final stringvalue = dateTime.toString();
+    final tab = stringvalue.split(' ');
+    final date = DateTime.parse(tab[0]);
+    return date;
   }
 
   static int dateTimeToint(DateTime dateTime) {

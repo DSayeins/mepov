@@ -1,20 +1,28 @@
-import 'package:mepov/cores/config/database/mysql_utils_config.dart';
-import 'package:mepov/cores/config/exeptions/custom_exception.dart';
+import 'package:mepov/cores/config/request/base_request.dart';
 import 'package:mepov/cores/models/sale.dart';
 
-class DashboardRequest {
-  static Future<List<Sale>> getAll() async {
-    final db = MysqlUtilsConfig.init();
+// ─────────────────────────────────────────────
+//  DASHBOARD REQUEST
+//  Accès aux données du tableau de bord
+// ─────────────────────────────────────────────
 
-    try {
-      final result = await db.query("select * from sales order by id desc limit 15");
-      final rows = result.rows;
+class DashboardRequest extends BaseRequest<Sale> {
+  DashboardRequest() : super(table: 'sales', fromMap: Sale.fromMap);
 
-      return rows.map((row) => Sale.fromMap(row)).toList();
-    } catch (e) {
-      throw CustomException(message: 'Error fetching expenses by cashier: $e');
-    } finally {
-      db.close();
-    }
+  // ───────────────────────────────────────────
+  //  GET RECENT SALES (limit 15)
+  // ───────────────────────────────────────────
+
+  /// Retourne toutes les ventes du mois en cours (pour les calculs KPIs).
+  Future<List<Sale>> getMonthlySales() async {
+    final firstDayMs = DateTime(DateTime.now().year, DateTime.now().month, 1).millisecondsSinceEpoch;
+    return rawQuery('SELECT * FROM `$table` WHERE `date` >= $firstDayMs ORDER BY id DESC');
+  }
+
+  /// Retourne toutes les ventes depuis [from] (pour les statistiques par période).
+  Future<List<Sale>> getSalesSince(DateTime from) {
+    return rawQuery(
+      'SELECT * FROM `$table` WHERE `date` >= ${from.millisecondsSinceEpoch} ORDER BY id DESC',
+    );
   }
 }

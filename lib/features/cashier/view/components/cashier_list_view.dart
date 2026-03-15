@@ -1,70 +1,55 @@
 import 'package:flutter/material.dart';
-import 'package:mepov/cores/components/custom_cell.dart';
-import 'package:mepov/cores/constantes/convert.dart';
 import 'package:mepov/cores/models/cashier.dart';
-import 'package:mepov/features/cashier/view/components/cashier_expense_screen.dart';
-import 'package:mepov/features/cashier/view/components/cashier_refund_screen.dart';
-import 'package:mepov/features/cashier/view/components/cashier_payment_screen.dart';
+import 'package:mepov/cores/themes/app_theme.dart';
+import 'package:mepov/features/cashier/view/components/cashier_list_item.dart';
 
 class CashierListView extends StatelessWidget {
-  const CashierListView({super.key, required this.cashiers});
+  const CashierListView({
+    super.key,
+    required this.cashiers,
+    required this.onViewExpenses,
+    required this.onViewPayments,
+    required this.onViewRefunds,
+    this.loadingCashierId,
+    this.loadingDetailType,
+  });
 
   final List<Cashier> cashiers;
+  final void Function(Cashier) onViewExpenses;
+  final void Function(Cashier) onViewPayments;
+  final void Function(Cashier) onViewRefunds;
+
+  /// Id de la caisse dont un détail est en cours de chargement
+  final int? loadingCashierId;
+
+  /// 'expenses' | 'payments' | 'refunds' | null
+  final String? loadingDetailType;
 
   @override
   Widget build(BuildContext context) {
-    return ListView.builder(
-      itemCount: cashiers.length,
-      itemBuilder: (context, index) {
-        final cashier = cashiers[index];
+    // Les plus récentes en tête : date desc, id desc comme tiebreaker
+    // (les dates étant stockées à minuit, plusieurs caisses du même jour
+    // ont la même date → on départage par id auto-incrémenté)
+    final sorted = [...cashiers]..sort((a, b) {
+      final cmp = b.date.compareTo(a.date);
+      return cmp != 0 ? cmp : b.id.compareTo(a.id);
+    });
 
-        return Container(
-          margin: EdgeInsets.only(top: index > 0 ? 10 : 0),
-          padding: const EdgeInsets.all(15),
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: Colors.teal.shade100),
-          child: Row(
-            children: [
-              CustomCell(title: "Numero", value: cashier.number),
-              CustomCell(title: "Montant", value: Convert.intToCurrency(cashier.payment)),
-              CustomCell(title: "Dépense", value: Convert.intToCurrency(cashier.expense)),
-              CustomCell(title: "Remboursement", value: Convert.intToCurrency(cashier.refund)),
-              CustomCell(title: "Total", value: Convert.intToCurrency(cashier.total)),
-              CustomCell(title: "Date", value: Convert.dateToString(cashier.date)),
-              PopupMenuButton(
-                itemBuilder: (ctx) {
-                  return [
-                    PopupMenuItem(
-                      onTap: () {
-                        showDialog(
-                          context: context,
-                          builder: (ctx) => CashierExpenseScreen(cashier: cashier),
-                        );
-                      },
-                      child: Text("Dépense"),
-                    ),
-                    PopupMenuItem(
-                      onTap: () {
-                        showDialog(
-                          context: context,
-                          builder: (ctx) => CashierRefundScreen(cashier: cashier),
-                        );
-                      },
-                      child: Text("Remboursement"),
-                    ),
-                    PopupMenuItem(
-                      onTap: () {
-                        showDialog(
-                          context: context,
-                          builder: (ctx) => CashierPaymentScreen(cashier: cashier),
-                        );
-                      },
-                      child: Text("Paiement"),
-                    ),
-                  ];
-                },
-              ),
-            ],
-          ),
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.sm, AppSpacing.xl, AppSpacing.xl),
+      itemCount: sorted.length,
+      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm + 2),
+      itemBuilder: (context, index) {
+        final cashier = sorted[index];
+        final isSelected = cashier.id == loadingCashierId;
+        return CashierListItem(
+          cashier: cashier,
+          onViewExpenses: () => onViewExpenses(cashier),
+          onViewPayments: () => onViewPayments(cashier),
+          onViewRefunds: () => onViewRefunds(cashier),
+          isLoadingExpenses: isSelected && loadingDetailType == 'expenses',
+          isLoadingPayments: isSelected && loadingDetailType == 'payments',
+          isLoadingRefunds: isSelected && loadingDetailType == 'refunds',
         );
       },
     );

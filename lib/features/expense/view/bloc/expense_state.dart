@@ -1,37 +1,72 @@
 part of 'expense_bloc.dart';
 
+// ─────────────────────────────────────────────
+//  EXPENSE STATES
+// ─────────────────────────────────────────────
+
 sealed class ExpenseState extends Equatable {
+  const ExpenseState();
+
   @override
   List<Object?> get props => [];
 }
 
-final class ExpenseInitial extends ExpenseState {}
-
-final class ExpenseProvideData extends ExpenseState {
-  final List<Expense> expenses;
-
-  ExpenseProvideData(this.expenses);
+/// État initial
+final class ExpenseInitial extends ExpenseState {
+  const ExpenseInitial();
 }
 
-final class ExpenseLoad extends ExpenseState {}
-
-final class ExpenseSuccess extends ExpenseState {}
-
-final class ExpenseDeleted extends ExpenseState {}
-
-final class ExpenseProcess extends ExpenseState {}
-
-final class ExpenseFail extends ExpenseState {
-  final String message;
-
-  ExpenseFail(this.message);
+/// Chargement de la liste en cours
+final class ExpenseLoading extends ExpenseState {
+  const ExpenseLoading();
 }
 
-final class ExpenseSearchState extends ExpenseState {
-  final List<Expense> expenses;
+/// Liste chargée (inclut les résultats de recherche)
+final class ExpenseLoaded extends ExpenseState {
+  const ExpenseLoaded(this.expenses);
 
-  ExpenseSearchState(this.expenses);
+  final List<Expense> expenses;
 
   @override
   List<Object?> get props => [expenses];
+}
+
+/// Opération (store / update) en cours
+final class ExpenseProcessing extends ExpenseState {
+  const ExpenseProcessing();
+}
+
+/// Opération réussie
+final class ExpenseSuccess extends ExpenseState {
+  const ExpenseSuccess();
+}
+
+/// Export Excel réussi
+final class ExpenseExportSuccess extends ExpenseState {
+  const ExpenseExportSuccess();
+}
+
+/// Chargement du résumé en cours
+final class ExpenseSummaryLoading extends ExpenseState {
+  const ExpenseSummaryLoading();
+}
+
+/// Résumé chargé
+final class ExpenseSummaryLoaded extends ExpenseState {
+  const ExpenseSummaryLoaded(this.summary);
+
+  final List<ExpenseSummary> summary;
+
+  @override
+  List<Object?> get props => [summary];
+}
+
+/// Erreur
+final class ExpenseError extends ExpenseState {
+  const ExpenseError(this.message);
+
+  final String message;
+
+  @override
+  List<Object?> get props => [message];
 }

@@ -1,180 +1,202 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:mepov/cores/components/error_snackbar.dart';
-import 'package:mepov/cores/components/height.dart';
-import 'package:mepov/cores/components/large_title.dart';
-import 'package:mepov/cores/components/success_snackbar.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:mepov/cores/constantes/convert.dart';
-import 'package:mepov/cores/constantes/custom_input_decoration.dart';
 import 'package:mepov/cores/helpers/app_text.dart';
+import 'package:mepov/cores/models/payment.dart';
+import 'package:mepov/cores/themes/app_theme.dart';
+import 'package:mepov/cores/widgets/base_form_layout.dart';
+import 'package:mepov/cores/widgets/notification_mixin.dart';
+import 'package:mepov/cores/widgets/base_screen_layout.dart';
 import 'package:mepov/features/payment/view/bloc/payment_bloc.dart';
-import 'package:mepov/features/transaction_history/view/bloc/transaction_history_bloc.dart';
+
+// ─────────────────────────────────────────────
+//  PAYMENT CREATE FORM
+//  Formulaire d'ajout de paiement
+// ─────────────────────────────────────────────
 
 class PaymentCreateForm extends StatefulWidget {
-  const PaymentCreateForm({super.key, required this.data});
+  const PaymentCreateForm({super.key, required this.transactionId, required this.remain});
 
-  final Map<String, int> data;
+  final int transactionId;
+  final int remain;
 
   @override
   State<PaymentCreateForm> createState() => _PaymentCreateFormState();
 }
 
-class _PaymentCreateFormState extends State<PaymentCreateForm> {
-  Map<String, int> get data => widget.data;
-  final formkey = GlobalKey<FormState>();
-
-  bool process = false;
-
-  final remainController = TextEditingController();
-  final amountController = TextEditingController();
-  final newController = TextEditingController();
-  late int remain;
-  late int transactionId;
+class _PaymentCreateFormState extends State<PaymentCreateForm> with NotificationMixin<PaymentCreateForm> {
+  final _formKey = GlobalKey<FormState>();
+  final _amountController = TextEditingController();
+  final _remainingController = TextEditingController();
+  final _methodController = TextEditingController(text: 'espèce');
+  bool _isLoading = false;
 
   @override
   void initState() {
     super.initState();
-
-    final amount = Convert.intToCurrency(data['remain']!);
-    remain = data['remain'] as int;
-    transactionId = data['id'] as int;
-
-    remainController.text = amount;
-    newController.text = amount;
+    _amountController.text = '';
+    _remainingController.text = Convert.intToCurrency(widget.remain);
   }
 
   @override
   void dispose() {
+    _amountController.dispose();
+    _remainingController.dispose();
+    _methodController.dispose();
     super.dispose();
-
-    remainController.dispose();
-    amountController.dispose();
-    newController.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return SimpleDialog(
-      title: LargeTitle(text: "Paiement"),
-      contentPadding: const EdgeInsets.all(20),
-      children: [
-        SizedBox(
-          width: 350,
-          child: Form(
-            key: formkey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                TextFormField(
-                  controller: remainController,
-                  decoration: customInputDecoration(label: "Montant à payer"),
-                  readOnly: true,
-                ),
-                Height(),
-                TextFormField(
-                  controller: amountController,
-                  decoration: customInputDecoration(label: "Montant"),
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  onChanged: (value) {
-                    if (value.isNotEmpty) {
-                      final intvalue = Convert.toint(value);
-                      final currency = Convert.intToCurrency(intvalue);
-
-                      amountController.value = TextEditingValue(
-                        text: currency,
-                        selection: TextSelection.collapsed(
-                          offset: currency.length - 4,
-                        ),
-                      );
-
-                      if (intvalue <= remain) {
-                        final newInt = remain - intvalue;
-                        newController.text = Convert.intToCurrency(newInt);
-                      } else {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          errorSnackbar(
-                            message:
-                                "Impossible d'entrer un montant supérieur au montant restant.",
-                          ),
-                        );
-
-                        final reset = Convert.intToCurrency(remain);
-
-                        amountController.text = '';
-                        newController.text = reset;
-                      }
-                    } else {
-                      newController.text = Convert.intToCurrency(remain);
-                    }
-                  },
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return AppText.emptyField;
-                    }
-
-                    if (value == '0 CFA') {
-                      return AppText.equalToZero;
-                    }
-
-                    return null;
-                  },
-                ),
-                Height(),
-                TextFormField(
-                  controller: newController,
-                  decoration: customInputDecoration(label: "Restant"),
-                  readOnly: true,
-                ),
-                Height(),
-                BlocConsumer<PaymentBloc, PaymentState>(
-                  listener: (context, state) {
-                    if (state is PaymentSuccess) {
-                      amountController.clear();
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        successSnackbar(message: "Un Paiement a été créer"),
-                      );
-
-                      context
-                          .read<TransactionHistoryBloc>()
-                          .add(TransactionHistoryGetAll());
-                      Navigator.pop(context);
-                    }
-                  },
-                  builder: (context, state) {
-                    if (state is PaymentProcess) {
-                      process = true;
-                    } else if (state is PaymentSuccess) {
-                      process = false;
-                    } else if (state is PaymentFail) {
-                      process = false;
-                    }
-
-                    return FilledButton.icon(
-                      onPressed: process
-                          ? null
-                          : () {
-                              if (formkey.currentState!.validate()) {
-                                context.read<PaymentBloc>().add(PaymentStore({
-                                      'transactionId': transactionId,
-                                      'amount': Convert.currencyToInt(
-                                          amountController.text),
-                                      'type': 'espèce',
-                                      'remain': Convert.currencyToInt(
-                                          newController.text),
-                                    }));
-                              }
-                            },
-                      label: Text(process ? AppText.process : AppText.save),
-                      icon: Icon(Icons.save),
-                    );
-                  },
-                )
-              ],
-            ),
-          ),
-        )
-      ],
+    return BaseFormLayout(
+      title: 'Nouveau paiement',
+      subtitle: 'Ajouter un paiement pour cette transaction',
+      icon: FontAwesomeIcons.moneyBillTransfer,
+      width: 450,
+      actions: [_buildSubmitButton()],
+      child: _buildForm(),
     );
+  }
+
+  Widget _buildForm() {
+    return Form(
+      key: _formKey,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _buildAmountField(),
+          const SizedBox(height: AppSpacing.md),
+          _buildMethodField(),
+          const SizedBox(height: AppSpacing.md),
+          _buildRemainingField(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAmountField() {
+    return TextFormField(
+      controller: _amountController,
+      decoration: InputDecoration(
+        labelText: 'Montant',
+        prefixIcon: const Icon(FontAwesomeIcons.sackDollar, size: 16),
+        hintText: '0 CFA',
+      ),
+      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+      keyboardType: const TextInputType.numberWithOptions(decimal: false),
+      validator: (value) {
+        if (value == null || value.isEmpty) {
+          return AppText.emptyField;
+        }
+        final amount = Convert.currencyToInt(value);
+        if (amount <= 0) {
+          return AppText.equalToZero;
+        }
+        if (amount > widget.remain) {
+          return 'Le montant ne peut pas dépasser le reste à payer';
+        }
+        return null;
+      },
+      onChanged: (value) {
+        if (value.isNotEmpty) {
+          final amount = Convert.currencyToInt(value);
+          final formatted = Convert.intToCurrency(amount);
+
+          // Only update if different to avoid cursor jumps
+          if (_amountController.text != formatted) {
+            _amountController.value = TextEditingValue(
+              text: formatted,
+              selection: TextSelection.collapsed(offset: formatted.length - 4),
+            );
+          }
+
+          // Update remaining amount
+          final remaining = widget.remain - amount;
+          _remainingController.text = Convert.intToCurrency(remaining);
+        } else {
+          _remainingController.text = Convert.intToCurrency(widget.remain);
+        }
+      },
+    );
+  }
+
+  Widget _buildMethodField() {
+    return DropdownButtonFormField<String>(
+      initialValue: 'espèce',
+      decoration: const InputDecoration(
+        labelText: 'Méthode de paiement',
+        prefixIcon: Icon(FontAwesomeIcons.creditCard, size: 16),
+      ),
+      items: const [
+        DropdownMenuItem(value: 'espèce', child: Text('Espèce')),
+        DropdownMenuItem(value: 'mobile', child: Text('Mobile Money')),
+        DropdownMenuItem(value: 'cheque', child: Text('Chèque')),
+        DropdownMenuItem(value: 'virement', child: Text('Virement')),
+      ],
+      onChanged: (value) {
+        if (value != null) {
+          _methodController.text = value;
+        }
+      },
+    );
+  }
+
+  Widget _buildRemainingField() {
+    return TextFormField(
+      controller: _remainingController,
+      decoration: const InputDecoration(
+        labelText: 'Restant après paiement',
+        prefixIcon: Icon(FontAwesomeIcons.coins, size: 16),
+      ),
+      readOnly: true,
+      enabled: false,
+    );
+  }
+
+  Widget _buildSubmitButton() {
+    return BlocConsumer<PaymentBloc, PaymentState>(
+      listener: (context, state) {
+        if (state is PaymentAdded) {
+          Navigator.pop(context);
+          showSuccess('Paiement ajouté avec succès');
+        } else if (state is PaymentError) {
+          showError(state.message);
+        }
+      },
+      builder: (context, state) {
+        _isLoading = state is PaymentProcessing;
+
+        return SizedBox(
+          width: double.infinity,
+          child: ActionButton(
+            label: _isLoading ? 'Ajout...' : 'Ajouter le paiement',
+            icon: FontAwesomeIcons.check,
+            onPressed: () {
+              if (!_isLoading) _submit();
+            },
+            variant: ActionButtonVariant.success,
+            isLoading: _isLoading,
+          ),
+        );
+      },
+    );
+  }
+
+  void _submit() {
+    if (_formKey.currentState!.validate()) {
+      final payment = Payment(
+        id: 0,
+        saleId: widget.transactionId,
+        cashierId: 0, // Will be set by controller
+        method: _methodController.text,
+        amount: Convert.currencyToInt(_amountController.text),
+        date: DateTime.now(),
+        discount: 0,
+      );
+
+      context.read<PaymentBloc>().add(PaymentAdd(payment));
+    }
   }
 }

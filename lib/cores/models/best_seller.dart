@@ -19,10 +19,17 @@ class BestSeller {
 
   factory BestSeller.fromMap(Map<String, dynamic> map) {
     return BestSeller(
-      name: map['name'],
-      description: map['description'],
-      quantity: int.parse(map['quantity']),
+      name: (map['name'] ?? '') as String,
+      description: (map['description'] ?? '') as String,
+      quantity: _n(map['quantity']),
     );
+  }
+
+  static int _n(dynamic v, [int fallback = 0]) {
+    if (v == null) return fallback;
+    if (v is int) return v;
+    if (v is num) return v.toInt();
+    return int.tryParse(v.toString()) ?? fallback;
   }
 
   BestSeller copyWith({

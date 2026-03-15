@@ -1,6 +1,5 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:mepov/cores/config/exeptions/custom_exception.dart';
 import 'package:mepov/cores/models/movement.dart';
 import 'package:mepov/cores/models/product.dart';
 import 'package:mepov/features/movement/controller/movement_controller.dart';
@@ -8,90 +7,143 @@ import 'package:mepov/features/movement/controller/movement_controller.dart';
 part 'movement_event.dart';
 part 'movement_state.dart';
 
+// ─────────────────────────────────────────────
+//  MOVEMENT BLOC
+//  Gestion des mouvements de stock
+// ─────────────────────────────────────────────
+
 class MovementBloc extends Bloc<MovementEvent, MovementState> {
   final MovementController _controller;
 
-  MovementBloc(this._controller) : super(MovementInitial()) {
+  // Cache local
+  List<Movement> _movements = [];
+  Product? _product;
+
+  MovementBloc(this._controller) : super(const MovementInitial()) {
     on<MovementInit>(_onInit);
-    on<MovementRefresh>(_onRefresh);
-    on<MovementStore>(_onStore);
+    on<MovementLoad>(_onLoad);
+    on<MovementCreate>(_onCreate);
     on<MovementDelete>(_onDelete);
-    on<MovementRefreshProduct>(_onProductRefresh);
-    on<MovementExportExcel>(_onExportExcel);
+    on<MovementExport>(_onExport);
+    on<MovementRefresh>(_onRefresh);
   }
 
-  Future<void> _onInit(MovementInit event, Emitter emit) async {
-    try {
-      emit(MovementLoad());
-      final movements = await _controller.getAllByProduct(event.productId);
-      final product = await _controller.getProduct(event.productId);
-      emit(MovementProvideData(movements, product));
-    } on CustomException catch (e) {
-      emit(MovementFail(e.message));
-    }
+  // ───────────────────────────────────────────
+  //  INITIALISATION & CHARGEMENT
+  // ───────────────────────────────────────────
+
+  Future<void> _onInit(MovementInit event, Emitter<MovementState> emit) async {
+    await _loadData(event.productId, emit);
   }
 
-  Future<void> _onRefresh(MovementRefresh event, Emitter emit) async {
-    try {
-      emit(MovementLoad());
-      final movements = await _controller.getAllByProduct(event.productId);
-      final product = await _controller.getProduct(event.productId);
-      emit(MovementProvideData(movements, product));
-    } on CustomException catch (e) {
-      emit(MovementFail(e.message));
-    }
+  Future<void> _onLoad(MovementLoad event, Emitter<MovementState> emit) async {
+    await _loadData(event.productId, emit);
   }
 
-  Future<void> _onProductRefresh(MovementRefreshProduct event, Emitter emit) async {
+  Future<void> _loadData(int productId, Emitter<MovementState> emit) async {
     try {
-      emit(MovementProductLoad());
-      final product = await _controller.getProduct(event.productId);
-      emit(MovementProvideProduct(product));
-    } on CustomException catch (e) {
-      emit(MovementFail(e.message));
-    }
-  }
+      emit(const MovementLoading());
 
-  Future<void> _onStore(MovementStore event, Emitter emit) async {
-    try {
-      emit(MovementProcess());
+      _movements = await _controller.getByProduct(productId);
+      _product = await _controller.getProduct(productId);
 
-      final type = event.data['type'];
-      final movement = Movement.fromMap(event.data);
-
-      if (type == 'entrée') {
-        await _controller.add(movement);
-      } else {
-        await _controller.remove(movement);
+      if (_product == null) {
+        emit(const MovementError('Produit introuvable'));
+        return;
       }
 
-      emit(MovementSuccess());
-    } on CustomException catch (e) {
-      emit(MovementFail(e.message));
+      emit(MovementLoaded(movements: _movements, product: _product!));
+    } catch (e) {
+      emit(MovementError(_extractMessage(e)));
     }
   }
 
-  Future<void> _onDelete(MovementDelete event, Emitter emit) async {
+  // ───────────────────────────────────────────
+  //  CRÉATION DE MOUVEMENT
+  // ───────────────────────────────────────────
+
+  Future<void> _onCreate(MovementCreate event, Emitter<MovementState> emit) async {
     try {
-      emit(MovementProcess());
+      emit(const MovementProcessing());
+
+      await _controller.add(event.movement);
+
+      if (_product != null) {
+        // Recharger les données
+        await _loadData(_product!.id, emit);
+      }
+
+      emit(const MovementCreated());
+    } catch (e) {
+      emit(MovementError(_extractMessage(e)));
+    }
+  }
+
+  // ───────────────────────────────────────────
+  //  SUPPRESSION DE MOUVEMENT
+  // ───────────────────────────────────────────
+
+  Future<void> _onDelete(MovementDelete event, Emitter<MovementState> emit) async {
+    try {
+      emit(const MovementProcessing());
+
       await _controller.delete(event.id);
-      emit(MovementSuccess());
-    } on CustomException catch (e) {
-      emit(MovementFail(e.message));
+
+      // Recharger les données
+      if (_product != null) {
+        await _loadData(_product!.id, emit);
+      }
+
+      emit(const MovementDeleted());
+    } catch (e) {
+      emit(MovementError(_extractMessage(e)));
     }
   }
 
-  Future<void> _onExportExcel(MovementExportExcel event, Emitter emit) async {
+  // ───────────────────────────────────────────
+  //  EXPORT EXCEL
+  // ───────────────────────────────────────────
+
+  Future<void> _onExport(MovementExport event, Emitter<MovementState> emit) async {
     try {
-      emit(MovementProcess());
+      emit(const MovementExporting());
 
-      final product = event.product;
-      final movements = event.movements;
-      await _controller.exportExcel(movements: movements, product: product);
+      await _controller.exportExcel(product: event.product, movements: event.movements);
 
-      emit(MovementExportSuccess());
-    } on CustomException catch (e) {
-      emit(MovementFail(e.message));
+      emit(const MovementExported());
+    } catch (e) {
+      emit(MovementError(_extractMessage(e)));
     }
   }
+
+  // ───────────────────────────────────────────
+  //  RAFRAÎCHISSEMENT
+  // ───────────────────────────────────────────
+
+  Future<void> _onRefresh(MovementRefresh event, Emitter<MovementState> emit) async {
+    await _loadData(event.productId, emit);
+  }
+
+  // ───────────────────────────────────────────
+  //  HELPERS
+  // ───────────────────────────────────────────
+
+  String _extractMessage(dynamic exception) {
+    if (exception is Exception) {
+      return exception.toString().replaceFirst('Exception: ', '');
+    }
+    return 'Une erreur est survenue';
+  }
+
+  /// Helper : retourne tous les mouvements
+  List<Movement> get movements => _movements;
+
+  /// Helper : retourne le produit
+  Product? get product => _product;
+
+  /// Helper : vérifie si des données sont chargées
+  bool get hasData => _product != null && _movements.isNotEmpty;
+
+  /// Helper : retourne le nombre total de mouvements
+  int get movementsCount => _movements.length;
 }

@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 class Refund extends Equatable {
   final int id;
   final int cashierId;
+  final int saleId;
   final int brut;
   final int discount;
   final int net;
@@ -13,6 +14,7 @@ class Refund extends Equatable {
   const Refund({
     required this.id,
     required this.cashierId,
+    required this.saleId,
     required this.brut,
     required this.discount,
     required this.net,
@@ -20,10 +22,11 @@ class Refund extends Equatable {
     required this.date,
   });
 
-  Refund copyWith({int? id, int? cashierId, int? brut, int? discount, int? net, String? description, DateTime? date}) {
+  Refund copyWith({int? id, int? cashierId, int? saleId, int? brut, int? discount, int? net, String? description, DateTime? date}) {
     return Refund(
       id: id ?? this.id,
       cashierId: cashierId ?? this.cashierId,
+      saleId: saleId ?? this.saleId,
       brut: brut ?? this.brut,
       discount: discount ?? this.discount,
       net: net ?? this.net,
@@ -35,6 +38,7 @@ class Refund extends Equatable {
   Map<String, dynamic> toMap() {
     return <String, dynamic>{
       'cashierId': cashierId,
+      'saleId': saleId,
       'brut': brut,
       'discount': discount,
       'net': net,
@@ -47,6 +51,7 @@ class Refund extends Equatable {
     return Refund(
       id: (map['id'] ?? 0) as int,
       cashierId: (map['cashierId'] ?? 0) as int,
+      saleId: (map['saleId'] ?? 0) as int,
       brut: (map['brut'] ?? 0) as int,
       discount: (map['discount'] ?? 0) as int,
       net: (map['net'] ?? 0) as int,
@@ -57,6 +62,6 @@ class Refund extends Equatable {
 
   @override
   List<Object> get props {
-    return [id, cashierId, brut, discount, net, description, date];
+    return [id, cashierId, saleId, brut, discount, net, description, date];
   }
 }

@@ -1,40 +1,37 @@
-import 'package:mepov/cores/config/database/mysql_utils_config.dart';
+import 'package:mepov/cores/config/request/base_request.dart';
 import 'package:mepov/cores/models/transaction_history.dart';
 
-class TransactionHistoryRequest {
-  static Future<List<TransactionHistory>> getAll() async {
-    final db = MysqlUtilsConfig.init();
+// ─────────────────────────────────────────────
+//  TRANSACTION HISTORY REQUEST
+//  Historique des transactions avec jointures
+// ─────────────────────────────────────────────
 
-    try {
-      final result = await db.query(
-        "select customers.firstname, customers.lastname, users.name as username, transactions.* from transactions left join customers on transactions.customerId=customers.id left join users on transactions.userId=users.id order by id desc",
-      );
+class TransactionHistoryRequest extends BaseRequest<TransactionHistory> {
+  TransactionHistoryRequest() : super(table: 'sales', fromMap: TransactionHistory.fromMap);
 
-      final rows = result.rows;
+  static const _select =
+      'SELECT sales.id, sales.type, sales.brut, sales.discount, sales.net, sales.remain, sales.status, sales.date, '
+      '(sales.net - sales.remain) as paid, '
+      'customers.firstname, customers.lastname, '
+      'users.name as username '
+      'FROM sales '
+      'LEFT JOIN customers ON sales.customerId = customers.id '
+      'LEFT JOIN users ON sales.userId = users.id '
+      "WHERE sales.type IN ('vente', 'crédit') ";
 
-      return rows.map((row) => TransactionHistory.fromMap(row)).toList();
-    } on Exception catch (e) {
-      throw Exception(e.toString());
-    } finally {
-      await db.close();
-    }
+  // ───────────────────────────────────────────
+  //  GET ALL TRANSACTIONS (avec clients et users)
+  // ───────────────────────────────────────────
+
+  Future<List<TransactionHistory>> getAllTransactions() {
+    return rawQuery('${_select}ORDER BY sales.id DESC');
   }
 
-  static Future<TransactionHistory> getOne(int transactionId) async {
-    final db = MysqlUtilsConfig.init();
+  // ───────────────────────────────────────────
+  //  GET ONE TRANSACTION (avec clients et users)
+  // ───────────────────────────────────────────
 
-    try {
-      final result = await db.query(
-        "select customers.firstname, customers.lastname, users.name as username, transactions.* from transactions left join customers on transactions.customerId=customers.id left join users on transactions.userId=users.id where transactions.id=$transactionId order by id desc",
-      );
-
-      final row = result.rows.first;
-
-      return TransactionHistory.fromMap(row);
-    } on Exception catch (e) {
-      throw Exception(e.toString());
-    } finally {
-      await db.close();
-    }
+  Future<TransactionHistory?> getTransaction(int transactionId) {
+    return rawQueryOne('${_select}AND sales.id = $transactionId');
   }
 }

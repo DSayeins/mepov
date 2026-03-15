@@ -14,6 +14,8 @@ class CustomTextFormField extends StatelessWidget {
     this.readOnly = false,
     this.onChanged,
     this.maxLines,
+    this.onTapOutside,
+    this.focusNode,
   });
 
   final TextEditingController? controller;
@@ -26,26 +28,27 @@ class CustomTextFormField extends StatelessWidget {
   final bool readOnly;
   final int? maxLines;
   final void Function(String value)? onChanged;
+  final void Function(PointerDownEvent event)? onTapOutside;
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) {
     return TextFormField(
       controller: controller,
       initialValue: controller == null ? value : null,
-      textCapitalization:
-          capitalization ? TextCapitalization.words : TextCapitalization.none,
+      textCapitalization: capitalization ? TextCapitalization.words : TextCapitalization.none,
       readOnly: readOnly,
       validator: validator,
       keyboardType: keyboardType,
       inputFormatters: inputFormatters,
       decoration: InputDecoration(
         labelText: title,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
       ),
       onChanged: onChanged,
       maxLines: maxLines,
+      onTapOutside: onTapOutside,
+      focusNode: focusNode,
     );
   }
 }

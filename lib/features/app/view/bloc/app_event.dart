@@ -8,3 +8,9 @@ sealed class AppEvent extends Equatable {
 }
 
 final class AppInit extends AppEvent {}
+
+/// Émis quand l'initialisation externe est terminée (ex: fond d'ouverture saisi).
+/// Court-circuite le re-chargement complet : émet directement AppSuccess.
+final class AppSetReady extends AppEvent {
+  const AppSetReady();
+}

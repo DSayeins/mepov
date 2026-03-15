@@ -1,5 +1,9 @@
 part of 'launch_bloc.dart';
 
+// ─────────────────────────────────────────────
+//  LAUNCH STATES
+// ─────────────────────────────────────────────
+
 sealed class LaunchState extends Equatable {
   const LaunchState();
 
@@ -7,14 +11,37 @@ sealed class LaunchState extends Equatable {
   List<Object> get props => [];
 }
 
-final class LaunchInitial extends LaunchState {}
+/// État initial
+final class LaunchInitial extends LaunchState {
+  const LaunchInitial();
+}
 
-final class LaunchLoading extends LaunchState {}
+/// Chargement en cours
+final class LaunchLoading extends LaunchState {
+  const LaunchLoading();
+}
 
-final class LaunchSuccess extends LaunchState {}
+/// Aucune session active → afficher AuthScreen
+final class LaunchSuccess extends LaunchState {
+  const LaunchSuccess();
+}
 
+/// Session trouvée → aller directement sur AppScreen
+final class LaunchSession extends LaunchState {
+  final User user;
+
+  const LaunchSession(this.user);
+
+  @override
+  List<Object> get props => [user];
+}
+
+/// Erreur survenue
 final class LaunchFailure extends LaunchState {
   final String message;
 
   const LaunchFailure(this.message);
+
+  @override
+  List<Object> get props => [message];
 }

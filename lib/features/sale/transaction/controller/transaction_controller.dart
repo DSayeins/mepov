@@ -4,16 +4,28 @@ import 'package:mepov/cores/models/sale.dart';
 import 'package:mepov/cores/request/customer_request.dart';
 import 'package:mepov/cores/request/sale_request.dart';
 
+// ─────────────────────────────────────────────
+//  TRANSACTION CONTROLLER
+//  Gestion des transactions et crédits
+// ─────────────────────────────────────────────
+
 class TransactionController {
-  Future<List<Sale>> getAllByCashRegister(int cashRegisterId) async {
-    return await SaleRequest.getAllByCashier(cashRegisterId);
-  }
+  final _saleRequest = SaleRequest();
+  final _customerRequest = CustomerRequest();
 
-  Future<List<BestSeller>> getBetSellers() async {
-    return SaleRequest.getBestSellers();
-  }
+  // ───────────────────────────────────────────
+  //  DONNÉES
+  // ───────────────────────────────────────────
 
-  Future<List<Customer>> getCustomers() async {
-    return await CustomerRequest.getAll();
-  }
+  /// Retourne toutes les ventes d'une caisse.
+  Future<List<Sale>> getByCashier(int cashierId) => _saleRequest.getByCashier(cashierId);
+
+  /// Retourne toutes les ventes à crédit.
+  Future<List<Sale>> getCredits() => _saleRequest.getCredits();
+
+  /// Retourne tous les clients.
+  Future<List<Customer>> getCustomers() => _customerRequest.getAll();
+
+  /// Retourne les meilleurs vendeurs.
+  Future<List<BestSeller>> getBestSellers() => _saleRequest.getBestSellers();
 }

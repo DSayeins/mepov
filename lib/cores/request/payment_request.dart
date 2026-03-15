@@ -1,72 +1,43 @@
-import 'package:mepov/cores/config/database/mysql_utils_config.dart';
-import 'package:mepov/cores/config/exeptions/custom_exception.dart';
+import 'package:mepov/cores/config/request/base_request.dart';
 import 'package:mepov/cores/models/payment.dart';
+import 'package:mepov/cores/models/payment_sumary.dart';
 
-class PaymentRequest {
-  static final _table = 'payments';
+// ─────────────────────────────────────────────
+//  PAYMENT REQUEST
+//  Gestion des paiements en base de données
+// ─────────────────────────────────────────────
 
-  static Future<int> store(Payment payment) async {
-    final db = MysqlUtilsConfig.init();
+class PaymentRequest extends BaseRequest<Payment> {
+  PaymentRequest() : super(table: 'payments', fromMap: Payment.fromMap);
 
-    try {
-      final id = await db.insert(table: _table, insertData: payment.toMap());
-      return id.toInt();
-    } catch (e) {
-      throw CustomException(message: "message: $e");
-    } finally {
-      await db.close();
-    }
+  // ───────────────────────────────────────────
+  //  GET ALL BY CASHIER
+  // ───────────────────────────────────────────
+
+  Future<List<Payment>> getByCashier(int cashierId) {
+    return getAll(where: {'cashierId': cashierId}, order: 'id DESC');
   }
 
-  static Future<void> update(Payment payment) async {
-    final db = MysqlUtilsConfig.init();
+  // ───────────────────────────────────────────
+  //  GET ALL BY SALE
+  // ───────────────────────────────────────────
 
-    try {
-      await db.update(table: _table, updateData: payment.toMap(), where: {'id': payment.id});
-    } catch (e) {
-      throw CustomException(message: "message: $e");
-    } finally {
-      await db.close();
-    }
+  Future<List<Payment>> getBySale(int saleId) {
+    return getAll(where: {'saleId': saleId}, order: 'id DESC');
   }
 
-  static Future<void> delete(int id) async {
-    final db = MysqlUtilsConfig.init();
+  // ───────────────────────────────────────────
+  //  GET PAYMENT SUMMARY BY CASHIER
+  // ───────────────────────────────────────────
 
-    try {
-      await db.delete(table: _table, where: {'id': id});
-    } catch (e) {
-      throw CustomException(message: "message: $e");
-    } finally {
-      await db.close();
-    }
-  }
-
-  static Future<List<Payment>> getAllByCashier(int cashierId) async {
-    final db = MysqlUtilsConfig.init();
-
-    try {
-      final rows = await db.getAll(table: _table, where: {'cashierId': cashierId});
-
-      return rows.map((row) => Payment.fromMap(row)).toList();
-    } catch (e) {
-      throw CustomException(message: "message: $e");
-    } finally {
-      await db.close();
-    }
-  }
-
-  static Future<List<Payment>> getAllBySale(int saleId) async {
-    final db = MysqlUtilsConfig.init();
-
-    try {
-      final rows = await db.getAll(table: _table, where: {'saleId': saleId});
-
-      return rows.map((row) => Payment.fromMap(row)).toList();
-    } catch (e) {
-      throw CustomException(message: "message: $e");
-    } finally {
-      await db.close();
-    }
+  Future<List<PaymentSummary>> getPaymentSummary(int cashierId) {
+    return rawQueryAs(
+      'SELECT method, SUM(amount) as amount '
+      'FROM payments '
+      'WHERE cashierId = $cashierId '
+      'GROUP BY method '
+      'ORDER BY method',
+      PaymentSummary.fromMap,
+    );
   }
 }

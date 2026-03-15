@@ -8,6 +8,7 @@ class CartData extends Equatable {
   final int quantity;
   final int price;
   final int max;
+  final int discount;
 
   const CartData({
     required this.productId,
@@ -16,6 +17,7 @@ class CartData extends Equatable {
     required this.quantity,
     required this.price,
     required this.max,
+    required this.discount,
   });
 
   CartData copyWith({
@@ -25,6 +27,7 @@ class CartData extends Equatable {
     int? quantity,
     int? price,
     int? max,
+    int? discount,
   }) {
     return CartData(
       productId: productId ?? this.productId,
@@ -33,6 +36,7 @@ class CartData extends Equatable {
       quantity: quantity ?? this.quantity,
       price: price ?? this.price,
       max: max ?? this.max,
+      discount: discount ?? this.discount,
     );
   }
 
@@ -43,8 +47,11 @@ class CartData extends Equatable {
       'quantity': quantity,
       'price': price,
       'max': max,
+      'discount': discount,
     };
   }
+
+  int get totalPrice => (price * quantity) - discount;
 
   factory CartData.fromMap(Map<String, dynamic> map) {
     return CartData(
@@ -54,6 +61,7 @@ class CartData extends Equatable {
       quantity: (map['quantity'] ?? 0) as int,
       price: (map['price'] ?? 0) as int,
       max: (map['max'] ?? 0) as int,
+      discount: (map['discount'] ?? 0) as int,
     );
   }
 

@@ -1,5 +1,10 @@
 part of 'product_bloc.dart';
 
+// ─────────────────────────────────────────────
+//  PRODUCT EVENTS
+//  Événements optimisés et documentés
+// ─────────────────────────────────────────────
+
 sealed class ProductEvent extends Equatable {
   const ProductEvent();
 
@@ -7,45 +12,100 @@ sealed class ProductEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-final class ProductInit extends ProductEvent {}
+// ─────────────────────────────────────────────
+//  INITIALISATION & CHARGEMENT
+// ─────────────────────────────────────────────
 
-final class ProductUpdate extends ProductEvent {
-  final Product product;
-
-  const ProductUpdate({required this.product});
+/// Initialisation du bloc
+final class ProductInit extends ProductEvent {
+  const ProductInit();
 }
 
-final class ProductStore extends ProductEvent {
-  final Map<String, dynamic> data;
+/// Chargement des produits
+final class ProductLoadProducts extends ProductEvent {
+  const ProductLoadProducts({this.forceRefresh = false});
 
-  const ProductStore({required this.data});
-}
-
-final class ProductDelete extends ProductEvent {
-  final int id;
-
-  const ProductDelete({required this.id});
-}
-
-final class ProductSearching extends ProductEvent {
-  final String query;
-
-  const ProductSearching(this.query);
-}
-
-final class ProductDisplayError extends ProductEvent {}
-
-final class ProductSearch extends ProductEvent {
-  final String value;
-
-  const ProductSearch(this.value);
+  final bool forceRefresh;
 
   @override
-  List<Object?> get props => [value];
+  List<Object?> get props => [forceRefresh];
 }
 
-final class ProductExportExcel extends ProductEvent {
+/// Rafraîchissement des données
+final class ProductRefresh extends ProductEvent {
+  const ProductRefresh();
+}
+
+// ─────────────────────────────────────────────
+//  RECHERCHE
+// ─────────────────────────────────────────────
+
+/// Recherche de produits
+final class ProductSearch extends ProductEvent {
+  const ProductSearch(this.query);
+
+  final String query;
+
+  @override
+  List<Object?> get props => [query];
+}
+
+// ─────────────────────────────────────────────
+//  CRUD
+// ─────────────────────────────────────────────
+
+/// Création d'un produit
+final class ProductCreate extends ProductEvent {
+  const ProductCreate(this.product);
+
+  final Product product;
+
+  @override
+  List<Object?> get props => [product];
+}
+
+/// Mise à jour d'un produit
+final class ProductUpdate extends ProductEvent {
+  const ProductUpdate(this.product);
+
+  final Product product;
+
+  @override
+  List<Object?> get props => [product];
+}
+
+/// Suppression d'un produit
+final class ProductDelete extends ProductEvent {
+  const ProductDelete(this.id);
+
+  final int id;
+
+  @override
+  List<Object?> get props => [id];
+}
+
+// ─────────────────────────────────────────────
+//  EXPORT
+// ─────────────────────────────────────────────
+
+/// Export des produits
+final class ProductExport extends ProductEvent {
+  const ProductExport(this.products);
+
   final List<Product> products;
 
-  const ProductExportExcel(this.products);
+  @override
+  List<Object?> get props => [products];
+}
+
+// ─────────────────────────────────────────────
+//  FILTRE CATÉGORIE
+// ─────────────────────────────────────────────
+
+/// Filtre par catégorie (null = toutes les catégories)
+final class ProductFilterByCategory extends ProductEvent {
+  const ProductFilterByCategory(this.categoryId);
+  final int? categoryId; // null = tout, 0 = sans catégorie, >0 = catégorie spécifique
+  @override
+  List<Object?> get props => [categoryId];
 }

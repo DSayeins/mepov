@@ -14,6 +14,7 @@ class UserBloc extends Bloc<UserEvent, UserState> {
     on<UserStore>(_onStore);
     on<UserUpdate>(_onUpdate);
     on<UserDelete>(_onDelete);
+    on<UserToggleState>(_onToggleState);
   }
 
   Future<void> _onInit(UserInit event, Emitter<UserState> emit) async {
@@ -51,6 +52,17 @@ class UserBloc extends Bloc<UserEvent, UserState> {
       emit(UserProcess());
       await _controller.delete(event.id);
       emit(UserDeleteSuccess());
+    } on CustomException catch (e) {
+      emit(UserFailure(e.message));
+    }
+  }
+
+  Future<void> _onToggleState(UserToggleState event, Emitter<UserState> emit) async {
+    try {
+      emit(UserProcess());
+      await _controller.update(event.user.copyWith(state: !event.user.state));
+      emit(UserSuccess());
+      await _onInit(UserInit(), emit);
     } on CustomException catch (e) {
       emit(UserFailure(e.message));
     }

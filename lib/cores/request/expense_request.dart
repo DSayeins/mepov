@@ -1,74 +1,51 @@
-import 'package:mepov/cores/config/database/mysql_utils_config.dart';
-import 'package:mepov/cores/config/exeptions/custom_exception.dart';
+import 'package:mepov/cores/config/request/base_request.dart';
 import 'package:mepov/cores/models/expense.dart';
+import 'package:mepov/cores/models/expense_summary.dart';
 
-class ExpenseRequest {
-  static final _table = 'expenses';
+// ─────────────────────────────────────────────
+//  EXPENSE REQUEST
+//  Gestion des dépenses en base de données
+// ─────────────────────────────────────────────
 
-  static Future<List<Expense>> getAllByCashier(int id) async {
-    final db = MysqlUtilsConfig.init();
-    try {
-      final result = await db.getAll(table: _table, where: {'cashierId': id}, order: 'id desc');
-      return result.map((map) => Expense.fromMap(map)).toList();
-    } catch (e) {
-      throw CustomException(message: 'Error fetching expenses by cashier: $e');
-    } finally {
-      db.close();
-    }
+class ExpenseRequest extends BaseRequest<Expense> {
+  ExpenseRequest() : super(table: 'expenses', fromMap: Expense.fromMap);
+
+  // ───────────────────────────────────────────
+  //  GET BY ID
+  // ───────────────────────────────────────────
+
+  Future<Expense?> getById(int id) => getFirst(where: {'id': id});
+
+  // ───────────────────────────────────────────
+  //  GET ALL BY CASHIER
+  // ───────────────────────────────────────────
+
+  Future<List<Expense>> getByCashier(int cashierId) {
+    return getAll(where: {'cashierId': cashierId}, order: 'id DESC');
   }
 
-  static Future<List<Expense>> getAll() async {
-    final db = MysqlUtilsConfig.init();
+  // ───────────────────────────────────────────
+  //  GET SUMMARY (grouped by description)
+  // ───────────────────────────────────────────
 
-    try {
-      final result = await db.getAll(table: _table, order: 'id desc');
-      return result.map((map) => Expense.fromMap(map)).toList();
-    } catch (e) {
-      throw CustomException(message: 'Error fetching expenses by cashier: $e');
-    } finally {
-      db.close();
-    }
+  Future<List<ExpenseSummary>> getSummary() {
+    return rawQueryAs(
+      'SELECT description, SUM(amount) as amount '
+      'FROM expenses '
+      'GROUP BY description '
+      'ORDER BY description',
+      ExpenseSummary.fromMap,
+    );
   }
 
-  static Future<void> store(Expense expense) async {
-    final db = MysqlUtilsConfig.init();
+  // ───────────────────────────────────────────
+  //  GET ALL SINCE DATE
+  // ───────────────────────────────────────────
 
-    try {
-      await db.insert(table: _table, insertData: expense.toMap());
-    } catch (e) {
-      throw CustomException(message: 'Error fetching expenses by cashier: $e');
-    } finally {
-      db.close();
-    }
-  }
-
-  static Future<void> delete(int id) async {
-    final db = MysqlUtilsConfig.init();
-
-    try {
-      await db.delete(table: _table, where: {'id': id});
-    } catch (e) {
-      throw CustomException(message: 'Error fetching expenses by cashier: $e');
-    } finally {
-      db.close();
-    }
-  }
-
-  static Future<Expense?> getById(int id) async {
-    final db = MysqlUtilsConfig.init();
-
-    try {
-      final result = await db.getOne(table: _table, where: {'id': id});
-
-      if (result.isNotEmpty) {
-        return Expense.fromMap(result);
-      }
-
-      return null;
-    } catch (e) {
-      throw CustomException(message: 'Error fetching expenses by cashier: $e');
-    } finally {
-      db.close();
-    }
+  /// Retourne toutes les dépenses depuis [from] (pour les statistiques par période).
+  Future<List<Expense>> getExpensesSince(DateTime from) {
+    return rawQuery(
+      'SELECT * FROM expenses WHERE `date` >= ${from.millisecondsSinceEpoch} ORDER BY id DESC',
+    );
   }
 }

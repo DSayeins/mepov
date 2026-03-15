@@ -1,5 +1,9 @@
 part of 'cart_bloc.dart';
 
+// ─────────────────────────────────────────────
+//  CART STATES
+// ─────────────────────────────────────────────
+
 sealed class CartState extends Equatable {
   const CartState();
 
@@ -7,22 +11,37 @@ sealed class CartState extends Equatable {
   List<Object> get props => [];
 }
 
-final class CartInitial extends CartState {}
-
-final class CartLoad extends CartState {}
-
-final class CartProcess extends CartState {}
-
-final class CartFail extends CartState {
-  final String message;
-
-  const CartFail(this.message);
+/// État initial
+final class CartInitial extends CartState {
+  const CartInitial();
 }
 
-final class CartSuccess extends CartState {}
+/// Traitement en cours
+final class CartProcessing extends CartState {
+  const CartProcessing();
+}
 
-final class CartProvideData extends CartState {
+/// Panier mis à jour avec succès
+final class CartUpdated extends CartState {
   final List<CartData> carts;
 
-  const CartProvideData(this.carts);
+  const CartUpdated({required this.carts});
+
+  @override
+  List<Object> get props => [carts];
+}
+
+/// Panier vidé avec succès
+final class CartEmptied extends CartState {
+  const CartEmptied();
+}
+
+/// Erreur survenue
+final class CartError extends CartState {
+  final String message;
+
+  const CartError(this.message);
+
+  @override
+  List<Object> get props => [message];
 }

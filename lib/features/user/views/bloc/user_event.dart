@@ -26,3 +26,9 @@ final class UserDelete extends UserEvent {
 
   const UserDelete(this.id);
 }
+
+final class UserToggleState extends UserEvent {
+  final User user;
+
+  const UserToggleState(this.user);
+}

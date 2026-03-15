@@ -1,5 +1,9 @@
 part of 'auth_bloc.dart';
 
+// ─────────────────────────────────────────────
+//  AUTH EVENTS
+// ─────────────────────────────────────────────
+
 sealed class AuthEvent extends Equatable {
   const AuthEvent();
 
@@ -7,22 +11,25 @@ sealed class AuthEvent extends Equatable {
   List<Object> get props => [];
 }
 
+/// Initialisation — vérifie session au démarrage
 final class AuthInit extends AuthEvent {}
 
+/// Login — tente authentification
 final class AuthLogin extends AuthEvent {
+  const AuthLogin(this.credentials);
+
   final Map<String, dynamic> credentials;
 
-  const AuthLogin(this.credentials);
+  @override
+  List<Object> get props => [credentials];
 }
 
+/// Logout — déconnexion
 final class AuthLogout extends AuthEvent {
+  const AuthLogout(this.id);
+
   final int id;
 
-  const AuthLogout(this.id);
-}
-
-final class AuthFetchProfile extends AuthEvent {
-  final String userId;
-
-  const AuthFetchProfile({required this.userId});
+  @override
+  List<Object> get props => [id];
 }

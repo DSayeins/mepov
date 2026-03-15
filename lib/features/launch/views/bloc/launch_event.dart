@@ -1,5 +1,9 @@
 part of 'launch_bloc.dart';
 
+// ─────────────────────────────────────────────
+//  LAUNCH EVENTS
+// ─────────────────────────────────────────────
+
 sealed class LaunchEvent extends Equatable {
   const LaunchEvent();
 
@@ -7,4 +11,7 @@ sealed class LaunchEvent extends Equatable {
   List<Object> get props => [];
 }
 
-final class LaunchInit extends LaunchEvent {}
+/// Initialise l'application
+final class LaunchInit extends LaunchEvent {
+  const LaunchInit();
+}

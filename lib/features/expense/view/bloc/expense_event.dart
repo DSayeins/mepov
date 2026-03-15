@@ -1,37 +1,80 @@
 part of 'expense_bloc.dart';
 
-sealed class ExpenseEvent {}
+// ─────────────────────────────────────────────
+//  EXPENSE EVENTS
+// ─────────────────────────────────────────────
 
-final class ExpenseGetAll extends ExpenseEvent {}
+sealed class ExpenseEvent extends Equatable {
+  const ExpenseEvent();
 
+  @override
+  List<Object?> get props => [];
+}
+
+/// Chargement initial de toutes les dépenses
+final class ExpenseInit extends ExpenseEvent {
+  const ExpenseInit();
+}
+
+/// Création d'une nouvelle dépense
 final class ExpenseStore extends ExpenseEvent {
-  final Map<String, dynamic> map;
+  const ExpenseStore({required this.amount, required this.description});
 
-  ExpenseStore(this.map);
+  final int amount;
+  final String description;
+
+  @override
+  List<Object?> get props => [amount, description];
 }
 
+/// Mise à jour d'une dépense existante
 final class ExpenseUpdate extends ExpenseEvent {
-  final Map<String, dynamic> map;
+  const ExpenseUpdate(this.expense);
 
-  ExpenseUpdate(this.map);
+  final Expense expense;
+
+  @override
+  List<Object?> get props => [expense];
 }
 
+/// Suppression d'une dépense
 final class ExpenseDelete extends ExpenseEvent {
+  const ExpenseDelete(this.id);
+
   final int id;
 
-  ExpenseDelete(this.id);
+  @override
+  List<Object?> get props => [id];
 }
 
-final class ExpenseExportToExcel extends ExpenseEvent {}
-
-final class ExpenseGetAllByCasher extends ExpenseEvent {
-  final int id;
-
-  ExpenseGetAllByCasher(this.id);
+/// Export Excel de la liste courante
+final class ExpenseExportToExcel extends ExpenseEvent {
+  const ExpenseExportToExcel();
 }
 
+/// Chargement du résumé des dépenses
+final class ExpenseGetSummary extends ExpenseEvent {
+  const ExpenseGetSummary();
+}
+
+/// Recherche par description (filtrage en mémoire)
 final class ExpenseSearch extends ExpenseEvent {
-  final String value;
+  const ExpenseSearch(this.query);
 
-  ExpenseSearch(this.value);
+  final String query;
+
+  @override
+  List<Object?> get props => [query];
 }
+
+/// Filtre par période (filtrage en mémoire)
+final class ExpenseFilterPeriod extends ExpenseEvent {
+  const ExpenseFilterPeriod(this.period);
+
+  final ExpensePeriod period;
+
+  @override
+  List<Object?> get props => [period];
+}
+
+enum ExpensePeriod { all, today, week, month }

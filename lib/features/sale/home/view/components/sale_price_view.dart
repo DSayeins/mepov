@@ -1,52 +1,78 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:mepov/cores/constantes/convert.dart';
+import 'package:mepov/cores/themes/app_theme.dart';
 import 'package:mepov/features/sale/home/view/bloc/sale_bloc.dart';
-import 'package:mepov/features/sale/transaction/view/bloc/transaction_bloc.dart';
 
-class SalePriceView extends StatefulWidget {
+// ─────────────────────────────────────────────
+//  SALE PRICE VIEW
+//  Affichage du total de la vente
+// ─────────────────────────────────────────────
+
+class SalePriceView extends StatelessWidget {
   const SalePriceView({super.key});
 
   @override
-  State<SalePriceView> createState() => _SalePriceViewState();
-}
-
-class _SalePriceViewState extends State<SalePriceView> {
-  int amount = 0;
-
-  @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Text(
-          "Total: ",
-          textAlign: TextAlign.end,
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 20,
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: AppColors.bgSurface,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: AppColors.accent.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            alignment: Alignment.center,
+            child: const Icon(
+              FontAwesomeIcons.sackDollar,
+              size: 20,
+              color: AppColors.accent,
+            ),
           ),
-        ),
-        Expanded(
-          child: BlocBuilder<SaleBloc, SaleState>(
-            builder: (context, state) {
-              if (state is SaleUpdated) {
-                amount = state.amount;
-
-                context.read<TransactionBloc>().add(TransactionRefresh(amount));
-              }
-
-              return Text(
-                Convert.intToCurrency(amount),
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 20,
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Total à payer',
+                  style: TextStyle(
+                    fontFamily: 'Sora',
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
-                textAlign: TextAlign.end,
-              );
-            },
+                const SizedBox(height: 4),
+                BlocBuilder<SaleBloc, SaleState>(
+                  builder: (context, state) {
+                    final amount = state is SaleCalculated ? state.net : 0;
+
+                    return Text(
+                      Convert.intToCurrency(amount),
+                      style: const TextStyle(
+                        fontFamily: 'Sora',
+                        fontSize: 24,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

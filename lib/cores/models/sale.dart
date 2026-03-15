@@ -68,17 +68,24 @@ class Sale extends Equatable {
 
   factory Sale.fromMap(Map<dynamic, dynamic> map) {
     return Sale(
-      id: (map['id'] ?? 0) as int,
-      customerId: map['customerId'] != null ? map['customerId'] as int : null,
-      userId: map['userId'] != null ? map['userId'] as int : null,
-      brut: (map['brut'] ?? 0) as int,
-      discount: (map['discount'] ?? 0) as int,
-      net: (map['net'] ?? 0) as int,
+      id: _n(map['id']),
+      customerId: map['customerId'] != null ? _n(map['customerId']) : null,
+      userId: map['userId'] != null ? _n(map['userId']) : null,
+      brut: _n(map['brut']),
+      discount: _n(map['discount']),
+      net: _n(map['net']),
       status: (map['status'] ?? '') as String,
       type: (map['type'] ?? '') as String,
-      remain: (map['remain'] ?? 0) as int,
-      date: DateTime.fromMillisecondsSinceEpoch((map['date'] ?? 0) as int),
+      remain: _n(map['remain']),
+      date: DateTime.fromMillisecondsSinceEpoch(_n(map['date'])),
     );
+  }
+
+  static int _n(dynamic v, [int fallback = 0]) {
+    if (v == null) return fallback;
+    if (v is int) return v;
+    if (v is num) return v.toInt();
+    return int.tryParse(v.toString()) ?? fallback;
   }
 
   @override

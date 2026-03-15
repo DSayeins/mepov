@@ -1,111 +1,285 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:mepov/cores/components/custom_cell.dart';
-import 'package:mepov/cores/components/custom_circ_bar.dart';
-import 'package:mepov/cores/components/text_no_data_found.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:mepov/cores/constantes/convert.dart';
 import 'package:mepov/cores/models/transaction_history.dart';
-import 'package:mepov/features/payment/view/payment_screen.dart';
-import 'package:mepov/features/transaction_history/view/bloc/transaction_history_bloc.dart';
+import 'package:mepov/cores/themes/app_theme.dart';
 
-class TransactionHistoryListView extends StatefulWidget {
-  const TransactionHistoryListView({super.key});
+// ─────────────────────────────────────────────
+//  TRANSACTION HISTORY LIST VIEW
+// ─────────────────────────────────────────────
 
-  @override
-  State<TransactionHistoryListView> createState() => _TransactionHistoryListViewState();
-}
+class TransactionHistoryListView extends StatelessWidget {
+  const TransactionHistoryListView({
+    super.key,
+    required this.transactions,
+    this.onPaymentTap,
+  });
 
-class _TransactionHistoryListViewState extends State<TransactionHistoryListView> {
-  List<TransactionHistory> transactions = [];
-
-  @override
-  void initState() {
-    super.initState();
-    context.read<TransactionHistoryBloc>().add(TransactionHistoryGetAll());
-  }
+  final List<TransactionHistory> transactions;
+  final ValueChanged<TransactionHistory>? onPaymentTap;
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<TransactionHistoryBloc, TransactionHistoryState>(
-      listener: (context, state) {},
-      builder: (context, state) {
-        if (state is TransactionHistoryLoad) {
-          return CustomCircBar();
-        } else if (state is TransactionHistoryProvide) {
-          transactions = state.transactions;
-        }
+    return Column(
+      children: [
+        _TableHeader(),
+        const SizedBox(height: AppSpacing.xs),
+        Expanded(
+          child: ListView.builder(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
+            itemCount: transactions.length,
+            itemBuilder: (_, i) => _TransactionRow(
+              transaction: transactions[i],
+              onPaymentTap: onPaymentTap,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
 
-        return transactions.isEmpty
-            ? TextNoDataFound()
-            : ListView.builder(
-                itemCount: transactions.length,
-                itemBuilder: (context, index) {
-                  final transaction = transactions[index];
+// ─────────────────────────────────────────────
+//  TABLE HEADER
+// ─────────────────────────────────────────────
 
-                  Color? color;
+class _TableHeader extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: AppColors.bgElevated,
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.md + 3, AppSpacing.sm, AppSpacing.md, AppSpacing.sm),
+          child: Row(
+            children: [
+              _col('Client / Date', flex: 3),
+              _col('Type', flex: 2),
+              _col('Net', flex: 2, align: TextAlign.right),
+              _col('Payé', flex: 2, align: TextAlign.right),
+              _col('Restant', flex: 2, align: TextAlign.right),
+              _col('Statut', flex: 2, align: TextAlign.center),
+              const SizedBox(width: 34),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
-                  if (transaction.type == 'crédit') {
-                    color = Colors.amber.shade200;
-                  } else if (transaction.type == 'vente') {
-                    color = Colors.teal.shade200;
-                  } else if (transaction.type == 'remboursement') {
-                    color = Colors.blue.shade200;
-                  } else {
-                    color = Colors.red.shade200;
-                  }
+  Widget _col(String label, {int flex = 1, TextAlign align = TextAlign.left}) {
+    return Expanded(
+      flex: flex,
+      child: Text(label.toUpperCase(), textAlign: align, style: AppTextStyles.label),
+    );
+  }
+}
 
-                  return Container(
-                    margin: EdgeInsets.only(top: index > 0 ? 10 : 0),
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: color),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
+// ─────────────────────────────────────────────
+//  TRANSACTION ROW
+// ─────────────────────────────────────────────
+
+class _TransactionRow extends StatefulWidget {
+  const _TransactionRow({required this.transaction, this.onPaymentTap});
+  final TransactionHistory transaction;
+  final ValueChanged<TransactionHistory>? onPaymentTap;
+
+  @override
+  State<_TransactionRow> createState() => _TransactionRowState();
+}
+
+class _TransactionRowState extends State<_TransactionRow> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.transaction;
+    final (typeColor, typeLabel, typeIcon) = _typeInfo(t.type);
+    final status = _parseStatus(t.status);
+
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 120),
+        margin: const EdgeInsets.only(bottom: AppSpacing.xs),
+        decoration: BoxDecoration(
+          color: _hovered ? AppColors.bgHover : AppColors.bgSurface,
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(AppRadius.sm - 1),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // ── Left accent bar ───────────────
+                SizedBox(width: 3, child: ColoredBox(color: typeColor)),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm + 2),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // ── Client + date ─────────────────
+              Expanded(
+                flex: 3,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      t.fullname,
+                      style: AppTextStyles.bodyStrong.copyWith(fontSize: 13),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 2),
+                    Row(
                       children: [
-                        CustomCell(title: "Date", value: Convert.dateToString(transaction.date)),
-                        CustomCell(title: "Client", value: transaction.fullname),
-                        CustomCell(title: "Type", value: transaction.type),
-                        CustomCell(title: "Brut", value: Convert.intToCurrency(transaction.brut)),
-                        CustomCell(title: "Réduction", value: Convert.intToCurrency(transaction.discount)),
-                        CustomCell(title: "Net", value: Convert.intToCurrency(transaction.net)),
-                        CustomCell(title: "Payer", value: Convert.intToCurrency(transaction.paid)),
-                        CustomCell(title: "Restant", value: Convert.intToCurrency(transaction.remain)),
-                        SizedBox(
-                          width: 80,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text("Statut"),
-                              Badge(
-                                padding: EdgeInsets.only(bottom: 3, left: 5, right: 5),
-                                backgroundColor: transaction.status == 'payer' || transaction.status == 'valider'
-                                    ? Colors.green
-                                    : Colors.red,
-                                label: Text(transaction.status),
-                              ),
-                            ],
+                        const Icon(FontAwesomeIcons.calendar, size: 9, color: AppColors.textMuted),
+                        const SizedBox(width: 4),
+                        Text(Convert.dateToString(t.date), style: AppTextStyles.bodySmall),
+                        if (t.username != null) ...[
+                          const SizedBox(width: AppSpacing.sm),
+                          const Icon(FontAwesomeIcons.userTie, size: 9, color: AppColors.textMuted),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              t.username!,
+                              style: AppTextStyles.bodySmall,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
-                        ),
-                        PopupMenuButton(
-                          itemBuilder: (context) {
-                            return [
-                              PopupMenuItem(
-                                onTap: () {
-                                  showDialog(
-                                    context: context,
-                                    builder: (ctx) => PaymentScreen(transaction: transaction),
-                                  );
-                                },
-                                child: Text("Paiements"),
-                              ),
-                            ];
-                          },
-                        ),
+                        ],
                       ],
                     ),
-                  );
-                },
-              );
-      },
+                  ],
+                ),
+              ),
+
+              // ── Type badge ────────────────────
+              Expanded(
+                flex: 2,
+                child: _TypeBadge(label: typeLabel, color: typeColor, icon: typeIcon),
+              ),
+
+              // ── Net ───────────────────────────
+              Expanded(
+                flex: 2,
+                child: Text(
+                  Convert.intToCurrency(t.net),
+                  textAlign: TextAlign.right,
+                  style: AppTextStyles.amount,
+                ),
+              ),
+
+              // ── Payé ──────────────────────────
+              Expanded(
+                flex: 2,
+                child: Text(
+                  Convert.intToCurrency(t.paid),
+                  textAlign: TextAlign.right,
+                  style: AppTextStyles.amountSmall.copyWith(color: AppColors.success),
+                ),
+              ),
+
+              // ── Restant ───────────────────────
+              Expanded(
+                flex: 2,
+                child: Text(
+                  Convert.intToCurrency(t.remain),
+                  textAlign: TextAlign.right,
+                  style: AppTextStyles.amountSmall.copyWith(
+                    color: t.remain > 0 ? AppColors.warning : AppColors.textMuted,
+                  ),
+                ),
+              ),
+
+              // ── Statut ────────────────────────
+              Expanded(
+                flex: 2,
+                child: Center(child: AppStatusBadge(status)),
+              ),
+
+              // ── Action ────────────────────────
+              SizedBox(
+                width: 34,
+                child: t.remain > 0
+                    ? Tooltip(
+                        message: 'Enregistrer un paiement',
+                        child: IconButton(
+                          onPressed: widget.onPaymentTap != null ? () => widget.onPaymentTap!(t) : null,
+                          icon: const Icon(FontAwesomeIcons.moneyBillTransfer, size: 11),
+                          style: IconButton.styleFrom(
+                            foregroundColor: AppColors.accent,
+                            backgroundColor: AppColors.accentSoft,
+                            padding: const EdgeInsets.all(6),
+                            minimumSize: const Size(28, 28),
+                          ),
+                        ),
+                      )
+                    : const SizedBox.shrink(),
+              ),
+            ],
+          ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  AppStatus _parseStatus(String status) => switch (status.toLowerCase()) {
+    'payer' || 'payé' || 'valider' || 'validé' => AppStatus.paid,
+    'partiel' || 'partial' => AppStatus.partial,
+    _ => AppStatus.unpaid,
+  };
+
+  static (Color, String, IconData) _typeInfo(String type) => switch (type.toLowerCase()) {
+    'crédit' || 'credit' => (AppColors.warning, 'Crédit', FontAwesomeIcons.handHoldingDollar),
+    'vente' => (AppColors.success, 'Vente', FontAwesomeIcons.cartShopping),
+    'remboursement' => (AppColors.info, 'Remboursement', FontAwesomeIcons.rotateLeft),
+    _ => (AppColors.danger, type, FontAwesomeIcons.circleExclamation),
+  };
+}
+
+// ─────────────────────────────────────────────
+//  TYPE BADGE
+// ─────────────────────────────────────────────
+
+class _TypeBadge extends StatelessWidget {
+  const _TypeBadge({required this.label, required this.color, required this.icon});
+  final String label;
+  final Color color;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        border: Border.all(color: color.withValues(alpha: 0.2)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 9, color: color),
+            const SizedBox(width: 5),
+            Text(label, style: AppTextStyles.badge.copyWith(color: color)),
+          ],
+        ),
+      ),
     );
   }
 }

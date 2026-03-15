@@ -1,44 +1,42 @@
 part of 'dashboard_bloc.dart';
 
-sealed class DashboardState {}
+// ─────────────────────────────────────────────
+//  DASHBOARD STATES
+// ─────────────────────────────────────────────
 
-final class DashboardInitial extends DashboardState {}
+sealed class DashboardState extends Equatable {
+  const DashboardState();
 
-final class DashboardLoadingCashier extends DashboardState {}
-
-final class DashboardLoading extends DashboardState {}
-
-final class DashboardLoadingLastSale extends DashboardState {}
-
-final class DashboardLoadingProducts extends DashboardState {}
-
-final class DashboardProvideCashier extends DashboardState {
-  final Cashier cashier;
-
-  DashboardProvideCashier(this.cashier);
+  @override
+  List<Object?> get props => [];
 }
 
-final class DashboardProvideProducts extends DashboardState {
-  final List<Product> products;
-
-  DashboardProvideProducts(this.products);
+/// État initial
+final class DashboardInitial extends DashboardState {
+  const DashboardInitial();
 }
 
-final class DashboardProvideLastSale extends DashboardState {
-  final List<Sale> sales;
-
-  DashboardProvideLastSale(this.sales);
+/// Chargement en cours
+final class DashboardLoading extends DashboardState {
+  const DashboardLoading();
 }
 
-final class DashboardValue extends DashboardState {
-  final Cashier? register;
-  final int count;
+/// Dashboard chargé avec toutes les données
+final class DashboardLoaded extends DashboardState {
+  const DashboardLoaded(this.stats);
 
-  DashboardValue(this.register, this.count);
+  final DashboardStats stats;
+
+  @override
+  List<Object?> get props => [stats];
 }
 
-final class DashboardFailure extends DashboardState {
+/// Erreur
+final class DashboardError extends DashboardState {
+  const DashboardError(this.message);
+
   final String message;
 
-  DashboardFailure(this.message);
+  @override
+  List<Object?> get props => [message];
 }

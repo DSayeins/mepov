@@ -6,315 +6,387 @@ import 'package:mepov/cores/models/cashier.dart';
 import 'package:mepov/cores/models/detail_data_to_export.dart';
 import 'package:mepov/cores/models/expense.dart';
 import 'package:mepov/cores/models/payment.dart';
+import 'package:mepov/cores/models/payment_sumary.dart';
 import 'package:mepov/cores/models/refund.dart';
 import 'package:mepov/cores/models/sale.dart';
+import 'package:mepov/cores/models/sale_item.dart';
 import 'package:mepov/cores/request/cashier_request.dart';
 import 'package:mepov/cores/request/expense_request.dart';
 import 'package:mepov/cores/request/payment_request.dart';
 import 'package:mepov/cores/request/refund_request.dart';
+import 'package:mepov/cores/request/sale_item_request.dart';
+import 'package:mepov/cores/request/sale_request.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 
+// ─────────────────────────────────────────────
+//  CASHIER CONTROLLER
+//  Gestion des caisses et exports Excel
+// ─────────────────────────────────────────────
+
 class CashierController {
-  final cashRegisterRequest = CashierRequest();
-  final spentRequest = ExpenseRequest();
+  final _cashierRequest = CashierRequest();
 
+  // ───────────────────────────────────────────
+  //  CAISSE - CRUD
+  // ───────────────────────────────────────────
+
+  /// Retourne toutes les caisses
   Future<List<Cashier>> getAll() async {
-    return await CashierRequest.getAll();
+    return await _cashierRequest.getAll();
   }
 
+  /// Retourne la dernière caisse
+  Future<Cashier?> getLast() async {
+    return await _cashierRequest.getLast();
+  }
+
+  /// Crée une nouvelle caisse avec numéro incrémenté
   Future<void> store() async {
-    var lastRegister = await CashierRequest.getLast();
+    final last = await _cashierRequest.getLast();
+    if (last == null) {
+      throw Exception('Aucune caisse trouvée. Veuillez initialiser la première caisse.');
+    }
 
-    late Cashier register;
+    final nextNumber = _incrementCashierNumber(last.number);
+    final newCashier = Cashier(
+      id: 0,
+      number: nextNumber,
+      date: DateTime.now(),
+      payment: 0,
+      expense: 0,
+      refund: 0,
+      total: 0,
+    );
 
-    var tabNumber = lastRegister.number.split('-');
-    var number = "${tabNumber[0]}-${int.parse(tabNumber[1]) + 1}";
-
-    register = Cashier(id: 0, number: number, date: DateTime.now(), payment: 0, expense: 0, refund: 0, total: 0);
-
-    await CashierRequest.store(register);
+    await _cashierRequest.store(newCashier.toMap());
   }
 
-  Future<Cashier> getLast() async {
-    final register = await CashierRequest.getLast();
-    return register;
+  /// Enregistre le fond d'ouverture de la caisse
+  Future<void> setOpeningBalance(int cashierId, int amount) async {
+    await _cashierRequest.setOpeningBalance(cashierId, amount);
   }
 
+  /// Clôture la caisse avec le comptage physique
+  Future<void> closeCashier(int cashierId, int physicalCount) async {
+    await _cashierRequest.closeCashier(cashierId, physicalCount);
+  }
+
+  /// Filtre les caisses par période
+  Future<List<Cashier>> filter(DateTime start, DateTime end) async {
+    return await _cashierRequest.filterByDate(start, end);
+  }
+
+  // ───────────────────────────────────────────
+  //  DONNÉES CAISSE
+  // ───────────────────────────────────────────
+
+  /// Retourne les données détaillées pour export
   Future<List<DetailDataToExport>> getAllData(DateTime? start, DateTime? end) async {
-    return await CashierRequest.getAllDetail(start, end);
+    return await _cashierRequest.getAllDetail(start: start, end: end);
   }
 
-  Future<List<Expense>> getExpenseByCashier(int cashRegisterId) async {
-    return await ExpenseRequest.getAllByCashier(cashRegisterId);
+  /// Retourne les dépenses d'une caisse
+  Future<List<Expense>> getExpenses(int cashierId) async {
+    final request = ExpenseRequest();
+    return await request.getByCashier(cashierId);
   }
 
-  Future<List<Sale>> getSales(int cashierId) async {
-    // final request = TransactionRequest();
-    // return await ExpenseRequest.getAllByCashier(cashRegisterId);
-    throw UnimplementedError();
+  /// Retourne les remboursements d'une caisse
+  Future<List<Refund>> getRefunds(int cashierId) async {
+    final request = RefundRequest();
+    return await request.getByCashier(cashierId);
   }
 
-  Future<void> exportExcel(List<Cashier> cashiers) async {
-    var documentDirectory = await getApplicationDocumentsDirectory();
-    final date = Convert.dateToStringForDocument(DateTime.now());
+  /// Retourne les paiements d'une caisse
+  Future<List<Payment>> getPayments(int cashierId) async {
+    final request = PaymentRequest();
+    return await request.getByCashier(cashierId);
+  }
 
-    final filename = "$date liste des caisses.xlsx";
+  /// Retourne le résumé des paiements par méthode
+  Future<List<PaymentSummary>> getPaymentSummary(int cashierId) async {
+    final request = PaymentRequest();
+    return await request.getPaymentSummary(cashierId);
+  }
 
-    final documentPath = documentDirectory.path;
-    var filePath = path.join(documentPath, filename);
+  /// Retourne une vente par son ID
+  Future<Sale> getSaleById(int saleId) async {
+    final request = SaleRequest();
+    return await request.getOne(saleId);
+  }
 
-    var excel = Excel.createExcel();
+  /// Retourne les items d'une vente
+  Future<List<SaleItem>> getSaleItemsBySale(int saleId) async {
+    final request = SaleItemRequest();
+    return await request.getBySale(saleId);
+  }
 
-    var sheet = excel['Caisses'];
+  // ───────────────────────────────────────────
+  //  EXPORTS EXCEL
+  // ───────────────────────────────────────────
 
-    excel.delete("Sheet1");
+  /// Exporte la liste des caisses
+  Future<String> exportCashiersList(List<Cashier> cashiers) async {
+    final filePath = await _makePath('Liste des caisses.xlsx');
+    final excel = Excel.createExcel();
+    final sheet = excel['Caisses'];
+    excel.delete('Sheet1');
 
+    // En-têtes
     sheet.appendRow([
       TextCellValue(''),
       TextCellValue('Numéro'),
-      TextCellValue('Montant'),
+      TextCellValue('Paiement'),
       TextCellValue('Dépense'),
       TextCellValue('Remboursement'),
-      TextCellValue("Date"),
+      TextCellValue('Total'),
+      TextCellValue('Date'),
     ]);
 
-    int cpt = 1;
-
-    for (var cashier in cashiers) {
+    // Données
+    for (var i = 0; i < cashiers.length; i++) {
+      final c = cashiers[i];
       sheet.appendRow([
-        IntCellValue(cpt),
-        TextCellValue(cashier.number),
-        IntCellValue(cashier.payment),
-        IntCellValue(cashier.expense),
-        IntCellValue(cashier.refund),
-        DateCellValue.fromDateTime(cashier.date),
+        IntCellValue(i + 1),
+        TextCellValue(c.number),
+        IntCellValue(c.payment),
+        IntCellValue(c.expense),
+        IntCellValue(c.refund),
+        IntCellValue(c.total),
+        DateCellValue.fromDateTime(c.date),
       ]);
-
-      cpt++;
     }
 
-    var bytes = excel.save(fileName: filePath);
-
-    var file = File(filePath);
-
-    file.createSync(recursive: true);
-    file.writeAsBytesSync(bytes!);
+    return _saveExcel(excel, filePath);
   }
 
-  Future<void> expenseExportExcel(Cashier cashier, List<Expense> expenses) async {
-    var documentDirectory = await getApplicationDocumentsDirectory();
-    final date = Convert.dateToStringForDocument(DateTime.now());
+  /// Exporte les dépenses d'une caisse
+  Future<String> exportExpenses(Cashier cashier, List<Expense> expenses) async {
+    final filePath = await _makePath('Dépenses caisse ${cashier.number}.xlsx');
+    final excel = Excel.createExcel();
+    final sheet = excel['Dépenses'];
+    excel.delete('Sheet1');
 
-    final filename = "$date liste des dépenses de la caisse ${cashier.number}.xlsx";
+    // Infos caisse
+    _appendCashierInfo(sheet, cashier);
 
-    final documentPath = documentDirectory.path;
-    var filePath = path.join(documentPath, filename);
-
-    var excel = Excel.createExcel();
-
-    var sheet = excel['Liste des dépenses'];
-
-    excel.delete("Sheet1");
-
-    sheet.appendRow([TextCellValue('Numéro'), TextCellValue(cashier.number)]);
-
-    sheet.appendRow([TextCellValue('Montant'), IntCellValue(cashier.payment)]);
-
-    sheet.appendRow([TextCellValue('Dépense'), IntCellValue(cashier.expense)]);
-
-    sheet.appendRow([TextCellValue('Remboursement'), IntCellValue(cashier.refund)]);
-
-    sheet.appendRow([TextCellValue('Total'), IntCellValue(cashier.total)]);
-
-    sheet.appendRow([TextCellValue('Date'), DateCellValue.fromDateTime(cashier.date)]);
-
-    sheet.appendRow([TextCellValue(''), TextCellValue('Description'), TextCellValue('Montant')]);
-
-    int cpt = 1;
-
-    for (var expense in expenses) {
-      sheet.appendRow([IntCellValue(cpt), TextCellValue(expense.description), IntCellValue(expense.amount)]);
-
-      cpt++;
-    }
-
-    var bytes = excel.save(fileName: filePath);
-
-    var file = File(filePath);
-
-    file.createSync(recursive: true);
-    file.writeAsBytesSync(bytes!);
-  }
-
-  Future<void> refundExportExcel(Cashier cashier, List<Refund> refunds) async {
-    var documentDirectory = await getApplicationDocumentsDirectory();
-    final date = Convert.dateToStringForDocument(DateTime.now());
-
-    final filename = "$date liste des remboursements de la caisse ${cashier.number}.xlsx";
-
-    final documentPath = documentDirectory.path;
-    var filePath = path.join(documentPath, filename);
-
-    var excel = Excel.createExcel();
-
-    var sheet = excel['Liste des remboursements'];
-
-    excel.delete("Sheet1");
-
-    sheet.appendRow([TextCellValue('Numéro'), TextCellValue(cashier.number)]);
-
-    sheet.appendRow([TextCellValue('Montant'), IntCellValue(cashier.payment)]);
-
-    sheet.appendRow([TextCellValue('Dépense'), IntCellValue(cashier.expense)]);
-
-    sheet.appendRow([TextCellValue('Remboursement'), IntCellValue(cashier.refund)]);
-
-    sheet.appendRow([TextCellValue('Total'), IntCellValue(cashier.total)]);
-
-    sheet.appendRow([TextCellValue('Date'), DateCellValue.fromDateTime(cashier.date)]);
-
+    // En-têtes dépenses
     sheet.appendRow([
       TextCellValue(''),
-      TextCellValue('Montant brut'),
+      TextCellValue('N°'),
+      TextCellValue('Description'),
+      TextCellValue('Montant'),
+    ]);
+
+    // Dépenses
+    for (var i = 0; i < expenses.length; i++) {
+      final e = expenses[i];
+      sheet.appendRow([
+        IntCellValue(i + 1),
+        IntCellValue(e.id),
+        TextCellValue(e.description),
+        IntCellValue(e.amount),
+      ]);
+    }
+
+    return _saveExcel(excel, filePath);
+  }
+
+  /// Exporte les remboursements d'une caisse
+  Future<String> exportRefunds(Cashier cashier, List<Refund> refunds) async {
+    final filePath = await _makePath('Remboursements caisse ${cashier.number}.xlsx');
+    final excel = Excel.createExcel();
+    final sheet = excel['Remboursements'];
+    excel.delete('Sheet1');
+
+    // Infos caisse
+    _appendCashierInfo(sheet, cashier);
+
+    // En-têtes remboursements
+    sheet.appendRow([
+      TextCellValue(''),
+      TextCellValue('N°'),
+      TextCellValue('Brut'),
       TextCellValue('Réduction'),
-      TextCellValue('Montant net'),
+      TextCellValue('Net'),
     ]);
 
-    int cpt = 1;
-
-    for (var refund in refunds) {
+    // Remboursements
+    for (var i = 0; i < refunds.length; i++) {
+      final r = refunds[i];
       sheet.appendRow([
-        IntCellValue(cpt),
-        IntCellValue(refund.brut),
-        IntCellValue(refund.discount),
-        IntCellValue(refund.net),
+        IntCellValue(i + 1),
+        IntCellValue(r.id),
+        IntCellValue(r.brut),
+        IntCellValue(r.discount),
+        IntCellValue(r.net),
       ]);
-
-      cpt++;
     }
 
-    var bytes = excel.save(fileName: filePath);
-
-    var file = File(filePath);
-
-    file.createSync(recursive: true);
-    file.writeAsBytesSync(bytes!);
+    return _saveExcel(excel, filePath);
   }
 
-  Future<void> saleExportExcel(Cashier cashier, List<Sale> sales) async {
-    var documentDirectory = await getApplicationDocumentsDirectory();
-    final date = Convert.dateToStringForDocument(DateTime.now());
+  /// Exporte les ventes d'une caisse
+  Future<String> exportSales(Cashier cashier, List<Sale> sales) async {
+    final filePath = await _makePath('Ventes caisse ${cashier.number}.xlsx');
+    final excel = Excel.createExcel();
+    final sheet = excel['Ventes'];
+    excel.delete('Sheet1');
 
-    final filename = "$date liste des ventes de la caisse ${cashier.number}.xlsx";
+    // Infos caisse
+    _appendCashierInfo(sheet, cashier);
 
-    final documentPath = documentDirectory.path;
-    var filePath = path.join(documentPath, filename);
-
-    var excel = Excel.createExcel();
-
-    var sheet = excel['Liste des ventes'];
-
-    excel.delete("Sheet1");
-
-    sheet.appendRow([TextCellValue('Numéro'), TextCellValue(cashier.number)]);
-
-    sheet.appendRow([TextCellValue('Paiement'), IntCellValue(cashier.payment)]);
-
-    sheet.appendRow([TextCellValue('Dépense'), IntCellValue(cashier.expense)]);
-
-    sheet.appendRow([TextCellValue('Remboursement'), IntCellValue(cashier.refund)]);
-
-    sheet.appendRow([TextCellValue('Total'), IntCellValue(cashier.total)]);
-
-    sheet.appendRow([TextCellValue('Date'), DateCellValue.fromDateTime(cashier.date)]);
-
+    // En-têtes ventes
     sheet.appendRow([
       TextCellValue(''),
+      TextCellValue('N°'),
       TextCellValue('Type'),
-      TextCellValue('Montant brut'),
+      TextCellValue('Brut'),
       TextCellValue('Réduction'),
-      TextCellValue('Montant net'),
+      TextCellValue('Net'),
       TextCellValue('Statut'),
     ]);
 
-    int cpt = 1;
-
-    for (var sale in sales) {
+    // Ventes
+    for (var i = 0; i < sales.length; i++) {
+      final s = sales[i];
       sheet.appendRow([
-        IntCellValue(cpt),
-        TextCellValue(sale.type),
-        IntCellValue(sale.brut),
-        IntCellValue(sale.discount),
-        IntCellValue(sale.net),
-        TextCellValue(sale.status),
+        IntCellValue(i + 1),
+        IntCellValue(s.id),
+        TextCellValue(s.type),
+        IntCellValue(s.brut),
+        IntCellValue(s.discount),
+        IntCellValue(s.net),
+        TextCellValue(s.status),
       ]);
-
-      cpt++;
     }
 
-    var bytes = excel.save(fileName: filePath);
-
-    var file = File(filePath);
-
-    file.createSync(recursive: true);
-    file.writeAsBytesSync(bytes!);
+    return _saveExcel(excel, filePath);
   }
 
-  Future<void> paymentExportExcel(Cashier cashier, List<Payment> payments) async {
-    var documentDirectory = await getApplicationDocumentsDirectory();
-    final date = Convert.dateToStringForDocument(DateTime.now());
+  /// Exporte le résumé des articles vendus sur une période
+  Future<String> exportProductSummary(
+    List<DetailDataToExport> data, {
+    DateTime? start,
+    DateTime? end,
+  }) async {
+    String label = 'Tout';
+    if (start != null && end != null) {
+      label = '${Convert.dateToStringForDocument(start)} - ${Convert.dateToStringForDocument(end)}';
+    }
+    final filePath = await _makePath('Rapport articles $label.xlsx');
+    final excel = Excel.createExcel();
+    final sheet = excel['Articles'];
+    excel.delete('Sheet1');
 
-    final filename = "$date liste des ventes de la caisse ${cashier.number}.xlsx";
+    // En-têtes
+    sheet.appendRow([
+      TextCellValue('N°'),
+      TextCellValue('Article'),
+      TextCellValue('Quantité vendue'),
+      TextCellValue('Total généré'),
+    ]);
 
-    final documentPath = documentDirectory.path;
-    var filePath = path.join(documentPath, filename);
+    // Lignes
+    for (var i = 0; i < data.length; i++) {
+      final d = data[i];
+      sheet.appendRow([
+        IntCellValue(i + 1),
+        TextCellValue(d.product),
+        IntCellValue(d.quantity),
+        IntCellValue(d.amount),
+      ]);
+    }
 
-    var excel = Excel.createExcel();
+    // Totaux
+    if (data.isNotEmpty) {
+      final totalQty = data.fold(0, (s, d) => s + d.quantity);
+      final totalAmt = data.fold(0, (s, d) => s + d.amount);
+      sheet.appendRow([]);
+      sheet.appendRow([
+        TextCellValue(''),
+        TextCellValue('TOTAL'),
+        IntCellValue(totalQty),
+        IntCellValue(totalAmt),
+      ]);
+    }
 
-    var sheet = excel['Liste des ventes'];
+    return _saveExcel(excel, filePath);
+  }
 
-    excel.delete("Sheet1");
+  /// Exporte les paiements d'une caisse
+  Future<String> exportPayments(Cashier cashier, List<Payment> payments) async {
+    final filePath = await _makePath('Paiements caisse ${cashier.number}.xlsx');
+    final excel = Excel.createExcel();
+    final sheet = excel['Paiements'];
+    excel.delete('Sheet1');
 
+    // Infos caisse
+    _appendCashierInfo(sheet, cashier);
+
+    // En-têtes paiements
+    sheet.appendRow([
+      TextCellValue(''),
+      TextCellValue('N°'),
+      TextCellValue('Méthode'),
+      TextCellValue('Montant'),
+    ]);
+
+    // Paiements
+    for (var i = 0; i < payments.length; i++) {
+      final p = payments[i];
+      sheet.appendRow([
+        IntCellValue(i + 1),
+        IntCellValue(p.id),
+        TextCellValue(p.method),
+        IntCellValue(p.amount),
+      ]);
+    }
+
+    return _saveExcel(excel, filePath);
+  }
+
+  // ───────────────────────────────────────────
+  //  HELPERS PRIVÉS
+  // ───────────────────────────────────────────
+
+  /// Incrémente le numéro de caisse (ex: C-001 → C-002)
+  String _incrementCashierNumber(String currentNumber) {
+    final parts = currentNumber.split('-');
+    if (parts.length != 2) {
+      throw FormatException('Format de numéro de caisse invalide: $currentNumber');
+    }
+    final prefix = parts[0];
+    final number = int.tryParse(parts[1]) ?? 0;
+    return '$prefix-${number + 1}';
+  }
+
+  /// Ajoute les infos d'une caisse dans une sheet
+  void _appendCashierInfo(Sheet sheet, Cashier cashier) {
     sheet.appendRow([TextCellValue('Numéro'), TextCellValue(cashier.number)]);
-
     sheet.appendRow([TextCellValue('Paiement'), IntCellValue(cashier.payment)]);
-
     sheet.appendRow([TextCellValue('Dépense'), IntCellValue(cashier.expense)]);
-
     sheet.appendRow([TextCellValue('Remboursement'), IntCellValue(cashier.refund)]);
-
     sheet.appendRow([TextCellValue('Total'), IntCellValue(cashier.total)]);
-
     sheet.appendRow([TextCellValue('Date'), DateCellValue.fromDateTime(cashier.date)]);
+    sheet.appendRow([]); // Ligne vide
+  }
 
-    sheet.appendRow([TextCellValue(''), TextCellValue('Methode'), TextCellValue('Montant ')]);
+  /// Génère le chemin du fichier
+  Future<String> _makePath(String name) async {
+    final directory = await getApplicationDocumentsDirectory();
+    final date = Convert.dateToStringForDocument(DateTime.now());
+    final filename = '$date $name';
+    return path.join(directory.path, filename);
+  }
 
-    int cpt = 1;
-
-    for (var payment in payments) {
-      sheet.appendRow([IntCellValue(cpt), TextCellValue(payment.method), IntCellValue(payment.amount)]);
-
-      cpt++;
-    }
-
-    var bytes = excel.save(fileName: filePath);
-
-    var file = File(filePath);
-
+  /// Sauvegarde le fichier Excel
+  String _saveExcel(Excel excel, String filePath) {
+    final bytes = excel.save(fileName: filePath);
+    final file = File(filePath);
     file.createSync(recursive: true);
     file.writeAsBytesSync(bytes!);
-  }
-
-  Future<List<Expense>> getExpenses(int cashierId) async {
-    return await ExpenseRequest.getAllByCashier(cashierId);
-  }
-
-  Future<List<Refund>> getRefunds(int cashierId) async {
-    return await RefundRequest.getAllByCashier(cashierId);
-  }
-
-  Future<List<Payment>> getPayments(int cashierId) async {
-    return await PaymentRequest.getAllByCashier(cashierId);
+    return filePath;
   }
 }

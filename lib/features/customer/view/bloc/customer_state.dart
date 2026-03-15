@@ -1,30 +1,83 @@
 part of 'customer_bloc.dart';
 
+// ─────────────────────────────────────────────
+//  CUSTOMER STATES
+//  États pour la gestion des clients
+// ─────────────────────────────────────────────
+
 sealed class CustomerState extends Equatable {
   const CustomerState();
 
   @override
-  List<Object> get props => [];
+  List<Object?> get props => [];
 }
 
-final class CustomerInitial extends CustomerState {}
+// ─────────────────────────────────────────────
+//  INITIAL
+// ─────────────────────────────────────────────
 
-final class CustomerLoad extends CustomerState {}
-
-final class CustomerProcess extends CustomerState {}
-
-final class CustomerSuccess extends CustomerState {}
-
-final class CustomerDeleted extends CustomerState {}
-
-final class CustomerFail extends CustomerState {
-  final String message;
-
-  const CustomerFail(this.message);
+/// État initial
+final class CustomerInitial extends CustomerState {
+  const CustomerInitial();
 }
 
-final class CustomerProvideData extends CustomerState {
+// ─────────────────────────────────────────────
+//  CHARGEMENT
+// ─────────────────────────────────────────────
+
+/// Chargement en cours
+final class CustomerLoading extends CustomerState {
+  const CustomerLoading();
+}
+
+/// Clients chargés
+final class CustomerLoaded extends CustomerState {
+  const CustomerLoaded({required this.customers});
+
   final List<Customer> customers;
 
-  const CustomerProvideData(this.customers);
+  @override
+  List<Object?> get props => [customers];
+}
+
+// ─────────────────────────────────────────────
+//  TRAITEMENT
+// ─────────────────────────────────────────────
+
+/// Traitement en cours (création/mise à jour/suppression)
+final class CustomerProcessing extends CustomerState {
+  const CustomerProcessing();
+}
+
+// ─────────────────────────────────────────────
+//  SUCCÈS
+// ─────────────────────────────────────────────
+
+/// Client créé
+final class CustomerCreated extends CustomerState {
+  const CustomerCreated();
+}
+
+/// Client mis à jour
+final class CustomerUpdated extends CustomerState {
+  const CustomerUpdated();
+}
+
+/// Client supprimé
+final class CustomerDeleted extends CustomerState {
+  const CustomerDeleted();
+}
+
+// ─────────────────────────────────────────────
+//  ERREUR
+// ─────────────────────────────────────────────
+
+/// Erreur
+final class CustomerError extends CustomerState {
+  const CustomerError(this.message);
+
+  final String message;
+
+  @override
+  List<Object?> get props => [message];
 }

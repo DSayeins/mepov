@@ -1,39 +1,77 @@
 part of 'transaction_bloc.dart';
 
-@immutable
+// ─────────────────────────────────────────────
+//  TRANSACTION EVENTS
+// ─────────────────────────────────────────────
+
 sealed class TransactionEvent extends Equatable {
+  const TransactionEvent();
+
   @override
-  List<Object?> get props => [];
+  List<Object> get props => [];
 }
 
-final class CalculateAmount extends TransactionEvent {
-  final List<CartData> carts;
+/// Initialise les transactions
+final class TransactionInit extends TransactionEvent {
+  final int cashierId;
 
-  CalculateAmount(this.carts);
+  const TransactionInit(this.cashierId);
+
+  @override
+  List<Object> get props => [cashierId];
 }
 
-final class TransactionStore extends TransactionEvent {
-  final Map<String, dynamic> data;
+/// Charge les transactions
+final class TransactionLoad extends TransactionEvent {
+  final int cashierId;
 
-  TransactionStore(this.data);
+  const TransactionLoad(this.cashierId);
+
+  @override
+  List<Object> get props => [cashierId];
 }
 
-final class TransactionGetAll extends TransactionEvent {
-  final int cashRegisterID;
+/// Filtre par type de vente (en mémoire — pas de cashierId requis)
+final class TransactionFilterByType extends TransactionEvent {
+  final String type;
 
-  TransactionGetAll(this.cashRegisterID);
+  const TransactionFilterByType(this.type);
+
+  @override
+  List<Object> get props => [type];
 }
 
-final class TransactionCalculate extends TransactionEvent {
-  final List<CartData> carts;
+/// Filtre par statut (en mémoire — pas de cashierId requis)
+final class TransactionFilterByStatus extends TransactionEvent {
+  final String status;
 
-  TransactionCalculate(this.carts);
+  const TransactionFilterByStatus(this.status);
+
+  @override
+  List<Object> get props => [status];
 }
 
+/// Recherche par client (en mémoire — pas de cashierId requis)
+final class TransactionSearchByCustomer extends TransactionEvent {
+  final int customerId;
+
+  const TransactionSearchByCustomer(this.customerId);
+
+  @override
+  List<Object> get props => [customerId];
+}
+
+/// Charge les clients
+final class TransactionLoadCustomers extends TransactionEvent {
+  const TransactionLoadCustomers();
+}
+
+/// Rafraîchit les données
 final class TransactionRefresh extends TransactionEvent {
-  final int amount;
+  final int cashierId;
 
-  TransactionRefresh(this.amount);
+  const TransactionRefresh(this.cashierId);
+
+  @override
+  List<Object> get props => [cashierId];
 }
-
-final class TransactionGetCustomers extends TransactionEvent {}

@@ -1,44 +1,57 @@
 part of 'transaction_bloc.dart';
 
-@immutable
+// ─────────────────────────────────────────────
+//  TRANSACTION STATES
+// ─────────────────────────────────────────────
+
 sealed class TransactionState extends Equatable {
-  @override
-  List<Object?> get props => [];
-}
-
-final class TransactionInitial extends TransactionState {}
-
-final class TransactionUpdated extends TransactionState {
-  final int amount;
-
-  TransactionUpdated(this.amount);
+  const TransactionState();
 
   @override
-  List<Object?> get props => [amount];
+  List<Object> get props => [];
 }
 
-final class TransactionFail extends TransactionState {
-  final String message;
-
-  TransactionFail(this.message);
+/// État initial
+final class TransactionInitial extends TransactionState {
+  const TransactionInitial();
 }
 
-final class TransactionProcess extends TransactionState {}
-
-final class TransactionSuccess extends TransactionState {}
-
-final class TransactionProvideData extends TransactionState {
-  final List<Sale> payments;
-
-  TransactionProvideData(this.payments);
+/// Chargement des transactions en cours
+final class TransactionLoading extends TransactionState {
+  const TransactionLoading();
 }
 
-final class TransactionLoad extends TransactionState {}
+/// Chargement des clients en cours
+final class TransactionLoadingCustomers extends TransactionState {
+  const TransactionLoadingCustomers();
+}
 
-final class TransactionLoadCustomers extends TransactionState {}
+/// Transactions chargées avec succès
+final class TransactionLoaded extends TransactionState {
+  final List<Sale> sales;
 
-final class TransactionProvideCustomers extends TransactionState {
+  const TransactionLoaded({required this.sales});
+
+  @override
+  List<Object> get props => [sales];
+}
+
+/// Clients chargés avec succès
+final class TransactionCustomersLoaded extends TransactionState {
   final List<Customer> customers;
 
-  TransactionProvideCustomers(this.customers);
+  const TransactionCustomersLoaded({required this.customers});
+
+  @override
+  List<Object> get props => [customers];
+}
+
+/// Erreur survenue
+final class TransactionError extends TransactionState {
+  final String message;
+
+  const TransactionError(this.message);
+
+  @override
+  List<Object> get props => [message];
 }
