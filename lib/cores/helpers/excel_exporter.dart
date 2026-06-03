@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:excel/excel.dart';
-import 'package:mepov/cores/constantes/convert.dart';
+import 'package:mepov/cores/helpers/convert.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 
@@ -51,7 +51,7 @@ class ExcelExporter {
 
   static Future<String> _makePath(String name) async {
     final directory = await getApplicationDocumentsDirectory();
-    final date = Convert.dateToStringForDocument(DateTime.now());
+    final date = Convert.formatDateForFile(DateTime.now());
     return path.join(directory.path, '$date $name');
   }
 

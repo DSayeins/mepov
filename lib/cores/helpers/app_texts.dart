@@ -35,6 +35,11 @@ class AppTexts {
   //  AUTHENTIFICATION
   // ───────────────────────────────────────────
 
+  static const String authBrandingHeadline = 'Votre point\nde vente,\nréinventé.';
+  static const String authFeature1 = 'Gestion rapide et intuitive';
+  static const String authFeature2 = 'Sécurité des données garantie';
+  static const String authFeature3 = 'Statistiques en temps réel';
+
   static const String authTitle = 'Bon retour';
   static const String authSubtitle = 'Connectez-vous pour accéder à votre espace';
   static const String authLoginButton = 'Se connecter';
@@ -45,10 +50,15 @@ class AppTexts {
   static const String usernameHint = 'Entrez votre identifiant';
   static const String usernameError = 'Veuillez entrer votre nom d\'utilisateur';
 
+  static const String emailLabel = 'Adresse email';
+  static const String emailHint = 'Entrez votre adresse email';
+  static const String emailError = 'Veuillez entrer votre adresse email';
+
   static const String passwordLabel = 'Mot de passe';
   static const String passwordHint = 'Entrez votre mot de passe';
   static const String passwordError = 'Veuillez entrer votre mot de passe';
 
+  static const String authTokenMissing = 'Token absent de la réponse';
   static const String authError = 'Vos informations sont incorrectes.';
   static const String authSessionExpired = 'La session a expirée';
   static const String authNoSession = 'Aucune session trouvée';
@@ -251,6 +261,29 @@ class AppTexts {
   static const String errorUnauthorized = 'Accès non autorisé';
   static const String errorNotFound = 'Élément non trouvé';
   static const String errorAlreadyExists = 'Cet élément existe déjà';
+
+  // ───────────────────────────────────────────
+  //  SERVEUR
+  // ───────────────────────────────────────────
+
+  static const String serverTitle = 'Configuration du serveur';
+  static const String serverSubtitle = 'Ajoutez et activez un serveur pour continuer';
+  static const String serverAdd = 'Ajouter un serveur';
+  static const String serverContinue = 'Continuer';
+  static const String serverEmpty = 'Aucun serveur configuré';
+  static const String serverEmptySubtitle = 'Ajoutez un serveur pour démarrer';
+  static const String serverActivate = 'Activer';
+  static const String serverDelete = 'Supprimer';
+  static const String serverNameLabel = 'Nom';
+  static const String serverNameHint = 'Ex : Serveur local';
+  static const String serverAddressLabel = 'Adresse IP';
+  static const String serverAddressHint = 'Ex : 192.168.1.10';
+  static const String serverPortLabel = 'Port';
+  static const String serverPortHint = 'Ex : 8000';
+  static const String serverAdded = 'Serveur ajouté avec succès';
+  static const String serverActivated = 'Serveur activé';
+  static const String serverDeleted = 'Serveur supprimé';
+  static const String serverNoActive = 'Aucun serveur actif. Veuillez en activer un.';
 
   // ───────────────────────────────────────────
   //  MESSAGES DE SUCCÈS

@@ -1,0 +1,50 @@
+import 'package:flutter/material.dart';
+
+class AppColors {
+  AppColors._();
+
+  // Backgrounds
+  static const Color bgBase = Color(0xFFF8FAFC);
+  static const Color bgSurface = Color(0xFFFFFFFF);
+  static const Color bgElevated = Color(0xFFF1F5F9);
+  static const Color bgHover = Color(0xFFE2E8F0);
+
+  // Accent principal
+  static const Color accent = Color(0xFF4F8EF7);
+  static const Color accentSoft = Color(0x1F4F8EF7);
+  static const Color accentGlow = Color(0x594F8EF7);
+
+  // Sémantiques
+  static const Color success = Color(0xFF34C984);
+  static const Color successSoft = Color(0x1F34C984);
+  static const Color warning = Color(0xFFF7A94F);
+  static const Color warningSoft = Color(0x1FF7A94F);
+  static const Color danger = Color(0xFFF75F5F);
+  static const Color dangerSoft = Color(0x1FF75F5F);
+  static const Color info = Color(0xFF5F8EF7);
+  static const Color infoSoft = Color(0x1F5F8EF7);
+
+  // Accent secondaire (gradients)
+  static const Color gradientSecondary = Color(0xFF2E5C9A);
+
+  // Couleurs additionnelles
+  static const Color emerald = Color(0xFF10B981);
+  static const Color emeraldSoft = Color(0x1F10B981);
+
+  // Textes
+  static const Color textPrimary = Color(0xFF0F172A);
+  static const Color textSecondary = Color(0xFF475569);
+  static const Color textMuted = Color(0xFF94A3B8);
+  static const Color textInverse = Colors.white;
+
+  // Bordures & Diviseurs
+  static const Color border = Color(0xFFE2E8F0);
+  static const Color borderStrong = Color(0xFFCBD5E1);
+  static const Color divider = Color(0xFFF1F5F9);
+
+  // Ombres
+  static const Color shadow = Color(0xFF000000);
+
+  static Color shadowOverlay(double opacity) => shadow.withValues(alpha: opacity);
+  static Color overlay(Color base, double opacity) => base.withValues(alpha: opacity);
+}

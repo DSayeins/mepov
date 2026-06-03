@@ -1,82 +1,74 @@
-// ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'package:equatable/equatable.dart';
+import 'package:mepov/cores/dtos/product_dto.dart';
 
 class Product extends Equatable {
-  final int id;
-  final String name;
-  final String description;
-  final String barcode;
-  final int quantity;
-  final int price;
-  final int alert;
-  final DateTime date;
-  final int categoryId;
-
   const Product({
     required this.id,
     required this.name,
-    required this.description,
-    required this.barcode,
-    required this.quantity,
     required this.price,
-    required this.alert,
-    required this.date,
-    this.categoryId = 0,
+    required this.quantity,
+    this.description,
+    this.barcode,
+    this.alertThreshold = 0,
   });
+
+  final int id;
+  final String name;
+  final double price;
+  final int quantity;
+  final int alertThreshold;
+  final String? description;
+  final String? barcode;
+
+  bool get isLowStock => quantity <= alertThreshold;
+
+  ProductDto toDto() => ProductDto(
+    id: id,
+    name: name,
+    price: price,
+    quantity: quantity,
+    alertThreshold: alertThreshold,
+    description: description,
+    barcode: barcode,
+  );
+
+  Map<String, dynamic> toMap() => {
+    'name': name,
+    'price': price,
+    'quantity': quantity,
+    'description': description,
+    'barcode': barcode,
+    'alert_threshold': alertThreshold,
+  };
+
+  factory Product.fromMap(Map<String, dynamic> map) => Product(
+    id: map['id'] as int,
+    name: map['name'] as String,
+    price: (map['price'] as num).toDouble(),
+    quantity: map['quantity'] as int,
+    description: map['description'] as String?,
+    barcode: map['barcode'] as String?,
+    alertThreshold: map['alert_threshold'] as int? ?? 0,
+  );
 
   Product copyWith({
     int? id,
     String? name,
+    double? price,
+    int? quantity,
     String? description,
     String? barcode,
-    int? quantity,
-    int? price,
-    int? alert,
-    DateTime? date,
-    int? categoryId,
-  }) {
-    return Product(
-      id: id ?? this.id,
-      name: name ?? this.name,
-      description: description ?? this.description,
-      barcode: barcode ?? this.barcode,
-      quantity: quantity ?? this.quantity,
-      price: price ?? this.price,
-      alert: alert ?? this.alert,
-      date: date ?? this.date,
-      categoryId: categoryId ?? this.categoryId,
-    );
-  }
-
-  Map<String, dynamic> toMap() {
-    return <String, dynamic>{
-      'name': name,
-      'description': description,
-      'barcode': barcode,
-      'quantity': quantity,
-      'price': price,
-      'alert': alert,
-      'date': date.millisecondsSinceEpoch,
-      'categoryId': categoryId,
-    };
-  }
-
-  factory Product.fromMap(Map<dynamic, dynamic> map) {
-    return Product(
-      id: (map['id'] as num?)?.toInt() ?? 0,
-      name: (map['name'] ?? '') as String,
-      description: (map['description'] ?? '') as String,
-      barcode: (map['barcode'] ?? '') as String,
-      quantity: (map['quantity'] as num?)?.toInt() ?? 0,
-      price: (map['price'] as num?)?.toInt() ?? 0,
-      alert: (map['alert'] as num?)?.toInt() ?? 0,
-      date: DateTime.fromMillisecondsSinceEpoch((map['date'] as num?)?.toInt() ?? 0),
-      categoryId: (map['categoryId'] as num?)?.toInt() ?? 0,
-    );
-  }
+    int? alertThreshold,
+  }) => Product(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    price: price ?? this.price,
+    quantity: quantity ?? this.quantity,
+    description: description ?? this.description,
+    barcode: barcode ?? this.barcode,
+    alertThreshold: alertThreshold ?? this.alertThreshold,
+  );
 
   @override
-  List<Object> get props {
-    return [id, name, description, barcode, quantity, price, alert, date, categoryId];
-  }
+  List<Object?> get props => [id, name, price, quantity, description, barcode, alertThreshold];
 }
