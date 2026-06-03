@@ -1,12 +1,14 @@
-// ─────────────────────────────────────────────
-//  app_routes.dart
-//  Constantes des routes nommées
-// ─────────────────────────────────────────────
-
 abstract class AppRoutes {
-  AppRoutes._();
+  static const launch = '/';
+  static const serverConfig = '/server-config';
+  static const login = '/login';
 
-  static const String launch = '/';
-  static const String auth = '/auth';
-  static const String app = '/app';
+  // ── Shell routes ──────────────────────────
+  static const home = '/home';
+  static const products = '/products';
+  static const sales = '/sales';
+  static const credits = '/credits';
+  static const expenses = '/expenses';
+  static const cashier = '/cashier';
+  static const users = '/users';
 }
