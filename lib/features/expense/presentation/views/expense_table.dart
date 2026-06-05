@@ -1,0 +1,111 @@
+part of 'expense_screen.dart';
+
+// ─────────────────────────────────────────────
+//  EXPENSE CONTENT
+// ─────────────────────────────────────────────
+
+class _ExpenseContent extends StatelessWidget {
+  const _ExpenseContent();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<ExpenseBloc, ExpenseState>(
+      builder: (context, state) {
+        final isLoading = state is ExpenseLoading || state is ExpenseInitial;
+        final items = state is ExpenseLoaded ? state.expenses : <Expense>[];
+
+        return AppTable<Expense>(
+          columns: _expenseColumns,
+          items: items,
+          isLoading: isLoading,
+          emptyIcon: Icons.receipt_outlined,
+          emptyTitle: AppTexts.expenseEmpty,
+          emptySubtitle: AppTexts.expenseEmptySubtitle,
+          emptyAction: FilledButton.icon(
+            onPressed: () => _ExpenseFormDialog.show(context),
+            icon: const Icon(Icons.add_rounded, size: 18),
+            label: const Text(AppTexts.add),
+          ),
+          actionsWidth: 72,
+          actionsBuilder: (e) => [
+            AppTableAction(
+              icon: Icons.edit_outlined,
+              hoverColor: AppColors.accent,
+              tooltip: AppTexts.edit,
+              onTap: () => _ExpenseFormDialog.show(context, expense: e),
+            ),
+            const SizedBox(width: AppSpacing.xs),
+            AppTableAction(
+              icon: Icons.delete_outline_rounded,
+              hoverColor: AppColors.danger,
+              tooltip: AppTexts.delete,
+              onTap: () => showConfirmDialog(
+                context: context,
+                title: AppTexts.delete,
+                message: AppTexts.expenseDeleteConfirm,
+                isDanger: true,
+                onConfirm: () =>
+                    context.read<ExpenseBloc>().add(DeleteExpenseRequested(e.id)),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+//  COLONNES
+// ─────────────────────────────────────────────
+
+final _expenseColumns = <AppTableColumn<Expense>>[
+  AppTableColumn(
+    label: AppTexts.expenseDate,
+    flex: 2,
+    cellBuilder: (e) => Text(
+      DateFormat('dd/MM/yyyy', 'fr_FR').format(e.date),
+      style: AppTextStyles.body,
+    ),
+  ),
+  AppTableColumn(
+    label: AppTexts.expenseDescription,
+    flex: 3,
+    cellBuilder: (e) => Text(
+      e.description,
+      style: AppTextStyles.bodyMedium,
+      overflow: TextOverflow.ellipsis,
+    ),
+  ),
+  AppTableColumn(
+    label: AppTexts.expenseCategory,
+    flex: 2,
+    cellBuilder: (e) => Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
+        decoration: BoxDecoration(
+          color: AppColors.bgElevated,
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Text(
+          e.category,
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+            color: AppColors.textSecondary,
+          ),
+        ),
+      ),
+    ),
+  ),
+  AppTableColumn(
+    label: AppTexts.expenseAmount,
+    flex: 2,
+    cellBuilder: (e) => Text(
+      Convert.numberToDisplay(e.amount),
+      style: AppTextStyles.amount.copyWith(color: AppColors.danger),
+    ),
+  ),
+];
