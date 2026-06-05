@@ -11,6 +11,7 @@ import 'package:mepov/features/product/presentation/views/product_screen.dart';
 import 'package:mepov/features/client/presentation/views/client_screen.dart';
 import 'package:mepov/features/credit/presentation/views/credit_screen.dart';
 import 'package:mepov/features/dashboard/presentation/views/dashboard_screen.dart';
+import 'package:mepov/features/expense/presentation/views/expense_screen.dart';
 import 'package:mepov/features/sale/presentation/views/sale_screen.dart';
 import 'package:mepov/features/server/presentation/views/server_screen.dart';
 import 'package:mepov/features/shop/presentation/views/shop_screen.dart';
@@ -40,7 +41,7 @@ final appRouter = GoRouter(
         GoRoute(path: AppRoutes.sales, builder: (_, _) => const SaleScreen()),
         GoRoute(path: AppRoutes.clients, builder: (_, _) => const ClientScreen()),
         GoRoute(path: AppRoutes.credits, builder: (_, _) => const CreditScreen()),
-        GoRoute(path: AppRoutes.expenses, builder: (_, _) => const Placeholder()),
+        GoRoute(path: AppRoutes.expenses, builder: (_, _) => const ExpenseScreen()),
         GoRoute(path: AppRoutes.cashier, builder: (_, _) => const Placeholder()),
         GoRoute(path: AppRoutes.users, builder: (_, _) => const Placeholder()),
       ],
