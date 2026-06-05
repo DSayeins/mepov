@@ -20,6 +20,7 @@ class AppTexts {
   static const String success = 'Succès';
   static const String error = 'Erreur';
   static const String noData = 'Aucune donnée';
+  static const String currency = 'XOF';
   static const String confirm = 'Confirmer';
   static const String cancel = 'Annuler';
   static const String delete = 'Supprimer';
@@ -73,6 +74,7 @@ class AppTexts {
   static const String navCredits = 'Crédit';
   static const String navExpenses = 'Dépense';
   static const String navCashierHistory = 'Historique de caisse';
+  static const String navClients = 'Clients';
   static const String navUsers = 'Utilisateurs';
   static const String navLogout = 'Déconnexion';
 
@@ -131,11 +133,28 @@ class AppTexts {
   static const String productBarcode = 'Code-barres';
   static const String productAlert = 'Seuil d\'alerte';
 
+  static const String productEmptyTitle = 'Aucun article';
+  static const String productAddSubtitle = 'Renseignez les informations du nouvel article';
+  static const String productEditSubtitle = 'Modifiez les informations de l\'article';
+  static const String productEmptySubtitle = 'Ajoutez votre premier article';
+  static const String productDeleteConfirm = 'Voulez-vous supprimer cet article ?';
+
   static const String productAlreadyExists = 'Ce produit existe déjà';
   static const String productRegistered = 'Produit enregistré avec succès';
   static const String productUpdated = 'Produit modifié avec succès';
   static const String productDeleted = 'Produit supprimé avec succès';
 
+  static const String clientTitle = 'Clients';
+  static const String clientSelect = 'Sélectionner un client';
+  static const String clientNew = 'Nouveau client';
+  static const String clientName = 'Nom';
+  static const String clientPhone = 'Téléphone';
+  static const String clientAddSubtitle = 'Renseigner les informations du nouveau client';
+  static const String clientEditSubtitle = 'Modifier les informations du client';
+  static const String clientEmptyTitle = 'Aucun client';
+  static const String clientEmptySubtitle = 'Ajoutez votre premier client';
+  static const String clientDeleted = 'Client supprimé avec succès';
+  static const String clientDeleteConfirm = 'Êtes-vous sûr de vouloir supprimer ce client ?';
   static const String customerAlreadyExists = 'Ce client existe déjà';
   static const String customerRegistered = 'Client enregistré avec succès';
   static const String customerUpdated = 'Client modifié avec succès';
@@ -153,6 +172,29 @@ class AppTexts {
   static const String saleNet = 'Net';
   static const String saleStatus = 'Statut';
   static const String saleType = 'Type';
+  static const String saleCartEmpty = 'Panier vide';
+  static const String saleCartEmptySubtitle = 'Ajoutez des produits pour commencer';
+  static const String salePaymentMethod = 'Moyen de paiement';
+  static const String salePayments = 'Paiements';
+  static const String saleConfirm = 'Confirmer la vente';
+  static const String saleCash = 'Espèces';
+  static const String saleCard = 'Carte';
+  static const String saleNita = 'Nita';
+  static const String saleAmana = 'Amana';
+  static const String saleWave = 'Wave';
+  static const String saleCredit = 'Crédit';
+  static const String saleDate = 'Date';
+  static const String saleTotal = 'Total';
+  static const String saleItemsCount = 'Articles';
+  static const String saleItemProduct = 'Produit';
+  static const String saleItemQty = 'Qté';
+  static const String saleItemUnitPrice = 'P.U.';
+  static const String saleItemSubtotal = 'Sous-total';
+  static const String saleCaisse = 'Caisse';
+  static const String saleHistory = 'Historique';
+  static const String saleClient  = 'Client';
+  static const String saleCompleted = 'Complétée';
+  static const String saleDeferred = 'En cours';
 
   // ───────────────────────────────────────────
   //  CLIENTS
@@ -168,10 +210,14 @@ class AppTexts {
   //  CRÉDITS
   // ───────────────────────────────────────────
 
-  static const String creditTitle = 'Crédits';
-  static const String creditPaid = 'Payé';
-  static const String creditRemain = 'Restant';
-  static const String creditDate = 'Date';
+  static const String creditTitle   = 'Crédits';
+  static const String creditCount   = 'Nb.';
+  static const String creditPaid    = 'Payé';
+  static const String creditRemain  = 'Restant';
+  static const String creditDate    = 'Date';
+  static const String creditPayment      = 'Enregistrer un paiement';
+  static const String creditPaymentHint  = 'Montant reçu';
+  static const String creditPaymentExceed = 'Le montant dépasse le restant dû';
 
   // ───────────────────────────────────────────
   //  DÉPENSES
@@ -188,7 +234,16 @@ class AppTexts {
   static const String dashboardTitle = 'Tableau de bord';
   static const String dashboardSubtitle = 'Vue d\'ensemble de votre activité';
   static const String dashboardBestSellers = 'Meilleures ventes';
-  static const String dashboardStats = 'Statistiques';
+  static const String dashboardStats       = 'Statistiques';
+  static const String dashboardSales       = 'Ventes';
+  static const String dashboardClients     = 'Clients';
+  static const String dashboardCA          = 'Chiffre d\'affaires';
+  static const String dashboardEncaisse    = 'Encaissé';
+  static const String dashboardCredits     = 'Crédits en attente';
+  static const String dashboardLowStock    = 'Stock faible';
+  static const String dashboardRecent      = 'Dernières ventes';
+  static const String dashboardQty         = 'Qté vendue';
+  static const String dashboardRetry       = 'Réessayer';
 
   // ───────────────────────────────────────────
   //  UTILISATEURS
@@ -214,9 +269,19 @@ class AppTexts {
   // ───────────────────────────────────────────
 
   static const String movementTitle = 'Mouvements de stock';
+  static const String movementAdd = 'Nouveau mouvement';
+  static const String movementAddSubtitle = 'Renseignez le type, la quantité et les détails du mouvement';
+  static const String movementEditSubtitle = 'Modifiez l\'origine, la destination ou le motif';
+  static const String movementEmpty = 'Aucun mouvement';
+  static const String movementEmptySubtitle = 'Les mouvements de ce produit apparaîtront ici';
+  static const String movementStockIn = 'Entrée';
+  static const String movementStockOut = 'Sortie';
+  static const String movementAdjustment = 'Ajustement';
   static const String movementOrigin = 'Origine';
   static const String movementDestination = 'Destination';
+  static const String movementReason = 'Motif';
   static const String movementType = 'Type';
+  static const String movementDetails = 'Détails';
 
   // ───────────────────────────────────────────
   //  EXPORT
@@ -238,6 +303,15 @@ class AppTexts {
   static const String invalidPhone = 'Numéro de téléphone invalide';
   static const String invalidEmail = 'Email invalide';
   static const String invalidAmount = 'Montant invalide';
+
+  // ───────────────────────────────────────────
+  //  BOUTIQUE
+  // ───────────────────────────────────────────
+
+  static const String shopSelectTitle = 'Choisissez votre boutique';
+  static const String shopSelectSubtitle = 'Sélectionnez la boutique sur laquelle vous souhaitez travailler';
+  static const String shopEmpty = 'Aucune boutique disponible';
+  static const String shopEmptySubtitle = 'Contactez votre administrateur';
 
   // ───────────────────────────────────────────
   //  DATES
