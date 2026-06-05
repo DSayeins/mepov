@@ -223,9 +223,16 @@ class AppTexts {
   //  DÉPENSES
   // ───────────────────────────────────────────
 
-  static const String expenseTitle = 'Dépenses';
-  static const String expenseAmount = 'Montant';
-  static const String expenseDescription = 'Description';
+  static const String expenseTitle         = 'Dépenses';
+  static const String expenseAmount        = 'Montant';
+  static const String expenseDescription   = 'Description';
+  static const String expenseCategory      = 'Catégorie';
+  static const String expenseDate          = 'Date';
+  static const String expenseNew           = 'Nouvelle dépense';
+  static const String expenseEdit          = 'Modifier la dépense';
+  static const String expenseDeleteConfirm = 'Voulez-vous supprimer cette dépense ?';
+  static const String expenseEmpty         = 'Aucune dépense';
+  static const String expenseEmptySubtitle = 'Enregistrez votre première dépense';
 
   // ───────────────────────────────────────────
   //  TABLEAU DE BORD

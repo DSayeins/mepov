@@ -20,6 +20,12 @@ abstract class ApiEndpoints {
   static const String credits                        = '/credits/all';
   static String creditsForClient(int clientId)       => '/credits/client/$clientId/all';
 
+  // ── Expenses ──────────────────────────────
+  static const String expenses            = '/expenses/all';
+  static const String expenseStore        = '/expenses/store';
+  static String expenseUpdate(int id)     => '/expenses/$id/update';
+  static String expenseDestroy(int id)    => '/expenses/$id/destroy';
+
   // ── Dashboard ─────────────────────────────
   static const String dashboard = '/dashboard';
 
