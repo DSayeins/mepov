@@ -41,6 +41,9 @@ class _CreditViewState extends State<_CreditView> {
           setState(() {
             _clients = state.clients;
             _loading = false;
+            if (_selectedClient != null) {
+              _selectedClient = state.clients.where((c) => c.id == _selectedClient!.id).firstOrNull;
+            }
           });
         } else if (state is CreditLoading || state is CreditInitial) {
           setState(() => _loading = true);
@@ -160,10 +163,7 @@ class _CreditViewState extends State<_CreditView> {
           onTap: () => showPaymentDialog(
             context: context,
             client: c,
-            onSuccess: () {
-              _closePanel();
-              context.read<CreditBloc>().add(const LoadCreditsRequested());
-            },
+            onSuccess: () => context.read<CreditBloc>().add(const LoadCreditsRequested()),
           ),
         ),
       ],

@@ -12,14 +12,12 @@ final class DashboardInitial extends DashboardState {}
 final class DashboardLoading extends DashboardState {}
 
 final class DashboardLoaded extends DashboardState {
-  const DashboardLoaded(this.data, {this.isOffline = false, this.cachedAt});
+  const DashboardLoaded(this.data);
 
   final DashboardData data;
-  final bool isOffline;
-  final DateTime? cachedAt;
 
   @override
-  List<Object?> get props => [data, isOffline, cachedAt];
+  List<Object?> get props => [data];
 }
 
 final class DashboardFailure extends DashboardState {

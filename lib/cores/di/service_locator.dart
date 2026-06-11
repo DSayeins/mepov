@@ -1,4 +1,5 @@
 import 'package:get_it/get_it.dart';
+import 'package:mepov/cores/di/modules/cashier_module.dart';
 import 'package:mepov/cores/di/modules/cart_module.dart';
 import 'package:mepov/cores/di/modules/credit_module.dart';
 import 'package:mepov/cores/di/modules/dashboard_module.dart';
@@ -34,7 +35,8 @@ Future<void> setupLocator() async {
   registerClient(sl, db);
   registerCredit(sl, db);
   registerPayment(sl, db);
-  registerDashboard(sl);
+  registerDashboard(sl, db);
+  registerCashier(sl, db);
   registerExpense(sl, db);
   registerExpenseCategory(sl, db);
   registerSync(sl, db);

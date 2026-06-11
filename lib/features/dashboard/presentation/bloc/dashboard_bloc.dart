@@ -7,26 +7,15 @@ part 'dashboard_event.dart';
 part 'dashboard_state.dart';
 
 class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
-  DashboardBloc({required GetDashboard getDashboard})
-      : _getDashboard = getDashboard,
-        super(DashboardInitial()) {
+  DashboardBloc({required GetDashboard getDashboard}) : _getDashboard = getDashboard, super(DashboardInitial()) {
     on<LoadDashboardRequested>(_onLoad);
   }
 
   final GetDashboard _getDashboard;
 
-  Future<void> _onLoad(
-    LoadDashboardRequested event,
-    Emitter<DashboardState> emit,
-  ) async {
+  Future<void> _onLoad(LoadDashboardRequested event, Emitter<DashboardState> emit) async {
     emit(DashboardLoading());
     final result = await _getDashboard();
-    result.fold(
-      (failure) => emit(DashboardFailure(failure.message)),
-      (tuple) {
-        final (data, cachedAt) = tuple;
-        emit(DashboardLoaded(data, isOffline: cachedAt != null, cachedAt: cachedAt));
-      },
-    );
+    result.fold((failure) => emit(DashboardFailure(failure.message)), (data) => emit(DashboardLoaded(data)));
   }
 }

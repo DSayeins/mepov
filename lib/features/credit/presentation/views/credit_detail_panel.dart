@@ -10,8 +10,8 @@ class _CreditDetailPanel extends StatelessWidget {
   final Client client;
   final VoidCallback onClose;
 
-  int get _total     => client.sales?.fold<int>(0, (s, sale) => s + sale.total) ?? 0;
-  int get _paid      => client.sales?.fold<int>(0, (s, sale) => s + sale.paidAmount) ?? 0;
+  int get _total => client.sales?.fold<int>(0, (s, sale) => s + sale.total) ?? 0;
+  int get _paid => client.sales?.fold<int>(0, (s, sale) => s + sale.paidAmount) ?? 0;
   int get _remaining => _total - _paid;
   double get _progress => _total > 0 ? _paid / _total : 0.0;
 
@@ -84,11 +84,17 @@ class _CreditDetailPanel extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: _PanelStat(label: AppTexts.saleTotal,    value: _total,     color: AppColors.textPrimary)),
+              Expanded(
+                child: _PanelStat(label: AppTexts.saleTotal, value: _total, color: AppColors.textPrimary),
+              ),
               const SizedBox(width: AppSpacing.lg),
-              Expanded(child: _PanelStat(label: AppTexts.creditPaid,   value: _paid,      color: AppColors.success)),
+              Expanded(
+                child: _PanelStat(label: AppTexts.creditPaid, value: _paid, color: AppColors.success),
+              ),
               const SizedBox(width: AppSpacing.lg),
-              Expanded(child: _PanelStat(label: AppTexts.creditRemain, value: _remaining, color: AppColors.warning)),
+              Expanded(
+                child: _PanelStat(label: AppTexts.creditRemain, value: _remaining, color: AppColors.warning),
+              ),
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -131,12 +137,7 @@ class _CreditDetailPanel extends StatelessWidget {
   }
 
   Widget _buildListHeader() {
-    const style = TextStyle(
-      fontSize: 10,
-      fontWeight: FontWeight.w700,
-      color: AppColors.textMuted,
-      letterSpacing: 0.8,
-    );
+    const style = TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.textMuted, letterSpacing: 0.8);
     return Container(
       height: 36,
       color: AppColors.bgElevated,
@@ -144,10 +145,19 @@ class _CreditDetailPanel extends StatelessWidget {
       child: Row(
         children: [
           const SizedBox(width: 20 + AppSpacing.xs),
-          Expanded(flex: 3, child: Text(AppTexts.creditDate.toUpperCase(),    style: style)),
-          SizedBox(width: 80, child: Text(AppTexts.saleTotal.toUpperCase(),    style: style, textAlign: TextAlign.right)),
-          SizedBox(width: 80, child: Text(AppTexts.creditRemain.toUpperCase(), style: style, textAlign: TextAlign.right)),
-          SizedBox(width: 80, child: Text(AppTexts.saleStatus.toUpperCase(),   style: style, textAlign: TextAlign.right)),
+          Expanded(flex: 3, child: Text(AppTexts.creditDate.toUpperCase(), style: style)),
+          SizedBox(
+            width: 80,
+            child: Text(AppTexts.saleTotal.toUpperCase(), style: style, textAlign: TextAlign.right),
+          ),
+          SizedBox(
+            width: 80,
+            child: Text(AppTexts.creditRemain.toUpperCase(), style: style, textAlign: TextAlign.right),
+          ),
+          SizedBox(
+            width: 80,
+            child: Text(AppTexts.saleStatus.toUpperCase(), style: style, textAlign: TextAlign.right),
+          ),
         ],
       ),
     );
@@ -198,29 +208,26 @@ class _CreditSaleRowState extends State<_CreditSaleRow> {
   bool _expanded = false;
 
   bool get _hasItems => widget.sale.items != null && widget.sale.items!.isNotEmpty;
+  bool get _hasPayments => widget.sale.payments != null && widget.sale.payments!.isNotEmpty;
+  bool get _hasDetails => _hasItems || _hasPayments;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        _buildHeader(),
-        if (_expanded && _hasItems) _buildItemList(),
-      ],
-    );
+    return Column(children: [_buildHeader(), if (_expanded && _hasDetails) _buildExpandedSection()]);
   }
 
   Widget _buildHeader() {
     return MouseRegion(
-      cursor: _hasItems ? SystemMouseCursors.click : MouseCursor.defer,
+      cursor: _hasDetails ? SystemMouseCursors.click : MouseCursor.defer,
       child: GestureDetector(
-        onTap: _hasItems ? () => setState(() => _expanded = !_expanded) : null,
+        onTap: _hasDetails ? () => setState(() => _expanded = !_expanded) : null,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: AppSpacing.sm),
           child: Row(
             children: [
               SizedBox(
                 width: 20,
-                child: _hasItems
+                child: _hasDetails
                     ? Icon(
                         _expanded ? Icons.expand_less_rounded : Icons.expand_more_rounded,
                         size: 16,
@@ -234,9 +241,7 @@ class _CreditSaleRowState extends State<_CreditSaleRow> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(_formatDate(widget.sale.createdAt), style: AppTextStyles.body),
-                  ],
+                  children: [Text(_formatDate(widget.sale.createdAt), style: AppTextStyles.body)],
                 ),
               ),
               SizedBox(
@@ -271,41 +276,102 @@ class _CreditSaleRowState extends State<_CreditSaleRow> {
     );
   }
 
-  Widget _buildItemList() {
-    final items = widget.sale.items!;
-    return Container(
-      margin: const EdgeInsets.only(left: AppSpacing.xl + 24 + AppSpacing.xs, right: AppSpacing.xl, bottom: AppSpacing.sm),
-      decoration: BoxDecoration(
-        color: AppColors.bgElevated,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        children: items.asMap().entries.map((e) => Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(e.value.productName, style: AppTextStyles.bodySm, overflow: TextOverflow.ellipsis),
+  Widget _buildExpandedSection() {
+    final margin = const EdgeInsets.only(
+      left: AppSpacing.xl + 24 + AppSpacing.xs,
+      right: AppSpacing.xl,
+      bottom: AppSpacing.sm,
+    );
+    final decoration = BoxDecoration(
+      color: AppColors.bgElevated,
+      borderRadius: BorderRadius.circular(AppRadius.sm),
+      border: Border.all(color: AppColors.border),
+    );
+
+    return Column(
+      children: [
+        if (_hasItems)
+          _buildSubSection(
+            margin: margin,
+            decoration: decoration,
+            children: widget.sale.items!
+                .asMap()
+                .entries
+                .map(
+                  (e) => _SubRow(
+                    last: e.key == widget.sale.items!.length - 1,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            e.value.productName,
+                            style: AppTextStyles.bodySm,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        Text('×${e.value.quantity}', style: AppTextStyles.bodySm),
+                        const SizedBox(width: AppSpacing.sm),
+                        Text(
+                          Convert.numberToDisplay(e.value.subtotal),
+                          style: AppTextStyles.bodySm.copyWith(color: AppColors.accent, fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    ),
                   ),
-                  Text('×${e.value.quantity}', style: AppTextStyles.bodySm),
-                  const SizedBox(width: AppSpacing.sm),
-                  Text(
-                    Convert.numberToDisplay(e.value.subtotal),
-                    style: AppTextStyles.bodySm.copyWith(color: AppColors.accent, fontWeight: FontWeight.w600),
+                )
+                .toList(),
+          ),
+        if (_hasPayments)
+          _buildSubSection(
+            margin: margin,
+            decoration: decoration,
+            children: widget.sale.payments!
+                .asMap()
+                .entries
+                .map(
+                  (e) => _SubRow(
+                    last: e.key == widget.sale.payments!.length - 1,
+                    child: Row(
+                      children: [
+                        Expanded(child: Text(_methodLabel(e.value.paymentMethod), style: AppTextStyles.bodySm)),
+                        Text(
+                          _formatDate(e.value.createdAt),
+                          style: AppTextStyles.bodySm.copyWith(color: AppColors.textMuted),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Text(
+                          Convert.numberToDisplay(e.value.amount),
+                          style: AppTextStyles.bodySm.copyWith(color: AppColors.success, fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    ),
                   ),
-                ],
-              ),
-            ),
-            if (e.key < items.length - 1)
-              const Divider(height: 1, color: AppColors.divider),
-          ],
-        )).toList(),
-      ),
+                )
+                .toList(),
+          ),
+      ],
     );
   }
+
+  Widget _buildSubSection({
+    required EdgeInsets margin,
+    required BoxDecoration decoration,
+    required List<Widget> children,
+  }) {
+    return Container(
+      margin: margin,
+      decoration: decoration,
+      child: Column(children: children),
+    );
+  }
+
+  static String _methodLabel(PaymentMethod m) => switch (m) {
+    PaymentMethod.cash => AppTexts.saleCash,
+    PaymentMethod.card => AppTexts.saleCard,
+    PaymentMethod.nita => AppTexts.saleNita,
+    PaymentMethod.amana => AppTexts.saleAmana,
+    PaymentMethod.wave => AppTexts.saleWave,
+  };
 
   static String _formatDate(DateTime dt) => DateFormat('dd/MM/yyyy', 'fr_FR').format(dt);
 }
@@ -323,12 +389,39 @@ class _StatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final (String label, Color color, Color bg) = switch (status) {
       SaleStatus.completed => (AppTexts.saleCompleted, AppColors.success, AppColors.successSoft),
-      SaleStatus.deferred  => (AppTexts.saleDeferred,  AppColors.warning, AppColors.warningSoft),
+      SaleStatus.deferred => (AppTexts.saleDeferred, AppColors.warning, AppColors.warningSoft),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.sm)),
-      child: Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: color)),
+      child: Text(
+        label,
+        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: color),
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+//  SUB ROW
+// ─────────────────────────────────────────────
+
+class _SubRow extends StatelessWidget {
+  const _SubRow({required this.child, required this.last});
+
+  final Widget child;
+  final bool last;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+          child: child,
+        ),
+        if (!last) const Divider(height: 1, color: AppColors.divider),
+      ],
     );
   }
 }

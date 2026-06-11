@@ -81,7 +81,9 @@ class _PaymentDialogState extends State<_PaymentDialog> {
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
     if (_method == null) return;
-    final payments = _distribute(_parseAmount(), _method!);
+    final amount = _parseAmount();
+    if (amount <= 0) return;
+    final payments = _distribute(amount, _method!);
     context.read<PaymentBloc>().add(CreatePaymentsRequested(payments));
   }
 

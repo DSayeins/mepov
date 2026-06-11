@@ -5,6 +5,7 @@ import 'package:mepov/cores/di/service_locator.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/helpers/convert.dart';
 import 'package:mepov/cores/models/client.dart';
+import 'package:mepov/cores/models/payment_method.dart';
 import 'package:mepov/cores/models/sale.dart';
 import 'package:mepov/cores/themes/app_colors.dart';
 import 'package:mepov/cores/themes/app_radius.dart';

@@ -8,5 +8,5 @@ class GetDashboard {
 
   final DashboardRepository _repository;
 
-  Future<Either<Failure, (DashboardData, DateTime?)>> call() => _repository.getDashboard();
+  Future<Either<Failure, DashboardData>> call() => _repository.getDashboard();
 }

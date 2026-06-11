@@ -70,9 +70,7 @@ class _DashboardView extends StatelessWidget {
           ],
         ),
         const Spacer(),
-        AppRefreshButton(
-          onTap: () => context.read<DashboardBloc>().add(const LoadDashboardRequested()),
-        ),
+        AppRefreshButton(onTap: () => context.read<DashboardBloc>().add(const LoadDashboardRequested())),
       ],
     );
   }
@@ -97,14 +95,7 @@ class _DashboardView extends StatelessWidget {
       );
     }
     if (state is DashboardLoaded) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (state.isOffline && state.cachedAt != null)
-            _OfflineBanner(cachedAt: state.cachedAt!),
-          Expanded(child: _buildContent(state.data)),
-        ],
-      );
+      return _buildContent(state.data);
     }
     return const SizedBox.shrink();
   }
@@ -132,13 +123,41 @@ class _DashboardView extends StatelessWidget {
         const SizedBox(height: AppSpacing.lg),
         Row(
           children: [
-            Expanded(child: _StatCard(label: AppTexts.dashboardSales,    value: '${data.salesCount}',                       icon: Icons.receipt_long_outlined,  color: AppColors.accent)),
+            Expanded(
+              child: _StatCard(
+                label: AppTexts.dashboardSales,
+                value: '${data.salesCount}',
+                icon: Icons.receipt_long_outlined,
+                color: AppColors.accent,
+              ),
+            ),
             const SizedBox(width: AppSpacing.md),
-            Expanded(child: _StatCard(label: AppTexts.dashboardClients,  value: '${data.clientsCount}',                     icon: Icons.people_outline,         color: AppColors.accent)),
+            Expanded(
+              child: _StatCard(
+                label: AppTexts.dashboardClients,
+                value: '${data.clientsCount}',
+                icon: Icons.people_outline,
+                color: AppColors.accent,
+              ),
+            ),
             const SizedBox(width: AppSpacing.md),
-            Expanded(child: _StatCard(label: AppTexts.dashboardCA,       value: Convert.numberToDisplay(data.ca),            icon: Icons.trending_up_rounded,    color: AppColors.success)),
+            Expanded(
+              child: _StatCard(
+                label: AppTexts.dashboardCA,
+                value: Convert.numberToDisplay(data.ca),
+                icon: Icons.trending_up_rounded,
+                color: AppColors.success,
+              ),
+            ),
             const SizedBox(width: AppSpacing.md),
-            Expanded(child: _StatCard(label: AppTexts.dashboardEncaisse, value: Convert.numberToDisplay(data.totalEncaisse), icon: Icons.payments_outlined,      color: AppColors.success)),
+            Expanded(
+              child: _StatCard(
+                label: AppTexts.dashboardEncaisse,
+                value: Convert.numberToDisplay(data.totalEncaisse),
+                icon: Icons.payments_outlined,
+                color: AppColors.success,
+              ),
+            ),
           ],
         ),
         const SizedBox(height: AppSpacing.md),
@@ -184,54 +203,11 @@ class _DashboardView extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────
-//  OFFLINE BANNER
-// ─────────────────────────────────────────────
-
-class _OfflineBanner extends StatelessWidget {
-  const _OfflineBanner({required this.cachedAt});
-
-  final DateTime cachedAt;
-
-  @override
-  Widget build(BuildContext context) {
-    final label = DateFormat('d MMMM yyyy à HH:mm', 'fr_FR').format(cachedAt);
-    return Container(
-      margin: const EdgeInsets.only(bottom: AppSpacing.md),
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
-      decoration: BoxDecoration(
-        color: AppColors.warning.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.warning.withValues(alpha: 0.30)),
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.wifi_off_rounded, size: 15, color: AppColors.warning),
-          const SizedBox(width: AppSpacing.sm),
-          Text(
-            '${AppTexts.dashboardOfflineBanner} $label',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-              color: AppColors.warning,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────
 //  STAT CARD
 // ─────────────────────────────────────────────
 
 class _StatCard extends StatelessWidget {
-  const _StatCard({
-    required this.label,
-    required this.value,
-    required this.icon,
-    required this.color,
-  });
+  const _StatCard({required this.label, required this.value, required this.icon, required this.color});
 
   final String label;
   final String value;
@@ -266,7 +242,12 @@ class _StatCard extends StatelessWidget {
               children: [
                 Text(
                   label.toUpperCase(),
-                  style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.textMuted, letterSpacing: 0.8),
+                  style: const TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textMuted,
+                    letterSpacing: 0.8,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(value, style: AppTextStyles.amount, overflow: TextOverflow.ellipsis),
@@ -310,12 +291,14 @@ class _TopProductsPanel extends StatelessWidget {
               child: Center(child: Text(AppTexts.noData, style: AppTextStyles.bodySm)),
             )
           else
-            ...products.asMap().entries.map((e) => Column(
-              children: [
-                _TopProductRow(rank: e.key + 1, product: e.value),
-                if (e.key < products.length - 1) const Divider(height: 1, color: AppColors.divider),
-              ],
-            )),
+            ...products.asMap().entries.map(
+              (e) => Column(
+                children: [
+                  _TopProductRow(rank: e.key + 1, product: e.value),
+                  if (e.key < products.length - 1) const Divider(height: 1, color: AppColors.divider),
+                ],
+              ),
+            ),
         ],
       ),
     );
@@ -332,7 +315,10 @@ class _TopProductsPanel extends StatelessWidget {
           const SizedBox(width: 24),
           const SizedBox(width: AppSpacing.sm),
           Expanded(child: Text(AppTexts.saleItemProduct.toUpperCase(), style: style)),
-          SizedBox(width: 80, child: Text(AppTexts.dashboardQty.toUpperCase(), style: style, textAlign: TextAlign.right)),
+          SizedBox(
+            width: 80,
+            child: Text(AppTexts.dashboardQty.toUpperCase(), style: style, textAlign: TextAlign.right),
+          ),
         ],
       ),
     );
@@ -353,15 +339,23 @@ class _TopProductRow extends StatelessWidget {
         children: [
           SizedBox(width: 24, child: Text('$rank', style: AppTextStyles.bodySm)),
           const SizedBox(width: AppSpacing.sm),
-          Expanded(child: Text(product.productName, style: AppTextStyles.bodyMedium, overflow: TextOverflow.ellipsis)),
+          Expanded(
+            child: Text(product.productName, style: AppTextStyles.bodyMedium, overflow: TextOverflow.ellipsis),
+          ),
           SizedBox(
             width: 80,
             child: Align(
               alignment: Alignment.centerRight,
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
-                decoration: BoxDecoration(color: AppColors.accentSoft, borderRadius: BorderRadius.circular(AppRadius.sm)),
-                child: Text('${product.quantitySold}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.accent)),
+                decoration: BoxDecoration(
+                  color: AppColors.accentSoft,
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                ),
+                child: Text(
+                  '${product.quantitySold}',
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.accent),
+                ),
               ),
             ),
           ),
@@ -402,12 +396,14 @@ class _RecentSalesPanel extends StatelessWidget {
               child: Center(child: Text(AppTexts.noData, style: AppTextStyles.bodySm)),
             )
           else
-            ...sales.asMap().entries.map((e) => Column(
-              children: [
-                _RecentSaleRow(sale: e.value),
-                if (e.key < sales.length - 1) const Divider(height: 1, color: AppColors.divider),
-              ],
-            )),
+            ...sales.asMap().entries.map(
+              (e) => Column(
+                children: [
+                  _RecentSaleRow(sale: e.value),
+                  if (e.key < sales.length - 1) const Divider(height: 1, color: AppColors.divider),
+                ],
+              ),
+            ),
         ],
       ),
     );
@@ -421,9 +417,15 @@ class _RecentSalesPanel extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       child: Row(
         children: [
-          Expanded(flex: 2, child: Text(AppTexts.saleDate.toUpperCase(),  style: style)),
-          Expanded(flex: 2, child: Text(AppTexts.saleTotal.toUpperCase(), style: style, textAlign: TextAlign.right)),
-          SizedBox(width: 70,  child: Text(AppTexts.saleType.toUpperCase(), style: style, textAlign: TextAlign.right)),
+          Expanded(flex: 2, child: Text(AppTexts.saleDate.toUpperCase(), style: style)),
+          Expanded(
+            flex: 2,
+            child: Text(AppTexts.saleTotal.toUpperCase(), style: style, textAlign: TextAlign.right),
+          ),
+          SizedBox(
+            width: 70,
+            child: Text(AppTexts.saleType.toUpperCase(), style: style, textAlign: TextAlign.right),
+          ),
         ],
       ),
     );
@@ -438,15 +440,21 @@ class _RecentSaleRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (Color color, Color bg, String label) = switch (sale.type) {
-      SaleType.sale   => (AppColors.accent,  AppColors.accentSoft,  AppTexts.saleCaisse),
+      SaleType.sale => (AppColors.accent, AppColors.accentSoft, AppTexts.saleCaisse),
       SaleType.credit => (AppColors.warning, AppColors.warningSoft, AppTexts.saleCredit),
     };
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
       child: Row(
         children: [
-          Expanded(flex: 2, child: Text(DateFormat('HH:mm', 'fr_FR').format(sale.createdAt), style: AppTextStyles.body)),
-          Expanded(flex: 2, child: Text(Convert.numberToDisplay(sale.total), style: AppTextStyles.amount, textAlign: TextAlign.right)),
+          Expanded(
+            flex: 2,
+            child: Text(DateFormat('dd/MM HH:mm', 'fr_FR').format(sale.createdAt), style: AppTextStyles.body),
+          ),
+          Expanded(
+            flex: 2,
+            child: Text(Convert.numberToDisplay(sale.total), style: AppTextStyles.amount, textAlign: TextAlign.right),
+          ),
           SizedBox(
             width: 70,
             child: Align(
@@ -454,7 +462,10 @@ class _RecentSaleRow extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
                 decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.sm)),
-                child: Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: color)),
+                child: Text(
+                  label,
+                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: color),
+                ),
               ),
             ),
           ),
@@ -473,8 +484,7 @@ class _MonthlyStatsChart extends StatelessWidget {
 
   final Map<int, int> stats;
 
-  static const _months = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun',
-                           'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'];
+  static const _months = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'];
 
   @override
   Widget build(BuildContext context) {
@@ -502,11 +512,7 @@ class _MonthlyStatsChart extends StatelessWidget {
                 gridData: FlGridData(
                   show: true,
                   drawVerticalLine: false,
-                  getDrawingHorizontalLine: (_) => FlLine(
-                    color: AppColors.border,
-                    strokeWidth: 1,
-                    dashArray: [4, 4],
-                  ),
+                  getDrawingHorizontalLine: (_) => FlLine(color: AppColors.border, strokeWidth: 1, dashArray: [4, 4]),
                 ),
                 borderData: FlBorderData(show: false),
                 titlesData: FlTitlesData(
@@ -525,9 +531,7 @@ class _MonthlyStatsChart extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w600,
-                              color: month == currentMonth
-                                  ? AppColors.accent
-                                  : AppColors.textMuted,
+                              color: month == currentMonth ? AppColors.accent : AppColors.textMuted,
                             ),
                           ),
                         );
@@ -536,8 +540,8 @@ class _MonthlyStatsChart extends StatelessWidget {
                   ),
                 ),
                 barGroups: List.generate(12, (i) {
-                  final month  = i + 1;
-                  final value  = stats[month] ?? 0;
+                  final month = i + 1;
+                  final value = stats[month] ?? 0;
                   final active = month == currentMonth;
                   return BarChartGroupData(
                     x: i,
@@ -556,11 +560,7 @@ class _MonthlyStatsChart extends StatelessWidget {
                     getTooltipColor: (_) => AppColors.bgElevated,
                     getTooltipItem: (group, _, rod, _) => BarTooltipItem(
                       Convert.numberToDisplay(rod.toY.toInt()),
-                      const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
-                      ),
+                      const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                     ),
                   ),
                 ),

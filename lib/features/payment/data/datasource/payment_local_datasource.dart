@@ -14,5 +14,20 @@ class PaymentLocalDatasource {
       'payment_method': payment.paymentMethod.toDb(),
       'created_at': payment.createdAt.toIso8601String(),
     });
+
+    await _markCompletedIfSolde(payment.saleId);
+  }
+
+  Future<void> _markCompletedIfSolde(String saleId) async {
+    final saleRows = await _db.query('sales', columns: ['total'], where: 'id = ?', whereArgs: [saleId], limit: 1);
+    if (saleRows.isEmpty) return;
+    final total = saleRows.first['total'] as int;
+
+    final sumRows = await _db.rawQuery('SELECT COALESCE(SUM(amount), 0) AS paid FROM payments WHERE sale_id = ?', [saleId]);
+    final paid = (sumRows.first['paid'] as num).toInt();
+
+    if (paid >= total) {
+      await _db.update('sales', {'status': 'completed'}, where: 'id = ?', whereArgs: [saleId]);
+    }
   }
 }
