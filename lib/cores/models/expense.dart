@@ -3,37 +3,47 @@ import 'package:equatable/equatable.dart';
 class Expense extends Equatable {
   const Expense({
     required this.id,
-    required this.shopId,
     required this.amount,
-    required this.description,
     required this.category,
-    required this.date,
+    required this.createdAt,
+    this.description,
   });
 
-  final int id;
-  final int shopId;
+  final String id;
   final int amount;
-  final String description;
+  final String? description;
   final String category;
-  final DateTime date;
+  final DateTime createdAt;
 
   factory Expense.fromMap(Map<String, dynamic> map) => Expense(
-    id:          map['id']          as int,
-    shopId:      map['shop_id']     as int,
-    amount:      map['amount']      as int,
-    description: map['description'] as String,
-    category:    map['category']    as String,
-    date:        DateTime.parse(map['date'] as String),
+    id: map['id'] as String,
+    amount: map['amount'] as int,
+    description: map['description'] as String?,
+    category: map['category'] as String,
+    createdAt: DateTime.parse(map['created_at'] as String),
   );
 
   Map<String, dynamic> toMap() => {
-    'shop_id':     shopId,
-    'amount':      amount,
-    'description': description,
-    'category':    category,
-    'date':        date.toIso8601String(),
+    'amount': amount,
+    if (description != null) 'description': description,
+    'category': category,
+    'created_at': createdAt.toIso8601String(),
   };
 
+  Expense copyWith({
+    String? id,
+    int? amount,
+    String? description,
+    String? category,
+    DateTime? createdAt,
+  }) => Expense(
+    id: id ?? this.id,
+    amount: amount ?? this.amount,
+    description: description ?? this.description,
+    category: category ?? this.category,
+    createdAt: createdAt ?? this.createdAt,
+  );
+
   @override
-  List<Object> get props => [id, shopId, amount, description, category, date];
+  List<Object?> get props => [id, amount, description, category, createdAt];
 }

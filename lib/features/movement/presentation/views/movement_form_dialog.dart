@@ -1,0 +1,326 @@
+part of 'movement_screen.dart';
+
+// ─────────────────────────────────────────────
+//  MOVEMENT FORM DIALOG
+// ─────────────────────────────────────────────
+
+class _MovementFormDialog extends StatefulWidget {
+  const _MovementFormDialog({required this.productId, this.movement});
+
+  final String productId;
+  final Movement? movement;
+
+  static void show(BuildContext context, {required String productId, Movement? movement}) {
+    showDialog(
+      context: context,
+      builder: (_) => BlocProvider.value(
+        value: context.read<MovementBloc>(),
+        child: _MovementFormDialog(productId: productId, movement: movement),
+      ),
+    );
+  }
+
+  @override
+  State<_MovementFormDialog> createState() => _MovementFormDialogState();
+}
+
+class _MovementFormDialogState extends State<_MovementFormDialog> {
+  final _formKey = GlobalKey<FormState>();
+  final _quantity = TextEditingController();
+  late final TextEditingController _origin;
+  late final TextEditingController _destination;
+  late final TextEditingController _reason;
+  late MovementType _type;
+
+  bool get _isEdit => widget.movement != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final m = widget.movement;
+    _type = m?.type ?? MovementType.stockIn;
+    _origin = TextEditingController(text: m?.origin);
+    _destination = TextEditingController(text: m?.destination);
+    _reason = TextEditingController(text: m?.reason);
+  }
+
+  @override
+  void dispose() {
+    _quantity.dispose();
+    _origin.dispose();
+    _destination.dispose();
+    _reason.dispose();
+    super.dispose();
+  }
+
+  Color get _accentColor => switch (_type) {
+    MovementType.stockIn => AppColors.success,
+    MovementType.stockOut => AppColors.danger,
+    MovementType.adjustment => AppColors.warning,
+  };
+
+  Color get _accentSoft => switch (_type) {
+    MovementType.stockIn => AppColors.successSoft,
+    MovementType.stockOut => AppColors.dangerSoft,
+    MovementType.adjustment => AppColors.warningSoft,
+  };
+
+  void _submit() {
+    if (!_formKey.currentState!.validate()) return;
+
+    final origin = _origin.text.trim().isEmpty ? null : _origin.text.trim();
+    final destination = _destination.text.trim().isEmpty ? null : _destination.text.trim();
+    final reason = _reason.text.trim().isEmpty ? null : _reason.text.trim();
+
+    if (_isEdit) {
+      context.read<MovementBloc>().add(
+        UpdateMovementRequested(widget.movement!.copyWith(origin: origin, destination: destination, reason: reason)),
+      );
+    } else {
+      context.read<MovementBloc>().add(
+        CreateMovementRequested(
+          Movement(
+            productId: widget.productId,
+            type: _type,
+            quantity: int.tryParse(_quantity.text) ?? 0,
+            origin: origin,
+            destination: destination,
+            reason: reason,
+            id: Uuid().v4(),
+            createdAt: DateTime.now(),
+          ),
+        ),
+      );
+    }
+
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
+      child: SizedBox(
+        width: 480,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Bande couleur en haut
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              height: 4,
+              decoration: BoxDecoration(
+                color: _accentColor,
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.xxl),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildHeader(),
+                    const SizedBox(height: AppSpacing.xxl),
+                    _buildTypeSelector(),
+                    if (!_isEdit) ...[const SizedBox(height: AppSpacing.md), _buildQuantityField()],
+                    const SizedBox(height: AppSpacing.md),
+                    _buildFlowFields(),
+                    const SizedBox(height: AppSpacing.md),
+                    AppFormField(
+                      controller: _reason,
+                      label: AppTexts.movementReason,
+                      hint: 'Ex : Réassort hebdomadaire',
+                    ),
+                    const SizedBox(height: AppSpacing.xxl),
+                    _buildActions(),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader() {
+    return Row(
+      children: [
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(color: _accentSoft, borderRadius: BorderRadius.circular(AppRadius.sm)),
+          child: Icon(_typeIcon(_type), size: 18, color: _accentColor),
+        ),
+        const SizedBox(width: AppSpacing.md),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(_isEdit ? AppTexts.edit : AppTexts.movementAdd, style: AppTextStyles.h2),
+            const SizedBox(height: 2),
+            Text(_isEdit ? AppTexts.movementEditSubtitle : AppTexts.movementAddSubtitle, style: AppTextStyles.bodySm),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTypeSelector() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(AppTexts.movementType, style: AppTextStyles.inputLabel),
+        const SizedBox(height: AppSpacing.xs),
+        IgnorePointer(
+          ignoring: _isEdit,
+          child: Opacity(
+            opacity: _isEdit ? 0.5 : 1,
+            child: Row(
+              children: [
+                for (final type in MovementType.values) ...[
+                  Expanded(
+                    child: _TypeOption(type: type, selected: _type == type, onTap: () => setState(() => _type = type)),
+                  ),
+                  if (type != MovementType.adjustment) const SizedBox(width: AppSpacing.xs),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildQuantityField() {
+    return AppFormField(
+      controller: _quantity,
+      label: AppTexts.productQuantity,
+      hint: '0',
+      keyboardType: TextInputType.number,
+      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+      validator: (v) {
+        if (v == null || v.trim().isEmpty) return AppTexts.emptyField;
+        if ((int.tryParse(v) ?? 0) <= 0) return AppTexts.equalToZero;
+        return null;
+      },
+    );
+  }
+
+  Widget _buildFlowFields() {
+    return Row(
+      children: [
+        Expanded(
+          child: AppFormField(
+            controller: _origin,
+            label: AppTexts.movementOrigin,
+            hint: 'Ex : Fournisseur A',
+            enabled: _type != MovementType.stockOut,
+          ),
+        ),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(
+          child: AppFormField(
+            controller: _destination,
+            label: AppTexts.movementDestination,
+            hint: 'Ex : Entrepôt B',
+            enabled: _type != MovementType.stockIn,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildActions() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text(AppTexts.cancel)),
+        const SizedBox(width: AppSpacing.sm),
+        FilledButton(
+          onPressed: _submit,
+          style: FilledButton.styleFrom(backgroundColor: _accentColor),
+          child: Text(_isEdit ? AppTexts.save : AppTexts.add),
+        ),
+      ],
+    );
+  }
+
+  static Color _typeColor(MovementType type) => switch (type) {
+    MovementType.stockIn => AppColors.success,
+    MovementType.stockOut => AppColors.danger,
+    MovementType.adjustment => AppColors.warning,
+  };
+
+  static Color _typeSoftColor(MovementType type) => switch (type) {
+    MovementType.stockIn => AppColors.successSoft,
+    MovementType.stockOut => AppColors.dangerSoft,
+    MovementType.adjustment => AppColors.warningSoft,
+  };
+
+  static IconData _typeIcon(MovementType type) => switch (type) {
+    MovementType.stockIn => Icons.south_rounded,
+    MovementType.stockOut => Icons.north_rounded,
+    MovementType.adjustment => Icons.tune_rounded,
+  };
+
+  static String _typeLabel(MovementType type) => switch (type) {
+    MovementType.stockIn => AppTexts.movementStockIn,
+    MovementType.stockOut => AppTexts.movementStockOut,
+    MovementType.adjustment => AppTexts.movementAdjustment,
+  };
+}
+
+// ─────────────────────────────────────────────
+//  TYPE OPTION
+// ─────────────────────────────────────────────
+
+class _TypeOption extends StatelessWidget {
+  const _TypeOption({required this.type, required this.selected, required this.onTap});
+
+  final MovementType type;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = _MovementFormDialogState._typeColor(type);
+    final softColor = _MovementFormDialogState._typeSoftColor(type);
+    final icon = _MovementFormDialogState._typeIcon(type);
+    final label = _MovementFormDialogState._typeLabel(type);
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: AppSpacing.xs),
+          decoration: BoxDecoration(
+            color: selected ? softColor : AppColors.bgElevated,
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+            border: Border.all(color: selected ? color : AppColors.border, width: selected ? 1.5 : 1),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 16, color: selected ? color : AppColors.textMuted),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                  color: selected ? color : AppColors.textMuted,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -6,5 +6,5 @@ import 'package:mepov/features/expense/domain/repository/expense_repository.dart
 class GetExpenses {
   const GetExpenses(this._repository);
   final ExpenseRepository _repository;
-  Future<Either<Failure, List<Expense>>> call() => _repository.getExpenses();
+  Future<Either<Failure, List<Expense>>> call() => _repository.getAll();
 }

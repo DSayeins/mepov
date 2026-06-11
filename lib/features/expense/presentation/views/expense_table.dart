@@ -5,15 +5,13 @@ part of 'expense_screen.dart';
 // ─────────────────────────────────────────────
 
 class _ExpenseContent extends StatelessWidget {
-  const _ExpenseContent();
+  const _ExpenseContent({required this.items, required this.isLoading});
+
+  final List<Expense> items;
+  final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ExpenseBloc, ExpenseState>(
-      builder: (context, state) {
-        final isLoading = state is ExpenseLoading || state is ExpenseInitial;
-        final items = state is ExpenseLoaded ? state.expenses : <Expense>[];
-
         return AppTable<Expense>(
           columns: _expenseColumns,
           items: items,
@@ -50,8 +48,6 @@ class _ExpenseContent extends StatelessWidget {
             ),
           ],
         );
-      },
-    );
   }
 }
 
@@ -64,17 +60,8 @@ final _expenseColumns = <AppTableColumn<Expense>>[
     label: AppTexts.expenseDate,
     flex: 2,
     cellBuilder: (e) => Text(
-      DateFormat('dd/MM/yyyy', 'fr_FR').format(e.date),
+      DateFormat('dd/MM/yyyy', 'fr_FR').format(e.createdAt),
       style: AppTextStyles.body,
-    ),
-  ),
-  AppTableColumn(
-    label: AppTexts.expenseDescription,
-    flex: 3,
-    cellBuilder: (e) => Text(
-      e.description,
-      style: AppTextStyles.bodyMedium,
-      overflow: TextOverflow.ellipsis,
     ),
   ),
   AppTableColumn(
@@ -98,6 +85,17 @@ final _expenseColumns = <AppTableColumn<Expense>>[
           ),
         ),
       ),
+    ),
+  ),
+  AppTableColumn(
+    label: AppTexts.expenseDescription,
+    flex: 3,
+    cellBuilder: (e) => Text(
+      e.description ?? '—',
+      style: e.description != null
+          ? AppTextStyles.bodyMedium
+          : AppTextStyles.bodyMedium.copyWith(color: AppColors.textMuted),
+      overflow: TextOverflow.ellipsis,
     ),
   ),
   AppTableColumn(

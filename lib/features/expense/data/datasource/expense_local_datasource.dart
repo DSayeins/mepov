@@ -7,23 +7,19 @@ class ExpenseLocalDatasource {
   final Database _db;
 
   Future<List<Expense>> getAll() async {
-    final rows = await _db.query('expenses', orderBy: 'date DESC');
+    final rows = await _db.query('expenses', orderBy: 'created_at DESC');
     return rows.map(Expense.fromMap).toList();
   }
 
-  Future<void> saveAll(List<Expense> expenses) async {
-    final batch = _db.batch();
-    for (final e in expenses) {
-      batch.insert(
-        'expenses',
-        e.toMap()..['id'] = e.id,
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
-    }
-    await batch.commit(noResult: true);
+  Future<void> create(Expense expense) async {
+    await _db.insert('expenses', {...expense.toMap(), 'id': expense.id});
   }
 
-  Future<void> delete(int id) async {
+  Future<void> update(Expense expense) async {
+    await _db.update('expenses', expense.toMap(), where: 'id = ?', whereArgs: [expense.id]);
+  }
+
+  Future<void> delete(String id) async {
     await _db.delete('expenses', where: 'id = ?', whereArgs: [id]);
   }
 }

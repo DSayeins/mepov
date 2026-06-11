@@ -1,64 +1,60 @@
 import 'package:dartz/dartz.dart';
-import 'package:dio/dio.dart';
-import 'package:mepov/cores/dtos/expense_dto.dart';
 import 'package:mepov/cores/error/failure.dart';
 import 'package:mepov/cores/models/expense.dart';
-import 'package:mepov/cores/network/dio_exception_ext.dart';
 import 'package:mepov/features/expense/data/datasource/expense_local_datasource.dart';
-import 'package:mepov/features/expense/data/datasource/expense_remote_datasource.dart';
+import 'package:mepov/features/expense/data/service/expense_export_service.dart';
 import 'package:mepov/features/expense/domain/repository/expense_repository.dart';
 
 class ExpenseRepositoryImpl implements ExpenseRepository {
-  ExpenseRepositoryImpl({
-    required ExpenseRemoteDatasource remoteDatasource,
-    required ExpenseLocalDatasource localDatasource,
-  })  : _remote = remoteDatasource,
-        _local  = localDatasource;
+  ExpenseRepositoryImpl({required ExpenseLocalDatasource localDatasource, required ExpenseExportService exportService})
+    : _local = localDatasource,
+      _export = exportService;
 
-  final ExpenseRemoteDatasource _remote;
-  final ExpenseLocalDatasource  _local;
+  final ExpenseLocalDatasource _local;
+  final ExpenseExportService _export;
 
   @override
-  Future<Either<Failure, List<Expense>>> getExpenses() async {
+  Future<Either<Failure, List<Expense>>> getAll() async {
+    final expenses = await _local.getAll();
+    return Right(expenses);
+  }
+
+  @override
+  Future<Either<Failure, Unit>> create(Expense expense) async {
+    await _local.create(expense);
+
+    return const Right(unit);
+  }
+
+  @override
+  Future<Either<Failure, Unit>> update(Expense expense) async {
+    await _local.update(expense);
+
+    return const Right(unit);
+  }
+
+  @override
+  Future<Either<Failure, Unit>> delete(String id) async {
+    await _local.delete(id);
+
+    return const Right(unit);
+  }
+
+  @override
+  Future<Either<Failure, String>> export(List<Expense> expenses) async {
     try {
-      final expenses = await _remote.getAll();
-      await _local.saveAll(expenses);
-      return Right(expenses);
-    } on DioException catch (e) {
-      try {
-        final cached = await _local.getAll();
-        if (cached.isNotEmpty) return Right(cached);
-      } catch (_) {}
-      return Left(e.toFailure());
+      return Right(await _export.exportToExcel(expenses));
+    } catch (_) {
+      return Left(UnknownFailure());
     }
   }
 
   @override
-  Future<Either<Failure, Expense>> createExpense(ExpenseDto dto) async {
+  Future<Either<Failure, String>> exportCategorySummary(List<Expense> expenses) async {
     try {
-      return Right(await _remote.create(dto));
-    } on DioException catch (e) {
-      return Left(e.toFailure());
-    }
-  }
-
-  @override
-  Future<Either<Failure, Expense>> updateExpense(int id, ExpenseDto dto) async {
-    try {
-      return Right(await _remote.update(id, dto));
-    } on DioException catch (e) {
-      return Left(e.toFailure());
-    }
-  }
-
-  @override
-  Future<Either<Failure, void>> deleteExpense(int id) async {
-    try {
-      await _remote.destroy(id);
-      await _local.delete(id);
-      return const Right(null);
-    } on DioException catch (e) {
-      return Left(e.toFailure());
+      return Right(await _export.exportCategorySummary(expenses));
+    } catch (_) {
+      return Left(UnknownFailure());
     }
   }
 }

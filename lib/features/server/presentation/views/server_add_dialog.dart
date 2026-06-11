@@ -26,6 +26,8 @@ class _ServerAddDialogState extends State<_ServerAddDialog> {
   late final TextEditingController _nameController;
   late final TextEditingController _addressController;
   late final TextEditingController _portController;
+  late final TextEditingController _emailController;
+  late final TextEditingController _passwordController;
 
   @override
   void initState() {
@@ -33,6 +35,8 @@ class _ServerAddDialogState extends State<_ServerAddDialog> {
     _nameController = TextEditingController(text: widget.server?.name);
     _addressController = TextEditingController(text: widget.server?.address);
     _portController = TextEditingController(text: widget.server?.port.toString() ?? '');
+    _emailController = TextEditingController(text: widget.server?.email);
+    _passwordController = TextEditingController(text: widget.server?.password);
   }
 
   @override
@@ -40,6 +44,8 @@ class _ServerAddDialogState extends State<_ServerAddDialog> {
     _nameController.dispose();
     _addressController.dispose();
     _portController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
@@ -72,6 +78,22 @@ class _ServerAddDialogState extends State<_ServerAddDialog> {
                 hint: AppTexts.serverPortHint,
                 keyboardType: TextInputType.number,
               ),
+              const SizedBox(height: AppSpacing.lg),
+              _buildField(
+                controller: _emailController,
+                label: AppTexts.emailLabel,
+                hint: AppTexts.emailHint,
+                keyboardType: TextInputType.emailAddress,
+                required: false,
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              _buildField(
+                controller: _passwordController,
+                label: AppTexts.passwordLabel,
+                hint: AppTexts.passwordHint,
+                obscureText: true,
+                required: false,
+              ),
             ],
           ),
         ),
@@ -94,6 +116,8 @@ class _ServerAddDialogState extends State<_ServerAddDialog> {
     required String label,
     required String hint,
     TextInputType keyboardType = TextInputType.text,
+    bool obscureText = false,
+    bool required = true,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -103,9 +127,12 @@ class _ServerAddDialogState extends State<_ServerAddDialog> {
         TextFormField(
           controller: controller,
           keyboardType: keyboardType,
+          obscureText: obscureText,
           style: AppTextStyles.input,
           decoration: InputDecoration(hintText: hint, hintStyle: AppTextStyles.inputHint),
-          validator: (value) => (value == null || value.isEmpty) ? AppTexts.emptyField : null,
+          validator: required
+              ? (value) => (value == null || value.isEmpty) ? AppTexts.emptyField : null
+              : null,
         ),
       ],
     );
@@ -122,6 +149,8 @@ class _ServerAddDialogState extends State<_ServerAddDialog> {
       address: _addressController.text.trim(),
       port: port,
       isActive: widget.server?.isActive ?? false,
+      email: _emailController.text.trim().isEmpty ? null : _emailController.text.trim(),
+      password: _passwordController.text.isEmpty ? null : _passwordController.text,
     );
 
     if (widget.isEditing) {

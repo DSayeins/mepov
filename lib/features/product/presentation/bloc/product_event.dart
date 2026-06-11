@@ -12,28 +12,37 @@ final class LoadProductsRequested extends ProductEvent {
 }
 
 final class CreateProductRequested extends ProductEvent {
-  const CreateProductRequested(this.dto);
+  const CreateProductRequested(this.product);
 
-  final ProductDto dto;
+  final Product product;
 
   @override
-  List<Object> get props => [dto];
+  List<Object> get props => [product];
 }
 
 final class UpdateProductRequested extends ProductEvent {
-  const UpdateProductRequested(this.dto);
+  const UpdateProductRequested(this.product);
 
-  final ProductDto dto;
+  final Product product;
 
   @override
-  List<Object> get props => [dto];
+  List<Object> get props => [product];
 }
 
 final class DeleteProductRequested extends ProductEvent {
   const DeleteProductRequested(this.id);
 
-  final int id;
+  final String id;
 
   @override
   List<Object> get props => [id];
+}
+
+final class ExportProductsRequested extends ProductEvent {
+  const ExportProductsRequested(this.products);
+
+  final List<Product> products;
+
+  @override
+  List<Object> get props => [products];
 }

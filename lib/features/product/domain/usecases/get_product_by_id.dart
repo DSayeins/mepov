@@ -8,5 +8,5 @@ class GetProductById {
 
   final ProductRepository _repository;
 
-  Future<Either<Failure, Product>> call(int id) => _repository.getById(id);
+  Future<Either<Failure, Product>> call(String id) => _repository.getById(id);
 }

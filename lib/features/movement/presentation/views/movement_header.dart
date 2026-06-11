@@ -1,0 +1,130 @@
+part of 'movement_screen.dart';
+
+// ─────────────────────────────────────────────
+//  HEADER
+// ─────────────────────────────────────────────
+
+class _MovementHeader extends StatelessWidget {
+  const _MovementHeader({required this.productId});
+
+  final String productId;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        // Bouton retour
+        MouseRegion(
+          cursor: SystemMouseCursors.click,
+          child: GestureDetector(
+            onTap: () => context.pop(),
+            child: Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                color: AppColors.bgElevated,
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: const Icon(Icons.arrow_back_rounded, size: 16, color: AppColors.textSecondary),
+            ),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.lg),
+        // Titre + compteur
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(AppTexts.movementTitle, style: AppTextStyles.h1),
+            const SizedBox(height: AppSpacing.xs),
+            BlocBuilder<MovementBloc, MovementState>(
+              buildWhen: (_, curr) => curr is MovementLoaded,
+              builder: (context, state) {
+                final count = state is MovementLoaded ? state.movements.length : 0;
+                return Text('$count mouvement${count > 1 ? 's' : ''}', style: AppTextStyles.bodySm);
+              },
+            ),
+          ],
+        ),
+        const Spacer(),
+        // Chips de statistiques
+        BlocBuilder<MovementBloc, MovementState>(
+          buildWhen: (_, curr) => curr is MovementLoaded,
+          builder: (context, state) {
+            if (state is! MovementLoaded || state.movements.isEmpty) {
+              return const SizedBox.shrink();
+            }
+            final movements = state.movements;
+            final inCount = movements.where((m) => m.type == MovementType.stockIn).length;
+            final outCount = movements.where((m) => m.type == MovementType.stockOut).length;
+            final adjCount = movements.where((m) => m.type == MovementType.adjustment).length;
+
+            return Row(
+              children: [
+                if (inCount > 0)
+                  _StatChip(
+                    count: inCount,
+                    label: AppTexts.movementStockIn,
+                    color: AppColors.success,
+                    bg: AppColors.successSoft,
+                  ),
+                if (inCount > 0 && (outCount > 0 || adjCount > 0)) const SizedBox(width: AppSpacing.xs),
+                if (outCount > 0)
+                  _StatChip(
+                    count: outCount,
+                    label: AppTexts.movementStockOut,
+                    color: AppColors.danger,
+                    bg: AppColors.dangerSoft,
+                  ),
+                if (outCount > 0 && adjCount > 0) const SizedBox(width: AppSpacing.xs),
+                if (adjCount > 0)
+                  _StatChip(
+                    count: adjCount,
+                    label: AppTexts.movementAdjustment,
+                    color: AppColors.warning,
+                    bg: AppColors.warningSoft,
+                  ),
+                const SizedBox(width: AppSpacing.lg),
+              ],
+            );
+          },
+        ),
+        // Bouton rafraîchir
+        AppRefreshButton(onTap: () => context.read<MovementBloc>().add(LoadMovementsRequested(productId))),
+        const SizedBox(width: AppSpacing.sm),
+        // Bouton ajout
+        FilledButton.icon(
+          onPressed: () => _MovementFormDialog.show(context, productId: productId),
+          icon: const Icon(Icons.add_rounded, size: 18),
+          label: const Text(AppTexts.movementAdd),
+        ),
+      ],
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+//  STAT CHIP
+// ─────────────────────────────────────────────
+
+class _StatChip extends StatelessWidget {
+  const _StatChip({required this.count, required this.label, required this.color, required this.bg});
+
+  final int count;
+  final String label;
+  final Color color;
+  final Color bg;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.sm)),
+      child: Text(
+        '$count $label',
+        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color, height: 1.4),
+      ),
+    );
+  }
+}

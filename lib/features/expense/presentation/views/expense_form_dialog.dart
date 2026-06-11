@@ -8,8 +8,11 @@ class _ExpenseFormDialog extends StatefulWidget {
   static void show(BuildContext context, {Expense? expense}) {
     showDialog(
       context: context,
-      builder: (_) => BlocProvider.value(
-        value: context.read<ExpenseBloc>(),
+      builder: (_) => MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: context.read<ExpenseBloc>()),
+          BlocProvider.value(value: context.read<ExpenseCategoryBloc>()),
+        ],
         child: _ExpenseFormDialog(expense: expense),
       ),
     );
@@ -20,11 +23,10 @@ class _ExpenseFormDialog extends StatefulWidget {
 }
 
 class _ExpenseFormDialogState extends State<_ExpenseFormDialog> {
-  final _formKey     = GlobalKey<FormState>();
+  final _formKey = GlobalKey<FormState>();
   late final TextEditingController _description;
-  late final TextEditingController _category;
   late final TextEditingController _amount;
-  late final TextEditingController _date;
+  ExpenseCategory? _selectedCategory;
 
   bool get _isEdit => widget.expense != null;
 
@@ -42,23 +44,15 @@ class _ExpenseFormDialogState extends State<_ExpenseFormDialog> {
   void initState() {
     super.initState();
     _description = TextEditingController(text: widget.expense?.description);
-    _category    = TextEditingController(text: widget.expense?.category);
-    _amount      = TextEditingController(
+    _amount = TextEditingController(
       text: widget.expense != null ? _formatAmount(widget.expense!.amount) : null,
-    );
-    _date = TextEditingController(
-      text: widget.expense != null
-          ? DateFormat('dd/MM/yyyy', 'fr_FR').format(widget.expense!.date)
-          : DateFormat('dd/MM/yyyy', 'fr_FR').format(DateTime.now()),
     );
   }
 
   @override
   void dispose() {
     _description.dispose();
-    _category.dispose();
     _amount.dispose();
-    _date.dispose();
     super.dispose();
   }
 
@@ -67,30 +61,29 @@ class _ExpenseFormDialogState extends State<_ExpenseFormDialog> {
     return int.tryParse(digits) ?? 0;
   }
 
-  DateTime _parseDate() {
-    try {
-      final parts = _date.text.split('/');
-      return DateTime(int.parse(parts[2]), int.parse(parts[1]), int.parse(parts[0]));
-    } catch (_) {
-      return DateTime.now();
-    }
-  }
-
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
 
-    final dto = ExpenseDto(
-      id:          widget.expense?.id,
-      amount:      _parseAmount(),
-      description: _description.text.trim(),
-      category:    _category.text.trim(),
-      date:        _parseDate(),
+    final expense = Expense(
+      id: Uuid().v4(),
+      amount: _parseAmount(),
+      description: _description.text.trim().isEmpty ? null : _description.text.trim(),
+      category: _selectedCategory!.name,
+      createdAt: DateTime.now(),
     );
 
     if (_isEdit) {
-      context.read<ExpenseBloc>().add(UpdateExpenseRequested(widget.expense!.id, dto));
+      context.read<ExpenseBloc>().add(
+        UpdateExpenseRequested(
+          widget.expense!.copyWith(
+            description: expense.description,
+            category: expense.category,
+            amount: expense.amount,
+          ),
+        ),
+      );
     } else {
-      context.read<ExpenseBloc>().add(CreateExpenseRequested(dto));
+      context.read<ExpenseBloc>().add(CreateExpenseRequested(expense));
     }
 
     Navigator.of(context).pop();
@@ -110,26 +103,18 @@ class _ExpenseFormDialogState extends State<_ExpenseFormDialog> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  _isEdit ? AppTexts.expenseEdit : AppTexts.expenseNew,
-                  style: AppTextStyles.h2,
-                ),
+                Text(_isEdit ? AppTexts.expenseEdit : AppTexts.expenseNew, style: AppTextStyles.h2),
                 const SizedBox(height: AppSpacing.xxl),
+                _CategoryDropdown(
+                  initialCategoryName: widget.expense?.category,
+                  onChanged: (c) => setState(() => _selectedCategory = c),
+                ),
+                const SizedBox(height: AppSpacing.md),
                 AppFormField(
                   controller: _description,
                   label: AppTexts.expenseDescription,
                   hint: 'Ex : Achat fournitures',
-                  autofocus: true,
-                  validator: (v) =>
-                      v == null || v.trim().isEmpty ? AppTexts.emptyField : null,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                AppFormField(
-                  controller: _category,
-                  label: AppTexts.expenseCategory,
-                  hint: 'Ex : Transport',
-                  validator: (v) =>
-                      v == null || v.trim().isEmpty ? AppTexts.emptyField : null,
+                  maxLines: 3,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 AppFormField(
@@ -139,16 +124,6 @@ class _ExpenseFormDialogState extends State<_ExpenseFormDialog> {
                   keyboardType: TextInputType.number,
                   inputFormatters: [CurrencyInputFormatter()],
                   validator: (v) => _parseAmount() <= 0 ? AppTexts.emptyField : null,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                AppFormField(
-                  controller: _date,
-                  label: AppTexts.expenseDate,
-                  hint: 'jj/mm/aaaa',
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [DateInputFormatter()],
-                  validator: (v) =>
-                      v == null || v.trim().length != 10 ? AppTexts.emptyField : null,
                 ),
                 const SizedBox(height: AppSpacing.xxl),
                 Row(
@@ -160,7 +135,7 @@ class _ExpenseFormDialogState extends State<_ExpenseFormDialog> {
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     FilledButton(
-                      onPressed: _submit,
+                      onPressed: _selectedCategory != null ? _submit : null,
                       child: Text(_isEdit ? AppTexts.save : AppTexts.add),
                     ),
                   ],
@@ -170,6 +145,87 @@ class _ExpenseFormDialogState extends State<_ExpenseFormDialog> {
           ),
         ),
       ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+//  CATEGORY DROPDOWN
+// ─────────────────────────────────────────────
+
+class _CategoryDropdown extends StatefulWidget {
+  const _CategoryDropdown({required this.onChanged, this.initialCategoryName});
+
+  final String? initialCategoryName;
+  final ValueChanged<ExpenseCategory?> onChanged;
+
+  @override
+  State<_CategoryDropdown> createState() => _CategoryDropdownState();
+}
+
+class _CategoryDropdownState extends State<_CategoryDropdown> {
+  ExpenseCategory? _value;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<ExpenseCategoryBloc, ExpenseCategoryState>(
+      builder: (context, state) {
+        final categories = state is ExpenseCategoryLoaded ? state.categories : <ExpenseCategory>[];
+
+        if (_value == null && widget.initialCategoryName != null) {
+          _value = categories.where((c) => c.name == widget.initialCategoryName).firstOrNull;
+          if (_value != null) WidgetsBinding.instance.addPostFrameCallback((_) => widget.onChanged(_value));
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(AppTexts.expenseCategory, style: AppTextStyles.inputLabel),
+            const SizedBox(height: AppSpacing.xs),
+            DropdownButtonFormField<ExpenseCategory>(
+              value: _value,
+              hint: Text(AppTexts.expenseCategorySelectHint, style: AppTextStyles.inputHint),
+              isExpanded: true,
+              validator: (v) => v == null ? AppTexts.emptyField : null,
+              items: categories
+                  .map((c) => DropdownMenuItem(value: c, child: Text(c.name, style: AppTextStyles.input)))
+                  .toList(),
+              onChanged: (c) {
+                setState(() => _value = c);
+                widget.onChanged(c);
+              },
+              decoration: InputDecoration(
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.sm,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: AppRadius.small,
+                  borderSide: const BorderSide(color: AppColors.border),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: AppRadius.small,
+                  borderSide: const BorderSide(color: AppColors.border),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: AppRadius.small,
+                  borderSide: const BorderSide(color: AppColors.accent, width: 1.5),
+                ),
+                errorBorder: OutlineInputBorder(
+                  borderRadius: AppRadius.small,
+                  borderSide: const BorderSide(color: AppColors.danger),
+                ),
+                focusedErrorBorder: OutlineInputBorder(
+                  borderRadius: AppRadius.small,
+                  borderSide: const BorderSide(color: AppColors.danger, width: 1.5),
+                ),
+                filled: true,
+                fillColor: AppColors.bgSurface,
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

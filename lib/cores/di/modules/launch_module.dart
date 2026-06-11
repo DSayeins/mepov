@@ -10,7 +10,15 @@ void registerLaunch(GetIt sl, Database db) {
   sl.registerLazySingleton<LaunchLocalDatasource>(() => LaunchLocalDatasource(db));
 
   sl.registerLazySingleton<LaunchRepository>(
-    () => LaunchRepositoryImpl(datasource: sl(), tokenStorage: sl(), dio: sl()),
+    () => LaunchRepositoryImpl(
+      datasource: sl(),
+      dio: sl(),
+      tokenStorage: sl(),
+      syncWorker: sl(),
+      serverAuthService: sl(),
+      userService: sl(),
+      shopService: sl(),
+    ),
   );
 
   sl.registerLazySingleton(() => InitializeLaunch(sl()));

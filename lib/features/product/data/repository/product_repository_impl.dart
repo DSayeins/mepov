@@ -1,79 +1,70 @@
 import 'package:dartz/dartz.dart';
-import 'package:dio/dio.dart';
-import 'package:mepov/cores/dtos/product_dto.dart';
 import 'package:mepov/cores/error/failure.dart';
 import 'package:mepov/cores/models/product.dart';
-import 'package:mepov/cores/network/dio_exception_ext.dart';
 import 'package:mepov/features/product/data/datasource/product_local_datasource.dart';
-import 'package:mepov/features/product/data/datasource/product_remote_datasource.dart';
+import 'package:mepov/features/product/data/service/product_export_service.dart';
 import 'package:mepov/features/product/domain/repository/product_repository.dart';
+import 'package:uuid/uuid.dart';
 
 class ProductRepositoryImpl implements ProductRepository {
-  ProductRepositoryImpl({
-    required ProductRemoteDatasource remoteDatasource,
-    required ProductLocalDatasource localDatasource,
-  }) : _remote = remoteDatasource,
-       _local = localDatasource;
+  ProductRepositoryImpl({required ProductLocalDatasource localDatasource, required ProductExportService exportService})
+    : _local = localDatasource,
+      _export = exportService;
 
-  final ProductRemoteDatasource _remote;
   final ProductLocalDatasource _local;
+  final ProductExportService _export;
 
   @override
   Future<Either<Failure, List<Product>>> getAll() async {
-    try {
-      final products = await _remote.getAll();
-      await _local.saveAll(products);
-      return Right(products);
-    } on DioException catch (e) {
-      try {
-        final cached = await _local.getAll();
-        if (cached.isNotEmpty) return Right(cached);
-      } catch (_) {}
-      return Left(e.toFailure());
-    }
+    final products = await _local.getAll();
+    return Right(products);
   }
 
   @override
-  Future<Either<Failure, Product>> getById(int id) async {
-    try {
-      final cached = await _local.getById(id);
-      if (cached != null) return Right(cached);
-      final product = await _remote.getById(id);
-      await _local.save(product);
-      return Right(product);
-    } on DioException catch (e) {
-      return Left(e.toFailure());
-    }
+  Future<Either<Failure, Product>> getById(String id) async {
+    final product = await _local.getById(id);
+    if (product != null) return Right(product);
+    return const Left(NotFoundFailure());
   }
 
   @override
-  Future<Either<Failure, Unit>> create(ProductDto dto) async {
-    try {
-      await _remote.create(dto);
-      return const Right(unit);
-    } on DioException catch (e) {
-      return Left(e.toFailure());
-    }
+  Future<Either<Failure, Unit>> create(Product product) async {
+    final duplicate = await _local.findSimilar(name: product.name, barcode: product.barcode);
+    if (duplicate != null) return const Left(ValidationFailure());
+
+    final id = const Uuid().v4();
+    final newProduct = product.copyWith(id: id, createdAt: DateTime.now());
+
+    await _local.create(newProduct);
+
+    return const Right(unit);
   }
 
   @override
-  Future<Either<Failure, Unit>> update(ProductDto dto) async {
-    try {
-      await _remote.update(dto);
-      return const Right(unit);
-    } on DioException catch (e) {
-      return Left(e.toFailure());
-    }
+  Future<Either<Failure, Unit>> update(Product product) async {
+    final duplicate = await _local.findSimilar(name: product.name, barcode: product.barcode, excludeId: product.id);
+
+    if (duplicate != null) return const Left(ValidationFailure());
+
+    await _local.update(product);
+
+    return const Right(unit);
   }
 
   @override
-  Future<Either<Failure, Unit>> delete(int id) async {
+  Future<Either<Failure, Unit>> delete(String id) async {
+    await _local.delete(id);
+
+    return const Right(unit);
+  }
+
+  @override
+  Future<Either<Failure, String?>> export(List<Product> products) async {
     try {
-      await _remote.delete(id);
-      await _local.delete(id);
-      return const Right(unit);
-    } on DioException catch (e) {
-      return Left(e.toFailure());
+      final path = await _export.exportToExcel(products);
+      return Right(path);
+    } catch (_) {
+      return Left(UnknownFailure());
     }
   }
 }

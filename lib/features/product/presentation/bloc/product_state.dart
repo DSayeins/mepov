@@ -4,7 +4,7 @@ sealed class ProductState extends Equatable {
   const ProductState();
 
   @override
-  List<Object> get props => [];
+  List<Object?> get props => [];
 }
 
 final class ProductInitial extends ProductState {}
@@ -19,7 +19,7 @@ final class ProductLoaded extends ProductState {
   final List<Product> products;
 
   @override
-  List<Object> get props => [products];
+  List<Object?> get props => [products];
 }
 
 final class ProductFailure extends ProductState {
@@ -28,5 +28,16 @@ final class ProductFailure extends ProductState {
   final String message;
 
   @override
-  List<Object> get props => [message];
+  List<Object?> get props => [message];
+}
+
+final class ProductExporting extends ProductState {}
+
+final class ProductExported extends ProductState {
+  const ProductExported({this.path});
+
+  final String? path;
+
+  @override
+  List<Object?> get props => [path];
 }

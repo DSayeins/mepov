@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 class LocalDatabaseService {
@@ -12,9 +14,12 @@ class LocalDatabaseService {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
 
-    final path = join(await getDatabasesPath(), 'mepov.db');
+    final dir = await getApplicationDocumentsDirectory();
+    final path = join(dir.path, 'mepov.db');
 
-    return openDatabase(path, version: 7, onCreate: _onCreate, onUpgrade: _onUpgrade);
+    debugPrint('Database path: $path');
+
+    return openDatabase(path, version: 2, onCreate: _onCreate, onUpgrade: _onUpgrade);
   }
 
   static Future<void> _onCreate(Database db, int version) async {
@@ -26,38 +31,23 @@ class LocalDatabaseService {
     await _createSaleItemsTable(db);
     await _createClientsTable(db);
     await _createExpensesTable(db);
+    await _createPaymentsTable(db);
+    await _createUsersTable(db);
+    await _createFirstConfigTable(db);
+    await _createSessionsTable(db);
+    await _createExpenseCategoriesTable(db);
   }
 
   static Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
-    if (oldVersion < 2) {
-      await _createShopsTable(db);
-      await _createProductsTable(db);
-    }
-    if (oldVersion < 3) {
-      await _createMovementsTable(db);
-    }
-    if (oldVersion < 4) {
-      await _createSalesTable(db);
-      await _createSaleItemsTable(db);
-    }
-    if (oldVersion < 5) {
-      await _createClientsTable(db);
-    }
-    if (oldVersion < 6) {
-      await db.execute(
-        "ALTER TABLE sales ADD COLUMN type TEXT NOT NULL DEFAULT 'sale'",
-      );
-    }
-    if (oldVersion < 7) {
-      await _createExpensesTable(db);
-    }
+    if (oldVersion < 2) await _createExpenseCategoriesTable(db);
   }
 
   static Future<void> _createShopsTable(Database db) async {
     await db.execute('''
       CREATE TABLE IF NOT EXISTS shops (
-        id   INTEGER PRIMARY KEY,
-        name TEXT    NOT NULL
+        id        TEXT    PRIMARY KEY,
+        name      TEXT    NOT NULL,
+        is_active INTEGER NOT NULL DEFAULT 0
       )
     ''');
   }
@@ -65,13 +55,14 @@ class LocalDatabaseService {
   static Future<void> _createProductsTable(Database db) async {
     await db.execute('''
       CREATE TABLE IF NOT EXISTS products (
-        id               INTEGER PRIMARY KEY AUTOINCREMENT,
+        id               TEXT    PRIMARY KEY,
         name             TEXT    NOT NULL,
         price            REAL    NOT NULL,
         quantity         INTEGER NOT NULL DEFAULT 0,
         alert_threshold  INTEGER NOT NULL DEFAULT 0,
         description      TEXT,
-        barcode          TEXT
+        barcode          TEXT,
+        created_at       TEXT    NOT NULL DEFAULT ''
       )
     ''');
   }
@@ -79,8 +70,8 @@ class LocalDatabaseService {
   static Future<void> _createMovementsTable(Database db) async {
     await db.execute('''
       CREATE TABLE IF NOT EXISTS movements (
-        id          INTEGER PRIMARY KEY AUTOINCREMENT,
-        product_id  INTEGER NOT NULL,
+        id          TEXT    PRIMARY KEY,
+        product_id  TEXT    NOT NULL,
         type        TEXT    NOT NULL,
         quantity    INTEGER NOT NULL,
         origin      TEXT,
@@ -94,13 +85,12 @@ class LocalDatabaseService {
   static Future<void> _createSalesTable(Database db) async {
     await db.execute('''
       CREATE TABLE IF NOT EXISTS sales (
-        id             INTEGER PRIMARY KEY AUTOINCREMENT,
-        shop_id        INTEGER NOT NULL,
+        id             TEXT    PRIMARY KEY,
         type           TEXT    NOT NULL DEFAULT 'sale',
         status         TEXT    NOT NULL,
         total          INTEGER NOT NULL,
         payment_method TEXT,
-        client_id      INTEGER,
+        client_id      TEXT,
         created_at     TEXT    NOT NULL
       )
     ''');
@@ -109,9 +99,9 @@ class LocalDatabaseService {
   static Future<void> _createSaleItemsTable(Database db) async {
     await db.execute('''
       CREATE TABLE IF NOT EXISTS sale_items (
-        id           INTEGER PRIMARY KEY AUTOINCREMENT,
-        sale_id      INTEGER NOT NULL,
-        product_id   INTEGER NOT NULL,
+        id           TEXT    PRIMARY KEY,
+        sale_id      TEXT    NOT NULL,
+        product_id   TEXT    NOT NULL,
         product_name TEXT    NOT NULL,
         quantity     INTEGER NOT NULL,
         unit_price   INTEGER NOT NULL,
@@ -123,9 +113,10 @@ class LocalDatabaseService {
   static Future<void> _createClientsTable(Database db) async {
     await db.execute('''
       CREATE TABLE IF NOT EXISTS clients (
-        id    INTEGER PRIMARY KEY AUTOINCREMENT,
-        name  TEXT    NOT NULL,
-        phone TEXT
+        id         TEXT    PRIMARY KEY,
+        name       TEXT    NOT NULL,
+        phone      TEXT,
+        created_at TEXT    NOT NULL
       )
     ''');
   }
@@ -133,12 +124,64 @@ class LocalDatabaseService {
   static Future<void> _createExpensesTable(Database db) async {
     await db.execute('''
       CREATE TABLE IF NOT EXISTS expenses (
-        id          INTEGER PRIMARY KEY,
-        shop_id     INTEGER NOT NULL,
+        id          TEXT    PRIMARY KEY,
         amount      INTEGER NOT NULL,
-        description TEXT    NOT NULL,
+        description TEXT,
         category    TEXT    NOT NULL,
-        date        TEXT    NOT NULL
+        created_at  TEXT    NOT NULL
+      )
+    ''');
+  }
+
+  static Future<void> _createPaymentsTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS payments (
+        id             TEXT    PRIMARY KEY,
+        sale_id        TEXT    NOT NULL,
+        amount         INTEGER NOT NULL,
+        payment_method TEXT    NOT NULL,
+        created_at     TEXT    NOT NULL
+      )
+    ''');
+  }
+
+  static Future<void> _createUsersTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS users (
+        id        INTEGER PRIMARY KEY AUTOINCREMENT,
+        name      TEXT    NOT NULL,
+        pin_hash  TEXT    NOT NULL,
+        role      TEXT    NOT NULL DEFAULT 'cashier'
+      )
+    ''');
+  }
+
+  static Future<void> _createSessionsTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS sessions (
+        id         INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id    INTEGER NOT NULL,
+        created_at TEXT    NOT NULL,
+        expires_at TEXT    NOT NULL
+      )
+    ''');
+  }
+
+  static Future<void> _createFirstConfigTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS first_config (
+        id            INTEGER PRIMARY KEY,
+        configured_at TEXT    NOT NULL
+      )
+    ''');
+  }
+
+  static Future<void> _createExpenseCategoriesTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS expense_categories (
+        id         TEXT PRIMARY KEY,
+        name       TEXT NOT NULL,
+        created_at TEXT NOT NULL
       )
     ''');
   }
@@ -150,7 +193,9 @@ class LocalDatabaseService {
         name      TEXT    NOT NULL,
         address   TEXT    NOT NULL,
         port      INTEGER NOT NULL,
-        is_active INTEGER NOT NULL DEFAULT 0
+        is_active INTEGER NOT NULL DEFAULT 0,
+        email     TEXT,
+        password  TEXT
       )
     ''');
   }

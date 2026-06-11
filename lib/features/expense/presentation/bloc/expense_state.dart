@@ -23,3 +23,17 @@ final class ExpenseFailure extends ExpenseState {
   @override
   List<Object> get props => [message];
 }
+
+final class ExpenseExporting extends ExpenseState {
+  const ExpenseExporting(this.expenses);
+  final List<Expense> expenses;
+  @override
+  List<Object> get props => [expenses];
+}
+
+final class ExpenseExported extends ExpenseState {
+  const ExpenseExported(this.expenses);
+  final List<Expense> expenses;
+  @override
+  List<Object> get props => [expenses];
+}

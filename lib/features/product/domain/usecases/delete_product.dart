@@ -7,5 +7,5 @@ class DeleteProduct {
 
   final ProductRepository _repository;
 
-  Future<Either<Failure, Unit>> call(int id) => _repository.delete(id);
+  Future<Either<Failure, Unit>> call(String id) => _repository.delete(id);
 }

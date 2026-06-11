@@ -23,7 +23,10 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     final result = await _getDashboard();
     result.fold(
       (failure) => emit(DashboardFailure(failure.message)),
-      (data)    => emit(DashboardLoaded(data)),
+      (tuple) {
+        final (data, cachedAt) = tuple;
+        emit(DashboardLoaded(data, isOffline: cachedAt != null, cachedAt: cachedAt));
+      },
     );
   }
 }

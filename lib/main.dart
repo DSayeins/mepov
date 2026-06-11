@@ -5,11 +5,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mepov/cores/di/service_locator.dart';
 import 'package:mepov/cores/router/app_router.dart';
+import 'package:mepov/cores/sync/sync_worker.dart';
 import 'package:mepov/cores/themes/app_theme.dart';
 import 'package:mepov/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:mepov/features/cart/presentation/bloc/cart_bloc.dart';
+import 'package:mepov/features/client/presentation/bloc/client_bloc.dart';
 import 'package:mepov/features/launch/presentation/bloc/launch_bloc.dart';
 import 'package:mepov/features/product/presentation/bloc/product_bloc.dart';
 import 'package:mepov/features/server/presentation/bloc/server_bloc.dart';
+import 'package:mepov/features/sync/presentation/bloc/sync_bloc.dart';
 import 'package:window_manager/window_manager.dart';
 
 Future<void> main() async {
@@ -39,8 +43,6 @@ Future<void> main() async {
   // ─── Initialisation du Service Locator ──────────────────────────────
   await setupLocator();
 
-  // ─── Chargement des paramètres globaux ──────────────────────────────
-
   // ─── Localisation intl (formats de date en français) ────────────────
   await initializeDateFormatting('fr_FR');
 
@@ -61,14 +63,42 @@ Future<void> main() async {
         BlocProvider<LaunchBloc>(create: (_) => sl<LaunchBloc>()),
         BlocProvider<ServerBloc>(create: (_) => sl<ServerBloc>()),
         BlocProvider<ProductBloc>(create: (_) => sl<ProductBloc>()),
+        BlocProvider<CartBloc>(create: (_) => sl<CartBloc>()..add(const CartLoaded())),
+        BlocProvider<ClientBloc>(create: (_) => sl<ClientBloc>()..add(const LoadClientsRequested())),
+        BlocProvider<SyncBloc>(create: (_) => sl<SyncBloc>()),
       ],
       child: const MyApp(),
     ),
   );
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  late final AppLifecycleListener _lifecycleListener;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycleListener = AppLifecycleListener(
+      onExitRequested: () async {
+        // Arrêt propre du worker avant fermeture de la fenêtre.
+        sl<SyncWorker>().dispose();
+        return AppExitResponse.exit;
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycleListener.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

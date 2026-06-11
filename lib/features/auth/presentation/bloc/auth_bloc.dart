@@ -1,59 +1,36 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:mepov/cores/error/failure.dart';
-import 'package:mepov/cores/models/credential.dart';
-import 'package:mepov/features/auth/domain/usecases/check_session_usecase.dart';
-import 'package:mepov/features/auth/domain/usecases/login_usecase.dart';
-import 'package:mepov/features/auth/domain/usecases/logout_usecase.dart';
+import 'package:mepov/cores/helpers/app_texts.dart';
+import 'package:mepov/cores/models/user.dart';
+import 'package:mepov/features/auth/domain/usecases/authenticate_by_pin.dart';
+import 'package:mepov/features/auth/domain/usecases/logout.dart';
 
 part 'auth_event.dart';
 part 'auth_state.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
-  final CheckSessionUsecase _checkSessionUsecase;
-  final LoginUsecase _loginUsecase;
-  final LogoutUsecase _logoutUsecase;
-
-  AuthBloc({
-    required CheckSessionUsecase checkSessionUsecase,
-    required LoginUsecase loginUsecase,
-    required LogoutUsecase logoutUsecase,
-  })  : _checkSessionUsecase = checkSessionUsecase,
-        _loginUsecase = loginUsecase,
-        _logoutUsecase = logoutUsecase,
-        super(AuthInitial()) {
-    on<AuthInitEvent>(_onInit);
-    on<LoginRequested>(_onLoginRequested);
-    on<LogoutRequested>(_onLogoutRequested);
+  AuthBloc({required AuthenticateByPin authenticateByPin, required Logout logout})
+    : _authenticateByPin = authenticateByPin,
+      _logout = logout,
+      super(AuthInitial()) {
+    on<AuthPinSubmitted>(_onPinSubmitted);
+    on<AuthLogoutRequested>(_onLogoutRequested);
   }
 
-  Future<void> _onInit(AuthInitEvent event, Emitter<AuthState> emit) async {
+  final AuthenticateByPin _authenticateByPin;
+  final Logout _logout;
+
+  Future<void> _onPinSubmitted(AuthPinSubmitted event, Emitter<AuthState> emit) async {
     emit(AuthLoading());
-    final result = await _checkSessionUsecase();
+    final result = await _authenticateByPin(event.pin);
     result.fold(
       (failure) => emit(AuthFailure(failure.message)),
-      (hasSession) => emit(hasSession ? AuthAuthenticated() : AuthUnauthenticated()),
+      (user) => user != null ? emit(AuthSuccess(user)) : emit(const AuthFailure(AppTexts.pinError)),
     );
   }
 
-  Future<void> _onLoginRequested(LoginRequested event, Emitter<AuthState> emit) async {
-    emit(AuthLoading());
-    final result = await _loginUsecase(event.credential);
-    result.fold(
-      (failure) {
-        if (failure is ValidationFailure) {
-          emit(AuthFailure(failure.message, errors: failure.errors));
-        } else {
-          emit(AuthFailure(failure.message));
-        }
-      },
-      (_) => emit(AuthAuthenticated()),
-    );
-  }
-
-  Future<void> _onLogoutRequested(LogoutRequested event, Emitter<AuthState> emit) async {
-    emit(AuthLoading());
-    final result = await _logoutUsecase();
-    result.fold((failure) => emit(AuthFailure(failure.message)), (_) => emit(AuthUnauthenticated()));
+  Future<void> _onLogoutRequested(AuthLogoutRequested event, Emitter<AuthState> emit) async {
+    await _logout();
+    emit(AuthLoggedOut());
   }
 }

@@ -159,4 +159,24 @@ class AppTextStyles {
     fontFamily: 'monospace',
     height: 1.5,
   );
+
+  // ─────────────────────────────────────────────
+  //  MONTANTS
+  // ─────────────────────────────────────────────
+
+  static const TextStyle amount = TextStyle(
+    fontFamily: 'JetBrainsMono',
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+    color: AppColors.textPrimary,
+    letterSpacing: -0.2,
+  );
+
+  static const TextStyle amountXs = TextStyle(
+    fontFamily: 'JetBrainsMono',
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
+    color: AppColors.textPrimary,
+    letterSpacing: 0.3,
+  );
 }

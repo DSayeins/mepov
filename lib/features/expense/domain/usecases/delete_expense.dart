@@ -5,5 +5,5 @@ import 'package:mepov/features/expense/domain/repository/expense_repository.dart
 class DeleteExpense {
   const DeleteExpense(this._repository);
   final ExpenseRepository _repository;
-  Future<Either<Failure, void>> call(int id) => _repository.deleteExpense(id);
+  Future<Either<Failure, void>> call(String id) => _repository.delete(id);
 }

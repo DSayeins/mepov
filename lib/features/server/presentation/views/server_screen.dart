@@ -20,10 +20,7 @@ class ServerScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => sl<ServerBloc>()..add(const LoadServersRequested()),
-      child: const _ServerView(),
-    );
+    return BlocProvider(create: (_) => sl<ServerBloc>()..add(const LoadServersRequested()), child: const _ServerView());
   }
 }
 
@@ -35,34 +32,199 @@ class _ServerView extends StatelessWidget {
     return BlocListener<ServerBloc, ServerState>(
       listener: (context, state) {
         if (state is ServerFailure) context.showSnackBar(state.message, type: SnackBarType.error);
-        if (state is ServerLoaded) {
-          final prev = context.read<ServerBloc>().state;
-          if (prev is ServerLoading) {
-            // feedback silencieux après opération
-          }
-        }
       },
       child: Scaffold(
-        backgroundColor: AppColors.bgBase,
-        body: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.h1),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(AppTexts.serverTitle, style: AppTextStyles.display),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(AppTexts.serverSubtitle, style: AppTextStyles.bodySm),
-                  const SizedBox(height: AppSpacing.h1),
-                  const Expanded(child: _ServerList()),
-                  const SizedBox(height: AppSpacing.lg),
-                  _BottomActions(),
-                ],
-              ),
+        body: Row(
+          children: [
+            // ── Panel gauche sombre ──────────────────────
+            Expanded(flex: 4, child: _SetupPanel()),
+
+            // ── Panel droit actions ──────────────────────
+            Expanded(flex: 5, child: _ActionPanel()),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+//  SETUP PANEL (gauche — sombre)
+// ─────────────────────────────────────────────
+
+class _SetupPanel extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: const Color(0xFF080C12),
+      child: Stack(
+        children: [
+          Positioned.fill(child: CustomPaint(painter: _DotGridPainter())),
+          Padding(
+            padding: const EdgeInsets.all(48),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildLogo(),
+                const Spacer(flex: 2),
+                _buildHeadline(),
+                const Spacer(flex: 3),
+                _buildSteps(),
+                const SizedBox(height: AppSpacing.xxl),
+                _buildFooter(),
+              ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLogo() {
+    return Row(
+      children: [
+        Container(
+          width: 30,
+          height: 30,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [AppColors.accent, AppColors.gradientSecondary],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+          ),
+          alignment: Alignment.center,
+          child: const Text(
+            'M',
+            style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Text(
+          AppTexts.appName.toUpperCase(),
+          style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 3),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildHeadline() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(width: 32, height: 2, color: AppColors.accent),
+        const SizedBox(height: AppSpacing.xl),
+        Text(
+          'Configuration\ndu serveur.',
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 40,
+            fontWeight: FontWeight.w700,
+            height: 1.1,
+            letterSpacing: -1.5,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        Text(
+          AppTexts.serverSubtitle,
+          style: TextStyle(color: Colors.white.withValues(alpha: 0.4), fontSize: 13, height: 1.6),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSteps() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _StepItem(number: '01', text: AppTexts.serverAdd),
+        const SizedBox(height: AppSpacing.lg),
+        _StepItem(number: '02', text: AppTexts.serverActivate),
+        const SizedBox(height: AppSpacing.lg),
+        _StepItem(number: '03', text: AppTexts.serverContinue),
+      ],
+    );
+  }
+
+  Widget _buildFooter() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(width: double.infinity, height: 0.5, color: Colors.white.withValues(alpha: 0.1)),
+        const SizedBox(height: AppSpacing.md),
+        Text(AppTexts.copyright, style: TextStyle(color: Colors.white.withValues(alpha: 0.2), fontSize: 11)),
+      ],
+    );
+  }
+}
+
+class _StepItem extends StatelessWidget {
+  const _StepItem({required this.number, required this.text});
+
+  final String number;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Text(
+          number,
+          style: const TextStyle(
+            color: AppColors.accent,
+            fontSize: 10,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1.5,
+          ),
+        ),
+        const SizedBox(width: AppSpacing.md),
+        Container(width: 20, height: 0.5, color: Colors.white24),
+        const SizedBox(width: AppSpacing.md),
+        Text(text, style: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 13)),
+      ],
+    );
+  }
+}
+
+class _DotGridPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = Colors.white.withValues(alpha: 0.04);
+    const spacing = 36.0;
+    for (double x = spacing; x < size.width; x += spacing) {
+      for (double y = spacing; y < size.height; y += spacing) {
+        canvas.drawCircle(Offset(x, y), 0.8, paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+// ─────────────────────────────────────────────
+//  ACTION PANEL (droite — clair)
+// ─────────────────────────────────────────────
+
+class _ActionPanel extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: AppColors.bgBase,
+      child: Padding(
+        padding: const EdgeInsets.all(48),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(AppTexts.serverTitle, style: AppTextStyles.h2),
+            const SizedBox(height: AppSpacing.sm),
+            Text(AppTexts.serverSubtitle, style: AppTextStyles.bodySm),
+            const SizedBox(height: AppSpacing.h1),
+            const Expanded(child: _ServerList()),
+            const SizedBox(height: AppSpacing.lg),
+            _BottomActions(),
+          ],
         ),
       ),
     );
@@ -84,8 +246,17 @@ class _ServerList extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.dns_outlined, size: 48, color: AppColors.textMuted),
-                const SizedBox(height: AppSpacing.md),
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: AppColors.bgElevated,
+                    borderRadius: BorderRadius.circular(AppRadius.xl),
+                  ),
+                  alignment: Alignment.center,
+                  child: const Icon(Icons.dns_outlined, size: 24, color: AppColors.textMuted),
+                ),
+                const SizedBox(height: AppSpacing.lg),
                 Text(AppTexts.serverEmpty, style: AppTextStyles.h3),
                 const SizedBox(height: AppSpacing.sm),
                 Text(AppTexts.serverEmptySubtitle, style: AppTextStyles.bodySm),

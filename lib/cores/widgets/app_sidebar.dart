@@ -1,5 +1,7 @@
 part of 'app_shell.dart';
 
+const _kSidebarBg = Color(0xFF080C12);
+
 class AppSidebar extends StatelessWidget {
   const AppSidebar({super.key});
 
@@ -9,31 +11,37 @@ class AppSidebar extends StatelessWidget {
 
     return Container(
       width: 224,
-      color: AppColors.bgSurface,
-      child: Column(
+      color: _kSidebarBg,
+      child: Stack(
         children: [
-          _buildHeader(),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-              children: [
-                _buildSection(context, AppTexts.navSectionPrincipal, [
-                  _NavItem(Icons.dashboard_outlined, AppTexts.navDashboard, AppRoutes.home),
-                  _NavItem(Icons.inventory_2_outlined, AppTexts.navProducts, AppRoutes.products),
-                  _NavItem(Icons.point_of_sale_outlined, AppTexts.navSales, AppRoutes.sales),
-                ], location),
-                _buildSection(context, AppTexts.navSectionFinances, [
-                  _NavItem(Icons.credit_card_outlined, AppTexts.navCredits, AppRoutes.credits),
-                  _NavItem(Icons.receipt_long_outlined, AppTexts.navExpenses, AppRoutes.expenses),
-                  _NavItem(Icons.account_balance_wallet_outlined, AppTexts.navCashierHistory, AppRoutes.cashier),
-                ], location),
-                _buildSection(context, AppTexts.navSectionAdmin, [
-                  _NavItem(Icons.people_outline_rounded, AppTexts.navUsers, AppRoutes.users),
-                ], location),
-              ],
-            ),
+          Positioned.fill(child: CustomPaint(painter: _SidebarDotPainter())),
+          Column(
+            children: [
+              _buildHeader(),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
+                  children: [
+                    _buildSection(context, AppTexts.navSectionPrincipal, [
+                      _NavItem(Icons.dashboard_outlined, AppTexts.navDashboard, AppRoutes.home),
+                      _NavItem(Icons.inventory_2_outlined, AppTexts.navProducts, AppRoutes.products),
+                      _NavItem(Icons.point_of_sale_outlined, AppTexts.navSales, AppRoutes.sales),
+                      _NavItem(Icons.people_outline_rounded, AppTexts.navClients, AppRoutes.clients),
+                    ], location),
+                    _buildSection(context, AppTexts.navSectionFinances, [
+                      _NavItem(Icons.credit_card_outlined, AppTexts.navCredits, AppRoutes.credits),
+                      _NavItem(Icons.receipt_long_outlined, AppTexts.navExpenses, AppRoutes.expenses),
+                      _NavItem(Icons.account_balance_wallet_outlined, AppTexts.navCashierHistory, AppRoutes.cashier),
+                    ], location),
+                    _buildSection(context, AppTexts.navSectionAdmin, [
+                      _NavItem(Icons.people_outline_rounded, AppTexts.navUsers, AppRoutes.users),
+                    ], location),
+                  ],
+                ),
+              ),
+              _buildLogout(context),
+            ],
           ),
-          _buildLogout(context),
         ],
       ),
     );
@@ -41,16 +49,16 @@ class AppSidebar extends StatelessWidget {
 
   Widget _buildHeader() {
     return Container(
-      height: 60,
+      height: 54,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: AppColors.border)),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.06))),
       ),
       child: Row(
         children: [
           Container(
-            width: 30,
-            height: 30,
+            width: 28,
+            height: 28,
             decoration: BoxDecoration(
               gradient: const LinearGradient(
                 colors: [AppColors.accent, AppColors.gradientSecondary],
@@ -62,11 +70,14 @@ class AppSidebar extends StatelessWidget {
             alignment: Alignment.center,
             child: const Text(
               'M',
-              style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700, letterSpacing: -0.5),
+              style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w800, letterSpacing: -0.5),
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          Text(AppTexts.appName, style: AppTextStyles.h3),
+          Text(
+            AppTexts.appName.toUpperCase(),
+            style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 3),
+          ),
         ],
       ),
     );
@@ -78,77 +89,162 @@ class AppSidebar extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.lg, AppSpacing.sm, AppSpacing.xs),
-          child: Text(title.toUpperCase(), style: AppTextStyles.overline),
+          child: Text(
+            title.toUpperCase(),
+            style: TextStyle(
+              fontSize: 9,
+              fontWeight: FontWeight.w700,
+              color: Colors.white.withValues(alpha: 0.25),
+              letterSpacing: 1.5,
+            ),
+          ),
         ),
-        ...items.map((item) => _buildNavTile(context, item, location)),
+        ...items.map((item) => _NavTile(item: item, isActive: location == item.route)),
       ],
-    );
-  }
-
-  Widget _buildNavTile(BuildContext context, _NavItem item, String location) {
-    final isActive = location == item.route;
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 2),
-      child: InkWell(
-        onTap: () => context.go(item.route),
-        mouseCursor: SystemMouseCursors.click,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        child: Container(
-          height: 38,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-          decoration: BoxDecoration(
-            color: isActive ? AppColors.accentSoft : Colors.transparent,
-            borderRadius: BorderRadius.circular(AppRadius.md),
-          ),
-          child: Row(
-            children: [
-              Icon(item.icon, size: 17, color: isActive ? AppColors.accent : AppColors.textSecondary),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Text(
-                  item.label,
-                  style: isActive
-                      ? AppTextStyles.bodyMedium.copyWith(color: AppColors.accent, fontSize: 13)
-                      : AppTextStyles.body.copyWith(color: AppColors.textSecondary, fontSize: 13),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              Container(
-                width: 6,
-                height: 6,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: isActive ? AppColors.accent : Colors.transparent,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 
   Widget _buildLogout(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: AppColors.border)),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.06))),
       ),
-      child: InkWell(
-        onTap: () => context.read<AuthBloc>().add(LogoutRequested()),
-        mouseCursor: SystemMouseCursors.click,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        child: Container(
-          height: 38,
+      child: _LogoutTile(),
+    );
+  }
+}
+
+// ─── Nav Tile ─────────────────────────────────────────────────────────────────
+
+class _NavTile extends StatefulWidget {
+  const _NavTile({required this.item, required this.isActive});
+
+  final _NavItem item;
+  final bool isActive;
+
+  @override
+  State<_NavTile> createState() => _NavTileState();
+}
+
+class _NavTileState extends State<_NavTile> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final isActive = widget.isActive;
+
+    final Color bg;
+    if (isActive) {
+      bg = AppColors.accent.withValues(alpha: 0.15);
+    } else if (_hovered) {
+      bg = Colors.white.withValues(alpha: 0.07);
+    } else {
+      bg = Colors.transparent;
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 2),
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: GestureDetector(
+          onTap: () => context.go(widget.item.route),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 140),
+            height: 36,
+            decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.md)),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+            child: Row(
+              children: [
+                Icon(
+                  widget.item.icon,
+                  size: 16,
+                  color: isActive ? AppColors.accent : Colors.white.withValues(alpha: 0.45),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    widget.item.label,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
+                      color: isActive ? Colors.white : Colors.white.withValues(alpha: 0.55),
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                if (isActive)
+                  Container(
+                    width: 4,
+                    height: 4,
+                    decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.accent),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ─── Logout Tile ──────────────────────────────────────────────────────────────
+
+class _LogoutTile extends StatefulWidget {
+  const _LogoutTile();
+
+  @override
+  State<_LogoutTile> createState() => _LogoutTileState();
+}
+
+class _LogoutTileState extends State<_LogoutTile> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: GestureDetector(
+        onTap: () {
+          showConfirmDialog(
+            context: context,
+            title: AppTexts.authLogout,
+            message: AppTexts.authLogoutConfirm,
+            isDanger: true,
+            onConfirm: () {
+              sl<UserService>().clear();
+              context.read<AuthBloc>().add(const AuthLogoutRequested());
+            },
+          );
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 140),
+          height: 36,
+          decoration: BoxDecoration(
+            color: _hovered ? AppColors.danger.withValues(alpha: 0.12) : Colors.transparent,
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
           child: Row(
             children: [
-              const Icon(Icons.logout_rounded, size: 17, color: AppColors.textSecondary),
+              Icon(
+                Icons.logout_rounded,
+                size: 16,
+                color: _hovered ? AppColors.danger : Colors.white.withValues(alpha: 0.35),
+              ),
               const SizedBox(width: AppSpacing.sm),
-              Text(
-                AppTexts.navLogout,
-                style: AppTextStyles.body.copyWith(color: AppColors.textSecondary, fontSize: 13),
+              AnimatedDefaultTextStyle(
+                duration: const Duration(milliseconds: 140),
+                style: TextStyle(
+                  fontSize: 13,
+                  fontFamily: 'Sora',
+                  color: _hovered ? AppColors.danger : Colors.white.withValues(alpha: 0.35),
+                ),
+                child: const Text(AppTexts.navLogout),
               ),
             ],
           ),
@@ -156,6 +252,24 @@ class AppSidebar extends StatelessWidget {
       ),
     );
   }
+}
+
+// ─── Dot Painter ──────────────────────────────────────────────────────────────
+
+class _SidebarDotPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = Colors.white.withValues(alpha: 0.03);
+    const spacing = 28.0;
+    for (double x = spacing; x < size.width; x += spacing) {
+      for (double y = spacing; y < size.height; y += spacing) {
+        canvas.drawCircle(Offset(x, y), 0.7, paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _NavItem {

@@ -59,10 +59,6 @@ class DateInputFormatter extends TextInputFormatter {
 }
 
 // ─────────────────────────────────────────────
-//  PHONE INPUT FORMATTER
-// ─────────────────────────────────────────────
-
-// ─────────────────────────────────────────────
 //  EMAIL INPUT FORMATTER
 // ─────────────────────────────────────────────
 
@@ -72,11 +68,7 @@ class EmailInputFormatter extends TextInputFormatter {
 
   @override
   TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
-    final filtered = newValue.text
-        .split('')
-        .where((c) => _allowedChars.hasMatch(c))
-        .join()
-        .toLowerCase();
+    final filtered = newValue.text.split('').where((c) => _allowedChars.hasMatch(c)).join().toLowerCase();
 
     return newValue.copyWith(
       text: filtered,

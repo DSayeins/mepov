@@ -2,12 +2,17 @@ sealed class LaunchResult {
   const LaunchResult();
 }
 
-final class LaunchNoServerResult extends LaunchResult {
-  const LaunchNoServerResult();
+/// Première utilisation : ni utilisateur ni serveur configurés.
+final class LaunchFirstConfigResult extends LaunchResult {
+  const LaunchFirstConfigResult();
 }
 
 final class LaunchAuthenticatedResult extends LaunchResult {
   const LaunchAuthenticatedResult();
+}
+
+final class LaunchAuthenticatedWithShopResult extends LaunchResult {
+  const LaunchAuthenticatedWithShopResult();
 }
 
 final class LaunchUnauthenticatedResult extends LaunchResult {

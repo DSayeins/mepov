@@ -21,9 +21,10 @@ class LaunchBloc extends Bloc<LaunchEvent, LaunchState> {
     result.fold(
       (failure) => emit(LaunchFailure(failure.message)),
       (launchResult) => switch (launchResult) {
-        LaunchNoServerResult() => emit(LaunchNoServer()),
-        LaunchAuthenticatedResult() => emit(LaunchAuthenticated()),
-        LaunchUnauthenticatedResult() => emit(LaunchUnauthenticated()),
+        LaunchFirstConfigResult()           => emit(LaunchFirstConfig()),
+        LaunchAuthenticatedResult()         => emit(LaunchAuthenticated()),
+        LaunchAuthenticatedWithShopResult() => emit(LaunchAuthenticatedWithShop()),
+        LaunchUnauthenticatedResult()       => emit(LaunchUnauthenticated()),
       },
     );
   }

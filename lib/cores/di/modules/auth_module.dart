@@ -1,24 +1,20 @@
 import 'package:get_it/get_it.dart';
-import 'package:mepov/features/auth/data/datasource/auth_remote_datasource.dart';
+import 'package:mepov/cores/services/server_auth_service.dart';
+import 'package:mepov/features/auth/data/datasource/auth_local_datasource.dart';
 import 'package:mepov/features/auth/data/repository/auth_repository_impl.dart';
 import 'package:mepov/features/auth/domain/repository/auth_repository.dart';
-import 'package:mepov/features/auth/domain/usecases/check_session_usecase.dart';
-import 'package:mepov/features/auth/domain/usecases/login_usecase.dart';
-import 'package:mepov/features/auth/domain/usecases/logout_usecase.dart';
+import 'package:mepov/features/auth/domain/usecases/authenticate_by_pin.dart';
+import 'package:mepov/features/auth/domain/usecases/logout.dart';
 import 'package:mepov/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
-void registerAuth(GetIt sl) {
-  sl.registerLazySingleton<AuthRemoteDatasource>(() => AuthRemoteDatasource(dio: sl()));
-
-  sl.registerLazySingleton<AuthRepository>(
-    () => AuthRepositoryImpl(remoteDatasource: sl(), tokenStorage: sl()),
+void registerAuth(GetIt sl, Database db) {
+  sl.registerLazySingleton<AuthLocalDatasource>(() => AuthLocalDatasource(db));
+  sl.registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(sl()));
+  sl.registerLazySingleton(() => AuthenticateByPin(sl()));
+  sl.registerLazySingleton(() => Logout(sl()));
+  sl.registerLazySingleton<ServerAuthService>(
+    () => ServerAuthService(serverDatasource: sl(), tokenStorage: sl()),
   );
-
-  sl.registerLazySingleton(() => LoginUsecase(sl()));
-  sl.registerLazySingleton(() => LogoutUsecase(sl()));
-  sl.registerLazySingleton(() => CheckSessionUsecase(sl()));
-
-  sl.registerFactory(
-    () => AuthBloc(checkSessionUsecase: sl(), loginUsecase: sl(), logoutUsecase: sl()),
-  );
+  sl.registerLazySingleton(() => AuthBloc(authenticateByPin: sl(), logout: sl()));
 }

@@ -59,10 +59,53 @@ class AppTexts {
   static const String passwordHint = 'Entrez votre mot de passe';
   static const String passwordError = 'Veuillez entrer votre mot de passe';
 
+  static const String pinTitle = 'Entrez votre code PIN';
+  static const String pinError = 'Code PIN incorrect';
+
+  // ───────────────────────────────────────────
+  //  PREMIÈRE CONFIGURATION
+  // ───────────────────────────────────────────
+
+  static const String firstSetupStep1Title = 'Créer un\nadministrateur.';
+  static const String firstSetupStep2Title = 'Configurer\nle serveur.';
+  static const String firstSetupStep1Label = 'Créer le compte administrateur';
+  static const String firstSetupStep2Label = 'Configurer le serveur';
+  static const String firstSetupStep1Subtitle = 'Ce compte vous permettra d\'administrer l\'application';
+  static const String firstSetupStep2Subtitle = 'Renseignez les informations de connexion au serveur';
+  static const String firstSetupStep3Title = 'Créer votre\nboutique.';
+  static const String firstSetupStep3Label = 'Créer la boutique';
+  static const String firstSetupStep3Subtitle = 'Donnez un nom à votre point de vente';
+  static const String firstSetupShopNameLabel = 'Nom de la boutique';
+  static const String firstSetupShopNameHint = 'Ex : Boutique centrale';
+  static const String firstSetupNext = 'Continuer';
+  static const String firstSetupFinish = 'Terminer la configuration';
+
+  static const String userSetupTitle = 'Créer un compte administrateur';
+  static const String userSetupSubtitle = 'Ce compte vous permettra d\'accéder à l\'application';
+  static const String userSetupNameLabel = 'Nom complet';
+  static const String userSetupNameHint = 'Ex : Jean Dupont';
+  static const String userSetupPinLabel = 'Code PIN (4 chiffres)';
+  static const String userSetupPinConfirmLabel = 'Confirmer le code PIN';
+  static const String userSetupPinMismatch = 'Les codes PIN ne correspondent pas';
+  static const String userSetupPinLength = 'Le code PIN doit contenir 4 chiffres';
+  static const String userSetupSuccess = 'Compte créé avec succès';
+  static const String userSetupSubmit = 'Créer le compte';
+
   static const String authTokenMissing = 'Token absent de la réponse';
   static const String authError = 'Vos informations sont incorrectes.';
   static const String authSessionExpired = 'La session a expirée';
   static const String authNoSession = 'Aucune session trouvée';
+  static const String authOfflineSuccess = 'Connexion hors-ligne';
+  static const String authOfflineNoToken = 'Aucune session précédente — une première connexion en ligne est requise';
+  static const String authOfflineInvalidCredentials = 'Identifiants incorrects';
+  static const String dashboardOfflineNoCache = 'Aucune donnée en cache — une première connexion en ligne est requise';
+  static const String dashboardOfflineBanner = 'Données en cache du';
+  static const String offlineCacheBanner = 'Mode hors-ligne — données du cache local';
+
+  static const String syncButton       = 'Synchroniser';
+  static const String syncInProgress   = 'Synchronisation...';
+  static const String syncSuccess      = 'Synchronisé';
+  static const String syncError        = 'Échec de la synchronisation';
 
   // ───────────────────────────────────────────
   //  NAVIGATION
@@ -191,7 +234,10 @@ class AppTexts {
   static const String saleItemUnitPrice = 'P.U.';
   static const String saleItemSubtotal = 'Sous-total';
   static const String saleCaisse = 'Caisse';
-  static const String saleHistory = 'Historique';
+  static const String saleHistory        = 'Historique';
+  static const String saleExportProducts = 'Produits vendus';
+  static const String saleTotalQty       = 'Qté totale';
+  static const String saleTotalReduction = 'Réduction totale';
   static const String saleClient  = 'Client';
   static const String saleCompleted = 'Complétée';
   static const String saleDeferred = 'En cours';
@@ -231,8 +277,17 @@ class AppTexts {
   static const String expenseNew           = 'Nouvelle dépense';
   static const String expenseEdit          = 'Modifier la dépense';
   static const String expenseDeleteConfirm = 'Voulez-vous supprimer cette dépense ?';
-  static const String expenseEmpty         = 'Aucune dépense';
-  static const String expenseEmptySubtitle = 'Enregistrez votre première dépense';
+  static const String expenseEmpty                   = 'Aucune dépense';
+  static const String expenseEmptySubtitle           = 'Enregistrez votre première dépense';
+
+  static const String expenseCategoryTab             = 'Catégories';
+  static const String expenseCategoryNew             = 'Nouvelle catégorie';
+  static const String expenseCategoryEdit            = 'Modifier la catégorie';
+  static const String expenseCategoryName            = 'Nom';
+  static const String expenseCategoryDeleteConfirm   = 'Voulez-vous supprimer cette catégorie ?';
+  static const String expenseCategoryEmpty           = 'Aucune catégorie';
+  static const String expenseCategoryEmptySubtitle   = 'Créez votre première catégorie de dépense';
+  static const String expenseCategorySelectHint      = 'Sélectionner une catégorie';
 
   // ───────────────────────────────────────────
   //  TABLEAU DE BORD
@@ -315,6 +370,7 @@ class AppTexts {
   //  BOUTIQUE
   // ───────────────────────────────────────────
 
+  static const String navShopSwitch   = 'Changer de boutique';
   static const String shopSelectTitle = 'Choisissez votre boutique';
   static const String shopSelectSubtitle = 'Sélectionnez la boutique sur laquelle vous souhaitez travailler';
   static const String shopEmpty = 'Aucune boutique disponible';
@@ -361,6 +417,10 @@ class AppTexts {
   static const String serverAddressHint = 'Ex : 192.168.1.10';
   static const String serverPortLabel = 'Port';
   static const String serverPortHint = 'Ex : 8000';
+  static const String serverEmailLabel = 'Email administrateur';
+  static const String serverEmailHint = 'Ex : admin@example.com';
+  static const String serverPasswordLabel = 'Mot de passe';
+  static const String serverPasswordHint = '••••••••';
   static const String serverAdded = 'Serveur ajouté avec succès';
   static const String serverActivated = 'Serveur activé';
   static const String serverDeleted = 'Serveur supprimé';

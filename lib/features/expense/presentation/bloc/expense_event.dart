@@ -11,23 +11,36 @@ final class LoadExpensesRequested extends ExpenseEvent {
 }
 
 final class CreateExpenseRequested extends ExpenseEvent {
-  const CreateExpenseRequested(this.dto);
-  final ExpenseDto dto;
+  const CreateExpenseRequested(this.expense);
+  final Expense expense;
   @override
-  List<Object> get props => [dto];
+  List<Object> get props => [expense];
 }
 
 final class UpdateExpenseRequested extends ExpenseEvent {
-  const UpdateExpenseRequested(this.id, this.dto);
-  final int id;
-  final ExpenseDto dto;
+  const UpdateExpenseRequested(this.expense);
+  final Expense expense;
   @override
-  List<Object> get props => [id, dto];
+  List<Object> get props => [expense];
 }
 
 final class DeleteExpenseRequested extends ExpenseEvent {
   const DeleteExpenseRequested(this.id);
-  final int id;
+  final String id;
   @override
   List<Object> get props => [id];
+}
+
+final class ExportExpensesRequested extends ExpenseEvent {
+  const ExportExpensesRequested(this.expenses);
+  final List<Expense> expenses;
+  @override
+  List<Object> get props => [expenses];
+}
+
+final class ExportExpenseCategorySummaryRequested extends ExpenseEvent {
+  const ExportExpenseCategorySummaryRequested(this.expenses);
+  final List<Expense> expenses;
+  @override
+  List<Object> get props => [expenses];
 }

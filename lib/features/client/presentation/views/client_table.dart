@@ -1,0 +1,133 @@
+part of 'client_screen.dart';
+
+// ─────────────────────────────────────────────
+//  CLIENT CONTENT
+// ─────────────────────────────────────────────
+
+class _ClientContent extends StatelessWidget {
+  const _ClientContent({required this.searchQuery});
+
+  final String searchQuery;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<ClientBloc, ClientState>(
+      builder: (context, state) {
+        final isLoading = state is ClientLoading || state is ClientInitial;
+
+        var items = <Client>[];
+        if (state is ClientLoaded) {
+          items = searchQuery.isEmpty
+              ? state.clients
+              : state.clients
+                  .where((c) =>
+                      c.name.toLowerCase().contains(searchQuery.toLowerCase()) ||
+                      (c.phone?.contains(searchQuery) ?? false))
+                  .toList();
+        }
+
+        final noResults = searchQuery.isNotEmpty && items.isEmpty && state is ClientLoaded;
+
+        final empty = noResults
+            ? (
+                icon: Icons.search_off_rounded,
+                title: AppTexts.noData,
+                subtitle: '"$searchQuery" — aucun résultat',
+                action: null as Widget?,
+              )
+            : (
+                icon: Icons.people_outline_rounded,
+                title: AppTexts.clientEmptyTitle,
+                subtitle: AppTexts.clientEmptySubtitle,
+                action: FilledButton.icon(
+                  onPressed: () => _ClientFormDialog.show(context),
+                  icon: const Icon(Icons.add_rounded, size: 18),
+                  label: const Text(AppTexts.add),
+                ) as Widget?,
+              );
+
+        return AppTable<Client>(
+          columns: _clientColumns,
+          items: items,
+          isLoading: isLoading,
+          emptyIcon: empty.icon,
+          emptyTitle: empty.title,
+          emptySubtitle: empty.subtitle,
+          emptyAction: empty.action,
+          actionsWidth: 72,
+          actionsBuilder: (c) => [
+            AppTableAction(
+              icon: Icons.edit_outlined,
+              hoverColor: AppColors.accent,
+              tooltip: AppTexts.edit,
+              onTap: () => _ClientFormDialog.show(context, client: c),
+            ),
+            const SizedBox(width: AppSpacing.xs),
+            AppTableAction(
+              icon: Icons.delete_outline_rounded,
+              hoverColor: AppColors.danger,
+              tooltip: AppTexts.delete,
+              onTap: () => _confirmDelete(context, c),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void _confirmDelete(BuildContext context, Client client) {
+    showConfirmDialog(
+      context: context,
+      title: AppTexts.delete,
+      message: AppTexts.clientDeleteConfirm,
+      isDanger: true,
+      onConfirm: () => context.read<ClientBloc>().add(DeleteClientRequested(client.id)),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+//  COLONNES
+// ─────────────────────────────────────────────
+
+final _clientColumns = <AppTableColumn<Client>>[
+  AppTableColumn(
+    label: AppTexts.clientName,
+    flex: 4,
+    cellBuilder: (c) => Row(
+      children: [
+        Container(
+          width: 28,
+          height: 28,
+          decoration: const BoxDecoration(
+            color: AppColors.accentSoft,
+            shape: BoxShape.circle,
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            c.name[0].toUpperCase(),
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: AppColors.accent,
+            ),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          child: Text(c.name, style: AppTextStyles.bodyMedium, overflow: TextOverflow.ellipsis),
+        ),
+      ],
+    ),
+  ),
+  AppTableColumn(
+    label: AppTexts.clientPhone,
+    flex: 3,
+    cellBuilder: (c) => Text(
+      c.phone ?? '—',
+      style: c.phone != null
+          ? AppTextStyles.amountXs.copyWith(color: AppColors.textSecondary)
+          : AppTextStyles.body.copyWith(color: AppColors.textMuted),
+    ),
+  ),
+];

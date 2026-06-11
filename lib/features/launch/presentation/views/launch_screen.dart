@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -6,6 +8,7 @@ import 'package:mepov/cores/router/app_routes.dart';
 import 'package:mepov/cores/themes/app_colors.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
+import 'package:mepov/cores/widgets/app_brand.dart';
 import 'package:mepov/features/launch/presentation/bloc/launch_bloc.dart';
 
 class LaunchScreen extends StatelessWidget {
@@ -24,66 +27,53 @@ class _LaunchView extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocListener<LaunchBloc, LaunchState>(
       listener: (context, state) {
-        if (state is LaunchNoServer) context.go(AppRoutes.serverConfig);
+        if (state is LaunchFirstConfig) context.go(AppRoutes.firstSetup);
         if (state is LaunchAuthenticated) context.go(AppRoutes.home);
-        if (state is LaunchUnauthenticated) context.go(AppRoutes.login);
+        if (state is LaunchUnauthenticated) context.go(AppRoutes.auth);
       },
       child: Scaffold(
-        backgroundColor: AppColors.bgBase,
-        body: BlocBuilder<LaunchBloc, LaunchState>(
-          builder: (context, state) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  _Logo(),
-                  const SizedBox(height: AppSpacing.xxl),
-                  _AppName(),
-                  const SizedBox(height: AppSpacing.xxl),
-                  if (state is LaunchFailure) ...[_ErrorSection(message: state.message)] else ...[_LoadingSection()],
-                ],
+        backgroundColor: AppColors.bgSurface,
+        body: Stack(
+          children: [
+            // ── Fond : grand M incliné ───────────────────────────
+            Positioned(
+              right: -80,
+              bottom: -120,
+              child: Transform.rotate(
+                angle: -pi / 18,
+                child: Text(
+                  'M',
+                  style: TextStyle(
+                    fontSize: 520,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textPrimary.withValues(alpha: 0.03),
+                    height: 1,
+                    letterSpacing: -30,
+                  ),
+                ),
               ),
-            );
-          },
+            ),
+
+            // ── Contenu centré ───────────────────────────────────
+            Center(
+              child: BlocBuilder<LaunchBloc, LaunchState>(
+                builder: (context, state) {
+                  return Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const AppLogo(),
+                      const SizedBox(height: AppSpacing.xxl),
+                      const AppTitle(),
+                      const SizedBox(height: AppSpacing.h1),
+                      if (state is LaunchFailure) _ErrorSection(message: state.message) else _LoadingSection(),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
-    );
-  }
-}
-
-class _Logo extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 120,
-      height: 120,
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppColors.accent, Color(0xFF2E5C9A)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(30),
-        boxShadow: [BoxShadow(color: const Color(0x664F8EF7), blurRadius: 40, offset: const Offset(0, 15))],
-      ),
-      alignment: Alignment.center,
-      child: const Text(
-        'M',
-        style: TextStyle(color: Colors.white, fontSize: 56, fontWeight: FontWeight.w700, letterSpacing: -2),
-      ),
-    );
-  }
-}
-
-class _AppName extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text('Mepov', style: AppTextStyles.display.copyWith(fontSize: 36, letterSpacing: -1)),
-        const SizedBox(height: AppSpacing.sm),
-        Text('Point de vente intelligent', style: AppTextStyles.body.copyWith(color: AppColors.textSecondary)),
-      ],
     );
   }
 }
@@ -92,16 +82,15 @@ class _LoadingSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 220,
+      width: 160,
       child: Column(
         children: [
           LinearProgressIndicator(
             backgroundColor: AppColors.bgElevated,
             valueColor: const AlwaysStoppedAnimation<Color>(AppColors.accent),
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(2),
+            minHeight: 2,
           ),
-          const SizedBox(height: AppSpacing.md),
-          const Text('Chargement en cours...', style: AppTextStyles.caption),
         ],
       ),
     );
@@ -117,13 +106,22 @@ class _ErrorSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const Icon(Icons.error_outline_rounded, color: AppColors.danger, size: 32),
+        Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(color: AppColors.dangerSoft, shape: BoxShape.circle),
+          alignment: Alignment.center,
+          child: const Icon(Icons.error_outline_rounded, size: 18, color: AppColors.danger),
+        ),
         const SizedBox(height: AppSpacing.md),
         Text(message, style: AppTextStyles.bodySm, textAlign: TextAlign.center),
         const SizedBox(height: AppSpacing.lg),
-        OutlinedButton(
+        TextButton(
           onPressed: () => context.read<LaunchBloc>().add(const LaunchInitEvent()),
-          child: const Text('Réessayer', style: AppTextStyles.label),
+          child: const Text(
+            'Réessayer',
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 0.5),
+          ),
         ),
       ],
     );

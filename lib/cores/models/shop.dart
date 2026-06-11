@@ -3,11 +3,13 @@ import 'package:equatable/equatable.dart';
 class Shop extends Equatable {
   const Shop({required this.id, required this.name});
 
-  final int id;
+  final String id;
   final String name;
 
+  String get slug => name.toLowerCase().replaceAll(' ', '-');
+
   factory Shop.fromMap(Map<String, dynamic> map) => Shop(
-    id: map['id'] as int,
+    id: map['id'] as String,
     name: map['name'] as String,
   );
 

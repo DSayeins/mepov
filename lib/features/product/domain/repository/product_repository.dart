@@ -1,21 +1,25 @@
 import 'package:dartz/dartz.dart';
-import 'package:mepov/cores/dtos/product_dto.dart';
 import 'package:mepov/cores/error/failure.dart';
 import 'package:mepov/cores/models/product.dart';
 
 abstract class ProductRepository {
   /// Retourne la liste complète des produits.
+  /// Le booléen est [true] si les données proviennent du cache local (hors-ligne).
   Future<Either<Failure, List<Product>>> getAll();
 
   /// Retourne le produit correspondant à [id].
-  Future<Either<Failure, Product>> getById(int id);
+  Future<Either<Failure, Product>> getById(String id);
 
-  /// Crée un nouveau produit à partir des données [dto].
-  Future<Either<Failure, Unit>> create(ProductDto dto);
+  /// Crée un nouveau produit.
+  Future<Either<Failure, Unit>> create(Product product);
 
-  /// Met à jour le produit identifié par [dto.id].
-  Future<Either<Failure, Unit>> update(ProductDto dto);
+  /// Met à jour le produit identifié par [product.id].
+  Future<Either<Failure, Unit>> update(Product product);
 
   /// Supprime le produit correspondant à [id].
-  Future<Either<Failure, Unit>> delete(int id);
+  Future<Either<Failure, Unit>> delete(String id);
+
+  /// Exporte [products] vers un fichier Excel choisi par l'utilisateur.
+  /// Retourne le chemin du fichier sauvegardé, ou null si l'utilisateur annule.
+  Future<Either<Failure, String?>> export(List<Product> products);
 }

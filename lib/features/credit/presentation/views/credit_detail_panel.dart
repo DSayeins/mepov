@@ -1,0 +1,335 @@
+part of 'credit_screen.dart';
+
+// ─────────────────────────────────────────────
+//  CREDIT DETAIL PANEL
+// ─────────────────────────────────────────────
+
+class _CreditDetailPanel extends StatelessWidget {
+  const _CreditDetailPanel({required this.client, required this.onClose});
+
+  final Client client;
+  final VoidCallback onClose;
+
+  int get _total     => client.sales?.fold<int>(0, (s, sale) => s + sale.total) ?? 0;
+  int get _paid      => client.sales?.fold<int>(0, (s, sale) => s + sale.paidAmount) ?? 0;
+  int get _remaining => _total - _paid;
+  double get _progress => _total > 0 ? _paid / _total : 0.0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.bgSurface,
+        border: Border(left: BorderSide(color: AppColors.border)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildHeader(context),
+          const Divider(height: 1),
+          Expanded(child: _buildSaleList()),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.lg, AppSpacing.md, AppSpacing.lg),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(client.name, style: AppTextStyles.h3),
+                if (client.phone != null) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Row(
+                    children: [
+                      Icon(Icons.phone_outlined, size: 12, color: AppColors.textMuted),
+                      const SizedBox(width: 4),
+                      Text(client.phone!, style: AppTextStyles.bodySm),
+                    ],
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.md),
+                _buildStatsCard(),
+              ],
+            ),
+          ),
+          AppTableAction(
+            icon: Icons.download_outlined,
+            hoverColor: AppColors.accent,
+            tooltip: AppTexts.export,
+            onTap: () => context.read<CreditBloc>().add(ExportCreditsRequested(client)),
+          ),
+          AppTableAction(icon: Icons.close_rounded, hoverColor: AppColors.textMuted, onTap: onClose),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatsCard() {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.bgElevated,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(child: _PanelStat(label: AppTexts.saleTotal,    value: _total,     color: AppColors.textPrimary)),
+              const SizedBox(width: AppSpacing.lg),
+              Expanded(child: _PanelStat(label: AppTexts.creditPaid,   value: _paid,      color: AppColors.success)),
+              const SizedBox(width: AppSpacing.lg),
+              Expanded(child: _PanelStat(label: AppTexts.creditRemain, value: _remaining, color: AppColors.warning)),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(3),
+            child: LinearProgressIndicator(
+              value: _progress,
+              minHeight: 5,
+              backgroundColor: AppColors.warningSoft,
+              valueColor: const AlwaysStoppedAnimation<Color>(AppColors.success),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            '${(_progress * 100).toStringAsFixed(0)} % réglé',
+            style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSaleList() {
+    final sales = client.sales;
+    if (sales == null) return const Center(child: CircularProgressIndicator());
+    if (sales.isEmpty) return Center(child: Text(AppTexts.noData, style: AppTextStyles.bodySm));
+    return Column(
+      children: [
+        _buildListHeader(),
+        const Divider(height: 1),
+        Expanded(
+          child: ListView.separated(
+            itemCount: sales.length,
+            separatorBuilder: (_, _) => const Divider(height: 1, color: AppColors.divider),
+            itemBuilder: (_, i) => _CreditSaleRow(sale: sales[i]),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildListHeader() {
+    const style = TextStyle(
+      fontSize: 10,
+      fontWeight: FontWeight.w700,
+      color: AppColors.textMuted,
+      letterSpacing: 0.8,
+    );
+    return Container(
+      height: 36,
+      color: AppColors.bgElevated,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+      child: Row(
+        children: [
+          const SizedBox(width: 20 + AppSpacing.xs),
+          Expanded(flex: 3, child: Text(AppTexts.creditDate.toUpperCase(),    style: style)),
+          SizedBox(width: 80, child: Text(AppTexts.saleTotal.toUpperCase(),    style: style, textAlign: TextAlign.right)),
+          SizedBox(width: 80, child: Text(AppTexts.creditRemain.toUpperCase(), style: style, textAlign: TextAlign.right)),
+          SizedBox(width: 80, child: Text(AppTexts.saleStatus.toUpperCase(),   style: style, textAlign: TextAlign.right)),
+        ],
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+//  PANEL STAT
+// ─────────────────────────────────────────────
+
+class _PanelStat extends StatelessWidget {
+  const _PanelStat({required this.label, required this.value, required this.color});
+
+  final String label;
+  final int value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label.toUpperCase(),
+          style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: AppColors.textMuted, letterSpacing: 0.6),
+        ),
+        const SizedBox(height: 2),
+        Text(Convert.numberToDisplay(value), style: AppTextStyles.amount.copyWith(color: color)),
+      ],
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+//  CREDIT SALE ROW
+// ─────────────────────────────────────────────
+
+class _CreditSaleRow extends StatefulWidget {
+  const _CreditSaleRow({required this.sale});
+
+  final Sale sale;
+
+  @override
+  State<_CreditSaleRow> createState() => _CreditSaleRowState();
+}
+
+class _CreditSaleRowState extends State<_CreditSaleRow> {
+  bool _expanded = false;
+
+  bool get _hasItems => widget.sale.items != null && widget.sale.items!.isNotEmpty;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        _buildHeader(),
+        if (_expanded && _hasItems) _buildItemList(),
+      ],
+    );
+  }
+
+  Widget _buildHeader() {
+    return MouseRegion(
+      cursor: _hasItems ? SystemMouseCursors.click : MouseCursor.defer,
+      child: GestureDetector(
+        onTap: _hasItems ? () => setState(() => _expanded = !_expanded) : null,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: AppSpacing.sm),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 20,
+                child: _hasItems
+                    ? Icon(
+                        _expanded ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+                        size: 16,
+                        color: AppColors.textMuted,
+                      )
+                    : const SizedBox.shrink(),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                flex: 3,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(_formatDate(widget.sale.createdAt), style: AppTextStyles.body),
+                    Text('#${widget.sale.id}', style: AppTextStyles.bodySm),
+                  ],
+                ),
+              ),
+              SizedBox(
+                width: 80,
+                child: Text(
+                  Convert.numberToDisplay(widget.sale.total),
+                  style: AppTextStyles.amountXs,
+                  textAlign: TextAlign.right,
+                ),
+              ),
+              SizedBox(
+                width: 80,
+                child: Text(
+                  Convert.numberToDisplay(widget.sale.remainingAmount),
+                  style: AppTextStyles.amountXs.copyWith(
+                    color: widget.sale.remainingAmount > 0 ? AppColors.warning : AppColors.success,
+                  ),
+                  textAlign: TextAlign.right,
+                ),
+              ),
+              SizedBox(
+                width: 80,
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: _StatusBadge(status: widget.sale.status),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildItemList() {
+    final items = widget.sale.items!;
+    return Container(
+      margin: const EdgeInsets.only(left: AppSpacing.xl + 24 + AppSpacing.xs, right: AppSpacing.xl, bottom: AppSpacing.sm),
+      decoration: BoxDecoration(
+        color: AppColors.bgElevated,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        children: items.asMap().entries.map((e) => Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(e.value.productName, style: AppTextStyles.bodySm, overflow: TextOverflow.ellipsis),
+                  ),
+                  Text('×${e.value.quantity}', style: AppTextStyles.bodySm),
+                  const SizedBox(width: AppSpacing.sm),
+                  Text(
+                    Convert.numberToDisplay(e.value.subtotal),
+                    style: AppTextStyles.bodySm.copyWith(color: AppColors.accent, fontWeight: FontWeight.w600),
+                  ),
+                ],
+              ),
+            ),
+            if (e.key < items.length - 1)
+              const Divider(height: 1, color: AppColors.divider),
+          ],
+        )).toList(),
+      ),
+    );
+  }
+
+  static String _formatDate(DateTime dt) => DateFormat('dd/MM/yyyy', 'fr_FR').format(dt);
+}
+
+// ─────────────────────────────────────────────
+//  STATUS BADGE
+// ─────────────────────────────────────────────
+
+class _StatusBadge extends StatelessWidget {
+  const _StatusBadge({required this.status});
+
+  final SaleStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final (String label, Color color, Color bg) = switch (status) {
+      SaleStatus.completed => (AppTexts.saleCompleted, AppColors.success, AppColors.successSoft),
+      SaleStatus.deferred  => (AppTexts.saleDeferred,  AppColors.warning, AppColors.warningSoft),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.sm)),
+      child: Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: color)),
+    );
+  }
+}

@@ -1,3 +1,4 @@
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -95,7 +96,16 @@ class _DashboardView extends StatelessWidget {
         ),
       );
     }
-    if (state is DashboardLoaded) return _buildContent(state.data);
+    if (state is DashboardLoaded) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (state.isOffline && state.cachedAt != null)
+            _OfflineBanner(cachedAt: state.cachedAt!),
+          Expanded(child: _buildContent(state.data)),
+        ],
+      );
+    }
     return const SizedBox.shrink();
   }
 
@@ -105,6 +115,8 @@ class _DashboardView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildStatGrid(data),
+          const SizedBox(height: AppSpacing.xl),
+          _MonthlyStatsChart(stats: data.stats),
           const SizedBox(height: AppSpacing.xl),
           _buildLists(data),
         ],
@@ -167,6 +179,44 @@ class _DashboardView extends StatelessWidget {
         const SizedBox(width: AppSpacing.xl),
         Expanded(child: _RecentSalesPanel(sales: data.recentSales)),
       ],
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+//  OFFLINE BANNER
+// ─────────────────────────────────────────────
+
+class _OfflineBanner extends StatelessWidget {
+  const _OfflineBanner({required this.cachedAt});
+
+  final DateTime cachedAt;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = DateFormat('d MMMM yyyy à HH:mm', 'fr_FR').format(cachedAt);
+    return Container(
+      margin: const EdgeInsets.only(bottom: AppSpacing.md),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
+      decoration: BoxDecoration(
+        color: AppColors.warning.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.warning.withValues(alpha: 0.30)),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.wifi_off_rounded, size: 15, color: AppColors.warning),
+          const SizedBox(width: AppSpacing.sm),
+          Text(
+            '${AppTexts.dashboardOfflineBanner} $label',
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: AppColors.warning,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -405,6 +455,115 @@ class _RecentSaleRow extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
                 decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.sm)),
                 child: Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: color)),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+//  MONTHLY STATS CHART
+// ─────────────────────────────────────────────
+
+class _MonthlyStatsChart extends StatelessWidget {
+  const _MonthlyStatsChart({required this.stats});
+
+  final Map<int, int> stats;
+
+  static const _months = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun',
+                           'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'];
+
+  @override
+  Widget build(BuildContext context) {
+    final currentMonth = DateTime.now().month;
+    final maxVal = stats.values.fold<int>(0, (m, v) => v > m ? v : m);
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.sm),
+      decoration: BoxDecoration(
+        color: AppColors.bgSurface,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: AppColors.border),
+        boxShadow: [BoxShadow(color: AppColors.shadowOverlay(0.04), blurRadius: 8, offset: const Offset(0, 2))],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _PanelHeader(title: AppTexts.dashboardStats, icon: Icons.bar_chart_rounded),
+          const SizedBox(height: AppSpacing.md),
+          SizedBox(
+            height: 180,
+            child: BarChart(
+              BarChartData(
+                maxY: maxVal > 0 ? maxVal * 1.2 : 100,
+                gridData: FlGridData(
+                  show: true,
+                  drawVerticalLine: false,
+                  getDrawingHorizontalLine: (_) => FlLine(
+                    color: AppColors.border,
+                    strokeWidth: 1,
+                    dashArray: [4, 4],
+                  ),
+                ),
+                borderData: FlBorderData(show: false),
+                titlesData: FlTitlesData(
+                  leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  bottomTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      getTitlesWidget: (value, _) {
+                        final month = value.toInt() + 1;
+                        return Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Text(
+                            _months[value.toInt()],
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              color: month == currentMonth
+                                  ? AppColors.accent
+                                  : AppColors.textMuted,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+                barGroups: List.generate(12, (i) {
+                  final month  = i + 1;
+                  final value  = stats[month] ?? 0;
+                  final active = month == currentMonth;
+                  return BarChartGroupData(
+                    x: i,
+                    barRods: [
+                      BarChartRodData(
+                        toY: value.toDouble(),
+                        width: 18,
+                        borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                        color: active ? AppColors.accent : AppColors.accentSoft,
+                      ),
+                    ],
+                  );
+                }),
+                barTouchData: BarTouchData(
+                  touchTooltipData: BarTouchTooltipData(
+                    getTooltipColor: (_) => AppColors.bgElevated,
+                    getTooltipItem: (group, _, rod, _) => BarTooltipItem(
+                      Convert.numberToDisplay(rod.toY.toInt()),
+                      const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
           ),

@@ -1,12 +1,17 @@
 import 'package:dio/dio.dart';
-import 'package:mepov/cores/error/failure.dart';
-import 'package:mepov/cores/helpers/app_texts.dart';
+import 'package:mepov/cores/network/api_endpoints.dart';
 import 'package:mepov/cores/services/token_storage_service.dart';
 
 class DioInterceptor extends Interceptor {
-  const DioInterceptor(this._tokenStorage);
+  const DioInterceptor(
+    this._tokenStorage, {
+    this.onRefreshToken,
+    this.onRetry,
+  });
 
   final TokenStorageService _tokenStorage;
+  final Future<String?> Function()? onRefreshToken;
+  final Future<Response<dynamic>> Function(RequestOptions)? onRetry;
 
   @override
   Future<void> onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
@@ -18,17 +23,21 @@ class DioInterceptor extends Interceptor {
   }
 
   @override
-  void onError(DioException err, ErrorInterceptorHandler handler) {
+  Future<void> onError(DioException err, ErrorInterceptorHandler handler) async {
     if (err.response?.statusCode == 401) {
-      _tokenStorage.delete();
-      return handler.reject(
-        DioException(
-          requestOptions: err.requestOptions,
-          error: const ServerFailure(message: AppTexts.authSessionExpired),
-          response: err.response,
-          type: err.type,
-        ),
-      );
+      final isLoginRequest = err.requestOptions.path == ApiEndpoints.login;
+      if (!isLoginRequest && onRefreshToken != null && onRetry != null) {
+        try {
+          final token = await onRefreshToken!();
+          if (token != null) {
+            err.requestOptions.headers['Authorization'] = 'Bearer $token';
+            final response = await onRetry!(err.requestOptions);
+            handler.resolve(response);
+            return;
+          }
+        } catch (_) {}
+      }
+      await _tokenStorage.delete();
     }
     handler.next(err);
   }

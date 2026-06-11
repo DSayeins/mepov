@@ -1,0 +1,73 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mepov/cores/di/service_locator.dart';
+import 'package:mepov/cores/widgets/app_table.dart';
+import 'package:mepov/cores/helpers/app_texts.dart';
+import 'package:mepov/cores/helpers/convert.dart';
+import 'package:mepov/cores/models/movement.dart';
+import 'package:mepov/cores/themes/app_colors.dart';
+import 'package:mepov/cores/themes/app_radius.dart';
+import 'package:mepov/cores/themes/app_spacing.dart';
+import 'package:mepov/cores/themes/app_text_styles.dart';
+import 'package:mepov/cores/widgets/app_form_field.dart';
+import 'package:mepov/cores/widgets/app_refresh_button.dart';
+import 'package:mepov/cores/widgets/app_snack_bar.dart';
+import 'package:mepov/features/movement/presentation/bloc/movement_bloc.dart';
+import 'package:uuid/uuid.dart';
+
+part 'movement_form_dialog.dart';
+part 'movement_header.dart';
+part 'movement_tile.dart';
+part 'movement_list.dart';
+
+// ─────────────────────────────────────────────
+//  MOVEMENT SCREEN
+// ─────────────────────────────────────────────
+
+class MovementScreen extends StatelessWidget {
+  const MovementScreen({super.key, required this.productId});
+
+  final String productId;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => sl<MovementBloc>()..add(LoadMovementsRequested(productId)),
+      child: _MovementView(productId: productId),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+//  VIEW
+// ─────────────────────────────────────────────
+
+class _MovementView extends StatelessWidget {
+  const _MovementView({required this.productId});
+
+  final String productId;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocListener<MovementBloc, MovementState>(
+      listener: (context, state) {
+        if (state is MovementFailure) {
+          context.showSnackBar(state.message, type: SnackBarType.error);
+        }
+      },
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.xxl),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _MovementHeader(productId: productId),
+            const SizedBox(height: AppSpacing.xl),
+            Expanded(child: _MovementList(productId: productId)),
+          ],
+        ),
+      ),
+    );
+  }
+}

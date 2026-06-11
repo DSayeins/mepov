@@ -1,0 +1,343 @@
+part of 'sale_screen.dart';
+
+// ─────────────────────────────────────────────
+//  PRODUCT PANEL
+// ─────────────────────────────────────────────
+
+class _ProductPanel extends StatefulWidget {
+  const _ProductPanel();
+
+  @override
+  State<_ProductPanel> createState() => _ProductPanelState();
+}
+
+class _ProductPanelState extends State<_ProductPanel> {
+  String _query = '';
+
+  @override
+  void initState() {
+    super.initState();
+    context.read<ProductBloc>().add(const LoadProductsRequested());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(AppSpacing.xxl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildHeader(context),
+          const SizedBox(height: AppSpacing.lg),
+          _buildSearch(),
+          const SizedBox(height: AppSpacing.lg),
+          Expanded(child: _buildTable(context)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(AppTexts.productTitle, style: AppTextStyles.h1),
+            const SizedBox(height: AppSpacing.xs),
+            BlocBuilder<ProductBloc, ProductState>(
+              buildWhen: (_, curr) => curr is ProductLoaded || curr is ProductLoading,
+              builder: (context, state) {
+                final count = state is ProductLoaded ? state.products.length : 0;
+                return Text('$count article${count != 1 ? 's' : ''}', style: AppTextStyles.bodySm);
+              },
+            ),
+          ],
+        ),
+        const Spacer(),
+        AppRefreshButton(onTap: () => context.read<ProductBloc>().add(const LoadProductsRequested())),
+      ],
+    );
+  }
+
+  Widget _buildSearch() {
+    return _SaleSearchField(query: _query, onChanged: (q) => setState(() => _query = q));
+  }
+
+  Widget _buildTable(BuildContext context) {
+    return BlocBuilder<ProductBloc, ProductState>(
+      builder: (context, productState) {
+        final isLoading = productState is ProductLoading || productState is ProductInitial;
+        final all = productState is ProductLoaded ? productState.products : <Product>[];
+        final products = _query.isEmpty
+            ? all
+            : all.where((p) => p.name.toLowerCase().contains(_query.toLowerCase())).toList();
+
+        return BlocBuilder<CartBloc, CartState>(
+          builder: (context, cartState) {
+            return AppTable<Product>(
+              isLoading: isLoading,
+              items: products,
+              emptyIcon: Icons.inventory_2_outlined,
+              emptyTitle: AppTexts.noData,
+              rowHeight: 52,
+              columns: [
+                AppTableColumn(
+                  label: AppTexts.productName,
+                  flex: 4,
+                  cellBuilder: (p) => Text(
+                    p.name,
+                    style: p.quantity == 0
+                        ? AppTextStyles.bodyMedium.copyWith(color: AppColors.textMuted)
+                        : AppTextStyles.bodyMedium,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                AppTableColumn(
+                  label: AppTexts.productPrice,
+                  flex: 2,
+                  cellBuilder: (p) => _SalePriceCell(price: p.price, dimmed: p.quantity == 0),
+                ),
+                AppTableColumn(
+                  label: AppTexts.productQuantity,
+                  flex: 1,
+                  cellBuilder: (p) => _SaleStockCell(product: p),
+                ),
+              ],
+              actionsBuilder: (p) {
+                if (p.quantity == 0) return [];
+                final inCart = cartState is CartReady && cartState.contains(p.id);
+                if (inCart) return [const _InCartIndicator()];
+                return [
+                  _AddProductButton(
+                    onTap: () => context.read<CartBloc>().add(
+                      AddToCartRequested(
+                        SaleItem(
+                          productId: p.id,
+                          productName: p.name,
+                          quantity: 1,
+                          unitPrice: p.price,
+                          id: '',
+                          saleId: '',
+                        ),
+                      ),
+                    ),
+                  ),
+                ];
+              },
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+//  SEARCH FIELD
+// ─────────────────────────────────────────────
+
+class _SaleSearchField extends StatefulWidget {
+  const _SaleSearchField({required this.query, required this.onChanged});
+
+  final String query;
+  final ValueChanged<String> onChanged;
+
+  @override
+  State<_SaleSearchField> createState() => _SaleSearchFieldState();
+}
+
+class _SaleSearchFieldState extends State<_SaleSearchField> {
+  late final TextEditingController _ctrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = TextEditingController(text: widget.query);
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 38,
+      child: TextField(
+        controller: _ctrl,
+        onChanged: widget.onChanged,
+        style: AppTextStyles.body.copyWith(fontSize: 13),
+        decoration: InputDecoration(
+          hintText: AppTexts.search,
+          hintStyle: AppTextStyles.inputHint.copyWith(fontSize: 13),
+          prefixIcon: const Icon(Icons.search_rounded, size: 16, color: AppColors.textMuted),
+          suffixIcon: widget.query.isNotEmpty
+              ? GestureDetector(
+                  onTap: () {
+                    _ctrl.clear();
+                    widget.onChanged('');
+                  },
+                  child: const Icon(Icons.close_rounded, size: 14, color: AppColors.textMuted),
+                )
+              : null,
+          contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          border: OutlineInputBorder(
+            borderRadius: AppRadius.small,
+            borderSide: const BorderSide(color: AppColors.border),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: AppRadius.small,
+            borderSide: const BorderSide(color: AppColors.border),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: AppRadius.small,
+            borderSide: const BorderSide(color: AppColors.accent, width: 1.5),
+          ),
+          filled: true,
+          fillColor: AppColors.bgSurface,
+        ),
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+//  ADD PRODUCT BUTTON
+// ─────────────────────────────────────────────
+
+class _AddProductButton extends StatefulWidget {
+  const _AddProductButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  State<_AddProductButton> createState() => _AddProductButtonState();
+}
+
+class _AddProductButtonState extends State<_AddProductButton> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 120),
+          width: 28,
+          height: 28,
+          decoration: BoxDecoration(
+            color: _hovered ? AppColors.success : AppColors.successSoft,
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+          ),
+          child: Icon(Icons.add_rounded, size: 14, color: _hovered ? Colors.white : AppColors.success),
+        ),
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+//  IN-CART INDICATOR
+// ─────────────────────────────────────────────
+
+class _InCartIndicator extends StatelessWidget {
+  const _InCartIndicator();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 28,
+      height: 28,
+      decoration: BoxDecoration(color: AppColors.successSoft, borderRadius: BorderRadius.circular(AppRadius.sm)),
+      child: const Icon(Icons.check_rounded, size: 14, color: AppColors.success),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+//  PRICE CELL
+// ─────────────────────────────────────────────
+
+class _SalePriceCell extends StatelessWidget {
+  const _SalePriceCell({required this.price, this.dimmed = false});
+
+  final int price;
+  final bool dimmed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
+        decoration: BoxDecoration(
+          color: AppColors.bgElevated,
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Text(
+          Convert.numberToDisplay(price),
+          style: AppTextStyles.amountXs.copyWith(color: dimmed ? AppColors.textMuted : null),
+        ),
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+//  STOCK CELL
+// ─────────────────────────────────────────────
+
+class _SaleStockCell extends StatelessWidget {
+  const _SaleStockCell({required this.product});
+
+  final Product product;
+
+  @override
+  Widget build(BuildContext context) {
+    if (product.quantity == 0) {
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
+          decoration: BoxDecoration(color: AppColors.dangerSoft, borderRadius: BorderRadius.circular(AppRadius.sm)),
+          child: const Text(
+            '0',
+            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.danger),
+          ),
+        ),
+      );
+    }
+
+    if (product.isLowStock) {
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
+          decoration: BoxDecoration(color: AppColors.warningSoft, borderRadius: BorderRadius.circular(AppRadius.sm)),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.warning_amber_rounded, size: 11, color: AppColors.warning),
+              const SizedBox(width: 4),
+              Text(
+                '${product.quantity}',
+                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.warning),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Text('${product.quantity}', style: AppTextStyles.body);
+  }
+}

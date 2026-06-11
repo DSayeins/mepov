@@ -1,0 +1,45 @@
+import 'package:dartz/dartz.dart';
+import 'package:mepov/cores/error/failure.dart';
+import 'package:mepov/cores/models/movement.dart';
+import 'package:mepov/features/movement/data/datasource/movement_local_datasource.dart';
+import 'package:mepov/features/movement/domain/repository/movement_repository.dart';
+
+class MovementRepositoryImpl implements MovementRepository {
+  MovementRepositoryImpl({required MovementLocalDatasource localDatasource}) : _local = localDatasource;
+
+  final MovementLocalDatasource _local;
+
+  @override
+  Future<Either<Failure, List<Movement>>> getByProduct(String productId) async {
+    final cached = await _local.getByProduct(productId);
+    return Right(cached);
+  }
+
+  @override
+  Future<Either<Failure, Unit>> create(Movement movement) async {
+    final shop = await _local.getActiveShop();
+    final enriched = _enrich(movement, shop: shop?.name);
+    await _local.create(enriched);
+
+    return const Right(unit);
+  }
+
+  @override
+  Future<Either<Failure, Unit>> update(Movement movement) async {
+    final shop = await _local.getActiveShop();
+    final enriched = _enrich(movement, shop: shop?.name);
+
+    await _local.update(enriched);
+
+    return const Right(unit);
+  }
+
+  Movement _enrich(Movement movement, {String? shop}) {
+    if (shop == null) return movement;
+    return switch (movement.type) {
+      MovementType.stockIn => movement.copyWith(destination: shop),
+      MovementType.stockOut => movement.copyWith(origin: shop),
+      MovementType.adjustment => movement.copyWith(origin: shop, destination: shop),
+    };
+  }
+}
