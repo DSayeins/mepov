@@ -175,6 +175,7 @@ class AppTexts {
   static const String productQuantity = 'Quantité';
   static const String productBarcode = 'Code-barres';
   static const String productAlert = 'Seuil d\'alerte';
+  static const String productDate    = 'Date d\'ajout';
 
   static const String productEmptyTitle = 'Aucun article';
   static const String productAddSubtitle = 'Renseignez les informations du nouvel article';

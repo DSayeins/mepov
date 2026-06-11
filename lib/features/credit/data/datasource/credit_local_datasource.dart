@@ -1,5 +1,7 @@
 import 'package:mepov/cores/models/client.dart';
+import 'package:mepov/cores/models/payment.dart';
 import 'package:mepov/cores/models/sale.dart';
+import 'package:mepov/cores/models/sale_item.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 class CreditLocalDatasource {
@@ -8,7 +10,7 @@ class CreditLocalDatasource {
   final Database _db;
 
   /// Retourne les clients ayant au moins une vente à crédit non soldée,
-  /// avec leurs ventes différées attachées.
+  /// avec leurs ventes différées, paiements et lignes attachés.
   Future<List<Client>> getAll() async {
     final salesRows = await _db.query(
       'sales',
@@ -23,7 +25,17 @@ class CreditLocalDatasource {
     for (final row in salesRows) {
       final clientId = row['client_id'] as String?;
       if (clientId == null) continue;
-      salesByClient.putIfAbsent(clientId, () => []).add(Sale.fromMap(row));
+      final saleId = row['id'] as String;
+
+      final paymentRows = await _db.query('payments', where: 'sale_id = ?', whereArgs: [saleId]);
+      final itemRows = await _db.query('sale_items', where: 'sale_id = ?', whereArgs: [saleId]);
+
+      final sale = Sale.fromMap(row).copyWith(
+        payments: paymentRows.map(Payment.fromMap).toList(),
+        items: itemRows.map(SaleItem.fromMap).toList(),
+      );
+
+      salesByClient.putIfAbsent(clientId, () => []).add(sale);
     }
 
     final clients = <Client>[];

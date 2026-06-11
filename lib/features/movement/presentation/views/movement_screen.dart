@@ -15,6 +15,7 @@ import 'package:mepov/cores/widgets/app_form_field.dart';
 import 'package:mepov/cores/widgets/app_refresh_button.dart';
 import 'package:mepov/cores/widgets/app_snack_bar.dart';
 import 'package:mepov/features/movement/presentation/bloc/movement_bloc.dart';
+import 'package:mepov/features/product/presentation/bloc/product_bloc.dart';
 import 'package:uuid/uuid.dart';
 
 part 'movement_form_dialog.dart';
@@ -55,6 +56,8 @@ class _MovementView extends StatelessWidget {
       listener: (context, state) {
         if (state is MovementFailure) {
           context.showSnackBar(state.message, type: SnackBarType.error);
+        } else if (state is MovementExported) {
+          context.showSnackBar(AppTexts.exportSuccess);
         }
       },
       child: Padding(

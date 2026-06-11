@@ -33,3 +33,13 @@ final class UpdateMovementRequested extends MovementEvent {
   @override
   List<Object> get props => [movement];
 }
+
+final class ExportMovementsRequested extends MovementEvent {
+  const ExportMovementsRequested({required this.productName, required this.movements});
+
+  final String productName;
+  final List<Movement> movements;
+
+  @override
+  List<Object> get props => [productName, movements];
+}

@@ -2,12 +2,18 @@ import 'package:dartz/dartz.dart';
 import 'package:mepov/cores/error/failure.dart';
 import 'package:mepov/cores/models/movement.dart';
 import 'package:mepov/features/movement/data/datasource/movement_local_datasource.dart';
+import 'package:mepov/features/movement/data/service/movement_export_service.dart';
 import 'package:mepov/features/movement/domain/repository/movement_repository.dart';
 
 class MovementRepositoryImpl implements MovementRepository {
-  MovementRepositoryImpl({required MovementLocalDatasource localDatasource}) : _local = localDatasource;
+  MovementRepositoryImpl({
+    required MovementLocalDatasource localDatasource,
+    required MovementExportService exportService,
+  })  : _local = localDatasource,
+        _exportService = exportService;
 
   final MovementLocalDatasource _local;
+  final MovementExportService _exportService;
 
   @override
   Future<Either<Failure, List<Movement>>> getByProduct(String productId) async {
@@ -22,6 +28,16 @@ class MovementRepositoryImpl implements MovementRepository {
     await _local.create(enriched);
 
     return const Right(unit);
+  }
+
+  @override
+  Future<Either<Failure, String>> export(String productName, List<Movement> movements) async {
+    try {
+      final path = await _exportService.exportToExcel(productName, movements);
+      return Right(path);
+    } catch (_) {
+      return const Left(UnknownFailure());
+    }
   }
 
   @override

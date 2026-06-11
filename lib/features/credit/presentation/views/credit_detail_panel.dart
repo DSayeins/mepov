@@ -236,7 +236,6 @@ class _CreditSaleRowState extends State<_CreditSaleRow> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(_formatDate(widget.sale.createdAt), style: AppTextStyles.body),
-                    Text('#${widget.sale.id}', style: AppTextStyles.bodySm),
                   ],
                 ),
               ),

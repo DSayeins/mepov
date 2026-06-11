@@ -2,6 +2,7 @@ import 'package:get_it/get_it.dart';
 import 'package:mepov/cores/di/modules/cart_module.dart';
 import 'package:mepov/cores/di/modules/credit_module.dart';
 import 'package:mepov/cores/di/modules/dashboard_module.dart';
+import 'package:mepov/cores/di/modules/expense_category_module.dart';
 import 'package:mepov/cores/di/modules/expense_module.dart';
 import 'package:mepov/cores/di/modules/payment_module.dart';
 import 'package:mepov/cores/di/modules/client_module.dart';
@@ -35,6 +36,7 @@ Future<void> setupLocator() async {
   registerPayment(sl, db);
   registerDashboard(sl);
   registerExpense(sl, db);
+  registerExpenseCategory(sl, db);
   registerSync(sl, db);
   registerUser(sl, db);
   registerAuth(sl, db);

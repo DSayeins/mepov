@@ -12,6 +12,7 @@ class _MovementList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<MovementBloc, MovementState>(
+      buildWhen: (_, curr) => curr is MovementLoading || curr is MovementInitial || curr is MovementLoaded,
       builder: (context, state) {
         final isLoading = state is MovementLoading || state is MovementInitial;
         final items = state is MovementLoaded ? state.movements : <Movement>[];

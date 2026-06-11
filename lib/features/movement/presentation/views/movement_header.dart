@@ -38,12 +38,28 @@ class _MovementHeader extends StatelessWidget {
           children: [
             Text(AppTexts.movementTitle, style: AppTextStyles.h1),
             const SizedBox(height: AppSpacing.xs),
-            BlocBuilder<MovementBloc, MovementState>(
-              buildWhen: (_, curr) => curr is MovementLoaded,
-              builder: (context, state) {
-                final count = state is MovementLoaded ? state.movements.length : 0;
-                return Text('$count mouvement${count > 1 ? 's' : ''}', style: AppTextStyles.bodySm);
-              },
+            Row(
+              children: [
+                BlocBuilder<ProductBloc, ProductState>(
+                  builder: (context, state) {
+                    final product = state is ProductLoaded
+                        ? state.products.where((p) => p.id == productId).firstOrNull
+                        : null;
+                    if (product == null) return const SizedBox.shrink();
+                    return Text(
+                      '${product.name} · ',
+                      style: AppTextStyles.bodySm.copyWith(color: AppColors.textSecondary),
+                    );
+                  },
+                ),
+                BlocBuilder<MovementBloc, MovementState>(
+                  buildWhen: (_, curr) => curr is MovementLoaded,
+                  builder: (context, state) {
+                    final count = state is MovementLoaded ? state.movements.length : 0;
+                    return Text('$count mouvement${count > 1 ? 's' : ''}', style: AppTextStyles.bodySm);
+                  },
+                ),
+              ],
             ),
           ],
         ),
@@ -90,6 +106,44 @@ class _MovementHeader extends StatelessWidget {
             );
           },
         ),
+        // Bouton export
+        BlocBuilder<MovementBloc, MovementState>(
+          buildWhen: (_, curr) =>
+              curr is MovementLoaded ||
+              curr is MovementExporting ||
+              curr is MovementExported ||
+              curr is MovementFailure,
+          builder: (context, movState) {
+            return BlocBuilder<ProductBloc, ProductState>(
+              buildWhen: (_, curr) => curr is ProductLoaded,
+              builder: (context, prodState) {
+                final product = prodState is ProductLoaded
+                    ? prodState.products.where((p) => p.id == productId).firstOrNull
+                    : null;
+                final movements = switch (movState) {
+                  MovementLoaded(:final movements) => movements,
+                  MovementExporting(:final movements) => movements,
+                  MovementExported(:final movements) => movements,
+                  _ => null,
+                };
+                final isExporting = movState is MovementExporting;
+
+                return OutlinedButton.icon(
+                  onPressed: product != null && movements != null && movements.isNotEmpty && !isExporting
+                      ? () => context.read<MovementBloc>().add(
+                          ExportMovementsRequested(productName: product.name, movements: movements),
+                        )
+                      : null,
+                  icon: isExporting
+                      ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Icon(Icons.download_rounded, size: 16),
+                  label: const Text(AppTexts.export),
+                );
+              },
+            );
+          },
+        ),
+        const SizedBox(width: AppSpacing.sm),
         // Bouton rafraîchir
         AppRefreshButton(onTap: () => context.read<MovementBloc>().add(LoadMovementsRequested(productId))),
         const SizedBox(width: AppSpacing.sm),

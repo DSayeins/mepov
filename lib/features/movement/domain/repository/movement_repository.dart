@@ -11,4 +11,7 @@ abstract class MovementRepository {
 
   /// Met à jour les champs éditables (origine, destination, motif).
   Future<Either<Failure, Unit>> update(Movement product);
+
+  /// Exporte [movements] vers un fichier nommé d'après [productName] et retourne le chemin généré.
+  Future<Either<Failure, String>> export(String productName, List<Movement> movements);
 }

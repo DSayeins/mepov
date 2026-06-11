@@ -39,6 +39,25 @@ final _productColumns = <AppTableColumn<Product>>[
       overflow: TextOverflow.ellipsis,
     ),
   ),
+  AppTableColumn(
+    label: AppTexts.productDescription,
+    flex: 3,
+    cellBuilder: (p) => Text(
+      p.description ?? '—',
+      style: p.description != null
+          ? AppTextStyles.body
+          : AppTextStyles.body.copyWith(color: AppColors.textMuted),
+      overflow: TextOverflow.ellipsis,
+    ),
+  ),
+  AppTableColumn(
+    label: AppTexts.productDate,
+    flex: 2,
+    cellBuilder: (p) => Text(
+      DateFormat('dd/MM/yyyy', 'fr_FR').format(p.createdAt),
+      style: AppTextStyles.body,
+    ),
+  ),
 ];
 
 // ─────────────────────────────────────────────
@@ -57,6 +76,7 @@ class _ProductContent extends StatefulWidget {
 
 class _ProductContentState extends State<_ProductContent> {
   List<Product> _products = [];
+  Product? _selected;
 
   @override
   Widget build(BuildContext context) {
@@ -101,35 +121,40 @@ class _ProductContentState extends State<_ProductContent> {
           columns: _productColumns,
           items: items,
           isLoading: isLoading,
+          selectedItem: _selected,
+          onRowTap: (p) => setState(() => _selected = _selected == p ? null : p),
           emptyIcon: empty.icon,
           emptyTitle: empty.title,
           emptySubtitle: empty.subtitle,
           emptyAction: empty.action,
           actionsWidth: 104,
-          actionsBuilder: (p) => [
-            AppTableAction(
-              icon: Icons.swap_vert_rounded,
-              hoverColor: AppColors.emerald,
-              tooltip: AppTexts.movementTitle,
-              onTap: () => context.push(AppRoutes.productMovementsOf(p.id)),
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            AppTableAction(
-              icon: Icons.edit_outlined,
-              hoverColor: AppColors.accent,
-              tooltip: AppTexts.edit,
-              onTap: () => _ProductFormDialog.show(context, product: p),
-            ),
-            if (sl<UserService>().isAdmin) ...[
+          actionsBuilder: (p) {
+            void select() => setState(() => _selected = p);
+            return [
+              AppTableAction(
+                icon: Icons.swap_vert_rounded,
+                hoverColor: AppColors.emerald,
+                tooltip: AppTexts.movementTitle,
+                onTap: () { select(); context.push(AppRoutes.productMovementsOf(p.id)); },
+              ),
               const SizedBox(width: AppSpacing.xs),
               AppTableAction(
-                icon: Icons.delete_outline_rounded,
-                hoverColor: AppColors.danger,
-                tooltip: AppTexts.delete,
-                onTap: () => _showDeleteConfirm(context, p),
+                icon: Icons.edit_outlined,
+                hoverColor: AppColors.accent,
+                tooltip: AppTexts.edit,
+                onTap: () { select(); _ProductFormDialog.show(context, product: p); },
               ),
-            ],
-          ],
+              if (sl<UserService>().isAdmin) ...[
+                const SizedBox(width: AppSpacing.xs),
+                AppTableAction(
+                  icon: Icons.delete_outline_rounded,
+                  hoverColor: AppColors.danger,
+                  tooltip: AppTexts.delete,
+                  onTap: () { select(); _showDeleteConfirm(context, p); },
+                ),
+              ],
+            ];
+          },
         );
       },
     );

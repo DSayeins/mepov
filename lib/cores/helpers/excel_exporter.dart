@@ -23,6 +23,7 @@ class ExcelExporter {
   static Future<String> export({
     required String filename,
     String sheetName = 'Données',
+    String? title,
     required List<String> headers,
     required List<List<dynamic>> rows,
     CellStyle? headerStyle,
@@ -31,6 +32,10 @@ class ExcelExporter {
     final excel = Excel.createExcel();
     final sheet = excel[sheetName];
     excel.delete('Sheet1');
+
+    if (title != null) {
+      _appendRow(sheet, [title]);
+    }
 
     _appendRow(sheet, headers);
 
@@ -135,10 +140,11 @@ class ExcelExportData {
   final List<String> headers;
   final List<List<dynamic>> rows;
 
-  Future<String> export({required String filename, String sheetName = 'Données', CellStyle? headerStyle}) {
+  Future<String> export({required String filename, String sheetName = 'Données', String? title, CellStyle? headerStyle}) {
     return ExcelExporter.export(
       filename: filename,
       sheetName: sheetName,
+      title: title,
       headers: headers,
       rows: rows,
       headerStyle: headerStyle,

@@ -22,6 +22,24 @@ final class MovementLoaded extends MovementState {
   List<Object> get props => [movements];
 }
 
+final class MovementExporting extends MovementState {
+  const MovementExporting(this.movements);
+
+  final List<Movement> movements;
+
+  @override
+  List<Object> get props => [movements];
+}
+
+final class MovementExported extends MovementState {
+  const MovementExported(this.movements);
+
+  final List<Movement> movements;
+
+  @override
+  List<Object> get props => [movements];
+}
+
 final class MovementFailure extends MovementState {
   const MovementFailure(this.message);
 

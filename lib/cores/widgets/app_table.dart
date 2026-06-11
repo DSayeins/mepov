@@ -146,11 +146,12 @@ class _AppTableHeader<T> extends StatelessWidget {
       padding: const EdgeInsets.only(left: AppSpacing.lg + 3, right: AppSpacing.lg),
       child: Row(
         children: [
-          ...columns.map(
-            (col) => Expanded(
-              flex: col.flex,
+          for (int i = 0; i < columns.length; i++) ...[
+            if (i > 0 && columns.length > 1) const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              flex: columns[i].flex,
               child: Text(
-                col.label.toUpperCase(),
+                columns[i].label.toUpperCase(),
                 style: const TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
@@ -159,7 +160,7 @@ class _AppTableHeader<T> extends StatelessWidget {
                 ),
               ),
             ),
-          ),
+          ],
           if (hasActions) SizedBox(width: actionsWidth),
         ],
       ),
@@ -280,7 +281,10 @@ class _AppTableRowState<T> extends State<_AppTableRow<T>> {
               padding: const EdgeInsets.only(left: AppSpacing.lg + 3, right: AppSpacing.lg),
               child: Row(
                 children: [
-                  ...widget.columns.map((col) => Expanded(flex: col.flex, child: col.cellBuilder(widget.item))),
+                  for (int i = 0; i < widget.columns.length; i++) ...[
+                    if (i > 0 && widget.columns.length > 1) const SizedBox(width: AppSpacing.sm),
+                    Expanded(flex: widget.columns[i].flex, child: widget.columns[i].cellBuilder(widget.item)),
+                  ],
                   if (actions != null)
                     SizedBox(
                       width: widget.actionsWidth,

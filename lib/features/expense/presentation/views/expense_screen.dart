@@ -56,29 +56,95 @@ class ExpenseScreen extends StatelessWidget {
 //  TABS
 // ─────────────────────────────────────────────
 
-class _ExpenseTabs extends StatelessWidget {
+class _ExpenseTabs extends StatefulWidget {
   const _ExpenseTabs();
 
   @override
+  State<_ExpenseTabs> createState() => _ExpenseTabsState();
+}
+
+class _ExpenseTabsState extends State<_ExpenseTabs> {
+  bool _showCategories = false;
+
+  @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 2,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
+      children: [
+        _buildToggleBar(),
+        const Divider(height: 1),
+        Expanded(
+          child: _showCategories ? const ExpenseCategoryContent() : const _ExpenseView(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildToggleBar() {
+    return Container(
+      height: 48,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
+      color: AppColors.bgSurface,
+      child: Row(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.xxl, AppSpacing.xxl, AppSpacing.xxl, 0),
-            child: TabBar(
-              isScrollable: true,
-              tabAlignment: TabAlignment.start,
-              tabs: const [
-                Tab(text: AppTexts.expenseTitle),
-                Tab(text: AppTexts.expenseCategoryTab),
-              ],
-            ),
+          _TabButton(
+            label: AppTexts.expenseTitle,
+            icon: Icons.receipt_outlined,
+            active: !_showCategories,
+            onTap: () => setState(() => _showCategories = false),
           ),
-          const Expanded(child: TabBarView(children: [_ExpenseView(), ExpenseCategoryContent()])),
+          const SizedBox(width: AppSpacing.xs),
+          _TabButton(
+            label: AppTexts.expenseCategoryTab,
+            icon: Icons.label_outline_rounded,
+            active: _showCategories,
+            onTap: () => setState(() => _showCategories = true),
+          ),
         ],
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+//  TAB BUTTON
+// ─────────────────────────────────────────────
+
+class _TabButton extends StatelessWidget {
+  const _TabButton({required this.label, required this.icon, required this.active, required this.onTap});
+
+  final String label;
+  final IconData icon;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+          decoration: BoxDecoration(
+            color: active ? AppColors.accentSoft : Colors.transparent,
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 14, color: active ? AppColors.accent : AppColors.textMuted),
+              const SizedBox(width: AppSpacing.xs),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: active ? FontWeight.w600 : FontWeight.w400,
+                  color: active ? AppColors.accent : AppColors.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
