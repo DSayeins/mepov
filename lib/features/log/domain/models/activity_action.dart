@@ -8,7 +8,8 @@ enum ActivityAction {
   productDeleted,
   userCreated,
   userUpdated,
-  userDeleted;
+  userDeleted,
+  backupCreated;
 
   String get label => switch (this) {
     ActivityAction.login          => 'Connexion',
@@ -21,6 +22,7 @@ enum ActivityAction {
     ActivityAction.userCreated    => 'Utilisateur créé',
     ActivityAction.userUpdated    => 'Utilisateur modifié',
     ActivityAction.userDeleted    => 'Utilisateur supprimé',
+    ActivityAction.backupCreated  => 'Sauvegarde créée',
   };
 
   String toDb() => name;
