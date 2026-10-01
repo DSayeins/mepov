@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
+import 'package:intl/intl.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -28,13 +31,45 @@ class LocalDatabaseService {
     return openAt(dir.path);
   }
 
-  /// Ouvre la base située dans [dirPath] et applique les migrations.
-  static Future<Database> openAt(String dirPath) => openDatabase(
-    join(dirPath, fileName),
-    version: currentVersion,
-    onCreate: _onCreate,
-    onUpgrade: _onUpgrade,
-  );
+  /// Ouvre la base située dans [dirPath] : applique d'abord une éventuelle
+  /// restauration en attente, puis les migrations.
+  static Future<Database> openAt(String dirPath) async {
+    await applyPendingRestore(dirPath);
+    return openDatabase(
+      join(dirPath, fileName),
+      version: currentVersion,
+      onCreate: _onCreate,
+      onUpgrade: _onUpgrade,
+    );
+  }
+
+  /// Remplace la base par `restore_pending.db` s'il existe, après en avoir gardé
+  /// une copie dans `backups/`. Ne lève jamais d'exception : en cas d'échec,
+  /// la base actuelle est conservée et l'app démarre normalement.
+  static Future<void> applyPendingRestore(String dirPath) async {
+    final pending = File(join(dirPath, pendingRestoreFileName));
+    if (!await pending.exists()) return;
+
+    final current = File(join(dirPath, fileName));
+    try {
+      if (await current.exists()) {
+        final backupsDir = await Directory(join(dirPath, backupsDirName)).create(recursive: true);
+        final stamp = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
+        await current.copy(join(backupsDir.path, 'mepov.pre-restore.$stamp.bak'));
+      }
+      await pending.rename(current.path);
+
+      // Un journal laissé par l'ancienne base serait rejoué sur la base restaurée.
+      for (final suffix in const ['-journal', '-wal', '-shm']) {
+        final leftover = File('${current.path}$suffix');
+        if (await leftover.exists()) await leftover.delete();
+      }
+    } catch (e) {
+      debugPrint('[LocalDatabaseService] Restauration annulée : $e');
+    } finally {
+      if (await pending.exists()) await pending.delete();
+    }
+  }
 
   static Future<void> _onCreate(Database db, int version) async {
     await _createServersTable(db);

@@ -41,4 +41,73 @@ void main() {
       await db.close();
     });
   });
+
+  group('applyPendingRestore', () {
+    File current() => File(p.join(dir.path, LocalDatabaseService.fileName));
+    File pending() => File(p.join(dir.path, LocalDatabaseService.pendingRestoreFileName));
+    List<FileSystemEntity> backups() {
+      final d = Directory(p.join(dir.path, LocalDatabaseService.backupsDirName));
+      return d.existsSync() ? d.listSync() : [];
+    }
+
+    test('ne fait rien sans fichier en attente', () async {
+      current().writeAsStringSync('actuelle');
+      await LocalDatabaseService.applyPendingRestore(dir.path);
+      expect(current().readAsStringSync(), 'actuelle');
+      expect(backups(), isEmpty);
+    });
+
+    test('remplace la base et supprime le fichier en attente', () async {
+      current().writeAsStringSync('actuelle');
+      pending().writeAsStringSync('restauree');
+      await LocalDatabaseService.applyPendingRestore(dir.path);
+      expect(current().readAsStringSync(), 'restauree');
+      expect(pending().existsSync(), isFalse);
+    });
+
+    test('garde une copie .bak de la base remplacée', () async {
+      current().writeAsStringSync('actuelle');
+      pending().writeAsStringSync('restauree');
+      await LocalDatabaseService.applyPendingRestore(dir.path);
+      final bak = backups().whereType<File>().single;
+      expect(p.basename(bak.path), matches(RegExp(r'^mepov\.pre-restore\.\d{8}_\d{6}\.bak$')));
+      expect(bak.readAsStringSync(), 'actuelle');
+    });
+
+    test('fonctionne sans base existante (première installation)', () async {
+      pending().writeAsStringSync('restauree');
+      await LocalDatabaseService.applyPendingRestore(dir.path);
+      expect(current().readAsStringSync(), 'restauree');
+      expect(backups(), isEmpty);
+    });
+
+    test('supprime un journal orphelin pour qu\'il ne soit pas rejoué', () async {
+      current().writeAsStringSync('actuelle');
+      final journal = File('${current().path}-journal')..writeAsStringSync('journal');
+      pending().writeAsStringSync('restauree');
+      await LocalDatabaseService.applyPendingRestore(dir.path);
+      expect(journal.existsSync(), isFalse);
+    });
+
+    test('conserve la base actuelle si le remplacement échoue', () async {
+      current().writeAsStringSync('actuelle');
+      pending().writeAsStringSync('restauree');
+      // Un fichier à la place du dossier backups empêche la copie de sécurité.
+      File(p.join(dir.path, LocalDatabaseService.backupsDirName)).writeAsStringSync('bloque');
+      await LocalDatabaseService.applyPendingRestore(dir.path);
+      expect(current().readAsStringSync(), 'actuelle');
+      expect(pending().existsSync(), isFalse);
+    });
+
+    test('openAt applique la restauration puis migre (scénario client)', () async {
+      await LocalDatabaseService.openAt(dir.path).then((db) => db.close());
+      await createV2Database(pending().path);
+
+      final db = await LocalDatabaseService.openAt(dir.path);
+
+      expect(await db.getVersion(), 11);
+      expect((await db.query('products')).single['name'], 'Riz 5 kg');
+      await db.close();
+    });
+  });
 }
