@@ -7,20 +7,14 @@ sealed class PaymentEvent extends Equatable {
   List<Object> get props => [];
 }
 
-final class CreatePaymentRequested extends PaymentEvent {
-  const CreatePaymentRequested(this.payment);
+/// Règle [amount] sur les ventes à crédit en attente de [client].
+final class PayCreditRequested extends PaymentEvent {
+  const PayCreditRequested({required this.client, required this.amount, required this.method});
 
-  final Payment payment;
-
-  @override
-  List<Object> get props => [payment];
-}
-
-final class CreatePaymentsRequested extends PaymentEvent {
-  const CreatePaymentsRequested(this.payments);
-
-  final List<Payment> payments;
+  final Client client;
+  final int amount;
+  final PaymentMethod method;
 
   @override
-  List<Object> get props => [payments];
+  List<Object> get props => [client, amount, method];
 }

@@ -1,3 +1,5 @@
+import 'package:mepov/cores/helpers/app_texts.dart';
+
 enum PaymentMethod {
   cash,
   card,
@@ -6,6 +8,15 @@ enum PaymentMethod {
   wave;
 
   bool get isMobileMoney => this == nita || this == amana || this == wave;
+
+  /// Libellé affiché.
+  String get label => switch (this) {
+    PaymentMethod.cash  => AppTexts.saleCash,
+    PaymentMethod.card  => AppTexts.saleCard,
+    PaymentMethod.nita  => AppTexts.saleNita,
+    PaymentMethod.amana => AppTexts.saleAmana,
+    PaymentMethod.wave  => AppTexts.saleWave,
+  };
 
   static PaymentMethod fromDb(String value) => switch (value) {
     'cash'  => PaymentMethod.cash,

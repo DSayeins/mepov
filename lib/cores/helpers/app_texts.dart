@@ -310,6 +310,8 @@ class AppTexts {
   static const String creditCount   = 'Nb.';
   static const String creditPaid    = 'Payé';
   static const String creditRemain  = 'Restant';
+  static const String creditPendingSalesOne  = 'vente en attente';
+  static const String creditPendingSalesMany = 'ventes en attente';
   static const String creditDate    = 'Date';
   static const String creditPayment      = 'Enregistrer un paiement';
   static const String creditPaymentHint  = 'Montant reçu';

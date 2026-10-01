@@ -25,6 +25,7 @@ class Payment extends Equatable {
   );
 
   Map<String, dynamic> toMap() => {
+    'id': id,
     'sale_id': saleId,
     'amount': amount,
     'payment_method': paymentMethod.toDb(),

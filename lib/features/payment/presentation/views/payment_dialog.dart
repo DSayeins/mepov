@@ -5,10 +5,8 @@ import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/helpers/convert.dart';
 import 'package:mepov/cores/helpers/input_formatters.dart';
 import 'package:mepov/cores/models/client.dart';
-import 'package:mepov/cores/models/payment.dart';
 import 'package:mepov/cores/models/payment_method.dart';
 import 'package:mepov/cores/models/sale.dart';
-import 'package:uuid/uuid.dart';
 import 'package:mepov/cores/themes/app_colors.dart';
 import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
@@ -61,30 +59,12 @@ class _PaymentDialogState extends State<_PaymentDialog> {
     return int.tryParse(digits) ?? 0;
   }
 
-  /// Répartit [amount] sur les ventes différées (oldest first).
-  List<Payment> _distribute(int amount, PaymentMethod method) {
-    final payments = <Payment>[];
-    var left = amount;
-    final now = DateTime.now();
-    for (final sale in _deferredSales) {
-      if (left <= 0) break;
-      final allocated = left < sale.remainingAmount ? left : sale.remainingAmount;
-
-      payments.add(
-        Payment(id: const Uuid().v4(), saleId: sale.id, amount: allocated, paymentMethod: method, createdAt: now),
-      );
-      left -= allocated;
-    }
-    return payments;
-  }
-
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
     if (_method == null) return;
     final amount = _parseAmount();
     if (amount <= 0) return;
-    final payments = _distribute(amount, _method!);
-    context.read<PaymentBloc>().add(CreatePaymentsRequested(payments));
+    context.read<PaymentBloc>().add(PayCreditRequested(client: widget.client, amount: amount, method: _method!));
   }
 
   @override
@@ -166,36 +146,42 @@ class _PaymentDialogState extends State<_PaymentDialog> {
   }
 
   Widget _buildSaleInfo() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+    final count = _deferredSales.length;
+    return DecoratedBox(
       decoration: BoxDecoration(
         color: AppColors.bgElevated,
         borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.border),
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(widget.client.name, style: AppTextStyles.bodyMedium),
+                  if (widget.client.phone != null) Text(widget.client.phone!, style: AppTextStyles.bodySm),
+                  Text(
+                    '$count ${count > 1 ? AppTexts.creditPendingSalesMany : AppTexts.creditPendingSalesOne}',
+                    style: AppTextStyles.bodySm,
+                  ),
+                ],
+              ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text(widget.client.name, style: AppTextStyles.bodyMedium),
-                if (widget.client.phone != null) Text(widget.client.phone!, style: AppTextStyles.bodySm),
+                Text(AppTexts.creditRemain, style: AppTextStyles.bodySm),
                 Text(
-                  '${_deferredSales.length} vente${_deferredSales.length > 1 ? "s" : ""} en attente',
-                  style: AppTextStyles.bodySm,
+                  Convert.numberToDisplay(_remaining),
+                  style: AppTextStyles.amount.copyWith(color: AppColors.warning),
                 ),
               ],
             ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(AppTexts.creditRemain, style: AppTextStyles.bodySm),
-              Text(Convert.numberToDisplay(_remaining), style: AppTextStyles.amount.copyWith(color: AppColors.warning)),
-            ],
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
