@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:mepov/cores/enums/date_preset.dart';
+import 'package:mepov/cores/models/date_filter.dart';
+import 'package:mepov/cores/widgets/app_date_filter_bar.dart';
+import 'package:mepov/cores/widgets/app_filter_chip.dart';
 import 'package:mepov/cores/di/service_locator.dart';
 import 'package:mepov/cores/services/user_service.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
@@ -162,14 +164,13 @@ class _ExpenseView extends StatefulWidget {
 }
 
 class _ExpenseViewState extends State<_ExpenseView> {
-  DatePreset? _datePreset;
+  DateFilter _dateFilter = const DateFilter.none();
   String? _categoryFilter;
 
   List<Expense> _applyFilter(List<Expense> all) {
     var result = all;
-    if (_datePreset != null) {
-      final range = _datePreset!.range();
-      result = result.where((e) => !e.createdAt.isBefore(range.$1) && e.createdAt.isBefore(range.$2)).toList();
+    if (_dateFilter.isActive) {
+      result = result.where((e) => _dateFilter.contains(e.createdAt)).toList();
     }
     if (_categoryFilter != null) {
       result = result.where((e) => e.category == _categoryFilter).toList();
@@ -257,18 +258,7 @@ class _ExpenseViewState extends State<_ExpenseView> {
   }
 
   Widget _buildDateFilters() {
-    return Wrap(
-      spacing: AppSpacing.sm,
-      runSpacing: AppSpacing.xs,
-      children: DatePreset.values.map((preset) {
-        final active = _datePreset == preset;
-        return _ExpenseDateChip(
-          label: preset.label,
-          active: active,
-          onTap: () => setState(() => _datePreset = active ? null : preset),
-        );
-      }).toList(),
-    );
+    return AppDateFilterBar(value: _dateFilter, onChanged: (f) => setState(() => _dateFilter = f));
   }
 
   Widget _buildCategoryFilters(BuildContext context) {
@@ -281,7 +271,7 @@ class _ExpenseViewState extends State<_ExpenseView> {
           runSpacing: AppSpacing.xs,
           children: categories.map((c) {
             final active = _categoryFilter == c.name;
-            return _ExpenseDateChip(
+            return AppFilterChip(
               label: c.name,
               active: active,
               onTap: () => setState(() => _categoryFilter = active ? null : c.name),
@@ -293,41 +283,3 @@ class _ExpenseViewState extends State<_ExpenseView> {
   }
 }
 
-// ─────────────────────────────────────────────
-//  DATE FILTER CHIP
-// ─────────────────────────────────────────────
-
-class _ExpenseDateChip extends StatelessWidget {
-  const _ExpenseDateChip({required this.label, required this.active, required this.onTap});
-
-  final String label;
-  final bool active;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 140),
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
-          decoration: BoxDecoration(
-            color: active ? AppColors.accentSoft : AppColors.bgElevated,
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-            border: Border.all(color: active ? AppColors.accent.withValues(alpha: 0.4) : AppColors.border),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: active ? AppColors.accent : AppColors.textMuted,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}

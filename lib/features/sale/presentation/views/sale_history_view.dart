@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:mepov/cores/enums/date_preset.dart';
+import 'package:mepov/cores/models/date_filter.dart';
+import 'package:mepov/cores/widgets/app_date_filter_bar.dart';
+import 'package:mepov/cores/widgets/app_filter_chip.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/helpers/convert.dart';
 import 'package:mepov/cores/models/sale.dart';
@@ -33,15 +35,12 @@ class _SaleHistoryViewState extends State<SaleHistoryView> {
   Sale? _selectedSale;
   SaleType?    _typeFilter;
   SaleStatus?  _statusFilter;
-  DatePreset? _datePreset;
+  DateFilter _dateFilter = const DateFilter.none();
 
   List<Sale> get _filtered => _sales.where((s) {
     if (_typeFilter   != null && s.type   != _typeFilter)   return false;
     if (_statusFilter != null && s.status != _statusFilter) return false;
-    if (_datePreset   != null) {
-      final range = _datePreset!.range();
-      if (s.createdAt.isBefore(range.$1) || !s.createdAt.isBefore(range.$2)) return false;
-    }
+    if (!_dateFilter.contains(s.createdAt)) return false;
     return true;
   }).toList();
 
@@ -219,7 +218,7 @@ class _SaleHistoryViewState extends State<SaleHistoryView> {
           spacing: AppSpacing.sm,
           runSpacing: AppSpacing.xs,
           children: [
-            _SaleFilterChip(
+            AppFilterChip(
               label: AppTexts.saleCaisse,
               active: _typeFilter == SaleType.sale,
               color: AppColors.accent,
@@ -227,7 +226,7 @@ class _SaleHistoryViewState extends State<SaleHistoryView> {
               onTap: () => setState(() =>
                   _typeFilter = _typeFilter == SaleType.sale ? null : SaleType.sale),
             ),
-            _SaleFilterChip(
+            AppFilterChip(
               label: AppTexts.saleCredit,
               active: _typeFilter == SaleType.credit,
               color: AppColors.warning,
@@ -235,7 +234,7 @@ class _SaleHistoryViewState extends State<SaleHistoryView> {
               onTap: () => setState(() =>
                   _typeFilter = _typeFilter == SaleType.credit ? null : SaleType.credit),
             ),
-            _SaleFilterChip(
+            AppFilterChip(
               label: AppTexts.saleCompleted,
               active: _statusFilter == SaleStatus.completed,
               color: AppColors.success,
@@ -243,7 +242,7 @@ class _SaleHistoryViewState extends State<SaleHistoryView> {
               onTap: () => setState(() =>
                   _statusFilter = _statusFilter == SaleStatus.completed ? null : SaleStatus.completed),
             ),
-            _SaleFilterChip(
+            AppFilterChip(
               label: AppTexts.saleDeferred,
               active: _statusFilter == SaleStatus.deferred,
               color: AppColors.warning,
@@ -254,18 +253,7 @@ class _SaleHistoryViewState extends State<SaleHistoryView> {
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.xs,
-          children: DatePreset.values.map((preset) => _SaleFilterChip(
-            label: preset.label,
-            active: _datePreset == preset,
-            color: AppColors.textSecondary,
-            bg: AppColors.bgElevated,
-            onTap: () => setState(() =>
-                _datePreset = _datePreset == preset ? null : preset),
-          )).toList(),
-        ),
+        AppDateFilterBar(value: _dateFilter, onChanged: (f) => setState(() => _dateFilter = f)),
       ],
     );
   }
@@ -299,49 +287,3 @@ class _ItemsCountBadge extends StatelessWidget {
   }
 }
 
-// ─────────────────────────────────────────────
-//  FILTER CHIP
-// ─────────────────────────────────────────────
-
-class _SaleFilterChip extends StatelessWidget {
-  const _SaleFilterChip({
-    required this.label,
-    required this.active,
-    required this.color,
-    required this.bg,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool active;
-  final Color color;
-  final Color bg;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 140),
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
-          decoration: BoxDecoration(
-            color: active ? bg : AppColors.bgElevated,
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-            border: Border.all(color: active ? color.withValues(alpha: 0.4) : AppColors.border),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: active ? color : AppColors.textMuted,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}

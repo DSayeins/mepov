@@ -3,17 +3,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mepov/cores/di/service_locator.dart';
 import 'package:mepov/cores/services/user_service.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
-import 'package:mepov/cores/helpers/date_bounds.dart';
 import 'package:mepov/cores/models/cashier_entry.dart';
+import 'package:mepov/cores/models/date_filter.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
+import 'package:mepov/cores/widgets/app_date_filter_bar.dart';
 import 'package:mepov/cores/widgets/app_snack_bar.dart';
 import 'package:mepov/features/cashier/presentation/bloc/cashier_bloc.dart';
 import 'package:mepov/features/cashier/presentation/views/cashier_card.dart';
-import 'package:mepov/cores/enums/date_preset.dart';
 import 'package:mepov/features/cashier/presentation/views/cashier_detail_panel.dart';
 import 'package:mepov/features/cashier/presentation/views/cashier_empty_state.dart';
-import 'package:mepov/features/cashier/presentation/views/cashier_filter_bar.dart';
 import 'package:mepov/features/cashier/presentation/views/cashier_header.dart';
 
 // ─────────────────────────────────────────────
@@ -48,45 +47,17 @@ class _CashierView extends StatefulWidget {
 }
 
 class _CashierViewState extends State<_CashierView> {
-  // Un préréglage et une plage personnalisée s'excluent mutuellement.
-  DatePreset? _datePreset;
-  DateTimeRange? _customRange;
+  DateFilter _dateFilter = const DateFilter.none();
   CashierEntry? _selected;
 
   /// Recharge la période choisie ; le filtre est appliqué en SQL.
   void _load() {
-    final custom = _customRange;
-    final range = _datePreset?.range() ?? (custom == null ? null : DateBounds.ofDays(custom.start, custom.end));
-    context.read<CashierBloc>().add(LoadCashierRequested(from: range?.$1, to: range?.$2));
+    final bounds = _dateFilter.bounds();
+    context.read<CashierBloc>().add(LoadCashierRequested(from: bounds?.$1, to: bounds?.$2));
   }
 
-  void _selectPreset(DatePreset preset) {
-    setState(() {
-      _datePreset = _datePreset == preset ? null : preset;
-      _customRange = null;
-    });
-    _load();
-  }
-
-  Future<void> _pickCustomRange() async {
-    final now = DateTime.now();
-    final picked = await showDateRangePicker(
-      context: context,
-      firstDate: DateTime(2020),
-      lastDate: now,
-      initialDateRange: _customRange,
-      helpText: AppTexts.dateRangePickerHelp,
-    );
-    if (picked == null || !mounted) return;
-    setState(() {
-      _customRange = picked;
-      _datePreset = null;
-    });
-    _load();
-  }
-
-  void _clearCustomRange() {
-    setState(() => _customRange = null);
+  void _changeDateFilter(DateFilter filter) {
+    setState(() => _dateFilter = filter);
     _load();
   }
 
@@ -123,13 +94,7 @@ class _CashierViewState extends State<_CashierView> {
           children: [
             CashierHeader(onRefresh: _load),
             const SizedBox(height: AppSpacing.lg),
-            CashierFilterBar(
-              selected: _datePreset,
-              customRange: _customRange,
-              onSelected: _selectPreset,
-              onCustomPressed: _pickCustomRange,
-              onCustomCleared: _clearCustomRange,
-            ),
+            AppDateFilterBar(value: _dateFilter, onChanged: _changeDateFilter),
             const SizedBox(height: AppSpacing.lg),
             Expanded(child: _buildBody()),
           ],
