@@ -6,6 +6,13 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 class LocalDatabaseService {
   LocalDatabaseService._();
 
+  /// Version courante du schéma.
+  static const int currentVersion = 11;
+
+  static const String fileName = 'mepov.db';
+  static const String pendingRestoreFileName = 'restore_pending.db';
+  static const String backupsDirName = 'backups';
+
   static Database? _db;
 
   static Future<Database> get db async => _db ??= await _init();
@@ -15,12 +22,19 @@ class LocalDatabaseService {
     databaseFactory = databaseFactoryFfi;
 
     final dir = await getApplicationSupportDirectory();
-    final path = join(dir.path, 'mepov.db');
 
-    debugPrint('Database path: $path');
+    debugPrint('Database path: ${join(dir.path, fileName)}');
 
-    return openDatabase(path, version: 11, onCreate: _onCreate, onUpgrade: _onUpgrade);
+    return openAt(dir.path);
   }
+
+  /// Ouvre la base située dans [dirPath] et applique les migrations.
+  static Future<Database> openAt(String dirPath) => openDatabase(
+    join(dirPath, fileName),
+    version: currentVersion,
+    onCreate: _onCreate,
+    onUpgrade: _onUpgrade,
+  );
 
   static Future<void> _onCreate(Database db, int version) async {
     await _createServersTable(db);
