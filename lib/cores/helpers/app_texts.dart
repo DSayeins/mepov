@@ -452,6 +452,9 @@ class AppTexts {
   static const String dateThisWeek = 'Cette semaine';
   static const String dateThisMonth = 'Ce mois-ci';
   static const String dateThisYear = 'Cette année';
+  static const String dateCustom = 'Personnalisée';
+  static const String dateRangePickerHelp = 'Choisir une période';
+  static const String dateRangeClear = 'Effacer la période';
 
   // ───────────────────────────────────────────
   //  MESSAGES D'ERREUR
