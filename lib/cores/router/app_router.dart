@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mepov/cores/router/app_routes.dart';
 import 'package:mepov/cores/widgets/app_shell.dart';
 import 'package:mepov/features/auth/presentation/views/auth_screen.dart';
+import 'package:mepov/features/backup/presentation/views/backup_screen.dart';
 import 'package:mepov/features/first_setup/presentation/views/first_setup_screen.dart';
 import 'package:mepov/features/launch/presentation/views/launch_screen.dart';
 import 'package:mepov/features/movement/presentation/views/movement_screen.dart';
@@ -48,6 +49,7 @@ final appRouter = GoRouter(
         GoRoute(path: AppRoutes.users, builder: (_, _) => const UserScreen()),
         GoRoute(path: AppRoutes.logs, builder: (_, _) => const LogScreen()),
         GoRoute(path: AppRoutes.promotions, builder: (_, _) => const PromotionScreen()),
+        GoRoute(path: AppRoutes.backup, builder: (_, _) => const BackupScreen()),
         GoRoute(path: AppRoutes.serverConfig, builder: (_, _) => const ServerScreen()),
       ],
     ),

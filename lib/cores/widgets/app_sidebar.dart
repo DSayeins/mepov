@@ -43,6 +43,7 @@ class AppSidebar extends StatelessWidget {
                       _buildSection(context, AppTexts.navSectionAdmin, [
                         _NavItem(Icons.people_outline_rounded, AppTexts.navUsers, AppRoutes.users),
                         _NavItem(Icons.history_rounded, AppTexts.navLogs, AppRoutes.logs),
+                        _NavItem(Icons.backup_outlined, AppTexts.navBackup, AppRoutes.backup),
                       ], location),
                   ],
                 ),

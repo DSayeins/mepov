@@ -20,4 +20,5 @@ abstract class AppRoutes {
   static const users = '/users';
   static const logs = '/logs';
   static const promotions = '/promotions';
+  static const backup = '/backup';
 }
