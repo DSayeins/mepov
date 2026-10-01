@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:mepov/cores/enums/date_preset.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/helpers/convert.dart';
 import 'package:mepov/cores/models/sale.dart';
@@ -32,14 +33,14 @@ class _SaleHistoryViewState extends State<SaleHistoryView> {
   Sale? _selectedSale;
   SaleType?    _typeFilter;
   SaleStatus?  _statusFilter;
-  _DatePreset? _datePreset;
+  DatePreset? _datePreset;
 
   List<Sale> get _filtered => _sales.where((s) {
     if (_typeFilter   != null && s.type   != _typeFilter)   return false;
     if (_statusFilter != null && s.status != _statusFilter) return false;
     if (_datePreset   != null) {
-      final range = _datePreset!.range;
-      if (s.createdAt.isBefore(range.$1) || s.createdAt.isAfter(range.$2)) return false;
+      final range = _datePreset!.range();
+      if (s.createdAt.isBefore(range.$1) || !s.createdAt.isBefore(range.$2)) return false;
     }
     return true;
   }).toList();
@@ -256,7 +257,7 @@ class _SaleHistoryViewState extends State<SaleHistoryView> {
         Wrap(
           spacing: AppSpacing.sm,
           runSpacing: AppSpacing.xs,
-          children: _DatePreset.values.map((preset) => _SaleFilterChip(
+          children: DatePreset.values.map((preset) => _SaleFilterChip(
             label: preset.label,
             active: _datePreset == preset,
             color: AppColors.textSecondary,
@@ -270,37 +271,6 @@ class _SaleHistoryViewState extends State<SaleHistoryView> {
   }
 
   static String _formatDate(DateTime dt) => DateFormat('dd/MM/yyyy HH:mm', 'fr_FR').format(dt);
-}
-
-// ─────────────────────────────────────────────
-//  DATE PRESET
-// ─────────────────────────────────────────────
-
-enum _DatePreset { today, yesterday, thisWeek, thisMonth, thisYear }
-
-extension _DatePresetX on _DatePreset {
-  String get label => switch (this) {
-    _DatePreset.today     => AppTexts.dateToday,
-    _DatePreset.yesterday => AppTexts.dateYesterday,
-    _DatePreset.thisWeek  => AppTexts.dateThisWeek,
-    _DatePreset.thisMonth => AppTexts.dateThisMonth,
-    _DatePreset.thisYear  => AppTexts.dateThisYear,
-  };
-
-  (DateTime, DateTime) get range {
-    final now  = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    return switch (this) {
-      _DatePreset.today     => (today, today.add(const Duration(days: 1))),
-      _DatePreset.yesterday => (today.subtract(const Duration(days: 1)), today),
-      _DatePreset.thisWeek  => (today.subtract(Duration(days: today.weekday - 1)),
-                                today.add(const Duration(days: 1))),
-      _DatePreset.thisMonth => (DateTime(now.year, now.month),
-                                today.add(const Duration(days: 1))),
-      _DatePreset.thisYear  => (DateTime(now.year),
-                                today.add(const Duration(days: 1))),
-    };
-  }
 }
 
 // ─────────────────────────────────────────────

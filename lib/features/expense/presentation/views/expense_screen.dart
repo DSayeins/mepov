@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:mepov/cores/enums/date_preset.dart';
 import 'package:mepov/cores/di/service_locator.dart';
 import 'package:mepov/cores/services/user_service.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
@@ -161,13 +162,13 @@ class _ExpenseView extends StatefulWidget {
 }
 
 class _ExpenseViewState extends State<_ExpenseView> {
-  _ExpenseDatePreset? _datePreset;
+  DatePreset? _datePreset;
   String? _categoryFilter;
 
   List<Expense> _applyFilter(List<Expense> all) {
     var result = all;
     if (_datePreset != null) {
-      final range = _datePreset!.range;
+      final range = _datePreset!.range();
       result = result.where((e) => !e.createdAt.isBefore(range.$1) && e.createdAt.isBefore(range.$2)).toList();
     }
     if (_categoryFilter != null) {
@@ -259,7 +260,7 @@ class _ExpenseViewState extends State<_ExpenseView> {
     return Wrap(
       spacing: AppSpacing.sm,
       runSpacing: AppSpacing.xs,
-      children: _ExpenseDatePreset.values.map((preset) {
+      children: DatePreset.values.map((preset) {
         final active = _datePreset == preset;
         return _ExpenseDateChip(
           label: preset.label,
@@ -289,37 +290,6 @@ class _ExpenseViewState extends State<_ExpenseView> {
         );
       },
     );
-  }
-}
-
-// ─────────────────────────────────────────────
-//  DATE PRESET
-// ─────────────────────────────────────────────
-
-enum _ExpenseDatePreset { today, yesterday, thisWeek, thisMonth, thisYear }
-
-extension _ExpenseDatePresetX on _ExpenseDatePreset {
-  String get label => switch (this) {
-    _ExpenseDatePreset.today => AppTexts.dateToday,
-    _ExpenseDatePreset.yesterday => AppTexts.dateYesterday,
-    _ExpenseDatePreset.thisWeek => AppTexts.dateThisWeek,
-    _ExpenseDatePreset.thisMonth => AppTexts.dateThisMonth,
-    _ExpenseDatePreset.thisYear => AppTexts.dateThisYear,
-  };
-
-  (DateTime, DateTime) get range {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    return switch (this) {
-      _ExpenseDatePreset.today => (today, today.add(const Duration(days: 1))),
-      _ExpenseDatePreset.yesterday => (today.subtract(const Duration(days: 1)), today),
-      _ExpenseDatePreset.thisWeek => (
-        today.subtract(Duration(days: today.weekday - 1)),
-        today.add(const Duration(days: 1)),
-      ),
-      _ExpenseDatePreset.thisMonth => (DateTime(now.year, now.month), today.add(const Duration(days: 1))),
-      _ExpenseDatePreset.thisYear => (DateTime(now.year), today.add(const Duration(days: 1))),
-    };
   }
 }
 

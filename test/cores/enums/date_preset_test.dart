@@ -6,6 +6,14 @@ void main() {
   final now = DateTime(2026, 10, 1, 15);
   final tomorrow = DateTime(2026, 10, 2);
 
+  test('aujourd\'hui : la journée entière', () {
+    expect(DatePreset.today.range(now: now), (DateTime(2026, 10, 1), tomorrow));
+  });
+
+  test('hier : la veille entière', () {
+    expect(DatePreset.yesterday.range(now: now), (DateTime(2026, 9, 30), DateTime(2026, 10, 1)));
+  });
+
   test('cette semaine : du lundi à aujourd\'hui inclus', () {
     expect(DatePreset.thisWeek.range(now: now), (DateTime(2026, 9, 28), tomorrow));
   });
