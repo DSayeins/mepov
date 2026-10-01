@@ -18,7 +18,7 @@ class SyncWorker {
   /// Lance le timer périodique. Sans effet si déjà démarré.
   void start() {
     if (_timer != null) return;
-    _timer = Timer.periodic(const Duration(minutes: 1), (_) => _tick());
+    _timer = Timer.periodic(const Duration(minutes: 5), (_) => _tick());
   }
 
   /// Arrête le timer et libère les ressources.

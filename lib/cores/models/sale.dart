@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:mepov/cores/models/client.dart';
+import 'package:mepov/cores/models/expense.dart';
 import 'package:mepov/cores/models/payment.dart';
 import 'package:mepov/cores/models/payment_method.dart';
 import 'package:mepov/cores/models/sale_item.dart';
@@ -10,17 +11,20 @@ import 'package:mepov/cores/models/sale_item.dart';
 
 enum SaleType {
   sale,
-  credit;
+  credit,
+  refund;
 
   static SaleType fromDb(String value) => switch (value) {
     'sale' => SaleType.sale,
     'credit' => SaleType.credit,
+    'refund' => SaleType.refund,
     _ => throw ArgumentError('SaleType inconnue : $value'),
   };
 
   String toDb() => switch (this) {
     SaleType.sale => 'sale',
     SaleType.credit => 'credit',
+    SaleType.refund => 'refund',
   };
 }
 
@@ -60,6 +64,7 @@ class Sale extends Equatable {
     this.client,
     this.payments,
     this.items,
+    this.expenses,
   });
 
   final String id;
@@ -85,6 +90,9 @@ class Sale extends Equatable {
 
   /// Lignes de vente — null si non encore chargées.
   final List<SaleItem>? items;
+
+  /// Dépenses liées (remboursements) — null si non encore chargées.
+  final List<Expense>? expenses;
 
   bool get isCredit => type == SaleType.credit;
   bool get isDeferred => status == SaleStatus.deferred;
@@ -120,6 +128,9 @@ class Sale extends Equatable {
     items: map['items'] != null
         ? (map['items'] as List<dynamic>).map((e) => SaleItem.fromMap(e as Map<String, dynamic>)).toList()
         : null,
+    expenses: map['expenses'] != null
+        ? (map['expenses'] as List<dynamic>).map((e) => Expense.fromMap(e as Map<String, dynamic>)).toList()
+        : null,
   );
 
   Sale copyWith({
@@ -133,6 +144,7 @@ class Sale extends Equatable {
     Client? client,
     List<Payment>? payments,
     List<SaleItem>? items,
+    List<Expense>? expenses,
   }) => Sale(
     id: id ?? this.id,
     type: type ?? this.type,
@@ -144,8 +156,9 @@ class Sale extends Equatable {
     client: client ?? this.client,
     payments: payments ?? this.payments,
     items: items ?? this.items,
+    expenses: expenses ?? this.expenses,
   );
 
   @override
-  List<Object?> get props => [id, type, status, total, createdAt, paymentMethod, clientId, client, payments, items];
+  List<Object?> get props => [id, type, status, total, createdAt, paymentMethod, clientId, client, payments, items, expenses];
 }

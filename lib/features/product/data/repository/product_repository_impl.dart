@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:mepov/cores/error/failure.dart';
+import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/models/product.dart';
 import 'package:mepov/features/product/data/datasource/product_local_datasource.dart';
 import 'package:mepov/features/product/data/service/product_export_service.dart';
@@ -53,8 +54,10 @@ class ProductRepositoryImpl implements ProductRepository {
 
   @override
   Future<Either<Failure, Unit>> delete(String id) async {
+    if (await _local.hasMovements(id)) {
+      return Left(ValidationFailure(message: AppTexts.productDeleteBlockedByMovements));
+    }
     await _local.delete(id);
-
     return const Right(unit);
   }
 
@@ -65,6 +68,33 @@ class ProductRepositoryImpl implements ProductRepository {
       return Right(path);
     } catch (_) {
       return Left(UnknownFailure());
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<Product>>> getLowMovementProducts({int days = 30, int maxMovements = 3}) async {
+    try {
+      return Right(await _local.getLowMovementProducts(days: days, maxMovements: maxMovements));
+    } catch (_) {
+      return const Left(UnknownFailure());
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<Map<String, dynamic>>>> getBestSellers({int limit = 5}) async {
+    try {
+      return Right(await _local.getSalesByProduct(ascending: false, limit: limit));
+    } catch (_) {
+      return const Left(UnknownFailure());
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<Map<String, dynamic>>>> getWorstSellers({int limit = 5}) async {
+    try {
+      return Right(await _local.getSalesByProduct(ascending: true, limit: limit));
+    } catch (_) {
+      return const Left(UnknownFailure());
     }
   }
 }

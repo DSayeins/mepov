@@ -11,9 +11,13 @@ class FirstSetupRepositoryImpl implements FirstSetupRepository {
   final FirstSetupLocalDatasource _datasource;
 
   @override
-  Future<Either<Failure, void>> createAdminUser({required String name, required String pin}) async {
+  Future<Either<Failure, void>> createAdminUser({
+    required String name,
+    required String username,
+    required String password,
+  }) async {
     try {
-      await _datasource.createAdminUser(name, pin);
+      await _datasource.createAdminUser(name, username, password);
       return const Right(null);
     } catch (_) {
       return const Left(DatabaseFailure());

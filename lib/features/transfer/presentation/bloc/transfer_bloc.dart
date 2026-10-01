@@ -1,0 +1,83 @@
+import 'dart:async';
+
+import 'package:bloc/bloc.dart';
+import 'package:equatable/equatable.dart';
+import 'package:mepov/cores/models/transfer.dart';
+import 'package:mepov/cores/services/shop_service.dart';
+import 'package:mepov/features/transfer/data/service/transfer_worker.dart';
+import 'package:mepov/features/transfer/domain/usecases/get_pending_transfers.dart';
+import 'package:mepov/features/transfer/domain/usecases/get_transfer_history.dart';
+import 'package:mepov/features/transfer/domain/usecases/send_transfer.dart';
+
+part 'transfer_event.dart';
+part 'transfer_state.dart';
+
+class TransferBloc extends Bloc<TransferEvent, TransferState> {
+  TransferBloc({
+    required GetPendingTransfers getPendingTransfers,
+    required SendTransfer sendTransfer,
+    required GetTransferHistory getTransferHistory,
+    required ShopService shopService,
+    required TransferWorker transferWorker,
+  })  : _getPending = getPendingTransfers,
+        _send = sendTransfer,
+        _getHistory = getTransferHistory,
+        _shopService = shopService,
+        super(TransferInitial()) {
+    on<LoadPendingRequested>(_onLoadPending);
+    on<SendTransferRequested>(_onSend);
+    on<LoadHistoryRequested>(_onLoadHistory);
+
+    _pendingSub = transferWorker.onPendingReceived.listen((_) {
+      add(const LoadPendingRequested());
+    });
+  }
+
+  late final StreamSubscription<void> _pendingSub;
+
+  @override
+  Future<void> close() {
+    _pendingSub.cancel();
+    return super.close();
+  }
+
+  final GetPendingTransfers _getPending;
+  final SendTransfer _send;
+  final GetTransferHistory _getHistory;
+  final ShopService _shopService;
+
+  Future<void> _onLoadPending(LoadPendingRequested event, Emitter<TransferState> emit) async {
+    emit(TransferLoading());
+    final shop = _shopService.shopName ?? '';
+    final result = await _getPending(shop);
+    result.fold(
+      (f) => emit(TransferFailure(f.message)),
+      (transfers) => emit(PendingLoaded(transfers)),
+    );
+  }
+
+  Future<void> _onSend(SendTransferRequested event, Emitter<TransferState> emit) async {
+    emit(TransferLoading());
+    final shop = _shopService.shopName ?? '';
+    final result = await _send(
+      fromShop: shop,
+      toShop: event.toShop,
+      productName: event.productName,
+      quantity: event.quantity,
+    );
+    if (result.isLeft()) {
+      result.fold((f) => emit(TransferFailure(f.message)), (_) {});
+      return;
+    }
+    result.fold((_) {}, (queued) => emit(TransferSent(queued: queued)));
+  }
+
+  Future<void> _onLoadHistory(LoadHistoryRequested event, Emitter<TransferState> emit) async {
+    emit(TransferLoading());
+    final result = await _getHistory();
+    result.fold(
+      (f) => emit(TransferFailure(f.message)),
+      (transfers) => emit(HistoryLoaded(transfers)),
+    );
+  }
+}

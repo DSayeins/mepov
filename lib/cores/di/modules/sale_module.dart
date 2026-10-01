@@ -1,4 +1,5 @@
 import 'package:get_it/get_it.dart';
+import 'package:mepov/features/log/services/activity_log_service.dart';
 import 'package:mepov/features/sale/data/datasource/sale_local_datasource.dart';
 import 'package:mepov/features/sale/data/repository/sale_repository_impl.dart';
 import 'package:mepov/features/sale/data/service/sale_export_service.dart';
@@ -30,6 +31,7 @@ void registerSale(GetIt sl, Database db) {
       createSale: sl(),
       exportSales: sl(),
       exportSaleProductSummary: sl(),
+      activityLogService: sl<ActivityLogService>(),
     ),
   );
 }

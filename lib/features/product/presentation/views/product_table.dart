@@ -1,73 +1,18 @@
 part of 'product_screen.dart';
 
 // ─────────────────────────────────────────────
-//  COLONNES — initialisées une seule fois
-// ─────────────────────────────────────────────
-
-final _productColumns = <AppTableColumn<Product>>[
-  AppTableColumn(
-    label: AppTexts.productName,
-    flex: 4,
-    cellBuilder: (p) => Text(p.name, style: AppTextStyles.bodyMedium, overflow: TextOverflow.ellipsis),
-  ),
-  AppTableColumn(
-    label: AppTexts.productPrice,
-    flex: 2,
-    cellBuilder: (p) => _PriceChip(price: p.price),
-  ),
-  AppTableColumn(
-    label: AppTexts.productQuantity,
-    flex: 2,
-    cellBuilder: (p) => _StockCell(quantity: p.quantity, isLowStock: p.isLowStock),
-  ),
-  AppTableColumn(
-    label: AppTexts.productAlert,
-    flex: 1,
-    cellBuilder: (p) => Text('${p.alertThreshold}', style: AppTextStyles.body),
-  ),
-  AppTableColumn(
-    label: AppTexts.productBarcode,
-    flex: 3,
-    cellBuilder: (p) => Text(
-      p.barcode ?? '—',
-      style: TextStyle(
-        fontFamily: p.barcode != null ? 'JetBrainsMono' : null,
-        fontSize: 12,
-        letterSpacing: p.barcode != null ? 0.5 : 0,
-        color: p.barcode != null ? AppColors.textSecondary : AppColors.textMuted,
-      ),
-      overflow: TextOverflow.ellipsis,
-    ),
-  ),
-  AppTableColumn(
-    label: AppTexts.productDescription,
-    flex: 3,
-    cellBuilder: (p) => Text(
-      p.description ?? '—',
-      style: p.description != null
-          ? AppTextStyles.body
-          : AppTextStyles.body.copyWith(color: AppColors.textMuted),
-      overflow: TextOverflow.ellipsis,
-    ),
-  ),
-  AppTableColumn(
-    label: AppTexts.productDate,
-    flex: 2,
-    cellBuilder: (p) => Text(
-      DateFormat('dd/MM/yyyy', 'fr_FR').format(p.createdAt),
-      style: AppTextStyles.body,
-    ),
-  ),
-];
-
-// ─────────────────────────────────────────────
 //  PRODUCT CONTENT
 // ─────────────────────────────────────────────
 
 class _ProductContent extends StatefulWidget {
-  const _ProductContent({required this.searchQuery, required this.onProductsUpdated});
+  const _ProductContent({
+    required this.searchQuery,
+    required this.lowStockOnly,
+    required this.onProductsUpdated,
+  });
 
   final String searchQuery;
+  final bool lowStockOnly;
   final ValueChanged<List<Product>> onProductsUpdated;
 
   @override
@@ -76,7 +21,18 @@ class _ProductContent extends StatefulWidget {
 
 class _ProductContentState extends State<_ProductContent> {
   List<Product> _products = [];
-  Product? _selected;
+
+  @override
+  void initState() {
+    super.initState();
+    final state = context.read<ProductBloc>().state;
+    if (state is ProductLoaded) {
+      _products = state.products;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        widget.onProductsUpdated(state.products);
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -88,75 +44,258 @@ class _ProductContentState extends State<_ProductContent> {
           widget.onProductsUpdated(state.products);
         }
       },
-      buildWhen: (previous, current) => current is! ProductExporting && current is! ProductExported,
+      buildWhen: (_, current) => current is! ProductExporting && current is! ProductExported,
       builder: (context, state) {
         final isLoading = state is ProductLoading || state is ProductInitial || state is ProductProcessing;
 
-        final items = widget.searchQuery.isEmpty
+        if (isLoading) return const Center(child: CircularProgressIndicator());
+
+        var items = widget.searchQuery.isEmpty
             ? _products
             : _products.where((p) => p.name.toLowerCase().contains(widget.searchQuery.toLowerCase())).toList();
+        if (widget.lowStockOnly) items = items.where((p) => p.isLowStock).toList();
 
-        final noSearchResults = widget.searchQuery.isNotEmpty && items.isEmpty && _products.isNotEmpty;
+        if (items.isEmpty) {
+          final noResults = widget.searchQuery.isNotEmpty && _products.isNotEmpty;
+          return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: AppColors.bgElevated,
+                    borderRadius: BorderRadius.circular(AppRadius.xl),
+                  ),
+                  alignment: Alignment.center,
+                  child: Icon(
+                    noResults ? Icons.search_off_rounded : Icons.inventory_2_outlined,
+                    size: 24,
+                    color: AppColors.textMuted,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                Text(
+                  noResults ? AppTexts.noData : AppTexts.productEmptyTitle,
+                  style: AppTextStyles.h3,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  noResults
+                      ? '"${widget.searchQuery}" — aucun résultat'
+                      : AppTexts.productEmptySubtitle,
+                  style: AppTextStyles.bodySm,
+                ),
+                if (!noResults) ...[
+                  const SizedBox(height: AppSpacing.xl),
+                  FilledButton.icon(
+                    onPressed: () => _ProductFormDialog.show(context),
+                    icon: const Icon(Icons.add_rounded, size: 18),
+                    label: const Text(AppTexts.add),
+                  ),
+                ],
+              ],
+            ),
+          );
+        }
 
-        final ({IconData icon, String title, String subtitle, Widget? action}) empty = switch (noSearchResults) {
-          true => (
-            icon: Icons.search_off_rounded,
-            title: AppTexts.noData,
-            subtitle: '"${widget.searchQuery}" — aucun résultat',
-            action: null,
+        return Container(
+          decoration: BoxDecoration(
+            color: AppColors.bgSurface,
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            border: Border.all(color: AppColors.border),
           ),
-          false => (
-            icon: Icons.inventory_2_outlined,
-            title: AppTexts.productEmptyTitle,
-            subtitle: AppTexts.productEmptySubtitle,
-            action: FilledButton.icon(
-              onPressed: () => _ProductFormDialog.show(context),
-              icon: const Icon(Icons.add_rounded, size: 18),
-              label: const Text(AppTexts.add),
-            ) as Widget?,
-          ),
-        };
-
-        return AppTable<Product>(
-          columns: _productColumns,
-          items: items,
-          isLoading: isLoading,
-          selectedItem: _selected,
-          onRowTap: (p) => setState(() => _selected = _selected == p ? null : p),
-          emptyIcon: empty.icon,
-          emptyTitle: empty.title,
-          emptySubtitle: empty.subtitle,
-          emptyAction: empty.action,
-          actionsWidth: 104,
-          actionsBuilder: (p) {
-            void select() => setState(() => _selected = p);
-            return [
-              AppTableAction(
-                icon: Icons.swap_vert_rounded,
-                hoverColor: AppColors.emerald,
-                tooltip: AppTexts.movementTitle,
-                onTap: () { select(); context.push(AppRoutes.productMovementsOf(p.id)); },
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              AppTableAction(
-                icon: Icons.edit_outlined,
-                hoverColor: AppColors.accent,
-                tooltip: AppTexts.edit,
-                onTap: () { select(); _ProductFormDialog.show(context, product: p); },
-              ),
-              if (sl<UserService>().isAdmin) ...[
-                const SizedBox(width: AppSpacing.xs),
-                AppTableAction(
-                  icon: Icons.delete_outline_rounded,
-                  hoverColor: AppColors.danger,
-                  tooltip: AppTexts.delete,
-                  onTap: () { select(); _showDeleteConfirm(context, p); },
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            child: Column(
+              children: [
+                const _ProductListHeader(),
+                const Divider(height: 1, color: AppColors.border),
+                Expanded(
+                  child: ListView.separated(
+                    itemCount: items.length,
+                    separatorBuilder: (context, i) => const Divider(height: 1, color: AppColors.border),
+                    itemBuilder: (_, i) => _ProductCard(product: items[i]),
+                  ),
                 ),
               ],
-            ];
-          },
+            ),
+          ),
         );
       },
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+//  PRODUCT CARD
+// ─────────────────────────────────────────────
+
+class _ProductCard extends StatefulWidget {
+  const _ProductCard({required this.product});
+
+  final Product product;
+
+  @override
+  State<_ProductCard> createState() => _ProductCardState();
+}
+
+class _ProductCardState extends State<_ProductCard> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = widget.product;
+    final iconColor = p.isLowStock ? AppColors.warning : AppColors.accent;
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 140),
+        color: _hovered ? AppColors.bgElevated : AppColors.bgSurface,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: AppSpacing.md),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: iconColor.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(AppRadius.md),
+              ),
+              child: Icon(
+                p.isLowStock ? Icons.warning_amber_rounded : Icons.inventory_2_outlined,
+                size: 18,
+                color: iconColor,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(p.name, style: AppTextStyles.bodyMedium, overflow: TextOverflow.ellipsis),
+                  const SizedBox(height: 2),
+                  Text(
+                    p.description ?? '—',
+                    style: AppTextStyles.caption.copyWith(color: AppColors.textMuted),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            SizedBox(width: 120, child: _PriceChip(price: p.price)),
+            const SizedBox(width: AppSpacing.md),
+            SizedBox(width: 80, child: _StockCell(quantity: p.quantity, alertThreshold: p.alertThreshold)),
+            SizedBox(
+              width: 120,
+              child: _hovered ? _buildActions(context, p) : const SizedBox.shrink(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildActions(BuildContext context, Product p) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          onPressed: () => context.push(AppRoutes.productMovementsOf(p.id)),
+          icon: const Icon(Icons.swap_vert_rounded, size: 16),
+          color: AppColors.textSecondary,
+          tooltip: AppTexts.movementTitle,
+        ),
+        IconButton(
+          onPressed: () => _ProductFormDialog.show(context, product: p),
+          icon: const Icon(Icons.edit_outlined, size: 16),
+          color: AppColors.textSecondary,
+          tooltip: AppTexts.edit,
+        ),
+        if (sl<UserService>().isAdmin)
+          IconButton(
+            onPressed: () => _showDeleteConfirm(context, p),
+            icon: const Icon(Icons.delete_outline_rounded, size: 16),
+            color: AppColors.danger,
+            tooltip: AppTexts.delete,
+          ),
+      ],
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+//  FILTER CHIP
+// ─────────────────────────────────────────────
+
+class _ProductFilterChip extends StatelessWidget {
+  const _ProductFilterChip({
+    required this.label,
+    required this.count,
+    required this.active,
+    required this.color,
+    required this.onTap,
+  });
+
+  final String label;
+  final int count;
+  final bool active;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 140),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+          decoration: BoxDecoration(
+            color: active ? color.withValues(alpha: 0.12) : AppColors.bgElevated,
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+            border: Border.all(color: active ? color.withValues(alpha: 0.5) : AppColors.border),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.warning_amber_rounded, size: 13, color: active ? color : AppColors.textMuted),
+              const SizedBox(width: AppSpacing.xs),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: active ? color : AppColors.textMuted,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                decoration: BoxDecoration(
+                  color: active ? color.withValues(alpha: 0.15) : AppColors.bgSurface,
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  border: Border.all(color: active ? color.withValues(alpha: 0.3) : AppColors.border),
+                ),
+                child: Text(
+                  '$count',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: active ? color : AppColors.textSecondary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

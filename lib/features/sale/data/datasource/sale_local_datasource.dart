@@ -1,4 +1,5 @@
 import 'package:mepov/cores/models/client.dart';
+import 'package:mepov/cores/models/expense.dart';
 import 'package:mepov/cores/models/payment.dart';
 import 'package:mepov/cores/models/payment_method.dart';
 import 'package:mepov/cores/models/sale.dart';
@@ -22,6 +23,7 @@ class SaleLocalDatasource {
 
     final itemRows = await _db.rawQuery('SELECT * FROM sale_items WHERE sale_id IN (${ph(saleIds)})', saleIds);
     final paymentRows = await _db.rawQuery('SELECT * FROM payments WHERE sale_id IN (${ph(saleIds)})', saleIds);
+    final expenseRows = await _db.rawQuery('SELECT * FROM expenses WHERE sale_id IN (${ph(saleIds)})', saleIds);
     final clientRows = clientIds.isEmpty
         ? <Map<String, Object?>>[]
         : await _db.rawQuery('SELECT * FROM clients WHERE id IN (${ph(clientIds)})', clientIds);
@@ -36,6 +38,12 @@ class SaleLocalDatasource {
     for (final row in paymentRows) {
       final sid = row['sale_id'] as String;
       paymentsBySale.putIfAbsent(sid, () => []).add(Payment.fromMap(row));
+    }
+
+    final expensesBySale = <String, List<Expense>>{};
+    for (final row in expenseRows) {
+      final sid = row['sale_id'] as String;
+      expensesBySale.putIfAbsent(sid, () => []).add(Expense.fromMap(row));
     }
 
     final clientById = <String, Client>{for (final row in clientRows) row['id'] as String: Client.fromMap(row)};
@@ -54,6 +62,7 @@ class SaleLocalDatasource {
         client: cid != null ? clientById[cid] : null,
         items: itemsBySale[sid] ?? [],
         payments: paymentsBySale[sid] ?? [],
+        expenses: expensesBySale[sid] ?? [],
       );
     }).toList();
   }
@@ -77,6 +86,7 @@ class SaleLocalDatasource {
 
       // 2. Insérer les lignes, décrémenter le stock et enregistrer le mouvement
       final now = sale.createdAt.toIso8601String();
+
       for (final item in sale.items ?? []) {
         final itemId = const Uuid().v4();
         final movementId = const Uuid().v4();
@@ -91,24 +101,51 @@ class SaleLocalDatasource {
           'reduction': item.reduction,
         });
 
-        await txn.rawUpdate('UPDATE products SET quantity = quantity - ? WHERE id = ?', [
-          item.quantity,
-          item.productId,
-        ]);
+        if (sale.type == SaleType.refund) {
+          await txn.rawUpdate('UPDATE products SET quantity = quantity + ? WHERE id = ?', [
+            item.quantity,
+            item.productId,
+          ]);
+          await txn.insert('movements', {
+            'id': movementId,
+            'product_id': item.productId,
+            'type': 'stock_in',
+            'quantity': item.quantity,
+            'origin': null,
+            'destination': null,
+            'reason': 'remboursement #${sale.id}',
+            'created_at': now,
+          });
+        } else {
+          await txn.rawUpdate('UPDATE products SET quantity = quantity - ? WHERE id = ?', [
+            item.quantity,
+            item.productId,
+          ]);
+          await txn.insert('movements', {
+            'id': movementId,
+            'product_id': item.productId,
+            'type': 'stock_out',
+            'quantity': item.quantity,
+            'origin': null,
+            'destination': null,
+            'reason': 'vente #${sale.id}',
+            'created_at': now,
+          });
+        }
+      }
 
-        await txn.insert('movements', {
-          'id': movementId,
-          'product_id': item.productId,
-          'type': 'stock_out',
-          'quantity': item.quantity,
-          'origin': null,
-          'destination': null,
-          'reason': 'vente #${sale.id}',
+      // 3. Remboursement → créer une dépense (impact caisse)
+      if (sale.type == SaleType.refund) {
+        await txn.insert('expenses', {
+          'id': const Uuid().v4(),
+          'amount': sale.total,
+          'category': 'Remboursement',
           'created_at': now,
+          'sale_id': sale.id,
         });
       }
 
-      // 3. Vente comptant → créer le paiement immédiatement
+      // 4. Vente comptant → créer le paiement immédiatement
       //    Vente à crédit → le paiement sera créé lors du règlement
       if (sale.type == SaleType.sale && sale.paymentMethod != null) {
         final paymentId = const Uuid().v4();

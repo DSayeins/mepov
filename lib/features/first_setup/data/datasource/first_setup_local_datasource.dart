@@ -9,9 +9,14 @@ class FirstSetupLocalDatasource {
 
   final Database _db;
 
-  Future<void> createAdminUser(String name, String pin) async {
-    final pinHash = BCrypt.hashpw(pin, BCrypt.gensalt());
-    await _db.insert('users', {'name': name, 'pin_hash': pinHash, 'role': UserRole.admin.toDb()});
+  Future<void> createAdminUser(String name, String username, String password) async {
+    final passwordHash = BCrypt.hashpw(password, BCrypt.gensalt());
+    await _db.insert('users', {
+      'name':          name,
+      'username':      username,
+      'password_hash': passwordHash,
+      'role':          UserRole.admin.toDb(),
+    });
   }
 
   Future<void> saveServer(Server server) async {

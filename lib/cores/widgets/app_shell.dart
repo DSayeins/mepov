@@ -15,16 +15,28 @@ import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
 import 'package:mepov/cores/di/service_locator.dart';
 import 'package:mepov/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:mepov/features/credit/presentation/bloc/credit_count_cubit.dart';
 import 'package:mepov/features/launch/presentation/bloc/launch_bloc.dart';
 import 'package:mepov/features/sync/presentation/bloc/sync_bloc.dart';
 
 part 'app_sidebar.dart';
 part 'app_top_bar.dart';
 
-class AppShell extends StatelessWidget {
+class AppShell extends StatefulWidget {
   const AppShell({super.key, required this.child});
 
   final Widget child;
+
+  @override
+  State<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends State<AppShell> {
+  @override
+  void initState() {
+    super.initState();
+    context.read<CreditCountCubit>().load();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +60,7 @@ class AppShell extends StatelessWidget {
               child: Column(
                 children: [
                   const AppTopBar(),
-                  Expanded(child: child),
+                  Expanded(child: widget.child),
                 ],
               ),
             ),

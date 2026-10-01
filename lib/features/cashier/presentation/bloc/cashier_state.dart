@@ -20,6 +20,24 @@ final class CashierLoaded extends CashierState {
   List<Object> get props => [entries];
 }
 
+final class CashierExporting extends CashierState {
+  const CashierExporting(this.entries);
+
+  final List<CashierEntry> entries;
+
+  @override
+  List<Object> get props => [entries];
+}
+
+final class CashierExported extends CashierState {
+  const CashierExported(this.entries);
+
+  final List<CashierEntry> entries;
+
+  @override
+  List<Object> get props => [entries];
+}
+
 final class CashierFailure extends CashierState {
   const CashierFailure(this.message);
 

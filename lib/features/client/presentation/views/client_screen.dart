@@ -43,6 +43,8 @@ class _ClientScreenState extends State<ClientScreen> {
       listener: (context, state) {
         if (state is ClientFailure) {
           context.showSnackBar(state.message, type: SnackBarType.error);
+        } else if (state is ClientOperationSuccess) {
+          context.read<ClientBloc>().add(const LoadClientsRequested());
         }
       },
       child: const _ClientView(),

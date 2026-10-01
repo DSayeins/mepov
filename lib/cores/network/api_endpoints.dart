@@ -38,4 +38,9 @@ abstract class ApiEndpoints {
   static String product(String id) => '/products/$id';
   static String productUpdate(String id) => '/products/$id/update';
   static String productDestroy(String id) => '/products/$id/destroy';
+
+  // ── Transfers ─────────────────────────────
+  static const String transferStore = '/transfers/store';
+  static const String transferPending = '/transfers/pending';
+  static String transferAcknowledge(String id) => '/transfers/$id/acknowledge';
 }

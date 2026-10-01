@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:mepov/cores/di/service_locator.dart';
+import 'package:mepov/cores/services/user_service.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/helpers/convert.dart';
 import 'package:mepov/cores/models/cashier_entry.dart';
@@ -10,7 +11,9 @@ import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
 import 'package:mepov/cores/widgets/app_refresh_button.dart';
+import 'package:mepov/cores/widgets/app_snack_bar.dart';
 import 'package:mepov/features/cashier/presentation/bloc/cashier_bloc.dart';
+import 'package:mepov/features/cashier/presentation/views/cashier_detail_panel.dart';
 
 // ─────────────────────────────────────────────
 //  CASHIER SCREEN
@@ -32,25 +35,55 @@ class CashierScreen extends StatelessWidget {
 //  VIEW
 // ─────────────────────────────────────────────
 
-class _CashierView extends StatelessWidget {
+class _CashierView extends StatefulWidget {
   const _CashierView();
 
   @override
+  State<_CashierView> createState() => _CashierViewState();
+}
+
+class _CashierViewState extends State<_CashierView> {
+  _DatePreset? _datePreset;
+  CashierEntry? _selected;
+
+  List<CashierEntry> _filter(List<CashierEntry> entries) {
+    if (_datePreset == null) return entries;
+    final (start, end) = _datePreset!.range;
+    return entries.where((e) => !e.createdAt.isBefore(start) && e.createdAt.isBefore(end)).toList();
+  }
+
+  void _selectEntry(CashierEntry entry) =>
+      setState(() => _selected = _selected?.id == entry.id ? null : entry);
+
+  void _closePanel() => setState(() => _selected = null);
+
+  @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(AppSpacing.xxl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildHeader(context),
-          const SizedBox(height: AppSpacing.xl),
-          Expanded(child: _buildBody(context)),
-        ],
+    return BlocListener<CashierBloc, CashierState>(
+      listener: (context, state) {
+        if (state is CashierFailure) {
+          context.showSnackBar(state.message, type: SnackBarType.error);
+        } else if (state is CashierExported) {
+          context.showSnackBar(AppTexts.cashierExportSuccess);
+        }
+      },
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.xxl),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildHeader(),
+            const SizedBox(height: AppSpacing.lg),
+            _buildFilters(),
+            const SizedBox(height: AppSpacing.lg),
+            Expanded(child: _buildBody()),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildHeader(BuildContext context) {
+  Widget _buildHeader() {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -63,210 +96,288 @@ class _CashierView extends StatelessWidget {
               buildWhen: (_, curr) => curr is CashierLoaded || curr is CashierLoading,
               builder: (context, state) {
                 if (state is! CashierLoaded) return const SizedBox.shrink();
-                final count = state.entries.length;
-                return Text('$count opération${count > 1 ? "s" : ""}', style: AppTextStyles.bodySm);
+                final filtered = _filter(state.entries);
+                final count = filtered.length;
+                return Text('$count jour${count > 1 ? "s" : ""}', style: AppTextStyles.bodySm);
               },
             ),
           ],
         ),
         const Spacer(),
-        AppRefreshButton(
-          onTap: () => context.read<CashierBloc>().add(const LoadCashierRequested()),
+        BlocBuilder<CashierBloc, CashierState>(
+          buildWhen: (_, curr) =>
+              curr is CashierLoaded || curr is CashierExporting || curr is CashierExported || curr is CashierFailure,
+          builder: (context, state) {
+            final entries = switch (state) {
+              CashierLoaded(:final entries) => _filter(entries),
+              CashierExporting(:final entries) => _filter(entries),
+              CashierExported(:final entries) => _filter(entries),
+              _ => null,
+            };
+            final isExporting = state is CashierExporting;
+            return OutlinedButton.icon(
+              onPressed: entries != null && entries.isNotEmpty && !isExporting
+                  ? () => context.read<CashierBloc>().add(ExportCashierRequested(entries))
+                  : null,
+              icon: isExporting
+                  ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.download_rounded, size: 16),
+              label: const Text(AppTexts.export),
+            );
+          },
         ),
+        const SizedBox(width: AppSpacing.sm),
+        AppRefreshButton(onTap: () => context.read<CashierBloc>().add(const LoadCashierRequested())),
       ],
     );
   }
 
-  Widget _buildBody(BuildContext context) {
+  Widget _buildFilters() {
+    return Wrap(
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.xs,
+      children: _DatePreset.values
+          .map(
+            (preset) => _FilterChip(
+              label: preset.label,
+              active: _datePreset == preset,
+              onTap: () => setState(() => _datePreset = _datePreset == preset ? null : preset),
+            ),
+          )
+          .toList(),
+    );
+  }
+
+  Widget _buildBody() {
+    if (!sl<UserService>().isAdmin) {
+      return Center(
+        child: Text(AppTexts.errorUnauthorized, style: AppTextStyles.bodySm),
+      );
+    }
+
     return BlocBuilder<CashierBloc, CashierState>(
+      buildWhen: (_, curr) => curr is CashierLoading || curr is CashierInitial || curr is CashierLoaded,
       builder: (context, state) {
-        if (state is CashierLoading || state is CashierInitial) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        if (state is CashierFailure) {
-          return Center(child: Text(state.message, style: AppTextStyles.body));
-        }
-        if (state is CashierLoaded) {
-          if (state.entries.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.account_balance_wallet_outlined, size: 48, color: AppColors.textMuted),
-                  const SizedBox(height: AppSpacing.md),
-                  Text(AppTexts.cashierEmptyTitle, style: AppTextStyles.h3),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(AppTexts.cashierEmptySubtitle, style: AppTextStyles.bodySm),
-                ],
-              ),
-            );
-          }
+        final isLoading = state is CashierLoading || state is CashierInitial;
+        final entries = state is CashierLoaded ? _filter(state.entries) : <CashierEntry>[];
 
-          final grouped = <DateTime, List<CashierEntry>>{};
-          for (final entry in state.entries) {
-            final day = DateTime(entry.createdAt.year, entry.createdAt.month, entry.createdAt.day);
-            grouped.putIfAbsent(day, () => []).add(entry);
-          }
-          final sortedDays = grouped.keys.toList()..sort((a, b) => b.compareTo(a));
+        if (isLoading) return const Center(child: CircularProgressIndicator());
 
-          return ListView.separated(
-            itemCount: sortedDays.length,
-            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-            itemBuilder: (_, i) => _DaySection(
-              date: sortedDays[i],
-              entries: grouped[sortedDays[i]]!,
+        if (entries.isEmpty) {
+          return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: AppColors.bgElevated,
+                    borderRadius: BorderRadius.circular(AppRadius.xl),
+                  ),
+                  alignment: Alignment.center,
+                  child: const Icon(Icons.account_balance_wallet_outlined, size: 24, color: AppColors.textMuted),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                Text(AppTexts.cashierEmptyTitle, style: AppTextStyles.h3),
+                const SizedBox(height: AppSpacing.sm),
+                Text(AppTexts.cashierEmptySubtitle, style: AppTextStyles.bodySm),
+              ],
             ),
           );
         }
-        return const SizedBox.shrink();
+
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: ListView.separated(
+                itemCount: entries.length,
+                separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+                itemBuilder: (_, i) => _CashierCard(
+                  entry: entries[i],
+                  selected: _selected?.id == entries[i].id,
+                  onTap: () => _selectEntry(entries[i]),
+                ),
+              ),
+            ),
+            AnimatedSize(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOut,
+              child: _selected == null ? const SizedBox.shrink() : const SizedBox(width: AppSpacing.lg),
+            ),
+            AnimatedSize(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOut,
+              child: _selected == null
+                  ? const SizedBox.shrink()
+                  : CashierDetailPanel(entry: _selected!, onClose: _closePanel),
+            ),
+          ],
+        );
       },
     );
   }
 }
 
 // ─────────────────────────────────────────────
-//  DAY SECTION
+//  DATE PRESET
 // ─────────────────────────────────────────────
 
-class _DaySection extends StatelessWidget {
-  const _DaySection({required this.date, required this.entries});
+enum _DatePreset { thisWeek, thisMonth, thisYear }
 
-  final DateTime date;
-  final List<CashierEntry> entries;
+extension _DatePresetX on _DatePreset {
+  String get label => switch (this) {
+    _DatePreset.thisWeek  => AppTexts.dateThisWeek,
+    _DatePreset.thisMonth => AppTexts.dateThisMonth,
+    _DatePreset.thisYear  => AppTexts.dateThisYear,
+  };
 
-  int get _totalPayments => entries.fold(0, (s, e) => s + e.payment);
-  int get _totalExpenses => entries.fold(0, (s, e) => s + e.expense);
-  int get _totalRefunds  => entries.fold(0, (s, e) => s + e.refund);
-  int get _net           => entries.fold(0, (s, e) => s + e.net);
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.bgSurface,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildDayHeader(),
-          const Divider(height: 1),
-          ...entries.asMap().entries.map((e) => Column(
-            children: [
-              _EntryTile(entry: e.value),
-              if (e.key < entries.length - 1)
-                const Divider(height: 1, color: AppColors.divider),
-            ],
-          )),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDayHeader() {
-    final label = DateFormat('EEEE d MMMM yyyy', 'fr_FR').format(date);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              label[0].toUpperCase() + label.substring(1),
-              style: AppTextStyles.bodyMedium,
-            ),
-          ),
-          _DayStat(label: AppTexts.cashierPayment, amount: _totalPayments, color: AppColors.success),
-          const SizedBox(width: AppSpacing.lg),
-          _DayStat(label: AppTexts.cashierExpense, amount: _totalExpenses, color: AppColors.danger),
-          const SizedBox(width: AppSpacing.lg),
-          _DayStat(label: AppTexts.cashierRefund, amount: _totalRefunds, color: AppColors.warning),
-          const SizedBox(width: AppSpacing.lg),
-          _DayStat(label: AppTexts.cashierTotal, amount: _net, color: _net >= 0 ? AppColors.success : AppColors.danger),
-        ],
-      ),
-    );
+  (DateTime, DateTime) get range {
+    final now   = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    return switch (this) {
+      _DatePreset.thisWeek  => (today.subtract(Duration(days: today.weekday - 1)), today.add(const Duration(days: 1))),
+      _DatePreset.thisMonth => (DateTime(now.year, now.month), today.add(const Duration(days: 1))),
+      _DatePreset.thisYear  => (DateTime(now.year), today.add(const Duration(days: 1))),
+    };
   }
 }
 
 // ─────────────────────────────────────────────
-//  DAY STAT
+//  FILTER CHIP
 // ─────────────────────────────────────────────
 
-class _DayStat extends StatelessWidget {
-  const _DayStat({required this.label, required this.amount, required this.color});
+class _FilterChip extends StatelessWidget {
+  const _FilterChip({required this.label, required this.active, required this.onTap});
 
   final String label;
-  final int amount;
-  final Color color;
+  final bool active;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Text(
-          label.toUpperCase(),
-          style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: AppColors.textMuted, letterSpacing: 0.6),
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 140),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+          decoration: BoxDecoration(
+            color: active ? AppColors.accentSoft : AppColors.bgElevated,
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+            border: Border.all(color: active ? AppColors.accent.withValues(alpha: 0.4) : AppColors.border),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: active ? AppColors.accent : AppColors.textMuted,
+            ),
+          ),
         ),
-        const SizedBox(height: 2),
-        Text(Convert.numberToDisplay(amount), style: AppTextStyles.amount.copyWith(color: color)),
-      ],
-    );
-  }
-}
-
-// ─────────────────────────────────────────────
-//  ENTRY TILE
-// ─────────────────────────────────────────────
-
-class _EntryTile extends StatelessWidget {
-  const _EntryTile({required this.entry});
-
-  final CashierEntry entry;
-
-  static const double _colWidth = 110;
-
-  @override
-  Widget build(BuildContext context) {
-    final time = DateFormat('HH:mm', 'fr_FR').format(entry.createdAt);
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
-      child: Row(
-        children: [
-          Text(time, style: AppTextStyles.bodySm),
-          const Spacer(),
-          _AmountCell(amount: entry.payment, color: AppColors.success, width: _colWidth),
-          _AmountCell(amount: entry.expense, color: AppColors.danger,  width: _colWidth),
-          _AmountCell(amount: entry.refund,  color: AppColors.warning, width: _colWidth),
-        ],
       ),
     );
   }
 }
 
 // ─────────────────────────────────────────────
-//  AMOUNT CELL
+//  CASHIER CARD
 // ─────────────────────────────────────────────
 
-class _AmountCell extends StatelessWidget {
-  const _AmountCell({required this.amount, required this.color, required this.width});
+final _dateFmt = DateFormat('EEEE d MMMM yyyy', 'fr_FR');
 
-  final int amount;
+class _CashierCard extends StatefulWidget {
+  const _CashierCard({required this.entry, required this.selected, required this.onTap});
+
+  final CashierEntry entry;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  State<_CashierCard> createState() => _CashierCardState();
+}
+
+class _CashierCardState extends State<_CashierCard> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final e = widget.entry;
+    final label = _dateFmt.format(e.createdAt);
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 140),
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          decoration: BoxDecoration(
+            color: AppColors.bgSurface,
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            border: Border.all(
+              color: widget.selected
+                  ? AppColors.accent.withValues(alpha: 0.5)
+                  : _hovered
+                  ? AppColors.border.withValues(alpha: 0.8)
+                  : AppColors.border,
+            ),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                flex: 3,
+                child: Text(
+                  label[0].toUpperCase() + label.substring(1),
+                  style: AppTextStyles.bodyMedium,
+                ),
+              ),
+              _Amount(label: AppTexts.cashierPayment, value: e.payment, color: AppColors.success),
+              const SizedBox(width: AppSpacing.xl),
+              _Amount(label: AppTexts.cashierExpense, value: e.expense, color: AppColors.danger),
+              const SizedBox(width: AppSpacing.xl),
+              _Amount(label: AppTexts.cashierRefund, value: e.refund, color: AppColors.warning),
+              const SizedBox(width: AppSpacing.xl),
+              _Amount(
+                label: AppTexts.cashierTotal,
+                value: e.net,
+                color: e.net >= 0 ? AppColors.success : AppColors.danger,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Amount extends StatelessWidget {
+  const _Amount({required this.label, required this.value, required this.color});
+
+  final String label;
+  final int value;
   final Color color;
-  final double width;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: width,
-      child: Text(
-        amount > 0 ? Convert.numberToDisplay(amount) : '—',
-        style: amount > 0
-            ? AppTextStyles.amount.copyWith(color: color)
-            : AppTextStyles.bodySm,
-        textAlign: TextAlign.right,
+      width: 110,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Text(label, style: AppTextStyles.caption.copyWith(color: AppColors.textMuted)),
+          const SizedBox(height: 2),
+          Text(
+            value != 0 ? Convert.numberToDisplay(value.abs()) : '—',
+            style: value != 0 ? AppTextStyles.amountXs.copyWith(color: color) : AppTextStyles.bodySm,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
       ),
     );
   }

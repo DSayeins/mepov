@@ -8,6 +8,7 @@ import 'package:mepov/features/cart/domain/usecases/remove_from_cart.dart';
 import 'package:mepov/features/cart/domain/usecases/update_cart_quantity.dart';
 import 'package:mepov/features/cart/domain/usecases/update_cart_reduction.dart';
 import 'package:mepov/features/cart/presentation/bloc/cart_bloc.dart';
+import 'package:mepov/features/promotion/domain/usecases/get_active_promotion_for_product.dart';
 
 void registerCart(GetIt sl) {
   sl.registerLazySingleton<CartRepository>(() => CartRepositoryImpl());
@@ -27,6 +28,7 @@ void registerCart(GetIt sl) {
       updateCartQuantity:  sl(),
       updateCartReduction: sl(),
       clearCart:           sl(),
+      getActivePromotion:  sl<GetActivePromotionForProduct>(),
     ),
   );
 }

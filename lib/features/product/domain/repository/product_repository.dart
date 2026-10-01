@@ -22,4 +22,13 @@ abstract class ProductRepository {
   /// Exporte [products] vers un fichier Excel choisi par l'utilisateur.
   /// Retourne le chemin du fichier sauvegardé, ou null si l'utilisateur annule.
   Future<Either<Failure, String?>> export(List<Product> products);
+
+  /// Produits en stock avec peu de mouvements récents.
+  Future<Either<Failure, List<Product>>> getLowMovementProducts({int days = 30, int maxMovements = 3});
+
+  /// Produits les plus vendus (hors remboursements).
+  Future<Either<Failure, List<Map<String, dynamic>>>> getBestSellers({int limit = 5});
+
+  /// Produits les moins vendus (hors remboursements).
+  Future<Either<Failure, List<Map<String, dynamic>>>> getWorstSellers({int limit = 5});
 }

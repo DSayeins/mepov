@@ -3,56 +3,41 @@ class Server {
     required this.id,
     required this.name,
     required this.address,
-    required this.port,
     required this.isActive,
-    this.email,
-    this.password,
   });
 
-  final int id;
+  final int    id;
   final String name;
   final String address;
-  final int port;
-  final bool isActive;
-  final String? email;
-  final String? password;
+  final bool   isActive;
 
-  String get baseUrl => 'http://$address:$port/api';
+  bool get _isDomain =>
+      address.contains('.') && !RegExp(r'^\d+\.\d+\.\d+\.\d+$').hasMatch(address);
+
+  String get baseUrl => _isDomain ? 'https://$address/api' : 'http://$address/api';
 
   Map<String, dynamic> toMap() => {
-    'name': name,
-    'address': address,
-    'port': port,
+    'name':      name,
+    'address':   address,
     'is_active': isActive ? 1 : 0,
-    'email': email,
-    'password': password,
   };
 
   factory Server.fromMap(Map<String, dynamic> map) => Server(
-    id: map['id'] as int,
-    name: map['name'] as String,
-    address: map['address'] as String,
-    port: map['port'] as int,
+    id:       map['id']       as int,
+    name:     map['name']     as String,
+    address:  map['address']  as String,
     isActive: map['is_active'] == 1,
-    email: map['email'] as String?,
-    password: map['password'] as String?,
   );
 
   Server copyWith({
-    int? id,
+    int?    id,
     String? name,
     String? address,
-    int? port,
-    bool? isActive,
-    String? email,
-    String? password,
+    bool?   isActive,
   }) => Server(
-    id: id ?? this.id,
-    name: name ?? this.name,
-    address: address ?? this.address,
-    port: port ?? this.port,
+    id:       id       ?? this.id,
+    name:     name     ?? this.name,
+    address:  address  ?? this.address,
     isActive: isActive ?? this.isActive,
-    email: email ?? this.email,
-    password: password ?? this.password,
   );
 }

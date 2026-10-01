@@ -19,28 +19,32 @@ class User extends Equatable {
   const User({
     required this.id,
     required this.name,
-    required this.pinHash,
+    required this.username,
+    required this.passwordHash,
     required this.role,
   });
 
   final int id;
   final String name;
-  final String pinHash;
+  final String username;
+  final String passwordHash;
   final UserRole role;
 
   factory User.fromMap(Map<String, dynamic> map) => User(
-    id:      map['id'] as int,
-    name:    map['name'] as String,
-    pinHash: map['pin_hash'] as String,
-    role:    UserRole.fromDb(map['role'] as String),
+    id:           map['id'] as int,
+    name:         map['name'] as String,
+    username:     map['username'] as String,
+    passwordHash: map['password_hash'] as String,
+    role:         UserRole.fromDb(map['role'] as String),
   );
 
   Map<String, dynamic> toMap() => {
-    'name':     name,
-    'pin_hash': pinHash,
-    'role':     role.toDb(),
+    'name':          name,
+    'username':      username,
+    'password_hash': passwordHash,
+    'role':          role.toDb(),
   };
 
   @override
-  List<Object> get props => [id, name, role];
+  List<Object> get props => [id, name, username, role];
 }

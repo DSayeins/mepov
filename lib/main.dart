@@ -6,6 +6,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:mepov/cores/di/service_locator.dart';
 import 'package:mepov/cores/router/app_router.dart';
 import 'package:mepov/cores/sync/sync_worker.dart';
+import 'package:mepov/features/transfer/data/service/transfer_worker.dart';
 import 'package:mepov/cores/themes/app_theme.dart';
 import 'package:mepov/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:mepov/features/cart/presentation/bloc/cart_bloc.dart';
@@ -13,6 +14,7 @@ import 'package:mepov/features/client/presentation/bloc/client_bloc.dart';
 import 'package:mepov/features/launch/presentation/bloc/launch_bloc.dart';
 import 'package:mepov/features/product/presentation/bloc/product_bloc.dart';
 import 'package:mepov/features/server/presentation/bloc/server_bloc.dart';
+import 'package:mepov/features/credit/presentation/bloc/credit_count_cubit.dart';
 import 'package:mepov/features/sync/presentation/bloc/sync_bloc.dart';
 import 'package:window_manager/window_manager.dart';
 
@@ -66,6 +68,7 @@ Future<void> main() async {
         BlocProvider<CartBloc>(create: (_) => sl<CartBloc>()..add(const CartLoaded())),
         BlocProvider<ClientBloc>(create: (_) => sl<ClientBloc>()..add(const LoadClientsRequested())),
         BlocProvider<SyncBloc>(create: (_) => sl<SyncBloc>()),
+        BlocProvider<CreditCountCubit>(create: (_) => sl<CreditCountCubit>()),
       ],
       child: const MyApp(),
     ),
@@ -89,6 +92,7 @@ class _MyAppState extends State<MyApp> {
       onExitRequested: () async {
         // Arrêt propre du worker avant fermeture de la fenêtre.
         sl<SyncWorker>().dispose();
+        sl<TransferWorker>().dispose();
         return AppExitResponse.exit;
       },
     );

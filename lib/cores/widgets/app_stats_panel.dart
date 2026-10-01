@@ -1,0 +1,66 @@
+import 'package:flutter/material.dart';
+import 'package:mepov/cores/themes/app_colors.dart';
+import 'package:mepov/cores/themes/app_radius.dart';
+import 'package:mepov/cores/themes/app_spacing.dart';
+import 'package:mepov/cores/themes/app_text_styles.dart';
+
+class AppStatsPanel<T> extends StatelessWidget {
+  const AppStatsPanel({
+    super.key,
+    required this.title,
+    required this.icon,
+    required this.color,
+    required this.items,
+    required this.itemBuilder,
+    this.loading = false,
+  });
+
+  final String title;
+  final IconData icon;
+  final Color color;
+  final List<T> items;
+  final Widget Function(T item) itemBuilder;
+  final bool loading;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.bgSurface,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+            child: Row(
+              children: [
+                Icon(icon, size: 16, color: color),
+                const SizedBox(width: AppSpacing.xs),
+                Text(title, style: AppTextStyles.bodyMedium),
+                const Spacer(),
+                Text('${items.length}', style: AppTextStyles.bodySm.copyWith(color: AppColors.textMuted)),
+              ],
+            ),
+          ),
+          const Divider(height: 1),
+          if (loading)
+            const Padding(
+              padding: EdgeInsets.all(AppSpacing.lg),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else
+            Expanded(
+              child: ListView.separated(
+                itemCount: items.length,
+                separatorBuilder: (_, _) => const Divider(height: 1, color: AppColors.divider),
+                itemBuilder: (_, i) => itemBuilder(items[i]),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:mepov/cores/di/service_locator.dart';
+import 'package:mepov/cores/services/user_service.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/helpers/convert.dart';
 import 'package:mepov/cores/helpers/input_formatters.dart';
@@ -72,9 +73,7 @@ class _ExpenseTabsState extends State<_ExpenseTabs> {
       children: [
         _buildToggleBar(),
         const Divider(height: 1),
-        Expanded(
-          child: _showCategories ? const ExpenseCategoryContent() : const _ExpenseView(),
-        ),
+        Expanded(child: _showCategories ? const ExpenseCategoryContent() : const _ExpenseView()),
       ],
     );
   }

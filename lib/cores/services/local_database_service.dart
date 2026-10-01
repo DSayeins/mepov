@@ -14,12 +14,12 @@ class LocalDatabaseService {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
 
-    final dir = await getApplicationDocumentsDirectory();
+    final dir = await getApplicationSupportDirectory();
     final path = join(dir.path, 'mepov.db');
 
     debugPrint('Database path: $path');
 
-    return openDatabase(path, version: 2, onCreate: _onCreate, onUpgrade: _onUpgrade);
+    return openDatabase(path, version: 11, onCreate: _onCreate, onUpgrade: _onUpgrade);
   }
 
   static Future<void> _onCreate(Database db, int version) async {
@@ -36,10 +36,78 @@ class LocalDatabaseService {
     await _createFirstConfigTable(db);
     await _createSessionsTable(db);
     await _createExpenseCategoriesTable(db);
+    await _createTransfersTable(db);
+    await _createTransferQueueTable(db);
+    await _createTransfersSentTable(db);
+    await _createTransfersReceivedTable(db);
+    await _createActivityLogsTable(db);
+    await _createRecipientsTable(db);
+    await _createPromotionsTable(db);
+    await _createPromotionProductsTable(db);
   }
 
   static Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
     if (oldVersion < 2) await _createExpenseCategoriesTable(db);
+    if (oldVersion < 3) {
+      await db.execute('ALTER TABLE expenses ADD COLUMN sale_id TEXT');
+    }
+    if (oldVersion < 4) {
+      await _createTransfersTable(db);
+      await _createTransferQueueTable(db);
+    }
+    if (oldVersion < 5) {
+      await db.execute('DROP TABLE IF EXISTS users');
+      await db.execute('DROP TABLE IF EXISTS sessions');
+      await db.execute('DELETE FROM first_config');
+      await _createUsersTable(db);
+      await _createSessionsTable(db);
+    }
+    if (oldVersion < 6) {
+      await _createActivityLogsTable(db);
+    }
+    if (oldVersion < 7) {
+      await _createRecipientsTable(db);
+    }
+    if (oldVersion < 8) {
+      await _createTransfersSentTable(db);
+      await _createTransfersReceivedTable(db);
+    }
+    if (oldVersion < 9) {
+      await _createPromotionsTable(db);
+      await _createPromotionProductsTable(db);
+    }
+    if (oldVersion < 10) {
+      await db.execute('DROP TABLE IF EXISTS promotions');
+      await db.execute('DROP TABLE IF EXISTS promotion_products');
+      await _createPromotionsTable(db);
+      await _createPromotionProductsTable(db);
+    }
+    if (oldVersion < 11) {
+      await db.execute('DROP TABLE IF EXISTS servers');
+      await _createServersTable(db);
+    }
+  }
+
+  static Future<void> _createRecipientsTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS recipients (
+        id   INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT    NOT NULL
+      )
+    ''');
+  }
+
+  static Future<void> _createActivityLogsTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS activity_logs (
+        id         TEXT PRIMARY KEY,
+        user_id    TEXT,
+        username   TEXT,
+        action     TEXT NOT NULL,
+        details    TEXT,
+        created_at TEXT NOT NULL
+      )
+    ''');
   }
 
   static Future<void> _createShopsTable(Database db) async {
@@ -128,7 +196,8 @@ class LocalDatabaseService {
         amount      INTEGER NOT NULL,
         description TEXT,
         category    TEXT    NOT NULL,
-        created_at  TEXT    NOT NULL
+        created_at  TEXT    NOT NULL,
+        sale_id     TEXT
       )
     ''');
   }
@@ -148,10 +217,11 @@ class LocalDatabaseService {
   static Future<void> _createUsersTable(Database db) async {
     await db.execute('''
       CREATE TABLE IF NOT EXISTS users (
-        id        INTEGER PRIMARY KEY AUTOINCREMENT,
-        name      TEXT    NOT NULL,
-        pin_hash  TEXT    NOT NULL,
-        role      TEXT    NOT NULL DEFAULT 'cashier'
+        id            INTEGER PRIMARY KEY AUTOINCREMENT,
+        name          TEXT    NOT NULL,
+        username      TEXT    NOT NULL UNIQUE,
+        password_hash TEXT    NOT NULL,
+        role          TEXT    NOT NULL DEFAULT 'cashier'
       )
     ''');
   }
@@ -186,16 +256,90 @@ class LocalDatabaseService {
     ''');
   }
 
+  static Future<void> _createTransfersTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS transfers (
+        id           TEXT PRIMARY KEY,
+        from_shop    TEXT NOT NULL,
+        to_shop      TEXT NOT NULL,
+        product_name TEXT NOT NULL,
+        quantity     INTEGER NOT NULL,
+        status       TEXT NOT NULL DEFAULT 'pending',
+        created_at   TEXT NOT NULL
+      )
+    ''');
+  }
+
+  static Future<void> _createTransfersSentTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS transfers_sent (
+        id           TEXT    PRIMARY KEY,
+        from_shop    TEXT    NOT NULL,
+        to_shop      TEXT    NOT NULL,
+        product_name TEXT    NOT NULL,
+        quantity     INTEGER NOT NULL,
+        status       TEXT    NOT NULL DEFAULT 'sent',
+        created_at   TEXT    NOT NULL
+      )
+    ''');
+  }
+
+  static Future<void> _createTransfersReceivedTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS transfers_received (
+        id           TEXT    PRIMARY KEY,
+        from_shop    TEXT    NOT NULL,
+        to_shop      TEXT    NOT NULL,
+        product_name TEXT    NOT NULL,
+        quantity     INTEGER NOT NULL,
+        status       TEXT    NOT NULL DEFAULT 'pending',
+        created_at   TEXT    NOT NULL
+      )
+    ''');
+  }
+
+  static Future<void> _createPromotionsTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS promotions (
+        id         TEXT    PRIMARY KEY,
+        type       TEXT    NOT NULL,
+        value      INTEGER NOT NULL,
+        start_date TEXT    NOT NULL,
+        end_date   TEXT    NOT NULL,
+        created_at TEXT    NOT NULL
+      )
+    ''');
+  }
+
+  static Future<void> _createPromotionProductsTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS promotion_products (
+        promotion_id TEXT NOT NULL,
+        product_id   TEXT NOT NULL,
+        product_name TEXT NOT NULL,
+        PRIMARY KEY (promotion_id, product_id)
+      )
+    ''');
+  }
+
+  static Future<void> _createTransferQueueTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS transfer_queue (
+        id         TEXT PRIMARY KEY,
+        action     TEXT NOT NULL,
+        payload    TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      )
+    ''');
+  }
+
   static Future<void> _createServersTable(Database db) async {
     await db.execute('''
       CREATE TABLE IF NOT EXISTS servers (
         id        INTEGER PRIMARY KEY AUTOINCREMENT,
         name      TEXT    NOT NULL,
         address   TEXT    NOT NULL,
-        port      INTEGER NOT NULL,
-        is_active INTEGER NOT NULL DEFAULT 0,
-        email     TEXT,
-        password  TEXT
+        is_active INTEGER NOT NULL DEFAULT 0
       )
     ''');
   }

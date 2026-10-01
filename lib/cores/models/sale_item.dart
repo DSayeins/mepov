@@ -9,6 +9,7 @@ class SaleItem extends Equatable {
     required this.quantity,
     required this.unitPrice,
     this.reduction = 0,
+    this.hasPromotion = false,
   });
 
   final String id;
@@ -23,6 +24,9 @@ class SaleItem extends Equatable {
 
   /// Réduction en montant fixe appliquée à la ligne.
   final int reduction;
+
+  /// Vrai si la réduction provient d'une promotion automatique (non modifiable manuellement).
+  final bool hasPromotion;
 
   int get subtotal => quantity * unitPrice - reduction;
 
@@ -53,6 +57,7 @@ class SaleItem extends Equatable {
     int? quantity,
     int? unitPrice,
     int? reduction,
+    bool? hasPromotion,
   }) => SaleItem(
     id: id ?? this.id,
     saleId: saleId ?? this.saleId,
@@ -61,6 +66,7 @@ class SaleItem extends Equatable {
     quantity: quantity ?? this.quantity,
     unitPrice: unitPrice ?? this.unitPrice,
     reduction: reduction ?? this.reduction,
+    hasPromotion: hasPromotion ?? this.hasPromotion,
   );
 
   @override

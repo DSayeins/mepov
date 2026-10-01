@@ -1,11 +1,23 @@
-part of 'sale_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:mepov/cores/helpers/app_texts.dart';
+import 'package:mepov/cores/helpers/convert.dart';
+import 'package:mepov/cores/models/payment.dart';
+import 'package:mepov/cores/models/payment_method.dart';
+import 'package:mepov/cores/models/sale.dart';
+import 'package:mepov/cores/models/sale_item.dart';
+import 'package:mepov/cores/themes/app_colors.dart';
+import 'package:mepov/cores/themes/app_radius.dart';
+import 'package:mepov/cores/themes/app_spacing.dart';
+import 'package:mepov/cores/themes/app_text_styles.dart';
+import 'package:mepov/cores/widgets/app_table.dart';
 
 // ─────────────────────────────────────────────
 //  SALE DETAIL PANEL
 // ─────────────────────────────────────────────
 
-class _SaleDetailPanel extends StatelessWidget {
-  const _SaleDetailPanel({required this.sale, required this.onClose});
+class SaleDetailPanel extends StatelessWidget {
+  const SaleDetailPanel({super.key, required this.sale, required this.onClose});
 
   final Sale sale;
   final VoidCallback onClose;
@@ -46,16 +58,15 @@ class _SaleDetailPanel extends StatelessWidget {
                   children: [
                     Text(Convert.numberToDisplay(sale.total), style: AppTextStyles.amount),
                     const SizedBox(width: AppSpacing.sm),
-                    _TypeBadge(type: sale.type),
+                    SaleTypeBadge(type: sale.type),
                     const SizedBox(width: AppSpacing.xs),
-                    _StatusBadge(status: sale.status),
+                    SaleStatusBadge(status: sale.status),
                   ],
                 ),
                 if (sale.client != null) ...[
                   const SizedBox(height: AppSpacing.xs),
                   Text(sale.client!.name, style: AppTextStyles.bodyMedium),
-                  if (sale.client!.phone != null)
-                    Text(sale.client!.phone!, style: AppTextStyles.bodySm),
+                  if (sale.client!.phone != null) Text(sale.client!.phone!, style: AppTextStyles.bodySm),
                 ],
               ],
             ),
@@ -231,6 +242,67 @@ class _SaleDetailPanel extends StatelessWidget {
   }
 
   static String _formatDate(DateTime dt) => DateFormat('dd/MM/yyyy HH:mm', 'fr_FR').format(dt);
+}
+
+// ─────────────────────────────────────────────
+//  TYPE BADGE
+// ─────────────────────────────────────────────
+
+class SaleTypeBadge extends StatelessWidget {
+  const SaleTypeBadge({super.key, required this.type});
+
+  final SaleType type;
+
+  @override
+  Widget build(BuildContext context) {
+    final (String label, Color color, Color bg) = switch (type) {
+      SaleType.sale   => (AppTexts.saleCaisse, AppColors.accent, AppColors.accentSoft),
+      SaleType.credit => (AppTexts.saleCredit, AppColors.warning, AppColors.warningSoft),
+      SaleType.refund => (AppTexts.saleRefund, AppColors.danger, AppColors.dangerSoft),
+    };
+
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.sm)),
+        child: Text(
+          label,
+          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color),
+        ),
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+//  STATUS BADGE
+// ─────────────────────────────────────────────
+
+class SaleStatusBadge extends StatelessWidget {
+  const SaleStatusBadge({super.key, required this.status});
+
+  final SaleStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final (String label, Color color, Color bg) = switch (status) {
+      SaleStatus.completed => (AppTexts.saleCompleted, AppColors.success, AppColors.successSoft),
+      SaleStatus.deferred => (AppTexts.saleDeferred, AppColors.warning, AppColors.warningSoft),
+    };
+
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.sm)),
+        child: Text(
+          label,
+          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color),
+        ),
+      ),
+    );
+  }
 }
 
 // ─────────────────────────────────────────────

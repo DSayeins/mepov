@@ -4,8 +4,12 @@ import 'package:mepov/cores/models/server.dart';
 import 'package:mepov/cores/models/shop.dart';
 
 abstract class FirstSetupRepository {
-  /// Crée le premier utilisateur administrateur avec un code PIN.
-  Future<Either<Failure, void>> createAdminUser({required String name, required String pin});
+  /// Crée le premier utilisateur administrateur.
+  Future<Either<Failure, void>> createAdminUser({
+    required String name,
+    required String username,
+    required String password,
+  });
 
   /// Enregistre la configuration du serveur.
   Future<Either<Failure, void>> saveServer(Server server);

@@ -1,17 +1,30 @@
-part of 'sale_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mepov/cores/helpers/app_texts.dart';
+import 'package:mepov/cores/helpers/convert.dart';
+import 'package:mepov/cores/models/product.dart';
+import 'package:mepov/cores/models/sale_item.dart';
+import 'package:mepov/cores/themes/app_colors.dart';
+import 'package:mepov/cores/themes/app_radius.dart';
+import 'package:mepov/cores/themes/app_spacing.dart';
+import 'package:mepov/cores/themes/app_text_styles.dart';
+import 'package:mepov/cores/widgets/app_refresh_button.dart';
+import 'package:mepov/cores/widgets/app_table.dart';
+import 'package:mepov/features/cart/presentation/bloc/cart_bloc.dart';
+import 'package:mepov/features/product/presentation/bloc/product_bloc.dart';
 
 // ─────────────────────────────────────────────
 //  PRODUCT PANEL
 // ─────────────────────────────────────────────
 
-class _ProductPanel extends StatefulWidget {
-  const _ProductPanel();
+class SaleProductPanel extends StatefulWidget {
+  const SaleProductPanel({super.key});
 
   @override
-  State<_ProductPanel> createState() => _ProductPanelState();
+  State<SaleProductPanel> createState() => _SaleProductPanelState();
 }
 
-class _ProductPanelState extends State<_ProductPanel> {
+class _SaleProductPanelState extends State<SaleProductPanel> {
   String _query = '';
 
   @override

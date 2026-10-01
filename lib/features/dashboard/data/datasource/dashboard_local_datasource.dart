@@ -85,7 +85,7 @@ class DashboardLocalDatasource {
   }
 
   Future<List<Sale>> _recentSales() async {
-    final rows = await _db.query('sales', orderBy: 'created_at DESC', limit: 10);
+    final rows = await _db.query('sales', orderBy: 'created_at DESC', limit: 5);
     return rows.map(Sale.fromMap).toList();
   }
 

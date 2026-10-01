@@ -7,6 +7,7 @@ import 'package:mepov/features/cart/domain/usecases/get_cart_items.dart';
 import 'package:mepov/features/cart/domain/usecases/remove_from_cart.dart';
 import 'package:mepov/features/cart/domain/usecases/update_cart_quantity.dart';
 import 'package:mepov/features/cart/domain/usecases/update_cart_reduction.dart';
+import 'package:mepov/features/promotion/domain/usecases/get_active_promotion_for_product.dart';
 
 part 'cart_event.dart';
 part 'cart_state.dart';
@@ -19,12 +20,14 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     required UpdateCartQuantity updateCartQuantity,
     required UpdateCartReduction updateCartReduction,
     required ClearCart clearCart,
+    required GetActivePromotionForProduct getActivePromotion,
   }) : _getCartItems = getCartItems,
        _addToCart = addToCart,
        _removeFromCart = removeFromCart,
        _updateCartQuantity = updateCartQuantity,
        _updateCartReduction = updateCartReduction,
        _clearCart = clearCart,
+       _getActivePromotion = getActivePromotion,
        super(CartInitial()) {
     on<CartLoaded>(_onLoad);
     on<AddToCartRequested>(_onAdd);
@@ -40,6 +43,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   final UpdateCartQuantity _updateCartQuantity;
   final UpdateCartReduction _updateCartReduction;
   final ClearCart _clearCart;
+  final GetActivePromotionForProduct _getActivePromotion;
 
   Future<void> _onLoad(CartLoaded event, Emitter<CartState> emit) async {
     emit(CartLoading());
@@ -48,7 +52,18 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   }
 
   Future<void> _onAdd(AddToCartRequested event, Emitter<CartState> emit) async {
-    final result = await _addToCart(event.dto);
+    var dto = event.dto;
+    final promoResult = await _getActivePromotion(dto.productId);
+    promoResult.fold(
+      (_) {},
+      (promotion) {
+        if (promotion != null) {
+          final reduction = promotion.discountAmount(dto.unitPrice) * dto.quantity;
+          dto = dto.copyWith(reduction: reduction, hasPromotion: true);
+        }
+      },
+    );
+    final result = await _addToCart(dto);
     result.fold((failure) => emit(CartFailure(failure.message)), (_) => add(const CartLoaded()));
   }
 

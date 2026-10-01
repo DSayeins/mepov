@@ -1,6 +1,35 @@
 part of 'product_screen.dart';
 
 // ─────────────────────────────────────────────
+//  LIST HEADER
+// ─────────────────────────────────────────────
+
+class _ProductListHeader extends StatelessWidget {
+  const _ProductListHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: AppColors.bgElevated,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: AppSpacing.sm),
+      child: Row(
+        children: [
+          const SizedBox(width: 40 + AppSpacing.md),
+          Expanded(
+            child: Text(AppTexts.productName, style: AppTextStyles.overline),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          SizedBox(width: 120, child: Text(AppTexts.productPrice, style: AppTextStyles.overline)),
+          const SizedBox(width: AppSpacing.md),
+          SizedBox(width: 80, child: Text(AppTexts.productQuantity, style: AppTextStyles.overline)),
+          const SizedBox(width: 120 + AppSpacing.md),
+        ],
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
 //  PRICE CHIP
 // ─────────────────────────────────────────────
 
@@ -11,19 +40,17 @@ class _PriceChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
-        decoration: BoxDecoration(
-          color: AppColors.bgElevated,
-          borderRadius: BorderRadius.circular(AppRadius.sm),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Text(
-          Convert.numberToDisplay(price),
-          style: AppTextStyles.amountXs,
-        ),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
+      decoration: BoxDecoration(
+        color: AppColors.bgElevated,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Text(
+        Convert.numberToDisplay(price),
+        style: AppTextStyles.amountXs,
+        overflow: TextOverflow.ellipsis,
       ),
     );
   }
@@ -34,32 +61,73 @@ class _PriceChip extends StatelessWidget {
 // ─────────────────────────────────────────────
 
 class _StockCell extends StatelessWidget {
-  const _StockCell({required this.quantity, required this.isLowStock});
+  const _StockCell({required this.quantity, required this.alertThreshold});
 
   final int quantity;
-  final bool isLowStock;
+  final int alertThreshold;
 
   @override
   Widget build(BuildContext context) {
-    if (!isLowStock) return Text('$quantity', style: AppTextStyles.body);
+    final isLow = alertThreshold > 0 && quantity <= alertThreshold;
+    final isNear = alertThreshold > 0 && !isLow && quantity <= alertThreshold * 2;
 
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
-        decoration: BoxDecoration(color: AppColors.warningSoft, borderRadius: BorderRadius.circular(AppRadius.sm)),
-        child: Row(
+    final textColor = isLow
+        ? AppColors.warning
+        : isNear
+            ? AppColors.warning.withValues(alpha: 0.8)
+            : AppColors.textPrimary;
+
+    final barColor = isLow
+        ? AppColors.warning
+        : isNear
+            ? AppColors.warning.withValues(alpha: 0.6)
+            : AppColors.success;
+
+    final double ratio = alertThreshold > 0
+        ? (quantity / (alertThreshold * 3)).clamp(0.0, 1.0)
+        : 1.0;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.warning_amber_rounded, size: 11, color: AppColors.warning),
-            const SizedBox(width: 4),
+            if (isLow) ...[
+              const Icon(Icons.warning_amber_rounded, size: 11, color: AppColors.warning),
+              const SizedBox(width: 3),
+            ],
             Text(
               '$quantity',
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.warning),
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: isLow ? FontWeight.w600 : FontWeight.w400,
+                color: textColor,
+              ),
             ),
           ],
         ),
-      ),
+        if (alertThreshold > 0) ...[
+          const SizedBox(height: 4),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(2),
+            child: SizedBox(
+              height: 3,
+              child: Stack(
+                children: [
+                  Container(color: AppColors.bgElevated),
+                  FractionallySizedBox(
+                    widthFactor: ratio,
+                    alignment: Alignment.centerLeft,
+                    child: Container(color: barColor),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

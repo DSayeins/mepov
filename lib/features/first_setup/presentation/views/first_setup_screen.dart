@@ -268,11 +268,8 @@ class _SetupField extends StatelessWidget {
     required this.label,
     required this.hint,
     this.obscureText = false,
-    this.keyboardType = TextInputType.text,
-    this.maxLength,
-    this.inputFormatters,
     this.validator,
-  });
+  }) : keyboardType = TextInputType.text, maxLength = null, inputFormatters = null;
 
   final TextEditingController controller;
   final String label;

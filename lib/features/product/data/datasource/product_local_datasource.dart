@@ -55,7 +55,45 @@ class ProductLocalDatasource {
     await _db.update('products', product.toMap(), where: 'id = ?', whereArgs: [product.id]);
   }
 
+  Future<bool> hasMovements(String id) async {
+    final rows = await _db.rawQuery(
+      'SELECT 1 FROM movements WHERE product_id = ? LIMIT 1',
+      [id],
+    );
+    return rows.isNotEmpty;
+  }
+
   Future<void> delete(String id) async {
     await _db.delete('products', where: 'id = ?', whereArgs: [id]);
+  }
+
+  /// Produits les plus ou moins vendus hors remboursements, triés par quantité vendue.
+  Future<List<Map<String, dynamic>>> getSalesByProduct({bool ascending = false, int limit = 5}) async {
+    final order = ascending ? 'ASC' : 'DESC';
+    return _db.rawQuery('''
+      SELECT si.product_name, SUM(si.quantity) AS quantity_sold
+      FROM sale_items si
+      JOIN sales s ON s.id = si.sale_id
+      WHERE s.type != 'refund'
+      GROUP BY si.product_name
+      ORDER BY quantity_sold $order
+      LIMIT ?
+    ''', [limit]);
+  }
+
+  /// Produits avec un stock > 0 et moins de [maxMovements] mouvements dans les [days] derniers jours.
+  Future<List<Product>> getLowMovementProducts({int days = 30, int maxMovements = 3}) async {
+    final rows = await _db.rawQuery('''
+      SELECT p.*, COUNT(m.id) AS move_count
+      FROM products p
+      LEFT JOIN movements m
+        ON m.product_id = p.id
+        AND m.created_at >= date('now', '-$days days')
+      WHERE p.quantity > 0
+      GROUP BY p.id
+      HAVING COUNT(m.id) < ?
+      ORDER BY move_count ASC
+    ''', [maxMovements]);
+    return rows.map(Product.fromMap).toList();
   }
 }

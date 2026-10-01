@@ -6,11 +6,12 @@ sealed class AuthEvent extends Equatable {
   List<Object> get props => [];
 }
 
-final class AuthPinSubmitted extends AuthEvent {
-  const AuthPinSubmitted(this.pin);
-  final String pin;
+final class AuthLoginRequested extends AuthEvent {
+  const AuthLoginRequested({required this.username, required this.password});
+  final String username;
+  final String password;
   @override
-  List<Object> get props => [pin];
+  List<Object> get props => [username, password];
 }
 
 final class AuthLogoutRequested extends AuthEvent {

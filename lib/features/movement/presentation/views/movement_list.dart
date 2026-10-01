@@ -43,6 +43,14 @@ class _MovementList extends StatelessWidget {
               flex: 6,
               cellBuilder: (m) => _MovementDetails(movement: m),
             ),
+            AppTableColumn(
+              label: AppTexts.cashierDate,
+              flex: 3,
+              cellBuilder: (m) => Text(
+                DateFormat('dd/MM/yyyy HH:mm').format(m.createdAt),
+                style: AppTextStyles.caption.copyWith(color: AppColors.textMuted),
+              ),
+            ),
           ],
         );
       },

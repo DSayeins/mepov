@@ -8,13 +8,18 @@ sealed class FirstSetupEvent extends Equatable {
 }
 
 final class FirstSetupUserSubmitted extends FirstSetupEvent {
-  const FirstSetupUserSubmitted({required this.name, required this.pin});
+  const FirstSetupUserSubmitted({
+    required this.name,
+    required this.username,
+    required this.password,
+  });
 
   final String name;
-  final String pin;
+  final String username;
+  final String password;
 
   @override
-  List<Object> get props => [name, pin];
+  List<Object> get props => [name, username, password];
 }
 
 final class FirstSetupServerSubmitted extends FirstSetupEvent {

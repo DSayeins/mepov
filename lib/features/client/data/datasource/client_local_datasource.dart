@@ -20,6 +20,14 @@ class ClientLocalDatasource {
     await _db.update('clients', client.toMap(), where: 'id = ?', whereArgs: [client.id]);
   }
 
+  Future<bool> hasCredits(String id) async {
+    final rows = await _db.rawQuery(
+      "SELECT 1 FROM sales WHERE client_id = ? AND type = 'credit' LIMIT 1",
+      [id],
+    );
+    return rows.isNotEmpty;
+  }
+
   Future<void> delete(String id) async {
     await _db.delete('clients', where: 'id = ?', whereArgs: [id]);
   }

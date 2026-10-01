@@ -25,28 +25,35 @@ class _ExpenseContent extends StatelessWidget {
             label: const Text(AppTexts.add),
           ),
           actionsWidth: 72,
-          actionsBuilder: (e) => [
-            AppTableAction(
-              icon: Icons.edit_outlined,
-              hoverColor: AppColors.accent,
-              tooltip: AppTexts.edit,
-              onTap: () => _ExpenseFormDialog.show(context, expense: e),
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            AppTableAction(
-              icon: Icons.delete_outline_rounded,
-              hoverColor: AppColors.danger,
-              tooltip: AppTexts.delete,
-              onTap: () => showConfirmDialog(
-                context: context,
-                title: AppTexts.delete,
-                message: AppTexts.expenseDeleteConfirm,
-                isDanger: true,
-                onConfirm: () =>
-                    context.read<ExpenseBloc>().add(DeleteExpenseRequested(e.id)),
+          actionsBuilder: (e) {
+            final isAdmin = sl<UserService>().isAdmin;
+            final canDelete = isAdmin && !e.isRefund;
+            return [
+              AppTableAction(
+                icon: Icons.edit_outlined,
+                hoverColor: AppColors.accent,
+                tooltip: AppTexts.edit,
+                onTap: () => _ExpenseFormDialog.show(context, expense: e),
               ),
-            ),
-          ],
+              const SizedBox(width: AppSpacing.xs),
+              if (canDelete)
+                AppTableAction(
+                  icon: Icons.delete_outline_rounded,
+                  hoverColor: AppColors.danger,
+                  tooltip: AppTexts.delete,
+                  onTap: () => showConfirmDialog(
+                    context: context,
+                    title: AppTexts.delete,
+                    message: AppTexts.expenseDeleteConfirm,
+                    isDanger: true,
+                    onConfirm: () =>
+                        context.read<ExpenseBloc>().add(DeleteExpenseRequested(e.id)),
+                  ),
+                )
+              else
+                const SizedBox(width: 24),
+            ];
+          },
         );
   }
 }

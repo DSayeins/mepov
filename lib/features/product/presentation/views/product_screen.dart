@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:mepov/cores/router/app_routes.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/helpers/convert.dart';
@@ -16,15 +15,21 @@ import 'package:mepov/cores/widgets/app_confirm_dialog.dart';
 import 'package:mepov/cores/widgets/app_refresh_button.dart';
 import 'package:mepov/cores/widgets/app_search_field.dart';
 import 'package:mepov/cores/widgets/app_snack_bar.dart';
-import 'package:mepov/cores/widgets/app_table.dart';
 import 'package:mepov/cores/di/service_locator.dart';
 import 'package:mepov/cores/services/user_service.dart';
+import 'package:mepov/cores/widgets/app_stat_card.dart';
+import 'package:mepov/cores/widgets/app_stats_panel.dart';
+import 'package:mepov/cores/widgets/app_tab_button.dart';
+import 'package:mepov/features/product/domain/usecases/get_best_sellers.dart';
+import 'package:mepov/features/product/domain/usecases/get_low_movement_products.dart';
+import 'package:mepov/features/product/domain/usecases/get_worst_sellers.dart';
 import 'package:mepov/features/product/presentation/bloc/product_bloc.dart';
 import 'package:uuid/uuid.dart';
 
 part 'product_form_dialog.dart';
 part 'product_table.dart';
 part 'product_row.dart';
+part 'product_stats.dart';
 
 // ─────────────────────────────────────────────
 //  PRODUCT SCREEN
@@ -38,6 +43,8 @@ class ProductScreen extends StatefulWidget {
 }
 
 class _ProductScreenState extends State<ProductScreen> {
+  bool _showStats = false;
+
   @override
   void initState() {
     super.initState();
@@ -54,7 +61,41 @@ class _ProductScreenState extends State<ProductScreen> {
           context.showSnackBar(AppTexts.exportSuccess, type: SnackBarType.success);
         }
       },
-      child: const _ProductView(),
+      child: Column(
+        children: [
+          _buildToggleBar(),
+          const Divider(height: 1),
+          Expanded(child: _showStats && sl<UserService>().isAdmin ? const _ProductStatsView() : const _ProductView()),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildToggleBar() {
+    final isAdmin = sl<UserService>().isAdmin;
+    return Container(
+      height: 48,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
+      color: AppColors.bgSurface,
+      child: Row(
+        children: [
+          AppTabButton(
+            label: AppTexts.productTabList,
+            icon: Icons.inventory_2_outlined,
+            active: !_showStats,
+            onTap: () => setState(() => _showStats = false),
+          ),
+          if (isAdmin) ...[
+            const SizedBox(width: AppSpacing.xs),
+            AppTabButton(
+              label: AppTexts.productTabStats,
+              icon: Icons.bar_chart_rounded,
+              active: _showStats,
+              onTap: () => setState(() => _showStats = true),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
@@ -72,6 +113,7 @@ class _ProductView extends StatefulWidget {
 
 class _ProductViewState extends State<_ProductView> {
   String _searchQuery = '';
+  bool _lowStockOnly = false;
   List<Product> _products = [];
 
   void _onProductsUpdated(List<Product> products) {
@@ -80,6 +122,8 @@ class _ProductViewState extends State<_ProductView> {
 
   @override
   Widget build(BuildContext context) {
+    final lowStockCount = _products.where((p) => p.isLowStock).length;
+
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.xxl),
       child: Column(
@@ -91,8 +135,23 @@ class _ProductViewState extends State<_ProductView> {
             onSearchChanged: (q) => setState(() => _searchQuery = q),
           ),
           const SizedBox(height: AppSpacing.md),
+          if (lowStockCount > 0)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              child: _ProductFilterChip(
+                label: AppTexts.productStatsLowStock,
+                count: lowStockCount,
+                active: _lowStockOnly,
+                color: AppColors.warning,
+                onTap: () => setState(() => _lowStockOnly = !_lowStockOnly),
+              ),
+            ),
           Expanded(
-            child: _ProductContent(searchQuery: _searchQuery, onProductsUpdated: _onProductsUpdated),
+            child: _ProductContent(
+              searchQuery: _searchQuery,
+              lowStockOnly: _lowStockOnly,
+              onProductsUpdated: _onProductsUpdated,
+            ),
           ),
         ],
       ),

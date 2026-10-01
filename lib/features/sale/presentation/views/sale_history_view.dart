@@ -1,17 +1,31 @@
-part of 'sale_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
+import 'package:mepov/cores/helpers/app_texts.dart';
+import 'package:mepov/cores/helpers/convert.dart';
+import 'package:mepov/cores/models/sale.dart';
+import 'package:mepov/cores/themes/app_colors.dart';
+import 'package:mepov/cores/themes/app_radius.dart';
+import 'package:mepov/cores/themes/app_spacing.dart';
+import 'package:mepov/cores/themes/app_text_styles.dart';
+import 'package:mepov/cores/widgets/app_refresh_button.dart';
+import 'package:mepov/cores/widgets/app_snack_bar.dart';
+import 'package:mepov/cores/widgets/app_table.dart';
+import 'package:mepov/features/sale/presentation/bloc/sale_bloc.dart';
+import 'sale_detail_panel.dart';
 
 // ─────────────────────────────────────────────
 //  SALE HISTORY VIEW
 // ─────────────────────────────────────────────
 
-class _SaleHistoryView extends StatefulWidget {
-  const _SaleHistoryView();
+class SaleHistoryView extends StatefulWidget {
+  const SaleHistoryView({super.key});
 
   @override
-  State<_SaleHistoryView> createState() => _SaleHistoryViewState();
+  State<SaleHistoryView> createState() => _SaleHistoryViewState();
 }
 
-class _SaleHistoryViewState extends State<_SaleHistoryView> {
+class _SaleHistoryViewState extends State<SaleHistoryView> {
   List<Sale> _sales = [];
   bool _salesLoading = true;
   bool _isExporting  = false;
@@ -84,7 +98,7 @@ class _SaleHistoryViewState extends State<_SaleHistoryView> {
                         ? const SizedBox.shrink()
                         : SizedBox(
                             width: 460,
-                            child: _SaleDetailPanel(sale: _selectedSale!, onClose: _closePanel),
+                            child: SaleDetailPanel(sale: _selectedSale!, onClose: _closePanel),
                           ),
                   ),
                 ],
@@ -165,12 +179,12 @@ class _SaleHistoryViewState extends State<_SaleHistoryView> {
         AppTableColumn(
           label: AppTexts.saleType,
           flex: 2,
-          cellBuilder: (s) => _TypeBadge(type: s.type),
+          cellBuilder: (s) => SaleTypeBadge(type: s.type),
         ),
         AppTableColumn(
           label: AppTexts.saleStatus,
           flex: 2,
-          cellBuilder: (s) => _StatusBadge(status: s.status),
+          cellBuilder: (s) => SaleStatusBadge(status: s.status),
         ),
         AppTableColumn(
           label: AppTexts.saleItemsCount,
@@ -273,7 +287,6 @@ extension _DatePresetX on _DatePreset {
     _DatePreset.thisYear  => AppTexts.dateThisYear,
   };
 
-  /// Retourne (début inclusif, fin inclusive) pour le filtre.
   (DateTime, DateTime) get range {
     final now  = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
@@ -293,6 +306,28 @@ extension _DatePresetX on _DatePreset {
 // ─────────────────────────────────────────────
 //  ITEMS COUNT BADGE
 // ─────────────────────────────────────────────
+
+class _ItemsCountBadge extends StatelessWidget {
+  const _ItemsCountBadge({required this.count});
+
+  final int? count;
+
+  @override
+  Widget build(BuildContext context) {
+    if (count == null) return const SizedBox.shrink();
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
+        decoration: BoxDecoration(color: AppColors.bgElevated, borderRadius: BorderRadius.circular(AppRadius.sm)),
+        child: Text(
+          '$count',
+          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
+        ),
+      ),
+    );
+  }
+}
 
 // ─────────────────────────────────────────────
 //  FILTER CHIP
@@ -335,92 +370,6 @@ class _SaleFilterChip extends StatelessWidget {
               color: active ? color : AppColors.textMuted,
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────
-//  ITEMS COUNT BADGE
-// ─────────────────────────────────────────────
-
-class _ItemsCountBadge extends StatelessWidget {
-  const _ItemsCountBadge({required this.count});
-
-  final int? count;
-
-  @override
-  Widget build(BuildContext context) {
-    if (count == null) return const SizedBox.shrink();
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
-        decoration: BoxDecoration(color: AppColors.bgElevated, borderRadius: BorderRadius.circular(AppRadius.sm)),
-        child: Text(
-          '$count',
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
-        ),
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────
-//  STATUS BADGE
-// ─────────────────────────────────────────────
-
-class _StatusBadge extends StatelessWidget {
-  const _StatusBadge({required this.status});
-
-  final SaleStatus status;
-
-  @override
-  Widget build(BuildContext context) {
-    final (String label, Color color, Color bg) = switch (status) {
-      SaleStatus.completed => (AppTexts.saleCompleted, AppColors.success, AppColors.successSoft),
-      SaleStatus.deferred => (AppTexts.saleDeferred, AppColors.warning, AppColors.warningSoft),
-    };
-
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.sm)),
-        child: Text(
-          label,
-          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color),
-        ),
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────
-//  TYPE BADGE
-// ─────────────────────────────────────────────
-
-class _TypeBadge extends StatelessWidget {
-  const _TypeBadge({required this.type});
-
-  final SaleType type;
-
-  @override
-  Widget build(BuildContext context) {
-    final (String label, Color color, Color bg) = switch (type) {
-      SaleType.sale => (AppTexts.saleCaisse, AppColors.accent, AppColors.accentSoft),
-      SaleType.credit => (AppTexts.saleCredit, AppColors.warning, AppColors.warningSoft),
-    };
-
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.sm)),
-        child: Text(
-          label,
-          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color),
         ),
       ),
     );

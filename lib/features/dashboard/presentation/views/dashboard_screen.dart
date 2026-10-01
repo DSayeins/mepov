@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:mepov/cores/di/service_locator.dart';
+import 'package:mepov/cores/services/user_service.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/helpers/convert.dart';
 import 'package:mepov/cores/models/dashboard_data.dart';
@@ -106,8 +107,10 @@ class _DashboardView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildStatGrid(data),
-          const SizedBox(height: AppSpacing.xl),
-          _MonthlyStatsChart(stats: data.stats),
+          if (sl<UserService>().isAdmin) ...[
+            const SizedBox(height: AppSpacing.xl),
+            _MonthlyStatsChart(stats: data.stats),
+          ],
           const SizedBox(height: AppSpacing.xl),
           _buildLists(data),
         ],
@@ -141,23 +144,29 @@ class _DashboardView extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: _StatCard(
-                label: AppTexts.dashboardCA,
-                value: Convert.numberToDisplay(data.ca),
-                icon: Icons.trending_up_rounded,
-                color: AppColors.success,
+            if (sl<UserService>().isAdmin) ...[
+              Expanded(
+                child: _StatCard(
+                  label: AppTexts.dashboardCA,
+                  value: Convert.numberToDisplay(data.ca),
+                  icon: Icons.trending_up_rounded,
+                  color: AppColors.success,
+                ),
               ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: _StatCard(
-                label: AppTexts.dashboardEncaisse,
-                value: Convert.numberToDisplay(data.totalEncaisse),
-                icon: Icons.payments_outlined,
-                color: AppColors.success,
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: _StatCard(
+                  label: AppTexts.dashboardEncaisse,
+                  value: Convert.numberToDisplay(data.totalEncaisse),
+                  icon: Icons.payments_outlined,
+                  color: AppColors.success,
+                ),
               ),
-            ),
+            ] else ...[
+              const Expanded(child: SizedBox()),
+              const SizedBox(width: AppSpacing.md),
+              const Expanded(child: SizedBox()),
+            ],
           ],
         ),
         const SizedBox(height: AppSpacing.md),
@@ -166,7 +175,7 @@ class _DashboardView extends StatelessWidget {
             Expanded(
               child: _StatCard(
                 label: AppTexts.dashboardCredits,
-                value: '${data.creditsCount} clients · ${Convert.numberToDisplay(data.creditsAmount)}',
+                value: '${data.creditsCount} crédit${data.creditsCount > 1 ? "s" : ""} · ${Convert.numberToDisplay(data.creditsAmount)}',
                 icon: Icons.hourglass_empty_rounded,
                 color: AppColors.warning,
               ),
@@ -283,19 +292,20 @@ class _TopProductsPanel extends StatelessWidget {
         children: [
           _PanelHeader(title: AppTexts.dashboardBestSellers, icon: Icons.star_outline_rounded),
           const Divider(height: 1),
-          _buildColumnHeader(),
-          const Divider(height: 1),
           if (products.isEmpty)
             Padding(
               padding: const EdgeInsets.all(AppSpacing.xl),
               child: Center(child: Text(AppTexts.noData, style: AppTextStyles.bodySm)),
             )
           else
-            ...products.asMap().entries.map(
-              (e) => Column(
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Column(
                 children: [
-                  _TopProductRow(rank: e.key + 1, product: e.value),
-                  if (e.key < products.length - 1) const Divider(height: 1, color: AppColors.divider),
+                  for (int i = 0; i < products.length; i++) ...[
+                    _TopProductCard(rank: i + 1, product: products[i]),
+                    if (i < products.length - 1) const SizedBox(height: AppSpacing.sm),
+                  ],
                 ],
               ),
             ),
@@ -303,60 +313,62 @@ class _TopProductsPanel extends StatelessWidget {
       ),
     );
   }
-
-  Widget _buildColumnHeader() {
-    const style = TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.textMuted, letterSpacing: 0.8);
-    return Container(
-      height: 36,
-      color: AppColors.bgElevated,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      child: Row(
-        children: [
-          const SizedBox(width: 24),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(child: Text(AppTexts.saleItemProduct.toUpperCase(), style: style)),
-          SizedBox(
-            width: 80,
-            child: Text(AppTexts.dashboardQty.toUpperCase(), style: style, textAlign: TextAlign.right),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
-class _TopProductRow extends StatelessWidget {
-  const _TopProductRow({required this.rank, required this.product});
+class _TopProductCard extends StatelessWidget {
+  const _TopProductCard({required this.rank, required this.product});
 
   final int rank;
   final TopProduct product;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
+    final (Color rankColor, Color rankBg, Color borderColor) = switch (rank) {
+      1 => (const Color(0xFFB8860B), const Color(0xFFFFF8E1), const Color(0xFFFFD700)),
+      2 => (const Color(0xFF6B7280), const Color(0xFFF3F4F6), const Color(0xFFC0C0C0)),
+      3 => (const Color(0xFF92400E), const Color(0xFFFFF3E0), const Color(0xFFCD7F32)),
+      _ => (AppColors.textMuted, AppColors.bgSurface, AppColors.border),
+    };
+    final isPodium = rank <= 3;
+
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.bgElevated,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: isPodium ? borderColor.withValues(alpha: 0.4) : AppColors.border),
+      ),
       child: Row(
         children: [
-          SizedBox(width: 24, child: Text('$rank', style: AppTextStyles.bodySm)),
-          const SizedBox(width: AppSpacing.sm),
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: rankBg,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              border: Border.all(color: rankColor.withValues(alpha: 0.4)),
+            ),
+            child: Center(
+              child: Text(
+                '$rank',
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: rankColor),
+              ),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Text(product.productName, style: AppTextStyles.bodyMedium, overflow: TextOverflow.ellipsis),
           ),
-          SizedBox(
-            width: 80,
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
-                decoration: BoxDecoration(
-                  color: AppColors.accentSoft,
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                ),
-                child: Text(
-                  '${product.quantitySold}',
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.accent),
-                ),
-              ),
+          const SizedBox(width: AppSpacing.md),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
+            decoration: BoxDecoration(
+              color: AppColors.accentSoft,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+            ),
+            child: Text(
+              '${product.quantitySold}',
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.accent),
             ),
           ),
         ],
@@ -388,19 +400,20 @@ class _RecentSalesPanel extends StatelessWidget {
         children: [
           _PanelHeader(title: AppTexts.dashboardRecent, icon: Icons.access_time_rounded),
           const Divider(height: 1),
-          _buildColumnHeader(),
-          const Divider(height: 1),
           if (sales.isEmpty)
             Padding(
               padding: const EdgeInsets.all(AppSpacing.xl),
               child: Center(child: Text(AppTexts.noData, style: AppTextStyles.bodySm)),
             )
           else
-            ...sales.asMap().entries.map(
-              (e) => Column(
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Column(
                 children: [
-                  _RecentSaleRow(sale: e.value),
-                  if (e.key < sales.length - 1) const Divider(height: 1, color: AppColors.divider),
+                  for (int i = 0; i < sales.length; i++) ...[
+                    _RecentSaleCard(sale: sales[i]),
+                    if (i < sales.length - 1) const SizedBox(height: AppSpacing.sm),
+                  ],
                 ],
               ),
             ),
@@ -408,66 +421,71 @@ class _RecentSalesPanel extends StatelessWidget {
       ),
     );
   }
-
-  Widget _buildColumnHeader() {
-    const style = TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.textMuted, letterSpacing: 0.8);
-    return Container(
-      height: 36,
-      color: AppColors.bgElevated,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      child: Row(
-        children: [
-          Expanded(flex: 2, child: Text(AppTexts.saleDate.toUpperCase(), style: style)),
-          Expanded(
-            flex: 2,
-            child: Text(AppTexts.saleTotal.toUpperCase(), style: style, textAlign: TextAlign.right),
-          ),
-          SizedBox(
-            width: 70,
-            child: Text(AppTexts.saleType.toUpperCase(), style: style, textAlign: TextAlign.right),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
-class _RecentSaleRow extends StatelessWidget {
-  const _RecentSaleRow({required this.sale});
+class _RecentSaleCard extends StatelessWidget {
+  const _RecentSaleCard({required this.sale});
 
   final Sale sale;
 
   @override
   Widget build(BuildContext context) {
-    final (Color color, Color bg, String label) = switch (sale.type) {
-      SaleType.sale => (AppColors.accent, AppColors.accentSoft, AppTexts.saleCaisse),
-      SaleType.credit => (AppColors.warning, AppColors.warningSoft, AppTexts.saleCredit),
+    final (Color color, Color bg, String label, IconData icon) = switch (sale.type) {
+      SaleType.sale   => (AppColors.accent, AppColors.accentSoft, AppTexts.saleCaisse, Icons.receipt_long_outlined),
+      SaleType.credit => (AppColors.warning, AppColors.warningSoft, AppTexts.saleCredit, Icons.hourglass_empty_rounded),
+      SaleType.refund => (AppColors.danger, AppColors.dangerSoft, AppTexts.saleRefund, Icons.undo_rounded),
     };
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
+
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.bgElevated,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.border),
+      ),
       child: Row(
         children: [
-          Expanded(
-            flex: 2,
-            child: Text(DateFormat('dd/MM HH:mm', 'fr_FR').format(sale.createdAt), style: AppTextStyles.body),
-          ),
-          Expanded(
-            flex: 2,
-            child: Text(Convert.numberToDisplay(sale.total), style: AppTextStyles.amount, textAlign: TextAlign.right),
-          ),
-          SizedBox(
-            width: 70,
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
-                decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.sm)),
-                child: Text(
-                  label,
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: color),
-                ),
-              ),
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
+            child: Icon(icon, size: 16, color: color),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  DateFormat('dd/MM/yyyy HH:mm', 'fr_FR').format(sale.createdAt),
+                  style: AppTextStyles.bodySm,
+                ),
+                if (sale.client != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    sale.client!.name,
+                    style: AppTextStyles.caption.copyWith(color: AppColors.textMuted),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(Convert.numberToDisplay(sale.total), style: AppTextStyles.amountXs),
+              const SizedBox(height: 4),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 2),
+                decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.sm)),
+                child: Text(label, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: color)),
+              ),
+            ],
           ),
         ],
       ),

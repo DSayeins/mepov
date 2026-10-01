@@ -1,37 +1,60 @@
-// ignore_for_file: public_member_api_docs, sort_constructors_first
-part of 'sale_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uuid/uuid.dart';
+import 'package:mepov/cores/helpers/app_texts.dart';
+import 'package:mepov/cores/helpers/convert.dart';
+import 'package:mepov/cores/models/client.dart';
+import 'package:mepov/cores/models/payment_method.dart';
+import 'package:mepov/cores/models/sale.dart';
+import 'package:mepov/cores/models/sale_item.dart';
+import 'package:mepov/cores/themes/app_colors.dart';
+import 'package:mepov/cores/themes/app_radius.dart';
+import 'package:mepov/cores/themes/app_spacing.dart';
+import 'package:mepov/cores/themes/app_text_styles.dart';
+import 'package:mepov/cores/widgets/app_snack_bar.dart';
+import 'package:mepov/cores/widgets/app_table.dart';
+import 'package:mepov/features/cart/presentation/bloc/cart_bloc.dart';
+import 'package:mepov/features/client/presentation/bloc/client_bloc.dart';
+import 'package:mepov/features/product/presentation/bloc/product_bloc.dart';
+import 'package:mepov/features/sale/presentation/bloc/sale_bloc.dart';
+
+double _s(BuildContext context) =>
+    (MediaQuery.of(context).size.height / 720).clamp(0.8, 1.2);
+
+// ─────────────────────────────────────────────
+//  MODE DE VENTE
+// ─────────────────────────────────────────────
+
+enum _SaleMode { caisse, credit, remboursement }
 
 // ─────────────────────────────────────────────
 //  CART PANEL
 // ─────────────────────────────────────────────
 
-class _CartPanel extends StatefulWidget {
-  const _CartPanel();
+class SaleCartPanel extends StatefulWidget {
+  const SaleCartPanel({super.key});
 
   @override
-  State<_CartPanel> createState() => _CartPanelState();
+  State<SaleCartPanel> createState() => _SaleCartPanelState();
 }
 
-class _CartPanelState extends State<_CartPanel> {
+class _SaleCartPanelState extends State<SaleCartPanel> {
+  _SaleMode _mode = _SaleMode.caisse;
   PaymentMethod? _method;
   Client? _selectedClient;
-  bool _isCredit = false;
-
-  Color get _accentColor => switch (_method) {
-    PaymentMethod.cash => AppColors.success,
-    _ when _isCredit => AppColors.warning,
-    _ => AppColors.accent,
+  Color get _accentColor => switch (_mode) {
+    _SaleMode.caisse when _method == PaymentMethod.cash => AppColors.success,
+    _SaleMode.caisse => AppColors.accent,
+    _SaleMode.credit => AppColors.warning,
+    _SaleMode.remboursement => AppColors.danger,
   };
 
-  void _onMethodChanged(PaymentMethod m) {
-    setState(() => _method = m);
-  }
-
-  void _onCreditToggled(bool value) {
+  void _onModeChanged(_SaleMode m) {
     setState(() {
-      _isCredit = value;
-      if (!value) _selectedClient = null;
-      if (value) _method = null;
+      _mode = m;
+      _method = null;
+      _selectedClient = null;
     });
   }
 
@@ -41,8 +64,8 @@ class _CartPanelState extends State<_CartPanel> {
       listener: (context, state) {
         if (state is SaleCreated) {
           setState(() {
+            _mode = _SaleMode.caisse;
             _method = null;
-            _isCredit = false;
             _selectedClient = null;
           });
         }
@@ -61,7 +84,7 @@ class _CartPanelState extends State<_CartPanel> {
                 const Divider(height: 1),
                 Expanded(child: isEmpty ? const _CartEmptyState() : _buildItemsList(context, items)),
                 const Divider(height: 1),
-                _buildTotalBand(total),
+                _buildTotalBand(context, total),
                 const Divider(height: 1),
                 _buildFooter(context, isEmpty),
               ],
@@ -73,8 +96,9 @@ class _CartPanelState extends State<_CartPanel> {
   }
 
   Widget _buildHeader(BuildContext context, int count) {
+    final scale = _s(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: AppSpacing.md),
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: 8 * scale),
       child: Row(
         children: [
           Text(AppTexts.saleCart, style: AppTextStyles.h2),
@@ -122,18 +146,20 @@ class _CartPanelState extends State<_CartPanel> {
             onRemove: () => context.read<CartBloc>().add(RemoveFromCartRequested(items[i].productId)),
             onQuantityChanged: (q) =>
                 context.read<CartBloc>().add(CartQuantityUpdated(productId: items[i].productId, quantity: q)),
-            onReductionChanged: (r) =>
-                context.read<CartBloc>().add(CartReductionUpdated(productId: items[i].productId, reduction: r)),
+            onReductionChanged: items[i].hasPromotion
+                ? null
+                : (r) => context.read<CartBloc>().add(CartReductionUpdated(productId: items[i].productId, reduction: r)),
           ),
         );
       },
     );
   }
 
-  Widget _buildTotalBand(int total) {
+  Widget _buildTotalBand(BuildContext context, int total) {
+    final scale = _s(context);
     return Container(
       color: AppColors.bgElevated,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: AppSpacing.lg),
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: 10 * scale),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -142,7 +168,7 @@ class _CartPanelState extends State<_CartPanel> {
             Convert.numberToDisplay(total),
             style: TextStyle(
               fontFamily: 'JetBrainsMono',
-              fontSize: 26,
+              fontSize: 20 * scale,
               fontWeight: FontWeight.w700,
               color: total > 0 ? AppColors.textPrimary : AppColors.textMuted,
               letterSpacing: -0.5,
@@ -154,18 +180,19 @@ class _CartPanelState extends State<_CartPanel> {
   }
 
   Widget _buildFooter(BuildContext context, bool isEmpty) {
+    final scale = _s(context);
     return Padding(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: EdgeInsets.all(12 * scale),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _CreditToggle(isCredit: _isCredit, onToggled: _onCreditToggled),
+          _SaleModeToggle(mode: _mode, onChanged: _onModeChanged),
           const SizedBox(height: AppSpacing.sm),
-          if (!_isCredit) ...[
+          if (_mode == _SaleMode.caisse) ...[
             Text(AppTexts.salePaymentMethod, style: AppTextStyles.inputLabel),
-            const SizedBox(height: AppSpacing.sm),
-            _PaymentGrid(selected: _method, onChanged: _onMethodChanged),
-          ] else ...[
+            const SizedBox(height: AppSpacing.xs),
+            _PaymentGrid(selected: _method, onChanged: (m) => setState(() => _method = m)),
+          ] else if (_mode == _SaleMode.credit) ...[
             _ClientPicker(selected: _selectedClient, onSelected: (c) => setState(() => _selectedClient = c)),
           ],
           const SizedBox(height: AppSpacing.md),
@@ -179,17 +206,31 @@ class _CartPanelState extends State<_CartPanel> {
     return BlocBuilder<SaleBloc, SaleState>(
       builder: (context, saleState) {
         final isProcessing = saleState is SaleProcessing;
-        final canConfirm = !isEmpty && !isProcessing && (_isCredit ? _selectedClient != null : _method != null);
+        final canConfirm =
+            !isEmpty &&
+            !isProcessing &&
+            switch (_mode) {
+              _SaleMode.caisse => _method != null,
+              _SaleMode.credit => _selectedClient != null,
+              _SaleMode.remboursement => true,
+            };
 
+        final label = switch (_mode) {
+          _SaleMode.caisse => AppTexts.saleConfirm,
+          _SaleMode.credit => AppTexts.saleCredit,
+          _SaleMode.remboursement => AppTexts.saleConfirmRefund,
+        };
+
+        final scale = _s(context);
         return SizedBox(
-          height: 44,
+          height: 40 * scale,
           child: FilledButton(
             onPressed: canConfirm ? () => _onConfirm(context) : null,
             style: FilledButton.styleFrom(
               backgroundColor: canConfirm ? _accentColor : null,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.sm)),
             ),
-            child: isProcessing
+            child: isProcessing && _mode != _SaleMode.remboursement
                 ? const SizedBox(
                     width: 18,
                     height: 18,
@@ -198,12 +239,9 @@ class _CartPanelState extends State<_CartPanel> {
                 : Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.check_rounded, size: 16),
+                      Icon(_mode == _SaleMode.remboursement ? Icons.undo_rounded : Icons.check_rounded, size: 16),
                       const SizedBox(width: AppSpacing.xs),
-                      Text(
-                        _isCredit ? AppTexts.saleCredit : AppTexts.saleConfirm,
-                        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-                      ),
+                      Text(label, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                     ],
                   ),
           ),
@@ -215,6 +253,43 @@ class _CartPanelState extends State<_CartPanel> {
   void _onConfirm(BuildContext context) {
     final cartState = context.read<CartBloc>().state;
     if (cartState is! CartReady || cartState.isEmpty) return;
+
+    if (_mode == _SaleMode.remboursement) {
+      final now = DateTime.now();
+      final saleId = const Uuid().v4();
+      final refundItems = cartState.items
+          .map(
+            (dto) => SaleItem(
+              id: const Uuid().v4(),
+              saleId: saleId,
+              productId: dto.productId,
+              productName: dto.productName,
+              quantity: dto.quantity,
+              unitPrice: dto.unitPrice,
+              reduction: dto.reduction,
+            ),
+          )
+          .toList();
+
+      // Enregistrement dans l'historique + restauration du stock
+      context.read<SaleBloc>().add(
+        CreateSaleRequested(
+          Sale(
+            id: saleId,
+            type: SaleType.refund,
+            status: SaleStatus.completed,
+            total: cartState.total,
+            createdAt: now,
+            items: refundItems,
+          ),
+        ),
+      );
+
+      context.read<CartBloc>().add(const CartCleared());
+      context.showSnackBar(AppTexts.saleRefund, type: SnackBarType.success);
+      setState(() => _mode = _SaleMode.caisse);
+      return;
+    }
 
     final saleId = const Uuid().v4();
     final items = cartState.items
@@ -233,11 +308,11 @@ class _CartPanelState extends State<_CartPanel> {
 
     final sale = Sale(
       id: saleId,
-      type: _isCredit ? SaleType.credit : SaleType.sale,
-      status: _isCredit ? SaleStatus.deferred : SaleStatus.completed,
+      type: _mode == _SaleMode.credit ? SaleType.credit : SaleType.sale,
+      status: _mode == _SaleMode.credit ? SaleStatus.deferred : SaleStatus.completed,
       total: cartState.total,
       createdAt: DateTime.now(),
-      paymentMethod: _isCredit ? null : _method,
+      paymentMethod: _mode == _SaleMode.credit ? null : _method,
       clientId: _selectedClient?.id,
       items: items,
     );
@@ -261,19 +336,18 @@ class _CartPanelState extends State<_CartPanel> {
 
 class _CartItemRow extends StatefulWidget {
   const _CartItemRow({
-    Key? key,
     required this.item,
     this.maxQuantity,
     required this.onRemove,
     required this.onQuantityChanged,
-    required this.onReductionChanged,
-  }) : super(key: key);
+    this.onReductionChanged,
+  });
 
   final SaleItem item;
   final int? maxQuantity;
   final VoidCallback onRemove;
   final ValueChanged<int> onQuantityChanged;
-  final ValueChanged<int> onReductionChanged;
+  final ValueChanged<int>? onReductionChanged;
 
   @override
   State<_CartItemRow> createState() => _CartItemRowState();
@@ -282,19 +356,23 @@ class _CartItemRow extends StatefulWidget {
 class _CartItemRowState extends State<_CartItemRow> {
   @override
   Widget build(BuildContext context) {
+    final scale = _s(context);
     final canIncrease = widget.maxQuantity == null || widget.item.quantity < widget.maxQuantity!;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: AppSpacing.xl),
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: 6 * scale),
       child: Row(
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(widget.item.productName, style: AppTextStyles.body, overflow: TextOverflow.ellipsis),
-                const SizedBox(height: 2),
-                Text('${Convert.numberToDisplay(widget.item.unitPrice)} / unité', style: AppTextStyles.bodySm),
+                Text(widget.item.productName,
+                    style: TextStyle(fontSize: 13 * scale, fontWeight: FontWeight.w500, color: AppColors.textPrimary),
+                    overflow: TextOverflow.ellipsis),
+                SizedBox(height: scale),
+                Text('${Convert.numberToDisplay(widget.item.unitPrice)} / unité',
+                    style: TextStyle(fontSize: 11 * scale, color: AppColors.textMuted)),
               ],
             ),
           ),
@@ -313,14 +391,15 @@ class _CartItemRowState extends State<_CartItemRow> {
             reduction: widget.item.reduction,
             maxReduction: widget.item.quantity * widget.item.unitPrice,
             onChanged: widget.onReductionChanged,
+            locked: widget.item.hasPromotion,
           ),
           SizedBox(
-            width: 96,
+            width: 80 * scale,
             child: Text(
               Convert.numberToDisplay(widget.item.subtotal),
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'JetBrainsMono',
-                fontSize: 17,
+                fontSize: 14 * scale,
                 fontWeight: FontWeight.w700,
                 color: AppColors.accent,
               ),
@@ -343,13 +422,15 @@ class _ReductionButton extends StatefulWidget {
     required this.productId,
     required this.reduction,
     required this.maxReduction,
-    required this.onChanged,
+    this.onChanged,
+    this.locked = false,
   });
 
   final String productId;
   final int reduction;
   final int maxReduction;
-  final ValueChanged<int> onChanged;
+  final ValueChanged<int>? onChanged;
+  final bool locked;
 
   @override
   State<_ReductionButton> createState() => _ReductionButtonState();
@@ -358,13 +439,12 @@ class _ReductionButton extends StatefulWidget {
 class _ReductionButtonState extends State<_ReductionButton> {
   void _openDialog(BuildContext context) {
     final controller = TextEditingController(text: widget.reduction > 0 ? '${widget.reduction}' : '');
-
     showDialog<void>(
       context: context,
       builder: (dialogCtx) => _ReductionDialog(
         controller: controller,
         maxReduction: widget.maxReduction,
-        onConfirm: (val) => widget.onChanged(val),
+        onConfirm: (val) => widget.onChanged!(val),
       ),
     );
   }
@@ -372,19 +452,31 @@ class _ReductionButtonState extends State<_ReductionButton> {
   @override
   Widget build(BuildContext context) {
     final hasReduction = widget.reduction > 0;
+    final canEdit = !widget.locked;
 
     return MouseRegion(
-      cursor: SystemMouseCursors.click,
+      cursor: canEdit ? SystemMouseCursors.click : MouseCursor.defer,
       child: GestureDetector(
-        onTap: () => _openDialog(context),
+        onTap: canEdit ? () => _openDialog(context) : null,
         child: SizedBox(
           width: 68,
-          child: Text(
-            hasReduction ? '-${Convert.numberToDisplay(widget.reduction)}' : '—',
-            style: hasReduction
-                ? AppTextStyles.amountXs.copyWith(color: AppColors.warning)
-                : AppTextStyles.amountXs.copyWith(color: AppColors.textMuted),
-            textAlign: TextAlign.right,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (widget.locked)
+                Padding(
+                  padding: const EdgeInsets.only(right: 2),
+                  child: Icon(Icons.lock_outline_rounded, size: 10, color: AppColors.accent.withValues(alpha: 0.6)),
+                ),
+              Text(
+                hasReduction ? '-${Convert.numberToDisplay(widget.reduction)}' : '—',
+                style: hasReduction
+                    ? AppTextStyles.amountXs.copyWith(color: widget.locked ? AppColors.accent : AppColors.warning)
+                    : AppTextStyles.amountXs.copyWith(color: AppColors.textMuted),
+                textAlign: TextAlign.right,
+              ),
+            ],
           ),
         ),
       ),
@@ -549,11 +641,12 @@ class _QuantityControlsState extends State<_QuantityControls> {
 
   @override
   Widget build(BuildContext context) {
+    final scale = _s(context);
     return Container(
-      height: 36,
+      height: 28 * scale,
       decoration: BoxDecoration(
         border: Border.all(color: _editing ? AppColors.accent : AppColors.border, width: _editing ? 1.5 : 1),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(14 * scale),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -561,14 +654,14 @@ class _QuantityControlsState extends State<_QuantityControls> {
           _QtyButton(icon: Icons.remove_rounded, onTap: widget.onDecrease),
           if (_editing)
             SizedBox(
-              width: 48,
+              width: 36 * scale,
               child: TextField(
                 controller: _ctrl,
                 focusNode: _focus,
                 textAlign: TextAlign.center,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                style: const TextStyle(fontFamily: 'JetBrainsMono', fontSize: 15, fontWeight: FontWeight.w600),
+                style: TextStyle(fontFamily: 'JetBrainsMono', fontSize: 12 * scale, fontWeight: FontWeight.w600),
                 decoration: const InputDecoration(
                   border: InputBorder.none,
                   isDense: true,
@@ -583,10 +676,10 @@ class _QuantityControlsState extends State<_QuantityControls> {
               child: GestureDetector(
                 onTap: _startEditing,
                 child: SizedBox(
-                  width: 34,
+                  width: 28 * scale,
                   child: Text(
                     '${widget.quantity}',
-                    style: const TextStyle(fontFamily: 'JetBrainsMono', fontSize: 15, fontWeight: FontWeight.w600),
+                    style: TextStyle(fontFamily: 'JetBrainsMono', fontSize: 12 * scale, fontWeight: FontWeight.w600),
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -607,15 +700,135 @@ class _QtyButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scale = _s(context);
     final enabled = onTap != null;
     return MouseRegion(
       cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
       child: GestureDetector(
         onTap: onTap,
         child: SizedBox(
-          width: 34,
-          height: 34,
-          child: Icon(icon, size: 16, color: enabled ? AppColors.textSecondary : AppColors.textMuted),
+          width: 26 * scale,
+          height: 26 * scale,
+          child: Icon(icon, size: 13 * scale, color: enabled ? AppColors.textSecondary : AppColors.textMuted),
+        ),
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+//  SALE MODE TOGGLE
+// ─────────────────────────────────────────────
+
+class _SaleModeToggle extends StatelessWidget {
+  const _SaleModeToggle({required this.mode, required this.onChanged});
+
+  final _SaleMode mode;
+  final ValueChanged<_SaleMode> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        _ToggleBtn(
+          label: AppTexts.saleCaisse,
+          icon: Icons.point_of_sale_outlined,
+          active: mode == _SaleMode.caisse,
+          onTap: () => onChanged(_SaleMode.caisse),
+        ),
+        const SizedBox(width: AppSpacing.xs),
+        _ToggleBtn(
+          label: AppTexts.saleCredit,
+          icon: Icons.schedule_rounded,
+          active: mode == _SaleMode.credit,
+          onTap: () => onChanged(_SaleMode.credit),
+          activeColor: AppColors.warning,
+          activeSoftColor: AppColors.warningSoft,
+        ),
+        const SizedBox(width: AppSpacing.xs),
+        _ToggleBtn(
+          label: AppTexts.saleRefund,
+          icon: Icons.undo_rounded,
+          active: mode == _SaleMode.remboursement,
+          onTap: () => onChanged(_SaleMode.remboursement),
+          activeColor: AppColors.danger,
+          activeSoftColor: AppColors.dangerSoft,
+        ),
+      ],
+    );
+  }
+}
+
+class _ToggleBtn extends StatefulWidget {
+  const _ToggleBtn({
+    required this.label,
+    required this.icon,
+    required this.active,
+    required this.onTap,
+    this.activeColor = AppColors.accent,
+    this.activeSoftColor = AppColors.accentSoft,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool active;
+  final VoidCallback onTap;
+  final Color activeColor;
+  final Color activeSoftColor;
+
+  @override
+  State<_ToggleBtn> createState() => _ToggleBtnState();
+}
+
+class _ToggleBtnState extends State<_ToggleBtn> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = _s(context);
+    Color bgColor;
+    if (widget.active) {
+      bgColor = widget.activeSoftColor;
+    } else if (_hovered) {
+      bgColor = AppColors.bgHover;
+    } else {
+      bgColor = AppColors.bgSurface;
+    }
+
+    return Expanded(
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: GestureDetector(
+          onTap: widget.onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 130),
+            height: 32 * scale,
+            decoration: BoxDecoration(
+              color: bgColor,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              border: Border.all(
+                color: widget.active ? widget.activeColor : AppColors.border,
+                width: widget.active ? 1.5 : 1,
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(widget.icon, size: 14, color: widget.active ? widget.activeColor : AppColors.textMuted),
+                const SizedBox(width: AppSpacing.xs),
+                Text(
+                  widget.label,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: widget.active ? FontWeight.w600 : FontWeight.w400,
+                    color: widget.active ? widget.activeColor : AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -657,7 +870,7 @@ class _ClientPickerState extends State<_ClientPicker> {
         onTap: _open,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 120),
-          height: 44,
+          height: 36 * _s(context),
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
           decoration: BoxDecoration(
             color: _hovered ? AppColors.bgHover : AppColors.bgElevated,
@@ -838,115 +1051,6 @@ class _ClientTileState extends State<_ClientTile> {
 }
 
 // ─────────────────────────────────────────────
-//  CREDIT TOGGLE
-// ─────────────────────────────────────────────
-
-class _CreditToggle extends StatelessWidget {
-  const _CreditToggle({required this.isCredit, required this.onToggled});
-
-  final bool isCredit;
-  final ValueChanged<bool> onToggled;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        _ToggleBtn(
-          label: AppTexts.saleCaisse,
-          icon: Icons.point_of_sale_outlined,
-          active: !isCredit,
-          onTap: () => onToggled(false),
-        ),
-        const SizedBox(width: AppSpacing.xs),
-        _ToggleBtn(
-          label: AppTexts.saleCredit,
-          icon: Icons.schedule_rounded,
-          active: isCredit,
-          onTap: () => onToggled(true),
-          activeColor: AppColors.warning,
-          activeSoftColor: AppColors.warningSoft,
-        ),
-      ],
-    );
-  }
-}
-
-class _ToggleBtn extends StatefulWidget {
-  const _ToggleBtn({
-    required this.label,
-    required this.icon,
-    required this.active,
-    required this.onTap,
-    this.activeColor = AppColors.accent,
-    this.activeSoftColor = AppColors.accentSoft,
-  });
-
-  final String label;
-  final IconData icon;
-  final bool active;
-  final VoidCallback onTap;
-  final Color activeColor;
-  final Color activeSoftColor;
-
-  @override
-  State<_ToggleBtn> createState() => _ToggleBtnState();
-}
-
-class _ToggleBtnState extends State<_ToggleBtn> {
-  bool _hovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    Color bgColor;
-    if (widget.active) {
-      bgColor = widget.activeSoftColor;
-    } else if (_hovered) {
-      bgColor = AppColors.bgHover;
-    } else {
-      bgColor = AppColors.bgSurface;
-    }
-
-    return Expanded(
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _hovered = true),
-        onExit: (_) => setState(() => _hovered = false),
-        child: GestureDetector(
-          onTap: widget.onTap,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 130),
-            height: 40,
-            decoration: BoxDecoration(
-              color: bgColor,
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-              border: Border.all(
-                color: widget.active ? widget.activeColor : AppColors.border,
-                width: widget.active ? 1.5 : 1,
-              ),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(widget.icon, size: 14, color: widget.active ? widget.activeColor : AppColors.textMuted),
-                const SizedBox(width: AppSpacing.xs),
-                Text(
-                  widget.label,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: widget.active ? FontWeight.w600 : FontWeight.w400,
-                    color: widget.active ? widget.activeColor : AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────
 //  PAYMENT GRID
 // ─────────────────────────────────────────────
 
@@ -1021,6 +1125,7 @@ class _PaymentButtonState extends State<_PaymentButton> {
 
   @override
   Widget build(BuildContext context) {
+    final scale = _s(context);
     const color = AppColors.accent;
     const softColor = AppColors.accentSoft;
 
@@ -1041,7 +1146,7 @@ class _PaymentButtonState extends State<_PaymentButton> {
         onTap: widget.onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 130),
-          height: 44,
+          height: 36 * scale,
           decoration: BoxDecoration(
             color: bgColor,
             borderRadius: BorderRadius.circular(AppRadius.sm),

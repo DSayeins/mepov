@@ -10,9 +10,9 @@ class AuthRepositoryImpl implements AuthRepository {
   final AuthLocalDatasource _local;
 
   @override
-  Future<Either<Failure, User?>> authenticate(String pin) async {
+  Future<Either<Failure, User?>> authenticate(String username, String password) async {
     try {
-      final user = await _local.authenticate(pin);
+      final user = await _local.authenticate(username, password);
       if (user != null) await _local.createSession(user.id);
       return Right(user);
     } catch (_) {

@@ -17,6 +17,8 @@ class AppFormField extends StatelessWidget {
     this.enabled = true,
     this.autofocus = false,
     this.maxLines = 1,
+    this.obscureText = false,
+    this.onSubmitted,
   });
 
   final TextEditingController controller;
@@ -28,6 +30,8 @@ class AppFormField extends StatelessWidget {
   final bool enabled;
   final bool autofocus;
   final int maxLines;
+  final bool obscureText;
+  final ValueChanged<String>? onSubmitted;
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +48,8 @@ class AppFormField extends StatelessWidget {
           enabled: enabled,
           autofocus: autofocus,
           maxLines: maxLines,
+          obscureText: obscureText,
+          onFieldSubmitted: onSubmitted,
           textAlignVertical: maxLines > 1 ? TextAlignVertical.top : TextAlignVertical.center,
           style: AppTextStyles.input.copyWith(
             color: enabled ? AppColors.textPrimary : AppColors.textMuted,

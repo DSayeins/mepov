@@ -40,18 +40,17 @@ class ClientBloc extends Bloc<ClientEvent, ClientState> {
   Future<void> _onCreate(CreateClientRequested event, Emitter<ClientState> emit) async {
     emit(ClientLoading());
     final result = await _createClient(event.client);
-    result.fold((failure) => emit(ClientFailure(failure.message)), (_) => add(const LoadClientsRequested()));
+    result.fold((failure) => emit(ClientFailure(failure.message)), (_) => emit(ClientOperationSuccess()));
   }
 
   Future<void> _onUpdate(UpdateClientRequested event, Emitter<ClientState> emit) async {
     emit(ClientLoading());
     final result = await _updateClient(event.client);
-    result.fold((failure) => emit(ClientFailure(failure.message)), (_) => add(const LoadClientsRequested()));
+    result.fold((failure) => emit(ClientFailure(failure.message)), (_) => emit(ClientOperationSuccess()));
   }
 
   Future<void> _onDelete(DeleteClientRequested event, Emitter<ClientState> emit) async {
-    emit(ClientLoading());
     final result = await _deleteClient(event.id);
-    result.fold((failure) => emit(ClientFailure(failure.message)), (_) => add(const LoadClientsRequested()));
+    result.fold((failure) => emit(ClientFailure(failure.message)), (_) => emit(ClientOperationSuccess()));
   }
 }

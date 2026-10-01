@@ -10,21 +10,27 @@ class _UserForm extends StatefulWidget {
 class _UserFormState extends State<_UserForm> {
   final _formKey = GlobalKey<FormState>();
   final _nameCtrl = TextEditingController();
-  final _pinCtrl = TextEditingController();
-  final _pinConfirmCtrl = TextEditingController();
+  final _usernameCtrl = TextEditingController();
+  final _passwordCtrl = TextEditingController();
+  final _passwordConfirmCtrl = TextEditingController();
 
   @override
   void dispose() {
     _nameCtrl.dispose();
-    _pinCtrl.dispose();
-    _pinConfirmCtrl.dispose();
+    _usernameCtrl.dispose();
+    _passwordCtrl.dispose();
+    _passwordConfirmCtrl.dispose();
     super.dispose();
   }
 
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
     context.read<FirstSetupBloc>().add(
-      FirstSetupUserSubmitted(name: _nameCtrl.text.trim(), pin: _pinCtrl.text),
+      FirstSetupUserSubmitted(
+        name: _nameCtrl.text.trim(),
+        username: _usernameCtrl.text.trim(),
+        password: _passwordCtrl.text,
+      ),
     );
   }
 
@@ -51,29 +57,32 @@ class _UserFormState extends State<_UserForm> {
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 _SetupField(
-                  controller: _pinCtrl,
-                  label: AppTexts.userSetupPinLabel,
-                  hint: '••••',
+                  controller: _usernameCtrl,
+                  label: AppTexts.usernameLabel,
+                  hint: AppTexts.usernameHint,
+                  validator: (v) => (v == null || v.trim().isEmpty) ? AppTexts.usernameError : null,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                _SetupField(
+                  controller: _passwordCtrl,
+                  label: AppTexts.passwordLabel,
+                  hint: '••••••••',
                   obscureText: true,
-                  keyboardType: TextInputType.number,
-                  maxLength: 4,
                   validator: (v) {
-                    if (v == null || v.isEmpty) return AppTexts.emptyField;
-                    if (v.length != 4 || int.tryParse(v) == null) return AppTexts.userSetupPinLength;
+                    if (v == null || v.isEmpty) return AppTexts.passwordError;
+                    if (v.length < 6) return AppTexts.passwordMinLength;
                     return null;
                   },
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 _SetupField(
-                  controller: _pinConfirmCtrl,
-                  label: AppTexts.userSetupPinConfirmLabel,
-                  hint: '••••',
+                  controller: _passwordConfirmCtrl,
+                  label: AppTexts.passwordConfirmLabel,
+                  hint: '••••••••',
                   obscureText: true,
-                  keyboardType: TextInputType.number,
-                  maxLength: 4,
                   validator: (v) {
-                    if (v == null || v.isEmpty) return AppTexts.emptyField;
-                    if (v != _pinCtrl.text) return AppTexts.userSetupPinMismatch;
+                    if (v == null || v.isEmpty) return AppTexts.passwordError;
+                    if (v != _passwordCtrl.text) return AppTexts.passwordMismatch;
                     return null;
                   },
                 ),

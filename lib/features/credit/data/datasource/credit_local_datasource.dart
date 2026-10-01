@@ -11,6 +11,13 @@ class CreditLocalDatasource {
 
   /// Retourne les clients ayant au moins une vente à crédit non soldée,
   /// avec leurs ventes différées, paiements et lignes attachés.
+  Future<int> countDeferred() async {
+    final rows = await _db.rawQuery(
+      "SELECT COUNT(*) AS v FROM sales WHERE type = 'credit' AND status = 'deferred'",
+    );
+    return (rows.first['v'] as num).toInt();
+  }
+
   Future<List<Client>> getAll() async {
     final salesRows = await _db.query(
       'sales',

@@ -58,6 +58,11 @@ class AppTexts {
   static const String passwordLabel = 'Mot de passe';
   static const String passwordHint = 'Entrez votre mot de passe';
   static const String passwordError = 'Veuillez entrer votre mot de passe';
+  static const String passwordConfirmLabel = 'Confirmer le mot de passe';
+  static const String passwordMismatch = 'Les mots de passe ne correspondent pas';
+  static const String passwordMinLength = 'Le mot de passe doit contenir au moins 6 caractères';
+  static const String userPasswordChangeLabel = 'Nouveau mot de passe (laisser vide pour ne pas changer)';
+  static const String userPasswordChangeHint = '••••••••';
 
   static const String pinTitle = 'Entrez votre code PIN';
   static const String pinError = 'Code PIN incorrect';
@@ -84,10 +89,10 @@ class AppTexts {
   static const String userSetupSubtitle = 'Ce compte vous permettra d\'accéder à l\'application';
   static const String userSetupNameLabel = 'Nom complet';
   static const String userSetupNameHint = 'Ex : Jean Dupont';
-  static const String userSetupPinLabel = 'Code PIN (4 chiffres)';
+  static const String userSetupPinLabel = 'Code PIN (6 chiffres)';
   static const String userSetupPinConfirmLabel = 'Confirmer le code PIN';
   static const String userSetupPinMismatch = 'Les codes PIN ne correspondent pas';
-  static const String userSetupPinLength = 'Le code PIN doit contenir 4 chiffres';
+  static const String userSetupPinLength = 'Le code PIN doit contenir 6 chiffres';
   static const String userSetupSuccess = 'Compte créé avec succès';
   static const String userSetupSubmit = 'Créer le compte';
 
@@ -120,6 +125,8 @@ class AppTexts {
   static const String navClients = 'Clients';
   static const String navUsers = 'Utilisateurs';
   static const String navLogout = 'Déconnexion';
+  static const String navServer = 'Serveur';
+  static const String navLogs = 'Journal';
 
   static const String navSectionPrincipal = 'Principal';
   static const String navSectionFinances = 'Finances';
@@ -164,9 +171,34 @@ class AppTexts {
   static const String cashierExportSuccess = 'Export réussi';
   static const String cashierExportError = 'Erreur lors de l\'export';
 
+  static const String cashierDetailSales    = 'Ventes et crédits';
+  static const String cashierDetailRefunds  = 'Remboursements';
+  static const String cashierDetailExpenses = 'Dépenses';
+  static const String cashierDetailEmpty    = 'Aucune opération';
+
   // ───────────────────────────────────────────
   //  PRODUITS
   // ───────────────────────────────────────────
+
+  // ── Promotions ────────────────────────────────────────────────────────
+  static const String navPromotions              = 'Promotions';
+  static const String promotionTitle             = 'Promotions';
+  static const String promotionAdd               = 'Nouvelle promotion';
+  static const String promotionEmpty             = 'Aucune promotion';
+  static const String promotionEmptySubtitle     = 'Créez votre première promotion';
+  static const String promotionDeleteConfirm     = 'Supprimer cette promotion ?';
+  static const String promotionProductLabel      = 'Produit';
+  static const String promotionTypeLabel         = 'Type de remise';
+  static const String promotionTypePercentage    = 'Pourcentage (%)';
+  static const String promotionTypeFixed         = 'Montant fixe';
+  static const String promotionValueLabel        = 'Valeur';
+  static const String promotionValueHintPct      = 'Ex : 20';
+  static const String promotionValueHintFixed    = 'Ex : 500';
+  static const String promotionStartDateLabel    = 'Date de début';
+  static const String promotionEndDateLabel      = 'Date de fin';
+  static const String promotionStatusActive      = 'Active';
+  static const String promotionStatusExpired     = 'Expirée';
+  static const String promotionStatusUpcoming    = 'À venir';
 
   static const String productTitle = 'Gestion des articles';
   static const String productName = 'Nom';
@@ -182,11 +214,23 @@ class AppTexts {
   static const String productEditSubtitle = 'Modifiez les informations de l\'article';
   static const String productEmptySubtitle = 'Ajoutez votre premier article';
   static const String productDeleteConfirm = 'Voulez-vous supprimer cet article ?';
+  static const String productDeleteBlockedByMovements = 'Impossible de supprimer un article ayant des mouvements de stock';
 
   static const String productAlreadyExists = 'Ce produit existe déjà';
   static const String productRegistered = 'Produit enregistré avec succès';
   static const String productUpdated = 'Produit modifié avec succès';
   static const String productDeleted = 'Produit supprimé avec succès';
+
+  static const String productTabList       = 'Articles';
+  static const String productTabStats      = 'Statistiques';
+  static const String productStatsTotal    = 'Total articles';
+  static const String productStatsValue    = 'Valeur du stock';
+  static const String productStatsLowStock = 'En alerte';
+  static const String productStatsAvgPrice = 'Prix moyen';
+  static const String productStatsLowStockList  = 'Articles en alerte de stock';
+  static const String productStatsLowMovement   = 'Faible taux de mouvement';
+  static const String productStatsBestSellers   = 'Plus vendus';
+  static const String productStatsWorstSellers  = 'Moins vendus';
 
   static const String clientTitle = 'Clients';
   static const String clientSelect = 'Sélectionner un client';
@@ -199,6 +243,7 @@ class AppTexts {
   static const String clientEmptySubtitle = 'Ajoutez votre premier client';
   static const String clientDeleted = 'Client supprimé avec succès';
   static const String clientDeleteConfirm = 'Êtes-vous sûr de vouloir supprimer ce client ?';
+  static const String clientDeleteBlockedByCredits = 'Impossible de supprimer un client ayant des crédits en cours';
   static const String customerAlreadyExists = 'Ce client existe déjà';
   static const String customerRegistered = 'Client enregistré avec succès';
   static const String customerUpdated = 'Client modifié avec succès';
@@ -240,8 +285,11 @@ class AppTexts {
   static const String saleTotalQty       = 'Qté totale';
   static const String saleTotalReduction = 'Réduction totale';
   static const String saleClient  = 'Client';
-  static const String saleCompleted = 'Complétée';
-  static const String saleDeferred = 'En cours';
+  static const String saleCompleted        = 'Complétée';
+  static const String saleDeferred         = 'En cours';
+  static const String saleRefund           = 'Remboursement';
+  static const String saleConfirmRefund    = 'Rembourser';
+  static const String saleSelectRefund     = 'Vente d\'origine (optionnel)';
 
   // ───────────────────────────────────────────
   //  CLIENTS
@@ -316,8 +364,19 @@ class AppTexts {
   static const String userAdd = 'Ajouter un utilisateur';
   static const String userEdit = 'Modifier l\'utilisateur';
   static const String userDelete = 'Supprimer l\'utilisateur';
-  static const String userCreateError = 'Cet utilisateur existe deja.';
-  static const String usernameTaken = 'Le nom d\'utilisateur a deja été attribuer.';
+  static const String userCreateError    = 'Cet utilisateur existe déjà.';
+  static const String userAdminUnique    = 'Un seul administrateur est autorisé.';
+  static const String usernameTaken      = 'Le nom d\'utilisateur a déjà été attribué.';
+  static const String userEmpty          = 'Aucun utilisateur';
+  static const String userEmptySubtitle  = 'Ajoutez des utilisateurs pour leur donner accès à l\'application';
+  static const String userDeleteConfirm  = 'Supprimer cet utilisateur ? Cette action est irréversible.';
+  static const String userRoleAdmin      = 'Administrateur';
+  static const String userRoleCashier    = 'Caissier';
+  static const String userRoleManager    = 'Manager';
+  static const String userNameLabel      = 'Nom complet';
+  static const String userNameHint       = 'Ex : Jean Dupont';
+  static const String userPinLabel       = 'Code PIN (6 chiffres)';
+  static const String userRoleLabel      = 'Rôle';
 
   // ───────────────────────────────────────────
   //  REMBOURSEMENTS
@@ -414,8 +473,9 @@ class AppTexts {
   static const String serverDelete = 'Supprimer';
   static const String serverNameLabel = 'Nom';
   static const String serverNameHint = 'Ex : Serveur local';
-  static const String serverAddressLabel = 'Adresse IP';
-  static const String serverAddressHint = 'Ex : 192.168.1.10';
+  static const String serverAddressLabel = 'Adresse';
+  static const String serverAddressHint = 'Ex : 192.168.1.10 ou monserveur.com';
+  static const String serverAddressInvalid = 'Adresse IP ou nom de domaine invalide';
   static const String serverPortLabel = 'Port';
   static const String serverPortHint = 'Ex : 8000';
   static const String serverEmailLabel = 'Email administrateur';
@@ -425,7 +485,68 @@ class AppTexts {
   static const String serverAdded = 'Serveur ajouté avec succès';
   static const String serverActivated = 'Serveur activé';
   static const String serverDeleted = 'Serveur supprimé';
-  static const String serverNoActive = 'Aucun serveur actif. Veuillez en activer un.';
+  static const String serverDeleteConfirm = 'Voulez-vous supprimer ce serveur ?';
+  static const String serverNoActive    = 'Aucun serveur actif. Veuillez en activer un.';
+  static const String serverTokenLabel  = 'Collez votre token d\'authentification ci-dessous.';
+  static const String serverTokenHint   = 'eyJ0eXAiOiJKV1QiLCJhbGci...';
+
+  // ───────────────────────────────────────────
+  //  TRANSFERTS
+  // ───────────────────────────────────────────
+
+  // ───────────────────────────────────────────
+  //  DESTINATAIRES
+  // ───────────────────────────────────────────
+
+  static const String recipientTitle          = 'Destinataires';
+  static const String recipientAdd            = 'Nouveau destinataire';
+  static const String recipientNameLabel      = 'Nom de la boutique';
+  static const String recipientNameHint       = 'Ex : Boutique Centrale';
+  static const String recipientEmpty          = 'Aucun destinataire';
+  static const String recipientEmptySubtitle  = 'Ajoutez des boutiques destinataires pour envoyer des transferts';
+  static const String recipientDeleteConfirm  = 'Voulez-vous supprimer ce destinataire ?';
+  static const String transferSelectProduct   = 'Sélectionner un article';
+  static const String transferSelectRecipient = 'Sélectionner un destinataire';
+
+  // ───────────────────────────────────────────
+  //  TRANSFERTS
+  // ───────────────────────────────────────────
+
+  static const String navTransfers = 'Transferts';
+  static const String transferTitle = 'Transferts';
+  static const String transferTabSent = 'Envois';
+  static const String transferTabReceived = 'Reçus';
+  static const String transferTabHistory = 'Historique';
+  static const String transferSend = 'Envoyer';
+  static const String transferSendTitle = 'Envoyer un transfert';
+  static const String transferToShopLabel = 'Boutique destinataire';
+  static const String transferToShopHint = 'Nom de la boutique';
+  static const String transferProductLabel = 'Article';
+  static const String transferProductHint = 'Nom de l\'article';
+  static const String transferQuantityLabel = 'Quantité';
+  static const String transferQuantityHint = 'Ex : 10';
+  static const String transferSentSuccess = 'Transfert envoyé';
+  static const String transferSentQueued = 'Transfert mis en file d\'attente (hors ligne)';
+  static const String transferEmptyReceived = 'Aucun transfert reçu';
+  static const String transferEmptyHistory = 'Aucun historique de transfert';
+  static const String transferStatusPending = 'En attente';
+  static const String transferStatusAcknowledged = 'Traité';
+  static const String transferQuantityError = 'Quantité invalide';
+  static const String transferQuantityExceedsStock = 'Quantité supérieure au stock disponible';
+
+  // ───────────────────────────────────────────
+  //  MESSAGES DE SUCCÈS
+  // ───────────────────────────────────────────
+
+  // ───────────────────────────────────────────
+  //  JOURNAL D'ACTIVITÉ
+  // ───────────────────────────────────────────
+
+  static const String logTitle           = 'Journal d\'activité';
+  static const String logSubtitle        = 'Historique des actions effectuées';
+  static const String logEmpty           = 'Aucune activité';
+  static const String logEmptySubtitle   = 'Les actions effectuées apparaîtront ici';
+  static const String logLoadError       = 'Impossible de charger le journal.';
 
   // ───────────────────────────────────────────
   //  MESSAGES DE SUCCÈS

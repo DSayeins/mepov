@@ -12,21 +12,23 @@ class _ClientContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<ClientBloc, ClientState>(
+      buildWhen: (_, curr) => curr is ClientLoading || curr is ClientLoaded,
       builder: (context, state) {
-        final isLoading = state is ClientLoading || state is ClientInitial;
+        final isLoading = state is ClientLoading;
 
-        var items = <Client>[];
-        if (state is ClientLoaded) {
-          items = searchQuery.isEmpty
-              ? state.clients
-              : state.clients
-                  .where((c) =>
-                      c.name.toLowerCase().contains(searchQuery.toLowerCase()) ||
-                      (c.phone?.contains(searchQuery) ?? false))
+        final all = state is ClientLoaded ? state.clients : <Client>[];
+
+        final items = searchQuery.isEmpty
+            ? all
+            : all
+                  .where(
+                    (c) =>
+                        c.name.toLowerCase().contains(searchQuery.toLowerCase()) ||
+                        (c.phone?.contains(searchQuery) ?? false),
+                  )
                   .toList();
-        }
 
-        final noResults = searchQuery.isNotEmpty && items.isEmpty && state is ClientLoaded;
+        final noResults = searchQuery.isNotEmpty && items.isEmpty && all.isNotEmpty;
 
         final empty = noResults
             ? (
@@ -39,11 +41,13 @@ class _ClientContent extends StatelessWidget {
                 icon: Icons.people_outline_rounded,
                 title: AppTexts.clientEmptyTitle,
                 subtitle: AppTexts.clientEmptySubtitle,
-                action: FilledButton.icon(
-                  onPressed: () => _ClientFormDialog.show(context),
-                  icon: const Icon(Icons.add_rounded, size: 18),
-                  label: const Text(AppTexts.add),
-                ) as Widget?,
+                action:
+                    FilledButton.icon(
+                          onPressed: () => _ClientFormDialog.show(context),
+                          icon: const Icon(Icons.add_rounded, size: 18),
+                          label: const Text(AppTexts.add),
+                        )
+                        as Widget?,
               );
 
         return AppTable<Client>(
@@ -99,18 +103,11 @@ final _clientColumns = <AppTableColumn<Client>>[
         Container(
           width: 28,
           height: 28,
-          decoration: const BoxDecoration(
-            color: AppColors.accentSoft,
-            shape: BoxShape.circle,
-          ),
+          decoration: const BoxDecoration(color: AppColors.accentSoft, shape: BoxShape.circle),
           alignment: Alignment.center,
           child: Text(
             c.name[0].toUpperCase(),
-            style: const TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              color: AppColors.accent,
-            ),
+            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.accent),
           ),
         ),
         const SizedBox(width: AppSpacing.sm),

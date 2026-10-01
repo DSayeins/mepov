@@ -1,34 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 import 'package:mepov/cores/di/service_locator.dart';
-import 'package:mepov/cores/services/user_service.dart';
-import 'package:uuid/uuid.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
-import 'package:mepov/cores/helpers/convert.dart';
-import 'package:mepov/cores/models/product.dart';
-import 'package:mepov/cores/models/client.dart';
-import 'package:mepov/cores/models/payment_method.dart';
-import 'package:mepov/cores/models/sale.dart';
-import 'package:mepov/cores/models/payment.dart';
-import 'package:mepov/cores/models/sale_item.dart';
-import 'package:mepov/features/client/presentation/bloc/client_bloc.dart';
+import 'package:mepov/cores/services/user_service.dart';
 import 'package:mepov/cores/themes/app_colors.dart';
-import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
-import 'package:mepov/cores/themes/app_text_styles.dart';
-import 'package:mepov/cores/widgets/app_refresh_button.dart';
 import 'package:mepov/cores/widgets/app_snack_bar.dart';
-import 'package:mepov/cores/widgets/app_table.dart';
+import 'package:mepov/cores/widgets/app_tab_button.dart';
 import 'package:mepov/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:mepov/features/product/presentation/bloc/product_bloc.dart';
 import 'package:mepov/features/sale/presentation/bloc/sale_bloc.dart';
-
-part 'sale_product_panel.dart';
-part 'sale_cart_panel.dart';
-part 'sale_history_view.dart';
-part 'sale_detail_panel.dart';
+import 'sale_cart_panel.dart';
+import 'sale_history_view.dart';
+import 'sale_product_panel.dart';
 
 // ─────────────────────────────────────────────
 //  SALE SCREEN
@@ -73,7 +57,7 @@ class _SaleScreenState extends State<SaleScreen> {
           children: [
             _buildToggleBar(),
             const Divider(height: 1),
-            Expanded(child: _showHistory ? const _SaleHistoryView() : const _SaleView()),
+            Expanded(child: _showHistory ? const SaleHistoryView() : const _SaleView()),
           ],
         ),
       ),
@@ -87,7 +71,7 @@ class _SaleScreenState extends State<SaleScreen> {
       color: AppColors.bgSurface,
       child: Row(
         children: [
-          _TabButton(
+          AppTabButton(
             label: AppTexts.saleCaisse,
             icon: Icons.point_of_sale_outlined,
             active: !_showHistory,
@@ -95,58 +79,13 @@ class _SaleScreenState extends State<SaleScreen> {
           ),
           const SizedBox(width: AppSpacing.xs),
           if (sl<UserService>().isAdmin)
-            _TabButton(
+            AppTabButton(
               label: AppTexts.saleHistory,
               icon: Icons.receipt_long_outlined,
               active: _showHistory,
               onTap: () => setState(() => _showHistory = true),
             ),
         ],
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────
-//  TAB BUTTON
-// ─────────────────────────────────────────────
-
-class _TabButton extends StatelessWidget {
-  const _TabButton({required this.label, required this.icon, required this.active, required this.onTap});
-
-  final String label;
-  final IconData icon;
-  final bool active;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
-          decoration: BoxDecoration(
-            color: active ? AppColors.accentSoft : Colors.transparent,
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 14, color: active ? AppColors.accent : AppColors.textMuted),
-              const SizedBox(width: AppSpacing.xs),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: active ? FontWeight.w600 : FontWeight.w400,
-                  color: active ? AppColors.accent : AppColors.textSecondary,
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -163,9 +102,9 @@ class _SaleView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const Expanded(flex: 6, child: _ProductPanel()),
+        const Expanded(flex: 11, child: SaleProductPanel()),
         Container(width: 1, color: AppColors.border),
-        const Expanded(flex: 4, child: _CartPanel()),
+        const Expanded(flex: 9, child: SaleCartPanel()),
       ],
     );
   }

@@ -12,23 +12,27 @@ class UserLocalDatasource {
     return rows.map(User.fromMap).toList();
   }
 
-  Future<User> create(String name, String pin, UserRole role) async {
-    final pinHash = BCrypt.hashpw(pin, BCrypt.gensalt());
+  Future<User> create(String name, String username, String password, UserRole role) async {
+    final passwordHash = BCrypt.hashpw(password, BCrypt.gensalt());
     final id = await _db.insert('users', {
-      'name':     name,
-      'pin_hash': pinHash,
-      'role':     role.toDb(),
+      'name':          name,
+      'username':      username,
+      'password_hash': passwordHash,
+      'role':          role.toDb(),
     });
-    return User(id: id, name: name, pinHash: pinHash, role: role);
+    return User(id: id, name: name, username: username, passwordHash: passwordHash, role: role);
   }
 
-  Future<User?> authenticate(String pin) async {
-    final rows = await _db.query('users');
-    for (final row in rows) {
-      final user = User.fromMap(row);
-      if (BCrypt.checkpw(pin, user.pinHash)) return user;
+  Future<void> update(int id, String name, String username, UserRole role, {String? password}) async {
+    final data = <String, dynamic>{
+      'name':     name,
+      'username': username,
+      'role':     role.toDb(),
+    };
+    if (password != null && password.isNotEmpty) {
+      data['password_hash'] = BCrypt.hashpw(password, BCrypt.gensalt());
     }
-    return null;
+    await _db.update('users', data, where: 'id = ?', whereArgs: [id]);
   }
 
   Future<void> delete(int id) async {

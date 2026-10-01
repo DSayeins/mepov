@@ -5,6 +5,9 @@ import 'package:mepov/features/first_setup/domain/repository/first_setup_reposit
 class CreateAdminUser {
   const CreateAdminUser(this._repository);
   final FirstSetupRepository _repository;
-  Future<Either<Failure, void>> call({required String name, required String pin}) =>
-      _repository.createAdminUser(name: name, pin: pin);
+  Future<Either<Failure, void>> call({
+    required String name,
+    required String username,
+    required String password,
+  }) => _repository.createAdminUser(name: name, username: username, password: password);
 }

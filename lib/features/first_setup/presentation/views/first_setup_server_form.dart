@@ -8,33 +8,24 @@ class _ServerForm extends StatefulWidget {
 }
 
 class _ServerFormState extends State<_ServerForm> {
-  final _formKey = GlobalKey<FormState>();
-  final _nameCtrl = TextEditingController();
+  final _formKey    = GlobalKey<FormState>();
+  final _nameCtrl   = TextEditingController();
   final _addressCtrl = TextEditingController();
-  final _portCtrl = TextEditingController();
-  final _emailCtrl = TextEditingController();
-  final _passwordCtrl = TextEditingController();
 
   @override
   void dispose() {
     _nameCtrl.dispose();
     _addressCtrl.dispose();
-    _portCtrl.dispose();
-    _emailCtrl.dispose();
-    _passwordCtrl.dispose();
     super.dispose();
   }
 
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
     final server = Server(
-      id: 0,
-      name: _nameCtrl.text.trim(),
-      address: _addressCtrl.text.trim(),
-      port: int.parse(_portCtrl.text.trim()),
+      id:       0,
+      name:     _nameCtrl.text.trim(),
+      address:  _addressCtrl.text.trim(),
       isActive: true,
-      email: _emailCtrl.text.trim(),
-      password: _passwordCtrl.text,
     );
     context.read<FirstSetupBloc>().add(FirstSetupServerSubmitted(server));
   }
@@ -61,46 +52,20 @@ class _ServerFormState extends State<_ServerForm> {
                   validator: (v) => (v == null || v.trim().isEmpty) ? AppTexts.emptyField : null,
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                Row(
-                  children: [
-                    Expanded(
-                      flex: 3,
-                      child: _SetupField(
-                        controller: _addressCtrl,
-                        label: AppTexts.serverAddressLabel,
-                        hint: AppTexts.serverAddressHint,
-                        validator: (v) => (v == null || v.trim().isEmpty) ? AppTexts.emptyField : null,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      flex: 1,
-                      child: _SetupField(
-                        controller: _portCtrl,
-                        label: AppTexts.serverPortLabel,
-                        hint: AppTexts.serverPortHint,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                        validator: (v) => (v == null || v.trim().isEmpty) ? AppTexts.emptyField : null,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.lg),
                 _SetupField(
-                  controller: _emailCtrl,
-                  label: AppTexts.serverEmailLabel,
-                  hint: AppTexts.serverEmailHint,
-                  keyboardType: TextInputType.emailAddress,
-                  validator: (v) => (v == null || v.trim().isEmpty) ? AppTexts.emptyField : null,
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                _SetupField(
-                  controller: _passwordCtrl,
-                  label: AppTexts.serverPasswordLabel,
-                  hint: AppTexts.serverPasswordHint,
-                  obscureText: true,
-                  validator: (v) => (v == null || v.isEmpty) ? AppTexts.emptyField : null,
+                  controller: _addressCtrl,
+                  label: AppTexts.serverAddressLabel,
+                  hint: AppTexts.serverAddressHint,
+                  validator: (v) {
+                    if (v == null || v.trim().isEmpty) return AppTexts.emptyField;
+                    final val = v.trim();
+                    final ipPattern     = RegExp(r'^(\d{1,3}\.){3}\d{1,3}$');
+                    final domainPattern = RegExp(r'^([a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$');
+                    if (!ipPattern.hasMatch(val) && !domainPattern.hasMatch(val)) {
+                      return AppTexts.serverAddressInvalid;
+                    }
+                    return null;
+                  },
                 ),
                 const Spacer(),
                 BlocBuilder<FirstSetupBloc, FirstSetupState>(

@@ -1,9 +1,12 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
+import 'package:dio/io.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mepov/cores/network/dio_interceptor.dart';
-import 'package:mepov/cores/services/server_auth_service.dart';
+import 'package:mepov/cores/services/network_log_service.dart';
 import 'package:mepov/cores/services/shop_service.dart';
 import 'package:mepov/cores/services/token_storage_service.dart';
 import 'package:mepov/cores/services/user_service.dart';
@@ -16,7 +19,10 @@ void registerCore(GetIt sl, {required dynamic db}) {
 
   sl.registerLazySingleton<TokenStorageService>(() => TokenStorageService(sl()));
 
+  sl.registerLazySingleton<NetworkLogService>(() => NetworkLogService());
+
   sl.registerLazySingleton<Dio>(() {
+    final networkLog = sl<NetworkLogService>();
     final dio = Dio(
       BaseOptions(
         connectTimeout: const Duration(seconds: 10),
@@ -24,10 +30,15 @@ void registerCore(GetIt sl, {required dynamic db}) {
         headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
       ),
     );
+    (dio.httpClientAdapter as IOHttpClientAdapter).createHttpClient = () {
+      final context = SecurityContext(withTrustedRoots: false);
+      return HttpClient(context: context)
+        ..badCertificateCallback = (cert, host, port) => true;
+    };
+
     dio.interceptors.addAll([
       DioInterceptor(
         sl(),
-        onRefreshToken: () => sl<ServerAuthService>().login(),
         onRetry: (options) => dio.fetch(options),
       ),
       LogInterceptor(
@@ -35,7 +46,10 @@ void registerCore(GetIt sl, {required dynamic db}) {
         responseBody: true,
         requestHeader: false,
         responseHeader: false,
-        logPrint: (o) => debugPrint('[Dio] $o'),
+        logPrint: (o) {
+          debugPrint('[Dio] $o');
+          networkLog.write(o);
+        },
       ),
     ]);
     return dio;

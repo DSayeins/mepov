@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:mepov/cores/error/failure.dart';
+import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/models/client.dart';
 import 'package:mepov/features/client/data/datasource/client_local_datasource.dart';
 import 'package:mepov/features/client/domain/repository/client_repository.dart';
@@ -29,6 +30,9 @@ class ClientRepositoryImpl implements ClientRepository {
 
   @override
   Future<Either<Failure, Unit>> delete(String id) async {
+    if (await _local.hasCredits(id)) {
+      return Left(ValidationFailure(message: AppTexts.clientDeleteBlockedByCredits));
+    }
     await _local.delete(id);
     return const Right(unit);
   }

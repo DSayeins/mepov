@@ -2,6 +2,8 @@ import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:mepov/cores/models/sale.dart';
 import 'package:mepov/cores/models/sale_item.dart';
+import 'package:mepov/features/log/domain/models/activity_action.dart';
+import 'package:mepov/features/log/services/activity_log_service.dart';
 import 'package:mepov/features/sale/domain/usecases/create_sale.dart';
 import 'package:mepov/features/sale/domain/usecases/export_sale_product_summary.dart';
 import 'package:mepov/features/sale/domain/usecases/export_sales.dart';
@@ -18,11 +20,13 @@ class SaleBloc extends Bloc<SaleEvent, SaleState> {
     required CreateSale createSale,
     required ExportSales exportSales,
     required ExportSaleProductSummary exportSaleProductSummary,
+    required ActivityLogService activityLogService,
   }) : _getSalesByShop = getSalesByShop,
        _getSaleItems = getSaleItems,
        _createSale = createSale,
        _exportSales = exportSales,
        _exportSaleProductSummary = exportSaleProductSummary,
+       _activityLogService = activityLogService,
        super(SaleInitial()) {
     on<LoadSalesRequested>(_onLoad);
     on<LoadSaleItemsRequested>(_onLoadItems);
@@ -36,6 +40,7 @@ class SaleBloc extends Bloc<SaleEvent, SaleState> {
   final CreateSale _createSale;
   final ExportSales _exportSales;
   final ExportSaleProductSummary _exportSaleProductSummary;
+  final ActivityLogService _activityLogService;
 
   Future<void> _onLoad(LoadSalesRequested event, Emitter<SaleState> emit) async {
     emit(SaleLoading());
@@ -61,6 +66,7 @@ class SaleBloc extends Bloc<SaleEvent, SaleState> {
     result.fold(
       (failure) => emit(SaleFailure(failure.message)),
       (_) {
+        _activityLogService.log(ActivityAction.saleCreated);
         emit(SaleCreated());
         add(const LoadSalesRequested());
       },

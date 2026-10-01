@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mepov/features/server/data/datasource/server_local_datasource.dart';
 import 'package:mepov/features/server/data/repository/server_repository_impl.dart';
@@ -30,6 +31,7 @@ void registerServer(GetIt sl, Database db) {
       updateServer: sl(),
       activateServer: sl(),
       deleteServer: sl(),
+      dio: sl<Dio>(),
     ),
   );
 }

@@ -100,6 +100,7 @@ class _MovementFormDialogState extends State<_MovementFormDialog> {
   Widget build(BuildContext context) {
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
+      clipBehavior: Clip.antiAlias,
       child: SizedBox(
         width: 480,
         child: Column(

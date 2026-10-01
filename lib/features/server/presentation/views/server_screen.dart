@@ -1,19 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:mepov/cores/di/service_locator.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/models/server.dart';
-import 'package:mepov/cores/router/app_routes.dart';
 import 'package:mepov/cores/themes/app_colors.dart';
 import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
+import 'package:mepov/cores/services/token_storage_service.dart';
+import 'package:mepov/cores/widgets/app_confirm_dialog.dart';
+import 'package:mepov/cores/widgets/app_refresh_button.dart';
 import 'package:mepov/cores/widgets/app_snack_bar.dart';
 import 'package:mepov/features/server/presentation/bloc/server_bloc.dart';
 
 part 'server_list_item.dart';
-part 'server_add_dialog.dart';
+part 'server_dialog.dart';
+
+// ─────────────────────────────────────────────
+//  SERVER SCREEN
+// ─────────────────────────────────────────────
 
 class ServerScreen extends StatelessWidget {
   const ServerScreen({super.key});
@@ -24,6 +29,10 @@ class ServerScreen extends StatelessWidget {
   }
 }
 
+// ─────────────────────────────────────────────
+//  VIEW
+// ─────────────────────────────────────────────
+
 class _ServerView extends StatelessWidget {
   const _ServerView();
 
@@ -33,203 +42,55 @@ class _ServerView extends StatelessWidget {
       listener: (context, state) {
         if (state is ServerFailure) context.showSnackBar(state.message, type: SnackBarType.error);
       },
-      child: Scaffold(
-        body: Row(
-          children: [
-            // ── Panel gauche sombre ──────────────────────
-            Expanded(flex: 4, child: _SetupPanel()),
-
-            // ── Panel droit actions ──────────────────────
-            Expanded(flex: 5, child: _ActionPanel()),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────
-//  SETUP PANEL (gauche — sombre)
-// ─────────────────────────────────────────────
-
-class _SetupPanel extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      color: const Color(0xFF080C12),
-      child: Stack(
-        children: [
-          Positioned.fill(child: CustomPaint(painter: _DotGridPainter())),
-          Padding(
-            padding: const EdgeInsets.all(48),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildLogo(),
-                const Spacer(flex: 2),
-                _buildHeadline(),
-                const Spacer(flex: 3),
-                _buildSteps(),
-                const SizedBox(height: AppSpacing.xxl),
-                _buildFooter(),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildLogo() {
-    return Row(
-      children: [
-        Container(
-          width: 30,
-          height: 30,
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [AppColors.accent, AppColors.gradientSecondary],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-          ),
-          alignment: Alignment.center,
-          child: const Text(
-            'M',
-            style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700),
-          ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        Text(
-          AppTexts.appName.toUpperCase(),
-          style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 3),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildHeadline() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(width: 32, height: 2, color: AppColors.accent),
-        const SizedBox(height: AppSpacing.xl),
-        Text(
-          'Configuration\ndu serveur.',
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 40,
-            fontWeight: FontWeight.w700,
-            height: 1.1,
-            letterSpacing: -1.5,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        Text(
-          AppTexts.serverSubtitle,
-          style: TextStyle(color: Colors.white.withValues(alpha: 0.4), fontSize: 13, height: 1.6),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSteps() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _StepItem(number: '01', text: AppTexts.serverAdd),
-        const SizedBox(height: AppSpacing.lg),
-        _StepItem(number: '02', text: AppTexts.serverActivate),
-        const SizedBox(height: AppSpacing.lg),
-        _StepItem(number: '03', text: AppTexts.serverContinue),
-      ],
-    );
-  }
-
-  Widget _buildFooter() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(width: double.infinity, height: 0.5, color: Colors.white.withValues(alpha: 0.1)),
-        const SizedBox(height: AppSpacing.md),
-        Text(AppTexts.copyright, style: TextStyle(color: Colors.white.withValues(alpha: 0.2), fontSize: 11)),
-      ],
-    );
-  }
-}
-
-class _StepItem extends StatelessWidget {
-  const _StepItem({required this.number, required this.text});
-
-  final String number;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Text(
-          number,
-          style: const TextStyle(
-            color: AppColors.accent,
-            fontSize: 10,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 1.5,
-          ),
-        ),
-        const SizedBox(width: AppSpacing.md),
-        Container(width: 20, height: 0.5, color: Colors.white24),
-        const SizedBox(width: AppSpacing.md),
-        Text(text, style: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 13)),
-      ],
-    );
-  }
-}
-
-class _DotGridPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = Colors.white.withValues(alpha: 0.04);
-    const spacing = 36.0;
-    for (double x = spacing; x < size.width; x += spacing) {
-      for (double y = spacing; y < size.height; y += spacing) {
-        canvas.drawCircle(Offset(x, y), 0.8, paint);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-// ─────────────────────────────────────────────
-//  ACTION PANEL (droite — clair)
-// ─────────────────────────────────────────────
-
-class _ActionPanel extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      color: AppColors.bgBase,
       child: Padding(
-        padding: const EdgeInsets.all(48),
+        padding: const EdgeInsets.all(AppSpacing.xxl),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(AppTexts.serverTitle, style: AppTextStyles.h2),
-            const SizedBox(height: AppSpacing.sm),
-            Text(AppTexts.serverSubtitle, style: AppTextStyles.bodySm),
-            const SizedBox(height: AppSpacing.h1),
+            _buildHeader(context),
+            const SizedBox(height: AppSpacing.xl),
             const Expanded(child: _ServerList()),
-            const SizedBox(height: AppSpacing.lg),
-            _BottomActions(),
           ],
         ),
       ),
     );
   }
+
+  Widget _buildHeader(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(AppTexts.navServer, style: AppTextStyles.h1),
+            const SizedBox(height: AppSpacing.xs),
+            BlocBuilder<ServerBloc, ServerState>(
+              buildWhen: (_, curr) => curr is ServerLoading || curr is ServerLoaded,
+              builder: (context, state) {
+                if (state is! ServerLoaded) return const SizedBox.shrink();
+                final count = state.servers.length;
+                return Text('$count serveur${count > 1 ? "s" : ""}', style: AppTextStyles.bodySm);
+              },
+            ),
+          ],
+        ),
+        const Spacer(),
+        AppRefreshButton(onTap: () => context.read<ServerBloc>().add(const LoadServersRequested())),
+        const SizedBox(width: AppSpacing.sm),
+        FilledButton.icon(
+          onPressed: () => _ServerDialog.show(context),
+          icon: const Icon(Icons.add_rounded, size: 18),
+          label: const Text(AppTexts.serverAdd),
+        ),
+      ],
+    );
+  }
 }
+
+// ─────────────────────────────────────────────
+//  LIST
+// ─────────────────────────────────────────────
 
 class _ServerList extends StatelessWidget {
   const _ServerList();
@@ -237,11 +98,15 @@ class _ServerList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<ServerBloc, ServerState>(
+      buildWhen: (_, curr) => curr is ServerLoading || curr is ServerLoaded,
       builder: (context, state) {
         if (state is ServerLoading) {
           return const Center(child: CircularProgressIndicator());
         }
-        if (state is ServerLoaded && state.servers.isEmpty) {
+
+        final servers = state is ServerLoaded ? state.servers : <Server>[];
+
+        if (servers.isEmpty) {
           return Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -260,42 +125,227 @@ class _ServerList extends StatelessWidget {
                 Text(AppTexts.serverEmpty, style: AppTextStyles.h3),
                 const SizedBox(height: AppSpacing.sm),
                 Text(AppTexts.serverEmptySubtitle, style: AppTextStyles.bodySm),
+                const SizedBox(height: AppSpacing.xl),
+                FilledButton.icon(
+                  onPressed: () => _ServerDialog.show(context),
+                  icon: const Icon(Icons.add_rounded, size: 18),
+                  label: const Text(AppTexts.serverAdd),
+                ),
               ],
             ),
           );
         }
-        if (state is ServerLoaded) {
-          return ListView.separated(
-            itemCount: state.servers.length,
-            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-            itemBuilder: (_, index) => _ServerListItem(server: state.servers[index]),
-          );
-        }
-        return const SizedBox.shrink();
+
+        return ListView.separated(
+          itemCount: servers.length,
+          separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+          itemBuilder: (_, i) => _ServerCard(server: servers[i]),
+        );
       },
     );
   }
 }
 
-class _BottomActions extends StatelessWidget {
+// ─────────────────────────────────────────────
+//  CARD
+// ─────────────────────────────────────────────
+
+class _ServerCard extends StatefulWidget {
+  const _ServerCard({required this.server});
+
+  final Server server;
+
+  @override
+  State<_ServerCard> createState() => _ServerCardState();
+}
+
+class _ServerCardState extends State<_ServerCard> {
+  bool _hovered = false;
+  final bool _connecting = false;
+
   @override
   Widget build(BuildContext context) {
-    return Row(
+    final s = widget.server;
+    return MouseRegion(
+      cursor: SystemMouseCursors.basic,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 140),
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        decoration: BoxDecoration(
+          color: AppColors.bgSurface,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          border: Border.all(
+            color: s.isActive
+                ? AppColors.accent.withValues(alpha: 0.5)
+                : _hovered
+                ? AppColors.border.withValues(alpha: 0.8)
+                : AppColors.border,
+          ),
+        ),
+        child: Row(
+          children: [
+            _buildIndicator(s),
+            const SizedBox(width: AppSpacing.lg),
+            Expanded(child: _buildInfo(s)),
+            const SizedBox(width: AppSpacing.lg),
+            _buildActions(context, s),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildIndicator(Server s) {
+    return Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        color: s.isActive ? AppColors.accentSoft : AppColors.bgElevated,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
+      alignment: Alignment.center,
+      child: Icon(Icons.dns_outlined, size: 18, color: s.isActive ? AppColors.accent : AppColors.textMuted),
+    );
+  }
+
+  Widget _buildInfo(Server s) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          child: OutlinedButton.icon(
-            onPressed: () => _ServerAddDialog.show(context),
-            icon: const Icon(Icons.add_rounded, size: 18),
-            label: const Text(AppTexts.serverAdd),
-          ),
+        Row(
+          children: [
+            Text(s.name, style: AppTextStyles.bodyMedium),
+            const SizedBox(width: AppSpacing.sm),
+            if (s.isActive)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 2),
+                decoration: BoxDecoration(
+                  color: AppColors.successSoft,
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                ),
+                child: const Text(
+                  'Actif',
+                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.success),
+                ),
+              ),
+          ],
         ),
-        const SizedBox(width: AppSpacing.md),
-        Expanded(
-          child: FilledButton(
-            onPressed: () => context.go(AppRoutes.launch),
-            child: const Text(AppTexts.serverContinue),
+        const SizedBox(height: AppSpacing.xs),
+        Text(s.baseUrl, style: AppTextStyles.caption.copyWith(color: AppColors.textMuted)),
+      ],
+    );
+  }
+
+  Future<void> _connect(BuildContext context) async {
+    final token = await _TokenDialog.show(context);
+    if (token == null || token.isEmpty) return;
+    await sl<TokenStorageService>().save(token);
+    if (!context.mounted) return;
+    context.showSnackBar(AppTexts.successLogin);
+  }
+
+  Widget _buildActions(BuildContext context, Server s) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (s.isActive) ...[
+          _connecting
+              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+              : TextButton.icon(
+                  onPressed: () => _connect(context),
+                  icon: const Icon(Icons.login_rounded, size: 14),
+                  label: const Text(AppTexts.authLoginButton),
+                ),
+          const SizedBox(width: AppSpacing.xs),
+        ],
+        if (!s.isActive)
+          TextButton(
+            onPressed: () => context.read<ServerBloc>().add(ActivateServerRequested(s.id)),
+            child: const Text(AppTexts.serverActivate),
           ),
+        if (!s.isActive) const SizedBox(width: AppSpacing.xs),
+        IconButton(
+          onPressed: () => _ServerDialog.show(context, server: s),
+          icon: const Icon(Icons.edit_outlined, size: 16),
+          color: AppColors.textSecondary,
+          tooltip: AppTexts.edit,
         ),
+        IconButton(
+          onPressed: () => showConfirmDialog(
+            context: context,
+            title: AppTexts.delete,
+            message: AppTexts.serverDeleteConfirm,
+            isDanger: true,
+            onConfirm: () => context.read<ServerBloc>().add(DeleteServerRequested(s.id)),
+          ),
+          icon: const Icon(Icons.delete_outline_rounded, size: 16),
+          color: AppColors.danger,
+          tooltip: AppTexts.delete,
+        ),
+      ],
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+//  TOKEN DIALOG
+// ─────────────────────────────────────────────
+
+class _TokenDialog extends StatefulWidget {
+  const _TokenDialog();
+
+  static Future<String?> show(BuildContext context) =>
+      showDialog<String>(context: context, builder: (_) => const _TokenDialog());
+
+  @override
+  State<_TokenDialog> createState() => _TokenDialogState();
+}
+
+class _TokenDialogState extends State<_TokenDialog> {
+  final _ctrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
+      title: const Text(AppTexts.authLoginButton),
+      content: SizedBox(
+        width: 460,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(AppTexts.serverTokenLabel, style: AppTextStyles.bodySm),
+            const SizedBox(height: AppSpacing.md),
+            TextField(
+              controller: _ctrl,
+              autofocus: true,
+              maxLines: 4,
+              style: AppTextStyles.input.copyWith(fontFamily: 'JetBrainsMono', fontSize: 12),
+              decoration: InputDecoration(
+                hintText: AppTexts.serverTokenHint,
+                hintStyle: AppTextStyles.inputHint,
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.sm)),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  borderSide: const BorderSide(color: AppColors.accent, width: 1.5),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text(AppTexts.cancel)),
+        FilledButton(onPressed: () => Navigator.of(context).pop(_ctrl.text.trim()), child: const Text(AppTexts.save)),
       ],
     );
   }

@@ -25,12 +25,16 @@ class SaleExportService {
       '${AppTexts.saleItemUnitPrice} (${AppTexts.currency})',
       'Réduction (${AppTexts.currency})',
       '${AppTexts.saleItemSubtotal} (${AppTexts.currency})',
+      '${AppTexts.saleRefund} (${AppTexts.currency})',
     ]);
 
     for (final s in sales) {
       final typeLabel = _typeLabel(s.type);
       final statusLabel = _statusLabel(s.status);
       final methods = s.payments?.map((p) => _methodLabel(p.paymentMethod)).toSet().join(', ') ?? '';
+      final refundAmount = s.expenses != null && s.expenses!.isNotEmpty
+          ? s.expenses!.fold<int>(0, (sum, e) => sum + e.amount)
+          : '';
 
       final items = s.items ?? [];
       if (items.isEmpty) {
@@ -49,6 +53,7 @@ class SaleExportService {
           '',
           '',
           '',
+          refundAmount,
         ]);
       } else {
         for (int i = 0; i < items.length; i++) {
@@ -68,6 +73,7 @@ class SaleExportService {
             item.unitPrice,
             item.reduction,
             item.subtotal,
+            i == 0 ? refundAmount : '',
           ]);
         }
       }
@@ -83,7 +89,7 @@ class SaleExportService {
   Future<String> exportProductSummary(List<Sale> sales) async {
     // Agrégation : productName → {qty, total}
     final Map<String, ({int qty, int total})> agg = {};
-    for (final s in sales) {
+    for (final s in sales.where((s) => s.type != SaleType.refund)) {
       for (final item in s.items ?? []) {
         final prev = agg[item.productName];
         agg[item.productName] = prev == null
@@ -113,6 +119,7 @@ class SaleExportService {
   static String _typeLabel(SaleType t) => switch (t) {
     SaleType.sale => AppTexts.saleCaisse,
     SaleType.credit => AppTexts.saleCredit,
+    SaleType.refund => AppTexts.saleRefund,
   };
 
   static String _statusLabel(SaleStatus s) => switch (s) {

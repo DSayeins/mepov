@@ -9,6 +9,8 @@ class AppSidebar extends StatelessWidget {
   Widget build(BuildContext context) {
     final location = GoRouterState.of(context).uri.path;
 
+    final isAdmin = sl<UserService>().isAdmin;
+
     return Container(
       width: 224,
       color: _kSidebarBg,
@@ -27,15 +29,21 @@ class AppSidebar extends StatelessWidget {
                       _NavItem(Icons.inventory_2_outlined, AppTexts.navProducts, AppRoutes.products),
                       _NavItem(Icons.point_of_sale_outlined, AppTexts.navSales, AppRoutes.sales),
                       _NavItem(Icons.people_outline_rounded, AppTexts.navClients, AppRoutes.clients),
+                      _NavItem(Icons.swap_horiz_rounded, AppTexts.navTransfers, AppRoutes.transfers),
                     ], location),
                     _buildSection(context, AppTexts.navSectionFinances, [
-                      _NavItem(Icons.credit_card_outlined, AppTexts.navCredits, AppRoutes.credits),
+                      _NavItem(Icons.local_offer_outlined, AppTexts.navPromotions, AppRoutes.promotions),
+                      _NavItem(Icons.credit_card_outlined, AppTexts.navCredits, AppRoutes.credits,
+                          badge: context.watch<CreditCountCubit>().state),
                       _NavItem(Icons.receipt_long_outlined, AppTexts.navExpenses, AppRoutes.expenses),
-                      _NavItem(Icons.account_balance_wallet_outlined, AppTexts.navCashierHistory, AppRoutes.cashier),
+                      if (isAdmin)
+                        _NavItem(Icons.account_balance_wallet_outlined, AppTexts.navCashierHistory, AppRoutes.cashier),
                     ], location),
-                    _buildSection(context, AppTexts.navSectionAdmin, [
-                      _NavItem(Icons.people_outline_rounded, AppTexts.navUsers, AppRoutes.users),
-                    ], location),
+                    if (isAdmin)
+                      _buildSection(context, AppTexts.navSectionAdmin, [
+                        _NavItem(Icons.people_outline_rounded, AppTexts.navUsers, AppRoutes.users),
+                        _NavItem(Icons.history_rounded, AppTexts.navLogs, AppRoutes.logs),
+                      ], location),
                   ],
                 ),
               ),
@@ -105,12 +113,22 @@ class AppSidebar extends StatelessWidget {
   }
 
   Widget _buildLogout(BuildContext context) {
+    final location = GoRouterState.of(context).uri.path;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.06))),
       ),
-      child: _LogoutTile(),
+      child: Column(
+        children: [
+          _NavTile(
+            item: const _NavItem(Icons.dns_outlined, AppTexts.navServer, AppRoutes.serverConfig),
+            isActive: location == AppRoutes.serverConfig,
+          ),
+          const SizedBox(height: 2),
+          _LogoutTile(),
+        ],
+      ),
     );
   }
 }
@@ -175,7 +193,19 @@ class _NavTileState extends State<_NavTile> {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                if (isActive)
+                if (widget.item.badge != null && widget.item.badge! > 0)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                    decoration: BoxDecoration(
+                      color: AppColors.warning,
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                    ),
+                    child: Text(
+                      '${widget.item.badge}',
+                      style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Colors.white),
+                    ),
+                  )
+                else if (isActive)
                   Container(
                     width: 4,
                     height: 4,
@@ -210,6 +240,7 @@ class _LogoutTileState extends State<_LogoutTile> {
       onExit: (_) => setState(() => _hovered = false),
       child: GestureDetector(
         onTap: () {
+          final authBloc = context.read<AuthBloc>();
           showConfirmDialog(
             context: context,
             title: AppTexts.authLogout,
@@ -217,7 +248,7 @@ class _LogoutTileState extends State<_LogoutTile> {
             isDanger: true,
             onConfirm: () {
               sl<UserService>().clear();
-              context.read<AuthBloc>().add(const AuthLogoutRequested());
+              authBloc.add(const AuthLogoutRequested());
             },
           );
         },
@@ -273,9 +304,10 @@ class _SidebarDotPainter extends CustomPainter {
 }
 
 class _NavItem {
-  const _NavItem(this.icon, this.label, this.route);
+  const _NavItem(this.icon, this.label, this.route, {this.badge});
 
   final IconData icon;
   final String label;
   final String route;
+  final int? badge;
 }

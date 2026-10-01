@@ -24,7 +24,8 @@ class DioInterceptor extends Interceptor {
 
   @override
   Future<void> onError(DioException err, ErrorInterceptorHandler handler) async {
-    if (err.response?.statusCode == 401) {
+    final status = err.response?.statusCode;
+    if (status == 401) {
       final isLoginRequest = err.requestOptions.path == ApiEndpoints.login;
       if (!isLoginRequest && onRefreshToken != null && onRetry != null) {
         try {
@@ -37,7 +38,6 @@ class DioInterceptor extends Interceptor {
           }
         } catch (_) {}
       }
-      await _tokenStorage.delete();
     }
     handler.next(err);
   }

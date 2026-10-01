@@ -51,23 +51,19 @@ class _ExpenseCategoryFormDialogState extends State<ExpenseCategoryFormDialog> {
 
     if (_isEdit) {
       context.read<ExpenseCategoryBloc>().add(
-        UpdateExpenseCategoryRequested(
-          widget.category!.copyWith(name: _name.text.trim()),
-        ),
+        UpdateExpenseCategoryRequested(widget.category!.copyWith(name: _name.text.trim())),
       );
+
+      Navigator.of(context).pop();
     } else {
       context.read<ExpenseCategoryBloc>().add(
         CreateExpenseCategoryRequested(
-          ExpenseCategory(
-            id: Uuid().v4(),
-            name: _name.text.trim(),
-            createdAt: DateTime.now(),
-          ),
+          ExpenseCategory(id: Uuid().v4(), name: _name.text.trim(), createdAt: DateTime.now()),
         ),
       );
-    }
 
-    Navigator.of(context).pop();
+      _name.clear();
+    }
   }
 
   @override
@@ -84,10 +80,7 @@ class _ExpenseCategoryFormDialogState extends State<ExpenseCategoryFormDialog> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  _isEdit ? AppTexts.expenseCategoryEdit : AppTexts.expenseCategoryNew,
-                  style: AppTextStyles.h2,
-                ),
+                Text(_isEdit ? AppTexts.expenseCategoryEdit : AppTexts.expenseCategoryNew, style: AppTextStyles.h2),
                 const SizedBox(height: AppSpacing.xxl),
                 AppFormField(
                   controller: _name,
@@ -100,15 +93,9 @@ class _ExpenseCategoryFormDialogState extends State<ExpenseCategoryFormDialog> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    TextButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: const Text(AppTexts.cancel),
-                    ),
+                    TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text(AppTexts.cancel)),
                     const SizedBox(width: AppSpacing.sm),
-                    FilledButton(
-                      onPressed: _submit,
-                      child: Text(_isEdit ? AppTexts.save : AppTexts.add),
-                    ),
+                    FilledButton(onPressed: _submit, child: Text(_isEdit ? AppTexts.save : AppTexts.add)),
                   ],
                 ),
               ],

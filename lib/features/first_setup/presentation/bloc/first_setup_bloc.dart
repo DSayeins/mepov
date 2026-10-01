@@ -36,7 +36,7 @@ class FirstSetupBloc extends Bloc<FirstSetupEvent, FirstSetupState> {
     Emitter<FirstSetupState> emit,
   ) async {
     emit(FirstSetupLoading());
-    final result = await _createAdminUser(name: event.name, pin: event.pin);
+    final result = await _createAdminUser(name: event.name, username: event.username, password: event.password);
     result.fold(
       (failure) => emit(FirstSetupFailure(failure.message)),
       (_)       => emit(FirstSetupUserCreated()),

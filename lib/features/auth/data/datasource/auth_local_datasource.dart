@@ -7,13 +7,11 @@ class AuthLocalDatasource {
 
   final Database _db;
 
-  Future<User?> authenticate(String pin) async {
-    final rows = await _db.query('users');
-    for (final row in rows) {
-      final user = User.fromMap(row);
-      if (BCrypt.checkpw(pin, user.pinHash)) return user;
-    }
-    return null;
+  Future<User?> authenticate(String username, String password) async {
+    final rows = await _db.query('users', where: 'username = ?', whereArgs: [username]);
+    if (rows.isEmpty) return null;
+    final user = User.fromMap(rows.first);
+    return BCrypt.checkpw(password, user.passwordHash) ? user : null;
   }
 
   Future<void> clearSession() async {

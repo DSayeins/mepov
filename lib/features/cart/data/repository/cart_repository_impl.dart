@@ -27,15 +27,7 @@ class CartRepositoryImpl implements CartRepository {
     final index = _items.indexWhere((i) => i.productId == productId);
     if (index == -1) return const Right(unit);
     final item = _items[index];
-    _items[index] = SaleItem(
-      productId: item.productId,
-      productName: item.productName,
-      quantity: quantity,
-      unitPrice: item.unitPrice,
-      reduction: item.reduction,
-      id: '',
-      saleId: '',
-    );
+    _items[index] = item.copyWith(quantity: quantity, id: '', saleId: '');
     return const Right(unit);
   }
 
@@ -44,15 +36,7 @@ class CartRepositoryImpl implements CartRepository {
     final index = _items.indexWhere((i) => i.productId == productId);
     if (index == -1) return const Right(unit);
     final item = _items[index];
-    _items[index] = SaleItem(
-      productId: item.productId,
-      productName: item.productName,
-      quantity: item.quantity,
-      unitPrice: item.unitPrice,
-      reduction: reduction,
-      id: '',
-      saleId: '',
-    );
+    _items[index] = item.copyWith(reduction: reduction, id: '', saleId: '');
     return const Right(unit);
   }
 

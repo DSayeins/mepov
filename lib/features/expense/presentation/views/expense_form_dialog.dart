@@ -44,9 +44,7 @@ class _ExpenseFormDialogState extends State<_ExpenseFormDialog> {
   void initState() {
     super.initState();
     _description = TextEditingController(text: widget.expense?.description);
-    _amount = TextEditingController(
-      text: widget.expense != null ? _formatAmount(widget.expense!.amount) : null,
-    );
+    _amount = TextEditingController(text: widget.expense != null ? _formatAmount(widget.expense!.amount) : null);
   }
 
   @override
@@ -82,11 +80,13 @@ class _ExpenseFormDialogState extends State<_ExpenseFormDialog> {
           ),
         ),
       );
+      Navigator.of(context).pop();
     } else {
       context.read<ExpenseBloc>().add(CreateExpenseRequested(expense));
-    }
 
-    Navigator.of(context).pop();
+      _description.clear();
+      _amount.clear();
+    }
   }
 
   @override
@@ -129,10 +129,7 @@ class _ExpenseFormDialogState extends State<_ExpenseFormDialog> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    TextButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: const Text(AppTexts.cancel),
-                    ),
+                    TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text(AppTexts.cancel)),
                     const SizedBox(width: AppSpacing.sm),
                     FilledButton(
                       onPressed: _selectedCategory != null ? _submit : null,
@@ -183,22 +180,24 @@ class _CategoryDropdownState extends State<_CategoryDropdown> {
             Text(AppTexts.expenseCategory, style: AppTextStyles.inputLabel),
             const SizedBox(height: AppSpacing.xs),
             DropdownButtonFormField<ExpenseCategory>(
-              value: _value,
+              initialValue: _value,
               hint: Text(AppTexts.expenseCategorySelectHint, style: AppTextStyles.inputHint),
               isExpanded: true,
               validator: (v) => v == null ? AppTexts.emptyField : null,
               items: categories
-                  .map((c) => DropdownMenuItem(value: c, child: Text(c.name, style: AppTextStyles.input)))
+                  .map(
+                    (c) => DropdownMenuItem(
+                      value: c,
+                      child: Text(c.name, style: AppTextStyles.input),
+                    ),
+                  )
                   .toList(),
               onChanged: (c) {
                 setState(() => _value = c);
                 widget.onChanged(c);
               },
               decoration: InputDecoration(
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: AppSpacing.sm,
-                ),
+                contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
                 border: OutlineInputBorder(
                   borderRadius: AppRadius.small,
                   borderSide: const BorderSide(color: AppColors.border),

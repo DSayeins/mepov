@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mepov/cores/router/app_routes.dart';
@@ -16,12 +15,15 @@ import 'package:mepov/features/expense/presentation/views/expense_screen.dart';
 import 'package:mepov/features/sale/presentation/views/sale_screen.dart';
 import 'package:mepov/features/cashier/presentation/views/cashier_screen.dart';
 import 'package:mepov/features/server/presentation/views/server_screen.dart';
+import 'package:mepov/features/transfer/presentation/views/transfer_screen.dart';
+import 'package:mepov/features/log/presentation/views/log_screen.dart';
+import 'package:mepov/features/promotion/presentation/views/promotion_screen.dart';
+import 'package:mepov/features/user/presentation/views/user_screen.dart';
 
 final appRouter = GoRouter(
   initialLocation: AppRoutes.launch,
   routes: [
     GoRoute(path: AppRoutes.launch, builder: (context, state) => const LaunchScreen()),
-    GoRoute(path: AppRoutes.serverConfig, builder: (context, state) => const ServerScreen()),
     GoRoute(path: AppRoutes.auth, builder: (_, _) => const AuthScreen()),
     GoRoute(path: AppRoutes.firstSetup, builder: (_, _) => const FirstSetupScreen()),
     ShellRoute(
@@ -42,7 +44,11 @@ final appRouter = GoRouter(
         GoRoute(path: AppRoutes.credits, builder: (_, _) => const CreditScreen()),
         GoRoute(path: AppRoutes.expenses, builder: (_, _) => const ExpenseScreen()),
         GoRoute(path: AppRoutes.cashier, builder: (_, _) => const CashierScreen()),
-        GoRoute(path: AppRoutes.users, builder: (_, _) => const Placeholder()),
+        GoRoute(path: AppRoutes.transfers, builder: (_, _) => const TransferScreen()),
+        GoRoute(path: AppRoutes.users, builder: (_, _) => const UserScreen()),
+        GoRoute(path: AppRoutes.logs, builder: (_, _) => const LogScreen()),
+        GoRoute(path: AppRoutes.promotions, builder: (_, _) => const PromotionScreen()),
+        GoRoute(path: AppRoutes.serverConfig, builder: (_, _) => const ServerScreen()),
       ],
     ),
   ],

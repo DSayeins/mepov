@@ -4,6 +4,7 @@ import 'package:mepov/features/launch/data/repository/launch_repository_impl.dar
 import 'package:mepov/features/launch/domain/repository/launch_repository.dart';
 import 'package:mepov/features/launch/domain/usecases/initialize_launch.dart';
 import 'package:mepov/features/launch/presentation/bloc/launch_bloc.dart';
+import 'package:mepov/features/transfer/data/service/transfer_worker.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void registerLaunch(GetIt sl, Database db) {
@@ -13,9 +14,8 @@ void registerLaunch(GetIt sl, Database db) {
     () => LaunchRepositoryImpl(
       datasource: sl(),
       dio: sl(),
-      tokenStorage: sl(),
       syncWorker: sl(),
-      serverAuthService: sl(),
+      transferWorker: sl<TransferWorker>(),
       userService: sl(),
       shopService: sl(),
     ),
