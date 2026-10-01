@@ -127,6 +127,7 @@ class AppTexts {
   static const String navLogout = 'Déconnexion';
   static const String navServer = 'Serveur';
   static const String navLogs = 'Journal';
+  static const String navBackup = 'Sauvegarde';
 
   static const String navSectionPrincipal = 'Principal';
   static const String navSectionFinances = 'Finances';
@@ -547,6 +548,30 @@ class AppTexts {
   static const String logEmpty           = 'Aucune activité';
   static const String logEmptySubtitle   = 'Les actions effectuées apparaîtront ici';
   static const String logLoadError       = 'Impossible de charger le journal.';
+
+  // ───────────────────────────────────────────
+  //  SAUVEGARDE
+  // ───────────────────────────────────────────
+
+  static const String backupTitle                 = 'Sauvegarde';
+  static const String backupSubtitle              = 'Sauvegarder et restaurer les données de la boutique';
+  static const String backupCreate                = 'Sauvegarder maintenant';
+  static const String backupRestoreFromFile       = 'Restaurer depuis un fichier';
+  static const String backupRestore               = 'Restaurer';
+  static const String backupAutoTitle             = 'Sauvegardes automatiques';
+  static const String backupAutoEmpty             = 'Aucune sauvegarde automatique';
+  static const String backupAutoEmptySubtitle     = 'Une sauvegarde est créée à chaque fermeture de l\'application';
+  static const String backupCreatedPrefix         = 'Sauvegarde enregistrée :';
+  static const String backupRestoreConfirmTitle   = 'Restaurer cette sauvegarde ?';
+  static const String backupRestoreConfirmMessage =
+      'Les données actuelles seront remplacées. Une copie de sécurité est conservée. L\'application va redémarrer.';
+  static const String backupInvalidFile           = 'Ce fichier n\'est pas une sauvegarde Mepov valide';
+  static const String backupNewerVersion          = 'Sauvegarde créée par une version plus récente de Mepov';
+  static const String backupSaveDialogTitle       = 'Enregistrer la sauvegarde';
+  static const String backupPickDialogTitle       = 'Choisir une sauvegarde';
+  static const String backupSizeKb                = 'Ko';
+  static const String backupSizeMb                = 'Mo';
+  static const String firstSetupRestoreLink       = 'Restaurer une sauvegarde existante';
 
   // ───────────────────────────────────────────
   //  MESSAGES DE SUCCÈS
