@@ -39,6 +39,18 @@ class DatabaseFileValidator {
       if (version > LocalDatabaseService.currentVersion) {
         throw const InvalidBackupException(InvalidBackupReason.newerVersion);
       }
+
+      // Migration à blanc : une base qui ne migre pas bloquerait l'app au démarrage.
+      await db.close();
+      db = null;
+      final migrationDir = await Directory(join(tempDir.path, 'migration')).create();
+      await copy.copy(join(migrationDir.path, LocalDatabaseService.fileName));
+      try {
+        final migrated = await LocalDatabaseService.openAt(migrationDir.path);
+        await migrated.close();
+      } on DatabaseException {
+        throw const InvalidBackupException(InvalidBackupReason.notDatabase);
+      }
     } finally {
       await db?.close();
       await tempDir.delete(recursive: true);

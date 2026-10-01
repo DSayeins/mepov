@@ -64,6 +64,24 @@ void main() {
     );
   });
 
+  test('refuse une base tronquée (copie interrompue)', () async {
+    final path = p.join(dir.path, 'client.db');
+    await createV2Database(path);
+    final bytes = File(path).readAsBytesSync();
+    File(path).writeAsBytesSync(bytes.sublist(0, 4096 * 2));
+    await expectLater(validator.validate(path), throwsReason(InvalidBackupReason.notDatabase));
+  });
+
+  test('refuse une base dont la migration échouerait', () async {
+    final path = p.join(dir.path, 'client.db');
+    await createV2Database(path);
+    // La migration v3 fait ALTER TABLE expenses : sans cette table, elle échoue.
+    final db = await databaseFactoryFfi.openDatabase(path);
+    await db.execute('DROP TABLE expenses');
+    await db.close();
+    await expectLater(validator.validate(path), throwsReason(InvalidBackupReason.notDatabase));
+  });
+
   test('ne crée aucun fichier à côté de la source', () async {
     final source = Directory(p.join(dir.path, 'source'))..createSync();
     final path = p.join(source.path, 'client.db');

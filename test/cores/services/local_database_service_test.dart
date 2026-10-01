@@ -99,6 +99,34 @@ void main() {
       expect(pending().existsSync(), isFalse);
     });
 
+    test('signale un échec de restauration, une seule fois', () async {
+      current().writeAsStringSync('actuelle');
+      pending().writeAsStringSync('restauree');
+      File(p.join(dir.path, LocalDatabaseService.backupsDirName)).writeAsStringSync('bloque');
+      await LocalDatabaseService.applyPendingRestore(dir.path);
+      expect(LocalDatabaseService.consumeRestoreFailure(), isTrue);
+      expect(LocalDatabaseService.consumeRestoreFailure(), isFalse);
+    });
+
+    test('aucun échec signalé après une restauration réussie', () async {
+      LocalDatabaseService.consumeRestoreFailure();
+      pending().writeAsStringSync('restauree');
+      await LocalDatabaseService.applyPendingRestore(dir.path);
+      expect(LocalDatabaseService.consumeRestoreFailure(), isFalse);
+    });
+
+    test('ne lève pas si le fichier en attente ne peut pas être supprimé', () async {
+      current().writeAsStringSync('actuelle');
+      pending().writeAsStringSync('restauree');
+      File(p.join(dir.path, LocalDatabaseService.backupsDirName)).writeAsStringSync('bloque');
+      // Un fichier en lecture seule ne peut pas être supprimé sous Windows.
+      Process.runSync('attrib', ['+R', pending().path]);
+      addTearDown(() => Process.runSync('attrib', ['-R', pending().path]));
+
+      await expectLater(LocalDatabaseService.applyPendingRestore(dir.path), completes);
+      expect(current().readAsStringSync(), 'actuelle');
+    });
+
     test('openAt applique la restauration puis migre (scénario client)', () async {
       await LocalDatabaseService.openAt(dir.path).then((db) => db.close());
       await createV2Database(pending().path);

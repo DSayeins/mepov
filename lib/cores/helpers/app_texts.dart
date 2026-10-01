@@ -567,6 +567,8 @@ class AppTexts {
       'Les données actuelles seront remplacées. Une copie de sécurité est conservée. L\'application va redémarrer.';
   static const String backupInvalidFile           = 'Ce fichier n\'est pas une sauvegarde Mepov valide';
   static const String backupNewerVersion          = 'Sauvegarde créée par une version plus récente de Mepov';
+  static const String backupRestoreFailed         =
+      'La restauration a échoué : les données précédentes ont été conservées.';
   static const String backupSaveDialogTitle       = 'Enregistrer la sauvegarde';
   static const String backupPickDialogTitle       = 'Choisir une sauvegarde';
   static const String backupSizeKb                = 'Ko';

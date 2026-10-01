@@ -18,6 +18,15 @@ class LocalDatabaseService {
 
   static Database? _db;
 
+  static bool _restoreFailed = false;
+
+  /// Indique si la dernière restauration en attente a échoué, puis réinitialise l'indicateur.
+  static bool consumeRestoreFailure() {
+    final failed = _restoreFailed;
+    _restoreFailed = false;
+    return failed;
+  }
+
   static Future<Database> get db async => _db ??= await _init();
 
   static Future<Database> _init() async {
@@ -65,9 +74,14 @@ class LocalDatabaseService {
         if (await leftover.exists()) await leftover.delete();
       }
     } catch (e) {
+      _restoreFailed = true;
       debugPrint('[LocalDatabaseService] Restauration annulée : $e');
     } finally {
-      if (await pending.exists()) await pending.delete();
+      try {
+        if (await pending.exists()) await pending.delete();
+      } catch (e) {
+        debugPrint('[LocalDatabaseService] Fichier en attente non supprimé : $e');
+      }
     }
   }
 

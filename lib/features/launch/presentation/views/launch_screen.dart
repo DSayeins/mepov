@@ -4,11 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mepov/cores/di/service_locator.dart';
+import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/router/app_routes.dart';
+import 'package:mepov/cores/services/local_database_service.dart';
 import 'package:mepov/cores/themes/app_colors.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
 import 'package:mepov/cores/widgets/app_brand.dart';
+import 'package:mepov/cores/widgets/app_snack_bar.dart';
 import 'package:mepov/features/launch/presentation/bloc/launch_bloc.dart';
 
 class LaunchScreen extends StatelessWidget {
@@ -27,6 +30,10 @@ class _LaunchView extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocListener<LaunchBloc, LaunchState>(
       listener: (context, state) {
+        // Le message reste affiché après la navigation (ScaffoldMessenger racine).
+        if (LocalDatabaseService.consumeRestoreFailure()) {
+          context.showSnackBar(AppTexts.backupRestoreFailed, type: SnackBarType.error);
+        }
         if (state is LaunchFirstConfig) context.go(AppRoutes.firstSetup);
         if (state is LaunchAuthenticated) context.go(AppRoutes.home);
         if (state is LaunchUnauthenticated) context.go(AppRoutes.auth);
