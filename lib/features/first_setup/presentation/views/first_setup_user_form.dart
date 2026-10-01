@@ -102,6 +102,8 @@ class _UserFormState extends State<_UserForm> {
                     ),
                   ),
                 ),
+                const SizedBox(height: AppSpacing.md),
+                const BackupRestoreLink(),
               ],
             ),
           ),
