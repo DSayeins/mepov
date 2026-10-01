@@ -24,6 +24,10 @@ class CashierScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Contrôle avant tout chargement : un non-admin ne doit ni voir ni exporter la caisse.
+    if (!sl<UserService>().isAdmin) {
+      return Center(child: Text(AppTexts.errorUnauthorized, style: AppTextStyles.bodySm));
+    }
     return BlocProvider(
       create: (_) => sl<CashierBloc>()..add(const LoadCashierRequested()),
       child: const _CashierView(),
@@ -46,10 +50,15 @@ class _CashierViewState extends State<_CashierView> {
   _DatePreset? _datePreset;
   CashierEntry? _selected;
 
-  List<CashierEntry> _filter(List<CashierEntry> entries) {
-    if (_datePreset == null) return entries;
-    final (start, end) = _datePreset!.range;
-    return entries.where((e) => !e.createdAt.isBefore(start) && e.createdAt.isBefore(end)).toList();
+  /// Recharge la période choisie ; le filtre est appliqué en SQL.
+  void _load() {
+    final range = _datePreset?.range;
+    context.read<CashierBloc>().add(LoadCashierRequested(from: range?.$1, to: range?.$2));
+  }
+
+  void _selectPreset(_DatePreset preset) {
+    setState(() => _datePreset = _datePreset == preset ? null : preset);
+    _load();
   }
 
   void _selectEntry(CashierEntry entry) =>
@@ -57,14 +66,25 @@ class _CashierViewState extends State<_CashierView> {
 
   void _closePanel() => setState(() => _selected = null);
 
+  /// Remplace la journée affichée dans le panneau par sa version rechargée.
+  void _refreshSelection(List<CashierEntry> entries) {
+    final id = _selected?.id;
+    if (id == null) return;
+    setState(() => _selected = entries.where((e) => e.id == id).firstOrNull);
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocListener<CashierBloc, CashierState>(
       listener: (context, state) {
         if (state is CashierFailure) {
           context.showSnackBar(state.message, type: SnackBarType.error);
+        } else if (state is CashierExportFailure) {
+          context.showSnackBar(state.message, type: SnackBarType.error);
         } else if (state is CashierExported) {
           context.showSnackBar(AppTexts.cashierExportSuccess);
+        } else if (state is CashierLoaded) {
+          _refreshSelection(state.entries);
         }
       },
       child: Padding(
@@ -96,9 +116,11 @@ class _CashierViewState extends State<_CashierView> {
               buildWhen: (_, curr) => curr is CashierLoaded || curr is CashierLoading,
               builder: (context, state) {
                 if (state is! CashierLoaded) return const SizedBox.shrink();
-                final filtered = _filter(state.entries);
-                final count = filtered.length;
-                return Text('$count jour${count > 1 ? "s" : ""}', style: AppTextStyles.bodySm);
+                final count = state.entries.length;
+                return Text(
+                  '$count ${count > 1 ? AppTexts.cashierDayMany : AppTexts.cashierDayOne}',
+                  style: AppTextStyles.bodySm,
+                );
               },
             ),
           ],
@@ -106,12 +128,17 @@ class _CashierViewState extends State<_CashierView> {
         const Spacer(),
         BlocBuilder<CashierBloc, CashierState>(
           buildWhen: (_, curr) =>
-              curr is CashierLoaded || curr is CashierExporting || curr is CashierExported || curr is CashierFailure,
+              curr is CashierLoaded ||
+              curr is CashierExporting ||
+              curr is CashierExported ||
+              curr is CashierExportFailure ||
+              curr is CashierFailure,
           builder: (context, state) {
             final entries = switch (state) {
-              CashierLoaded(:final entries) => _filter(entries),
-              CashierExporting(:final entries) => _filter(entries),
-              CashierExported(:final entries) => _filter(entries),
+              CashierLoaded(:final entries) => entries,
+              CashierExporting(:final entries) => entries,
+              CashierExported(:final entries) => entries,
+              CashierExportFailure(:final entries) => entries,
               _ => null,
             };
             final isExporting = state is CashierExporting;
@@ -127,7 +154,7 @@ class _CashierViewState extends State<_CashierView> {
           },
         ),
         const SizedBox(width: AppSpacing.sm),
-        AppRefreshButton(onTap: () => context.read<CashierBloc>().add(const LoadCashierRequested())),
+        AppRefreshButton(onTap: _load),
       ],
     );
   }
@@ -141,7 +168,7 @@ class _CashierViewState extends State<_CashierView> {
             (preset) => _FilterChip(
               label: preset.label,
               active: _datePreset == preset,
-              onTap: () => setState(() => _datePreset = _datePreset == preset ? null : preset),
+              onTap: () => _selectPreset(preset),
             ),
           )
           .toList(),
@@ -149,17 +176,11 @@ class _CashierViewState extends State<_CashierView> {
   }
 
   Widget _buildBody() {
-    if (!sl<UserService>().isAdmin) {
-      return Center(
-        child: Text(AppTexts.errorUnauthorized, style: AppTextStyles.bodySm),
-      );
-    }
-
     return BlocBuilder<CashierBloc, CashierState>(
       buildWhen: (_, curr) => curr is CashierLoading || curr is CashierInitial || curr is CashierLoaded,
       builder: (context, state) {
         final isLoading = state is CashierLoading || state is CashierInitial;
-        final entries = state is CashierLoaded ? _filter(state.entries) : <CashierEntry>[];
+        final entries = state is CashierLoaded ? state.entries : <CashierEntry>[];
 
         if (isLoading) return const Center(child: CircularProgressIndicator());
 
@@ -168,15 +189,16 @@ class _CashierViewState extends State<_CashierView> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Container(
-                  width: 56,
-                  height: 56,
+                DecoratedBox(
                   decoration: BoxDecoration(
                     color: AppColors.bgElevated,
                     borderRadius: BorderRadius.circular(AppRadius.xl),
                   ),
-                  alignment: Alignment.center,
-                  child: const Icon(Icons.account_balance_wallet_outlined, size: 24, color: AppColors.textMuted),
+                  child: const SizedBox(
+                    width: 56,
+                    height: 56,
+                    child: Icon(Icons.account_balance_wallet_outlined, size: 24, color: AppColors.textMuted),
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 Text(AppTexts.cashierEmptyTitle, style: AppTextStyles.h3),
@@ -373,7 +395,7 @@ class _Amount extends StatelessWidget {
           Text(label, style: AppTextStyles.caption.copyWith(color: AppColors.textMuted)),
           const SizedBox(height: 2),
           Text(
-            value != 0 ? Convert.numberToDisplay(value.abs()) : '—',
+            value != 0 ? Convert.numberToDisplay(value) : '—',
             style: value != 0 ? AppTextStyles.amountXs.copyWith(color: color) : AppTextStyles.bodySm,
             overflow: TextOverflow.ellipsis,
           ),

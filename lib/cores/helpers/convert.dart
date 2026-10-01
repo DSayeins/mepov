@@ -42,8 +42,8 @@ class Convert {
 
   /// Formate un nombre avec séparateur de milliers : `1 234 567`.
   static String numberToDisplay(num value) {
-    final parts = value.toStringAsFixed(0).split('');
-    final buffer = StringBuffer();
+    final parts = value.abs().toStringAsFixed(0).split('');
+    final buffer = StringBuffer(value.round() < 0 ? '-' : '');
     for (int i = 0; i < parts.length; i++) {
       if (i > 0 && (parts.length - i) % 3 == 0) buffer.write(' ');
       buffer.write(parts[i]);

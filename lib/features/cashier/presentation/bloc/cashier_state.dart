@@ -38,6 +38,17 @@ final class CashierExported extends CashierState {
   List<Object> get props => [entries];
 }
 
+/// Échec d'export : la liste reste affichée et l'export peut être relancé.
+final class CashierExportFailure extends CashierState {
+  const CashierExportFailure(this.entries, this.message);
+
+  final List<CashierEntry> entries;
+  final String message;
+
+  @override
+  List<Object> get props => [entries, message];
+}
+
 final class CashierFailure extends CashierState {
   const CashierFailure(this.message);
 

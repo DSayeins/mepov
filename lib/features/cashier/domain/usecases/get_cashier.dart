@@ -8,5 +8,6 @@ class GetCashier {
 
   final CashierRepository _repository;
 
-  Future<Either<Failure, List<CashierEntry>>> call() => _repository.getAll();
+  Future<Either<Failure, List<CashierEntry>>> call({DateTime? from, DateTime? to}) =>
+      _repository.getAll(from: from, to: to);
 }

@@ -4,6 +4,7 @@ import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/helpers/convert.dart';
 import 'package:mepov/cores/models/cashier_entry.dart';
 import 'package:mepov/cores/models/expense.dart';
+import 'package:mepov/cores/models/payment_method.dart';
 import 'package:mepov/cores/models/sale.dart';
 import 'package:mepov/cores/models/sale_item.dart';
 import 'package:mepov/cores/themes/app_colors.dart';
@@ -28,21 +29,23 @@ class CashierDetailPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 460,
+    return DecoratedBox(
       decoration: const BoxDecoration(
         color: AppColors.bgSurface,
         border: Border(left: BorderSide(color: AppColors.border)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildHeader(),
-          const Divider(height: 1),
-          _buildSummary(),
-          const Divider(height: 1),
-          Expanded(child: _buildContent()),
-        ],
+      child: SizedBox(
+        width: 460,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildHeader(),
+            const Divider(height: 1),
+            _buildSummary(),
+            const Divider(height: 1),
+            Expanded(child: _buildContent()),
+          ],
+        ),
       ),
     );
   }
@@ -105,6 +108,19 @@ class CashierDetailPanel extends StatelessWidget {
   Widget _buildContent() {
     return ListView(
       children: [
+        if (entry.paymentsByMethod.isNotEmpty) ...[
+          _SectionHeader(title: AppTexts.cashierByMethod, count: entry.paymentsByMethod.length),
+          for (final method in PaymentMethod.values)
+            if (entry.paymentsByMethod[method] case final amount?)
+              _AmountRow(label: method.label, value: amount, color: AppColors.success),
+          _AmountRow(
+            label: AppTexts.cashierCashBalance,
+            value: entry.cashBalance,
+            color: entry.cashBalance >= 0 ? AppColors.accent : AppColors.danger,
+            emphasized: true,
+          ),
+          const Divider(height: 1, color: AppColors.divider),
+        ],
         if (entry.saleItems.isNotEmpty) ...[
           _SectionHeader(
             title: AppTexts.cashierDetailSales,
@@ -158,21 +174,49 @@ class _SummaryChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+      child: DecoratedBox(
         decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.sm)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label, style: AppTextStyles.caption.copyWith(color: color)),
-            const SizedBox(height: 2),
-            Text(
-              Convert.numberToDisplay(value.abs()),
-              style: AppTextStyles.amountXs.copyWith(color: color),
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, style: AppTextStyles.caption.copyWith(color: color)),
+              const SizedBox(height: 2),
+              Text(
+                Convert.numberToDisplay(value),
+                style: AppTextStyles.amountXs.copyWith(color: color),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
         ),
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+//  AMOUNT ROW
+// ─────────────────────────────────────────────
+
+class _AmountRow extends StatelessWidget {
+  const _AmountRow({required this.label, required this.value, required this.color, this.emphasized = false});
+
+  final String label;
+  final int value;
+  final Color color;
+  final bool emphasized;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: AppSpacing.sm),
+      child: Row(
+        children: [
+          Expanded(child: Text(label, style: emphasized ? AppTextStyles.bodyMedium : AppTextStyles.bodySm)),
+          Text(Convert.numberToDisplay(value), style: AppTextStyles.amount.copyWith(color: color)),
+        ],
       ),
     );
   }
@@ -190,39 +234,45 @@ class _SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 36,
+    return ColoredBox(
       color: AppColors.bgElevated,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-      child: Row(
-        children: [
-          Text(
-            title.toUpperCase(),
-            style: const TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textMuted,
-              letterSpacing: 0.8,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-            decoration: BoxDecoration(
-              color: AppColors.bgSurface,
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: Text(
-              '$count',
-              style: const TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textSecondary,
+      child: SizedBox(
+        height: 36,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+          child: Row(
+            children: [
+              Text(
+                title.toUpperCase(),
+                style: const TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textMuted,
+                  letterSpacing: 0.8,
+                ),
               ),
-            ),
+              const SizedBox(width: AppSpacing.sm),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: AppColors.bgSurface,
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                  child: Text(
+                    '$count',
+                    style: const TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

@@ -23,7 +23,7 @@ class CashierBloc extends Bloc<CashierEvent, CashierState> {
 
   Future<void> _onLoad(LoadCashierRequested event, Emitter<CashierState> emit) async {
     emit(CashierLoading());
-    final result = await _getCashier();
+    final result = await _getCashier(from: event.from, to: event.to);
     result.fold(
       (failure) => emit(CashierFailure(failure.message)),
       (entries) => emit(CashierLoaded(entries)),
@@ -34,7 +34,7 @@ class CashierBloc extends Bloc<CashierEvent, CashierState> {
     emit(CashierExporting(event.entries));
     final result = await _exportCashier(event.entries);
     result.fold(
-      (failure) => emit(CashierFailure(failure.message)),
+      (failure) => emit(CashierExportFailure(event.entries, failure.message)),
       (_) => emit(CashierExported(event.entries)),
     );
   }

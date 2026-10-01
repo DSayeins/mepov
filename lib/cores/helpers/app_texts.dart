@@ -176,6 +176,10 @@ class AppTexts {
   static const String cashierDetailRefunds  = 'Remboursements';
   static const String cashierDetailExpenses = 'Dépenses';
   static const String cashierDetailEmpty    = 'Aucune opération';
+  static const String cashierDayOne         = 'jour';
+  static const String cashierDayMany        = 'jours';
+  static const String cashierByMethod       = 'Encaissements par mode';
+  static const String cashierCashBalance    = 'Espèces attendues en caisse';
 
   // ───────────────────────────────────────────
   //  PRODUITS

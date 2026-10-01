@@ -1,12 +1,13 @@
 import 'package:equatable/equatable.dart';
 import 'package:mepov/cores/models/expense.dart';
+import 'package:mepov/cores/models/payment_method.dart';
 import 'package:mepov/cores/models/sale.dart';
 
 class CashierEntry extends Equatable {
   const CashierEntry({
     required this.id,
     required this.createdAt,
-    this.payment = 0,
+    this.paymentsByMethod = const {},
     this.expense = 0,
     this.refund = 0,
     this.reference,
@@ -18,8 +19,11 @@ class CashierEntry extends Equatable {
   final String id;
   final DateTime createdAt;
 
-  /// Montant encaissé (vente directe ou règlement crédit).
-  final int payment;
+  /// Montants encaissés (vente directe ou règlement crédit), par mode de paiement.
+  final Map<PaymentMethod, int> paymentsByMethod;
+
+  /// Montant encaissé, tous modes de paiement confondus.
+  int get payment => paymentsByMethod.values.fold(0, (sum, v) => sum + v);
 
   /// Montant sorti (dépense).
   final int expense;
@@ -42,6 +46,12 @@ class CashierEntry extends Equatable {
   /// Solde net de cette entrée.
   int get net => payment - expense - refund;
 
+  /// Espèces attendues dans le tiroir : encaissements en espèces moins
+  /// dépenses et remboursements (payés en espèces).
+  int get cashBalance => (paymentsByMethod[PaymentMethod.cash] ?? 0) - expense - refund;
+
   @override
-  List<Object?> get props => [id, createdAt, payment, expense, refund, reference, saleItems, expenseItems, refundItems];
+  List<Object?> get props => [
+    id, createdAt, paymentsByMethod, expense, refund, reference, saleItems, expenseItems, refundItems,
+  ];
 }

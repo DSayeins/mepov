@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:mepov/cores/error/failure.dart';
+import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/models/cashier_entry.dart';
 import 'package:mepov/features/cashier/data/datasource/cashier_local_datasource.dart';
 import 'package:mepov/features/cashier/data/service/cashier_export_service.dart';
@@ -16,11 +17,11 @@ class CashierRepositoryImpl implements CashierRepository {
   final CashierExportService _export;
 
   @override
-  Future<Either<Failure, List<CashierEntry>>> getAll() async {
+  Future<Either<Failure, List<CashierEntry>>> getAll({DateTime? from, DateTime? to}) async {
     try {
-      return Right(await _local.getAll());
+      return Right(await _local.getAll(from: from, to: to));
     } catch (_) {
-      return const Left(UnknownFailure());
+      return const Left(DatabaseFailure());
     }
   }
 
@@ -29,7 +30,7 @@ class CashierRepositoryImpl implements CashierRepository {
     try {
       return Right(await _export.exportToExcel(entries));
     } catch (_) {
-      return const Left(UnknownFailure());
+      return const Left(UnknownFailure(message: AppTexts.cashierExportError));
     }
   }
 }
