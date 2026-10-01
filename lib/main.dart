@@ -6,6 +6,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:mepov/cores/di/service_locator.dart';
 import 'package:mepov/cores/router/app_router.dart';
 import 'package:mepov/cores/sync/sync_worker.dart';
+import 'package:mepov/features/backup/domain/usecases/create_auto_backup.dart';
 import 'package:mepov/features/transfer/data/service/transfer_worker.dart';
 import 'package:mepov/cores/themes/app_theme.dart';
 import 'package:mepov/features/auth/presentation/bloc/auth_bloc.dart';
@@ -93,6 +94,9 @@ class _MyAppState extends State<MyApp> {
         // Arrêt propre du worker avant fermeture de la fenêtre.
         sl<SyncWorker>().dispose();
         sl<TransferWorker>().dispose();
+        // Sauvegarde automatique : un échec ne doit jamais bloquer la fermeture.
+        final result = await sl<CreateAutoBackup>()();
+        result.fold((failure) => debugPrint('[Backup] Sauvegarde automatique échouée : ${failure.message}'), (_) {});
         return AppExitResponse.exit;
       },
     );

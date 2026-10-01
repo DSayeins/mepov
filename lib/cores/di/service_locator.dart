@@ -1,4 +1,5 @@
 import 'package:get_it/get_it.dart';
+import 'package:mepov/cores/di/modules/backup_module.dart';
 import 'package:mepov/cores/di/modules/cashier_module.dart';
 import 'package:mepov/cores/di/modules/cart_module.dart';
 import 'package:mepov/cores/di/modules/credit_module.dart';
@@ -49,5 +50,6 @@ Future<void> setupLocator() async {
   registerRecipient(sl, db);
   registerLog(sl, db);
   registerPromotion(sl, db);
+  registerBackup(sl, db);
   registerAuth(sl, db);
 }
