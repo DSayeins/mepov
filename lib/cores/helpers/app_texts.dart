@@ -182,6 +182,12 @@ class AppTexts {
   static const String cashierByMethod       = 'Encaissements par mode';
   static const String cashierCashBalance    = 'Espèces attendues en caisse';
 
+  static const String cashierSummaryPayment = 'Encaissements';
+  static const String cashierSummaryExpense = 'Dépenses';
+  static const String cashierSummaryRefund  = 'Remboursements';
+  static const String cashierSummaryNet     = 'Net';
+  static const String cashierSummaryCash    = 'Espèces attendues';
+
   // ───────────────────────────────────────────
   //  PRODUITS
   // ───────────────────────────────────────────

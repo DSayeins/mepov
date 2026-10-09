@@ -15,8 +15,9 @@ Ordre conseillé : 1, puis 2, 3 et 5. La clôture de caisse (4) demande une conc
 
 ## 🟠 Fonctionnel
 
-- [ ] **2. Récapitulatif de la période** en haut de l'écran : encaissements, dépenses, net et espèces
-  attendues sur la période filtrée.
+- [x] **2. Récapitulatif de la période** en haut de l'écran : encaissements, dépenses, net et espèces
+  attendues sur la période filtrée. — Fait : 5 `AppStatCard` (remboursements inclus) dans
+  `CashierSummaryBar`, calculées par `CashierSummary.fromEntries` (`cores/models/`, testé).
 - [ ] **3. Espèces attendues sur la carte du jour**, et pas seulement dans le panneau de détail.
 - [ ] **4. Clôture de caisse** : saisie des espèces comptées, écart avec les espèces attendues,
   validation horodatée, ticket Z.
@@ -37,6 +38,12 @@ Ordre conseillé : 1, puis 2, 3 et 5. La clôture de caisse (4) demande une conc
   dans `main.dart` (corrige aussi le sélecteur de dates des promotions).
 - [ ] **15. Erreur de chargement affichée deux fois** : snackbar du `BlocListener` + message au centre
   de l'écran (depuis le point 1). Retirer la snackbar pour `CashierFailure`.
+- [ ] **17. Nombre de jours périmé après un échec** : `_DayCount` (`cashier_header.dart`) ne se
+  reconstruit pas sur `CashierFailure` et garde l'ancien nombre affiché.
+- [ ] **18. Montant négatif peu visible dans le récapitulatif** : `AppStatCard` n'affiche la couleur que
+  sur l'icône ; un net ou des espèces attendues négatifs gardent un montant de couleur neutre.
+- [ ] **19. Couleur du net incohérente** : vert (`success`) sur `CashierCard`, bleu (`accent`) dans le
+  panneau de détail.
 
 ## 🧹 Code
 

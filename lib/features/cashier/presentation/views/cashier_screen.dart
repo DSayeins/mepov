@@ -4,6 +4,7 @@ import 'package:mepov/cores/di/service_locator.dart';
 import 'package:mepov/cores/services/user_service.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/models/cashier_entry.dart';
+import 'package:mepov/cores/models/cashier_summary.dart';
 import 'package:mepov/cores/models/date_filter.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
@@ -14,6 +15,7 @@ import 'package:mepov/features/cashier/presentation/views/cashier_card.dart';
 import 'package:mepov/features/cashier/presentation/views/cashier_detail_panel.dart';
 import 'package:mepov/features/cashier/presentation/views/cashier_empty_state.dart';
 import 'package:mepov/features/cashier/presentation/views/cashier_header.dart';
+import 'package:mepov/features/cashier/presentation/views/cashier_summary_bar.dart';
 
 // ─────────────────────────────────────────────
 //  CASHIER SCREEN
@@ -61,8 +63,7 @@ class _CashierViewState extends State<_CashierView> {
     _load();
   }
 
-  void _selectEntry(CashierEntry entry) =>
-      setState(() => _selected = _selected?.id == entry.id ? null : entry);
+  void _selectEntry(CashierEntry entry) => setState(() => _selected = _selected?.id == entry.id ? null : entry);
 
   void _closePanel() => setState(() => _selected = null);
 
@@ -113,35 +114,45 @@ class _CashierViewState extends State<_CashierView> {
         final entries = state.entries;
         if (entries.isEmpty) return const CashierEmptyState();
 
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        return Column(
           children: [
-            Expanded(
-              child: ListView.separated(
-                itemCount: entries.length,
-                separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-                itemBuilder: (_, i) => CashierCard(
-                  entry: entries[i],
-                  selected: _selected?.id == entries[i].id,
-                  onTap: () => _selectEntry(entries[i]),
-                ),
-              ),
-            ),
-            AnimatedSize(
-              duration: const Duration(milliseconds: 200),
-              curve: Curves.easeOut,
-              child: _selected == null ? const SizedBox.shrink() : const SizedBox(width: AppSpacing.lg),
-            ),
-            AnimatedSize(
-              duration: const Duration(milliseconds: 200),
-              curve: Curves.easeOut,
-              child: _selected == null
-                  ? const SizedBox.shrink()
-                  : CashierDetailPanel(entry: _selected!, onClose: _closePanel),
-            ),
+            CashierSummaryBar(summary: CashierSummary.fromEntries(entries)),
+            const SizedBox(height: AppSpacing.lg),
+            Expanded(child: _buildList(entries)),
           ],
         );
       },
+    );
+  }
+
+  Widget _buildList(List<CashierEntry> entries) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: ListView.separated(
+            itemCount: entries.length,
+            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+            itemBuilder: (_, i) => CashierCard(
+              entry: entries[i],
+              selected: _selected?.id == entries[i].id,
+              onTap: () => _selectEntry(entries[i]),
+            ),
+          ),
+        ),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOut,
+          child: _selected == null ? const SizedBox.shrink() : const SizedBox(width: AppSpacing.lg),
+        ),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOut,
+          child: _selected == null
+              ? const SizedBox.shrink()
+              : CashierDetailPanel(entry: _selected!, onClose: _closePanel),
+        ),
+      ],
     );
   }
 
