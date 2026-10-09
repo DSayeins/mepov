@@ -53,8 +53,9 @@ Ordre conseillé : 1, puis 2, 3 et 5. La clôture de caisse (4) demande une conc
 - [x] **17. Nombre de jours périmé après un échec** : `_DayCount` (`cashier_header.dart`) ne se
   reconstruit pas sur `CashierFailure` et garde l'ancien nombre affiché. — Corrigé : le nombre est
   masqué sur échec.
-- [ ] **18. Montant négatif peu visible dans le récapitulatif** : `AppStatCard` n'affiche la couleur que
+- [x] **18. Montant négatif peu visible dans le récapitulatif** : `AppStatCard` n'affiche la couleur que
   sur l'icône ; un net ou des espèces attendues négatifs gardent un montant de couleur neutre.
+  — Corrigé : paramètre optionnel `valueColor` sur `AppStatCard` (testé), rouge si négatif.
 - [x] **19. Couleur du net incohérente** : vert (`success`) sur `CashierCard`, bleu (`accent`) dans le
   panneau de détail. — Corrigé : vert partout (carte, récapitulatif, panneau) ; le bleu reste réservé
   aux espèces attendues.
