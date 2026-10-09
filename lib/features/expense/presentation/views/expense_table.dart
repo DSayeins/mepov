@@ -106,6 +106,11 @@ final _expenseColumns = <AppTableColumn<Expense>>[
     ),
   ),
   AppTableColumn(
+    label: AppTexts.expensePaymentMethod,
+    flex: 2,
+    cellBuilder: (e) => Text(e.paymentMethod.label, style: AppTextStyles.body),
+  ),
+  AppTableColumn(
     label: AppTexts.expenseAmount,
     flex: 2,
     cellBuilder: (e) => Text(

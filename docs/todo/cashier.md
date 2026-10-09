@@ -59,8 +59,12 @@ Ordre conseillé : 1, puis 2, 3 et 5. La clôture de caisse (4) demande une conc
 - [ ] **25. Écran des dépenses vidé après un échec** : sur `ExpenseFailure`, `_fromState` renvoie une
   liste vide ; un échec de création ou de suppression affiche l'état « Aucune dépense » à la place de
   la liste existante (`expense_screen.dart`).
-- [ ] **22. Mode de paiement des dépenses non affiché** : ni dans la table des dépenses, ni dans le
-  panneau de détail de la caisse, ni dans l'export Excel des dépenses.
+- [x] **22. Mode de paiement des dépenses non affiché** : ni dans la table des dépenses, ni dans le
+  panneau de détail de la caisse, ni dans l'export Excel des dépenses. — Corrigé : colonne « Moyen de
+  paiement » dans la table et l'export, ligne sous la catégorie dans le panneau de détail.
+- [ ] **27. Remboursements modifiables depuis la table des dépenses** : la suppression est masquée pour
+  `isRefund`, mais pas la modification. Modifier le montant désynchronise la dépense de sa vente
+  `refund` (`expense_table.dart`, `actionsBuilder`).
 
 ## 🧹 Code
 

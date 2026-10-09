@@ -15,6 +15,7 @@ class ExpenseExportService {
       AppTexts.expenseDate,
       AppTexts.expenseCategory,
       AppTexts.expenseDescription,
+      AppTexts.expensePaymentMethod,
       '${AppTexts.expenseAmount} (${AppTexts.currency})',
     ]);
 
@@ -23,6 +24,7 @@ class ExpenseExportService {
         _dateFmt.format(e.createdAt),
         e.category,
         e.description ?? '',
+        e.paymentMethod.label,
         e.amount,
       ]);
     }

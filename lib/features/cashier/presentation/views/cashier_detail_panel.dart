@@ -438,6 +438,10 @@ class _ExpenseRow extends StatelessWidget {
                         style: AppTextStyles.bodySm,
                         overflow: TextOverflow.ellipsis,
                       ),
+                    Text(
+                      expense.paymentMethod.label,
+                      style: AppTextStyles.caption.copyWith(color: AppColors.textMuted),
+                    ),
                   ],
                 ),
               ),
