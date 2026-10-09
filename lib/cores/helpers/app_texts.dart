@@ -147,29 +147,18 @@ class AppTexts {
   // ───────────────────────────────────────────
 
   static const String cashierTitle = 'Historique de caisse';
-  static const String cashierSubtitle = 'Consultez et exportez les données de caisse';
-  static const String cashierNumber = 'Numéro';
   static const String cashierPayment = 'Paiement';
   static const String cashierExpense = 'Dépense';
   static const String cashierRefund = 'Remboursement';
   static const String cashierTotal = 'Total';
   static const String cashierDate = 'Date';
 
-  static const String cashierFilterTitle = 'Filtrer les données';
-  static const String cashierFilterStart = 'Début';
-  static const String cashierFilterEnd = 'Fin';
-  static const String cashierFilterButton = 'Filtrer';
-  static const String cashierFilterApply = 'Appliquer';
-
   static const String cashierExportList = 'Liste des caisses';
-  static const String cashierExportSummary = 'Récapitulatif';
-  static const String cashierExportButton = 'Exporter les données';
 
   static const String cashierEmptyTitle = 'Aucune caisse trouvée';
   static const String cashierEmptySubtitle = 'Les données de caisse apparaîtront ici';
   static const String cashierEmptyFiltered = 'Aucune opération sur la période';
   static const String cashierClearFilter = 'Effacer le filtre';
-  static const String cashierLoading = 'Chargement des caisses...';
   static const String cashierRetry = 'Réessayer';
 
   static const String cashierExportSuccess = 'Export réussi';

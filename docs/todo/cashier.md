@@ -92,9 +92,10 @@ Ordre conseillé : 1, puis 2, 3 et 5. La clôture de caisse (4) demande une conc
 - [x] **12. Format de date dupliqué** (« Lundi 1 octobre 2026 », majuscule recalculée) dans
   `cashier_card.dart` et `cashier_detail_panel.dart` : extraire un helper dans `Convert`. — Corrigé :
   `Convert.dayToDisplay` (testé).
-- [ ] **13. Textes inutilisés dans `AppTexts`** : `cashierFilterStart`, `cashierFilterEnd`,
+- [x] **13. Textes inutilisés dans `AppTexts`** : `cashierFilterStart`, `cashierFilterEnd`,
   `cashierFilterButton`, `cashierFilterApply`, `cashierFilterTitle`, `cashierExportSummary`,
-  `cashierNumber`, `cashierSubtitle`, `cashierLoading`.
+  `cashierNumber`, `cashierSubtitle`, `cashierLoading`. — Corrigé : supprimés, ainsi que
+  `cashierExportButton`, lui aussi inutilisé.
 - [ ] **14. Tests d'interface de l'écran** (le BLoC, le datasource, le repository et les filtres sont
   déjà testés).
 - [ ] **16. Texte « Réessayer » dupliqué** : `cashierRetry` et `dashboardRetry` ont la même valeur ;
