@@ -187,6 +187,7 @@ class AppTexts {
   static const String cashierSummaryRefund  = 'Remboursements';
   static const String cashierSummaryNet     = 'Net';
   static const String cashierSummaryCash    = 'Espèces attendues';
+  static const String cashierCardCash       = 'En caisse';
 
   // ───────────────────────────────────────────
   //  PRODUITS

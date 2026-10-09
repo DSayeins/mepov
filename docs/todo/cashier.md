@@ -17,8 +17,9 @@ Ordre conseillé : 1, puis 2, 3 et 5. La clôture de caisse (4) demande une conc
 
 - [x] **2. Récapitulatif de la période** en haut de l'écran : encaissements, dépenses, net et espèces
   attendues sur la période filtrée. — Fait : 5 `AppStatCard` (remboursements inclus) dans
-  `CashierSummaryBar`, calculées par `CashierSummary.fromEntries` (`cores/models/`, testé).
-- [ ] **3. Espèces attendues sur la carte du jour**, et pas seulement dans le panneau de détail.
+  `CashierSummaryBar`, calculées par `CashierS ummary.fromEntries` (`cores/models/`, testé).
+- [x] **3. Espèces attendues sur la carte du jour**, et pas seulement dans le panneau de détail.
+  — Fait : 5e colonne « En caisse » sur `CashierCard` (libellé court pour tenir dans 110 px).
 - [ ] **4. Clôture de caisse** : saisie des espèces comptées, écart avec les espèces attendues,
   validation horodatée, ticket Z.
 - [ ] **5. « Ce mois-ci » par défaut** au lieu de charger tout l'historique au premier affichage.
@@ -31,8 +32,8 @@ Ordre conseillé : 1, puis 2, 3 et 5. La clôture de caisse (4) demande une conc
 - [ ] **7. Garder la liste pendant un rafraîchissement** au lieu de la remplacer par le spinner.
 - [ ] **8. Navigation au clavier** : `CashierCard` et `AppFilterChip` utilisent `GestureDetector`, sans
   focus. Passer par `InkWell` ou `FocusableActionDetector`.
-- [ ] **9. Largeur à 1366 px** : avec le panneau de détail (460 px) ouvert et les 4 colonnes de 110 px
-  de la carte, la date peut être tronquée.
+- [ ] **9. Largeur à 1366 px** : avec le panneau de détail (460 px) ouvert et les 5 colonnes de 110 px
+  de la carte, la date peut être tronquée (aggravé par le point 3 : +134 px).
 - [ ] **10. Écran vide** : indiquer le filtre actif et proposer de l'effacer.
 - [ ] **11. Sélecteur de période en anglais** : ajouter `flutter_localizations` et la locale `fr_FR`
   dans `main.dart` (corrige aussi le sélecteur de dates des promotions).

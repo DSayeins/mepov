@@ -10,7 +10,7 @@ import 'package:mepov/cores/themes/app_text_styles.dart';
 
 final _dateFmt = DateFormat('EEEE d MMMM yyyy', 'fr_FR');
 
-/// Résumé d'une journée de caisse : encaissements, dépenses, remboursements et net.
+/// Résumé d'une journée de caisse : encaissements, dépenses, remboursements, net et espèces attendues.
 class CashierCard extends StatefulWidget {
   const CashierCard({super.key, required this.entry, required this.selected, required this.onTap});
 
@@ -69,6 +69,12 @@ class _CashierCardState extends State<CashierCard> {
                 label: AppTexts.cashierTotal,
                 value: e.net,
                 color: e.net >= 0 ? AppColors.success : AppColors.danger,
+              ),
+              const SizedBox(width: AppSpacing.xl),
+              _Amount(
+                label: AppTexts.cashierCardCash,
+                value: e.cashBalance,
+                color: e.cashBalance >= 0 ? AppColors.accent : AppColors.danger,
               ),
             ],
           ),
