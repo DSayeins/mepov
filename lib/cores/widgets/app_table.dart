@@ -386,13 +386,17 @@ class AppTableAction extends StatefulWidget {
 
 class _AppTableActionState extends State<AppTableAction> {
   bool _hovered = false;
+  bool _focused = false;
 
   @override
   Widget build(BuildContext context) {
-    final btn = MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
+    final highlighted = _hovered || _focused;
+    // Focusable au clavier : Tab pour le focus, Entrée ou Espace pour déclencher.
+    final btn = FocusableActionDetector(
+      mouseCursor: SystemMouseCursors.click,
+      onShowHoverHighlight: (v) => setState(() => _hovered = v),
+      onShowFocusHighlight: (v) => setState(() => _focused = v),
+      actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => widget.onTap())},
       child: GestureDetector(
         onTap: widget.onTap,
         child: AnimatedContainer(
@@ -400,10 +404,12 @@ class _AppTableActionState extends State<AppTableAction> {
           width: AppTableAction.size,
           height: AppTableAction.size,
           decoration: BoxDecoration(
-            color: _hovered ? widget.hoverColor.withValues(alpha: 0.1) : Colors.transparent,
+            color: highlighted ? widget.hoverColor.withValues(alpha: 0.1) : Colors.transparent,
             borderRadius: BorderRadius.circular(AppRadius.sm),
+            // Bordure transparente hors focus : la taille du bouton ne change pas.
+            border: Border.all(color: _focused ? AppColors.accent : Colors.transparent),
           ),
-          child: Icon(widget.icon, size: 16, color: _hovered ? widget.hoverColor : AppColors.textMuted),
+          child: Icon(widget.icon, size: 16, color: highlighted ? widget.hoverColor : AppColors.textMuted),
         ),
       ),
     );
