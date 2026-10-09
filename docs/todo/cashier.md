@@ -40,7 +40,10 @@ Ordre conseillé : 1, puis 2, 3 et 5. La clôture de caisse (4) demande une conc
 
 ## 🟡 Confort
 
-- [ ] **7. Garder la liste pendant un rafraîchissement** au lieu de la remplacer par le spinner.
+- [x] **7. Garder la liste pendant un rafraîchissement** au lieu de la remplacer par le spinner.
+  — Corrigé : la dernière liste reste affichée sous une barre de progression fine (spinner seulement
+  au premier chargement et après un échec) ; le nombre de jours reste aussi affiché. À couvrir par
+  les tests d'interface du point 14.
 - [ ] **8. Navigation au clavier** : `CashierCard` et `AppFilterChip` utilisent `GestureDetector`, sans
   focus. Passer par `InkWell` ou `FocusableActionDetector`.
 - [ ] **9. Largeur à 1366 px** : avec le panneau de détail (460 px) ouvert et les 5 colonnes de 110 px

@@ -54,6 +54,9 @@ class _CashierViewState extends State<_CashierView> {
   DateFilter _dateFilter = const DateFilter.preset(DatePreset.thisMonth);
   CashierEntry? _selected;
 
+  /// Dernière liste chargée ; null avant le premier chargement et après un échec.
+  List<CashierEntry>? _lastEntries;
+
   @override
   void initState() {
     super.initState();
@@ -116,16 +119,31 @@ class _CashierViewState extends State<_CashierView> {
       buildWhen: (_, curr) =>
           curr is CashierLoading || curr is CashierInitial || curr is CashierLoaded || curr is CashierFailure,
       builder: (context, state) {
-        if (state is CashierFailure) return _buildFailure(state.message);
-        if (state is! CashierLoaded) return const Center(child: CircularProgressIndicator());
-        final entries = state.entries;
-        if (entries.isEmpty) return const CashierEmptyState();
+        if (state is CashierFailure) {
+          _lastEntries = null;
+          return _buildFailure(state.message);
+        }
+        if (state is CashierLoaded) _lastEntries = state.entries;
+
+        // Pendant un rafraîchissement, la dernière liste reste affichée sous une barre de progression.
+        final entries = _lastEntries;
+        if (entries == null) return const Center(child: CircularProgressIndicator());
+        final refreshing = state is! CashierLoaded;
 
         return Column(
           children: [
-            CashierSummaryBar(summary: CashierSummary.fromEntries(entries)),
-            const SizedBox(height: AppSpacing.lg),
-            Expanded(child: _buildList(entries)),
+            SizedBox(height: 2, child: refreshing ? const LinearProgressIndicator() : null),
+            Expanded(
+              child: entries.isEmpty
+                  ? const CashierEmptyState()
+                  : Column(
+                      children: [
+                        CashierSummaryBar(summary: CashierSummary.fromEntries(entries)),
+                        const SizedBox(height: AppSpacing.lg),
+                        Expanded(child: _buildList(entries)),
+                      ],
+                    ),
+            ),
           ],
         );
       },
