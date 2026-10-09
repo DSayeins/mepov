@@ -96,8 +96,10 @@ Ordre conseillé : 1, puis 2, 3 et 5. La clôture de caisse (4) demande une conc
   `cashierFilterButton`, `cashierFilterApply`, `cashierFilterTitle`, `cashierExportSummary`,
   `cashierNumber`, `cashierSubtitle`, `cashierLoading`. — Corrigé : supprimés, ainsi que
   `cashierExportButton`, lui aussi inutilisé.
-- [ ] **14. Tests d'interface de l'écran** (le BLoC, le datasource, le repository et les filtres sont
-  déjà testés).
+- [x] **14. Tests d'interface de l'écran** (le BLoC, le datasource, le repository et les filtres sont
+  déjà testés). — Fait : `cashier_screen_test.dart` (accès non-admin, chargement du mois en cours,
+  échec et « Réessayer », période vide et effacement du filtre, rafraîchissement, panneau de détail),
+  en plus des tests de `CashierCard` et `CashierEmptyState`.
 - [x] **16. Texte « Réessayer » dupliqué** : `cashierRetry` et `dashboardRetry` ont la même valeur ;
   `launch_screen.dart` l'écrit en dur. Envisager un texte commun dans `AppTexts`. — Corrigé :
   `AppTexts.retry`, utilisé par la caisse, le tableau de bord et l'écran de lancement.
