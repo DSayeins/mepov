@@ -39,7 +39,7 @@ class _DayCount extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<CashierBloc, CashierState>(
-      buildWhen: (_, curr) => curr is CashierLoaded || curr is CashierLoading,
+      buildWhen: (_, curr) => curr is CashierLoaded || curr is CashierLoading || curr is CashierFailure,
       builder: (context, state) {
         if (state is! CashierLoaded) return const SizedBox.shrink();
         final count = state.entries.length;
