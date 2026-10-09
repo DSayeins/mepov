@@ -51,8 +51,9 @@ Ordre conseillé : 1, puis 2, 3 et 5. La clôture de caisse (4) demande une conc
 - [x] **10. Écran vide** : indiquer le filtre actif et proposer de l'effacer. — Corrigé : rappel de la
   période (`DateFilter.label`, aussi utilisé par `AppDateFilterBar`) et bouton « Effacer le filtre »
   (testés).
-- [ ] **11. Sélecteur de période en anglais** : ajouter `flutter_localizations` et la locale `fr_FR`
-  dans `main.dart` (corrige aussi le sélecteur de dates des promotions).
+- [x] **11. Sélecteur de période en anglais** : ajouter `flutter_localizations` et la locale `fr_FR`
+  dans `main.dart` (corrige aussi le sélecteur de dates des promotions). — Corrigé. Effet de bord :
+  `intl` redescend de 0.20.3 à 0.20.2 (version imposée par le SDK via `flutter_localizations`).
 - [x] **15. Erreur de chargement affichée deux fois** : snackbar du `BlocListener` + message au centre
   de l'écran (depuis le point 1). Retirer la snackbar pour `CashierFailure`. — Corrigé : snackbar retirée.
 - [x] **17. Nombre de jours périmé après un échec** : `_DayCount` (`cashier_header.dart`) ne se
