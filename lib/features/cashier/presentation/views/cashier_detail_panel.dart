@@ -97,8 +97,8 @@ class CashierDetailPanel extends StatelessWidget {
           _SummaryChip(
             label: AppTexts.cashierTotal,
             value: entry.net,
-            color: entry.net >= 0 ? AppColors.accent : AppColors.danger,
-            bg: entry.net >= 0 ? AppColors.accentSoft : AppColors.dangerSoft,
+            color: entry.net >= 0 ? AppColors.success : AppColors.danger,
+            bg: entry.net >= 0 ? AppColors.successSoft : AppColors.dangerSoft,
           ),
         ],
       ),

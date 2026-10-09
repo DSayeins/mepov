@@ -55,8 +55,9 @@ Ordre conseillé : 1, puis 2, 3 et 5. La clôture de caisse (4) demande une conc
   masqué sur échec.
 - [ ] **18. Montant négatif peu visible dans le récapitulatif** : `AppStatCard` n'affiche la couleur que
   sur l'icône ; un net ou des espèces attendues négatifs gardent un montant de couleur neutre.
-- [ ] **19. Couleur du net incohérente** : vert (`success`) sur `CashierCard`, bleu (`accent`) dans le
-  panneau de détail.
+- [x] **19. Couleur du net incohérente** : vert (`success`) sur `CashierCard`, bleu (`accent`) dans le
+  panneau de détail. — Corrigé : vert partout (carte, récapitulatif, panneau) ; le bleu reste réservé
+  aux espèces attendues.
 - [x] **25. Écran des dépenses vidé après un échec** : sur `ExpenseFailure`, `_fromState` renvoie une
   liste vide ; un échec de création ou de suppression affiche l'état « Aucune dépense » à la place de
   la liste existante (`expense_screen.dart`). — Corrigé : la dernière liste chargée reste affichée
