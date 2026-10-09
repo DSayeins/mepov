@@ -168,6 +168,9 @@ class _ExpenseViewState extends State<_ExpenseView> {
   DateFilter _dateFilter = const DateFilter.none();
   String? _categoryFilter;
 
+  /// Dernière liste chargée, conservée à l'écran après un échec.
+  List<Expense> _lastExpenses = const [];
+
   List<Expense> _applyFilter(List<Expense> all) {
     var result = all;
     if (_dateFilter.isActive) {
@@ -180,10 +183,10 @@ class _ExpenseViewState extends State<_ExpenseView> {
   }
 
   List<Expense> _fromState(ExpenseState state) => switch (state) {
-    ExpenseLoaded(:final expenses) => expenses,
-    ExpenseExporting(:final expenses) => expenses,
-    ExpenseExported(:final expenses) => expenses,
-    _ => <Expense>[],
+    ExpenseLoaded(:final expenses) => _lastExpenses = expenses,
+    ExpenseExporting(:final expenses) => _lastExpenses = expenses,
+    ExpenseExported(:final expenses) => _lastExpenses = expenses,
+    _ => _lastExpenses,
   };
 
   @override
