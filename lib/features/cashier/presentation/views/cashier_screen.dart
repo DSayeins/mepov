@@ -85,10 +85,9 @@ class _CashierViewState extends State<_CashierView> {
   @override
   Widget build(BuildContext context) {
     return BlocListener<CashierBloc, CashierState>(
+      // L'échec de chargement est affiché dans le corps de l'écran, avec « Réessayer ».
       listener: (context, state) {
-        if (state is CashierFailure) {
-          context.showSnackBar(state.message, type: SnackBarType.error);
-        } else if (state is CashierExportFailure) {
+        if (state is CashierExportFailure) {
           context.showSnackBar(state.message, type: SnackBarType.error);
         } else if (state is CashierExported) {
           context.showSnackBar(AppTexts.cashierExportSuccess);

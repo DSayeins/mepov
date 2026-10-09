@@ -48,8 +48,8 @@ Ordre conseillé : 1, puis 2, 3 et 5. La clôture de caisse (4) demande une conc
 - [ ] **10. Écran vide** : indiquer le filtre actif et proposer de l'effacer.
 - [ ] **11. Sélecteur de période en anglais** : ajouter `flutter_localizations` et la locale `fr_FR`
   dans `main.dart` (corrige aussi le sélecteur de dates des promotions).
-- [ ] **15. Erreur de chargement affichée deux fois** : snackbar du `BlocListener` + message au centre
-  de l'écran (depuis le point 1). Retirer la snackbar pour `CashierFailure`.
+- [x] **15. Erreur de chargement affichée deux fois** : snackbar du `BlocListener` + message au centre
+  de l'écran (depuis le point 1). Retirer la snackbar pour `CashierFailure`. — Corrigé : snackbar retirée.
 - [ ] **17. Nombre de jours périmé après un échec** : `_DayCount` (`cashier_header.dart`) ne se
   reconstruit pas sur `CashierFailure` et garde l'ancien nombre affiché.
 - [ ] **18. Montant négatif peu visible dans le récapitulatif** : `AppStatCard` n'affiche la couleur que
