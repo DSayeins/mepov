@@ -63,9 +63,12 @@ Ordre conseillé : 1, puis 2, 3 et 5. La clôture de caisse (4) demande une conc
 - [x] **22. Mode de paiement des dépenses non affiché** : ni dans la table des dépenses, ni dans le
   panneau de détail de la caisse, ni dans l'export Excel des dépenses. — Corrigé : colonne « Moyen de
   paiement » dans la table et l'export, ligne sous la catégorie dans le panneau de détail.
-- [ ] **27. Remboursements modifiables depuis la table des dépenses** : la suppression est masquée pour
+- [x] **27. Remboursements modifiables depuis la table des dépenses** : la suppression est masquée pour
   `isRefund`, mais pas la modification. Modifier le montant désynchronise la dépense de sa vente
-  `refund` (`expense_table.dart`, `actionsBuilder`).
+  `refund` (`expense_table.dart`, `actionsBuilder`). — Corrigé : bouton de modification masqué.
+- [ ] **28. Icônes d'action décalées** : dans la table des dépenses, l'emplacement vide qui remplace un
+  bouton fait 24 px alors qu'un `AppTableAction` en fait 30 ; pour un non-admin, l'icône de
+  modification est décalée de 6 px par rapport aux lignes d'un admin.
 
 ## 🧹 Code
 

@@ -27,14 +27,19 @@ class _ExpenseContent extends StatelessWidget {
           actionsWidth: 72,
           actionsBuilder: (e) {
             final isAdmin = sl<UserService>().isAdmin;
+            // Un remboursement suit sa vente : ni modifiable ni supprimable ici.
+            final canEdit = !e.isRefund;
             final canDelete = isAdmin && !e.isRefund;
             return [
-              AppTableAction(
-                icon: Icons.edit_outlined,
-                hoverColor: AppColors.accent,
-                tooltip: AppTexts.edit,
-                onTap: () => _ExpenseFormDialog.show(context, expense: e),
-              ),
+              if (canEdit)
+                AppTableAction(
+                  icon: Icons.edit_outlined,
+                  hoverColor: AppColors.accent,
+                  tooltip: AppTexts.edit,
+                  onTap: () => _ExpenseFormDialog.show(context, expense: e),
+                )
+              else
+                const SizedBox(width: 24),
               const SizedBox(width: AppSpacing.xs),
               if (canDelete)
                 AppTableAction(
