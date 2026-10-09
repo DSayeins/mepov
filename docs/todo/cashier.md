@@ -56,6 +56,9 @@ Ordre conseillé : 1, puis 2, 3 et 5. La clôture de caisse (4) demande une conc
   sur l'icône ; un net ou des espèces attendues négatifs gardent un montant de couleur neutre.
 - [ ] **19. Couleur du net incohérente** : vert (`success`) sur `CashierCard`, bleu (`accent`) dans le
   panneau de détail.
+- [ ] **25. Écran des dépenses vidé après un échec** : sur `ExpenseFailure`, `_fromState` renvoie une
+  liste vide ; un échec de création ou de suppression affiche l'état « Aucune dépense » à la place de
+  la liste existante (`expense_screen.dart`).
 - [ ] **22. Mode de paiement des dépenses non affiché** : ni dans la table des dépenses, ni dans le
   panneau de détail de la caisse, ni dans l'export Excel des dépenses.
 
@@ -70,6 +73,7 @@ Ordre conseillé : 1, puis 2, 3 et 5. La clôture de caisse (4) demande une conc
   déjà testés).
 - [ ] **16. Texte « Réessayer » dupliqué** : `cashierRetry` et `dashboardRetry` ont la même valeur ;
   `launch_screen.dart` l'écrit en dur. Envisager un texte commun dans `AppTexts`.
-- [ ] **23. `ExpenseRepositoryImpl` sans gestion d'erreur** : `getAll`, `create`, `update` et `delete`
-  laissent remonter les exceptions SQLite au lieu de retourner une `DatabaseFailure`.
+- [x] **23. `ExpenseRepositoryImpl` sans gestion d'erreur** : `getAll`, `create`, `update` et `delete`
+  laissent remonter les exceptions SQLite au lieu de retourner une `DatabaseFailure`. — Corrigé
+  (try/catch → `DatabaseFailure`, testé).
 - [ ] **24. `ExpenseRemoteDatasource` inutilisé** : enregistré nulle part dans la DI, appelé nulle part.

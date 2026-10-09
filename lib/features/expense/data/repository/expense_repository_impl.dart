@@ -15,29 +15,41 @@ class ExpenseRepositoryImpl implements ExpenseRepository {
 
   @override
   Future<Either<Failure, List<Expense>>> getAll() async {
-    final expenses = await _local.getAll();
-    return Right(expenses);
+    try {
+      return Right(await _local.getAll());
+    } catch (_) {
+      return const Left(DatabaseFailure());
+    }
   }
 
   @override
   Future<Either<Failure, Unit>> create(Expense expense) async {
-    await _local.create(expense);
-
-    return const Right(unit);
+    try {
+      await _local.create(expense);
+      return const Right(unit);
+    } catch (_) {
+      return const Left(DatabaseFailure());
+    }
   }
 
   @override
   Future<Either<Failure, Unit>> update(Expense expense) async {
-    await _local.update(expense);
-
-    return const Right(unit);
+    try {
+      await _local.update(expense);
+      return const Right(unit);
+    } catch (_) {
+      return const Left(DatabaseFailure());
+    }
   }
 
   @override
   Future<Either<Failure, Unit>> delete(String id) async {
-    await _local.delete(id);
-
-    return const Right(unit);
+    try {
+      await _local.delete(id);
+      return const Right(unit);
+    } catch (_) {
+      return const Left(DatabaseFailure());
+    }
   }
 
   @override
