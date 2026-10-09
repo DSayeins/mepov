@@ -1,16 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
+import 'package:mepov/cores/models/date_filter.dart';
 import 'package:mepov/cores/themes/app_colors.dart';
 import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
 
 /// Affiché quand la période sélectionnée ne contient aucune opération.
+/// Avec un filtre actif, le rappelle et propose de l'effacer.
 class CashierEmptyState extends StatelessWidget {
-  const CashierEmptyState({super.key});
+  const CashierEmptyState({super.key, required this.filter, required this.onClearFilter});
+
+  final DateFilter filter;
+  final VoidCallback onClearFilter;
 
   @override
   Widget build(BuildContext context) {
+    final filterLabel = filter.label;
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -29,7 +35,17 @@ class CashierEmptyState extends StatelessWidget {
           const SizedBox(height: AppSpacing.lg),
           Text(AppTexts.cashierEmptyTitle, style: AppTextStyles.h3),
           const SizedBox(height: AppSpacing.sm),
-          Text(AppTexts.cashierEmptySubtitle, style: AppTextStyles.bodySm),
+          if (filterLabel == null)
+            Text(AppTexts.cashierEmptySubtitle, style: AppTextStyles.bodySm)
+          else ...[
+            Text('${AppTexts.cashierEmptyFiltered} : $filterLabel', style: AppTextStyles.bodySm),
+            const SizedBox(height: AppSpacing.lg),
+            OutlinedButton.icon(
+              onPressed: onClearFilter,
+              icon: const Icon(Icons.filter_alt_off_outlined, size: 16),
+              label: const Text(AppTexts.cashierClearFilter),
+            ),
+          ],
         ],
       ),
     );

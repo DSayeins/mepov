@@ -135,7 +135,10 @@ class _CashierViewState extends State<_CashierView> {
             SizedBox(height: 2, child: refreshing ? const LinearProgressIndicator() : null),
             Expanded(
               child: entries.isEmpty
-                  ? const CashierEmptyState()
+                  ? CashierEmptyState(
+                      filter: _dateFilter,
+                      onClearFilter: () => _changeDateFilter(const DateFilter.none()),
+                    )
                   : Column(
                       children: [
                         CashierSummaryBar(summary: CashierSummary.fromEntries(entries)),

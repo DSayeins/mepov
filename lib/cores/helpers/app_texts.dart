@@ -167,6 +167,8 @@ class AppTexts {
 
   static const String cashierEmptyTitle = 'Aucune caisse trouvée';
   static const String cashierEmptySubtitle = 'Les données de caisse apparaîtront ici';
+  static const String cashierEmptyFiltered = 'Aucune opération sur la période';
+  static const String cashierClearFilter = 'Effacer le filtre';
   static const String cashierLoading = 'Chargement des caisses...';
   static const String cashierRetry = 'Réessayer';
 

@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:mepov/cores/enums/date_preset.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/models/date_filter.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/widgets/app_filter_chip.dart';
-
-final _dayFmt = DateFormat('dd/MM/yyyy', 'fr_FR');
 
 /// Filtres de date : préréglages et plage personnalisée.
 /// Un clic sur le préréglage actif le désactive ; la plage s'efface avec sa croix.
@@ -41,7 +38,7 @@ class AppDateFilterBar extends StatelessWidget {
             onTap: () => onChanged(value.toggle(preset)),
           ),
         AppFilterChip(
-          label: range == null ? AppTexts.dateCustom : '${_dayFmt.format(range.start)} – ${_dayFmt.format(range.end)}',
+          label: range == null ? AppTexts.dateCustom : value.label!,
           active: range != null,
           icon: Icons.date_range_rounded,
           onTap: () => _pickCustomRange(context),

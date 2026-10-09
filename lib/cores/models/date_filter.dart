@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart' show DateTimeRange;
+import 'package:intl/intl.dart';
 import 'package:mepov/cores/enums/date_preset.dart';
 import 'package:mepov/cores/helpers/date_bounds.dart';
 
@@ -16,6 +17,15 @@ class DateFilter extends Equatable {
   final DateTimeRange? customRange;
 
   bool get isActive => preset != null || customRange != null;
+
+  static final _dayFmt = DateFormat('dd/MM/yyyy', 'fr_FR');
+
+  /// Libellé affiché : le préréglage, les jours de la plage, ou null sans filtre.
+  String? get label {
+    if (preset case final p?) return p.label;
+    if (customRange case final r?) return '${_dayFmt.format(r.start)} – ${_dayFmt.format(r.end)}';
+    return null;
+  }
 
   /// Bornes de la période (début inclus, fin exclue), null sans filtre.
   (DateTime, DateTime)? bounds({DateTime? now}) {

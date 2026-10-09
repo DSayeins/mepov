@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:mepov/cores/enums/date_preset.dart';
 import 'package:mepov/cores/models/date_filter.dart';
 
@@ -33,5 +34,12 @@ void main() {
 
   test('choisir un préréglage remplace la plage personnalisée', () {
     expect(september.toggle(DatePreset.today), const DateFilter.preset(DatePreset.today));
+  });
+
+  test('libellé : rien sans filtre, le préréglage, ou les jours de la plage', () async {
+    await initializeDateFormatting('fr_FR');
+    expect(const DateFilter.none().label, isNull);
+    expect(const DateFilter.preset(DatePreset.thisMonth).label, DatePreset.thisMonth.label);
+    expect(september.label, '01/09/2026 – 30/09/2026');
   });
 }

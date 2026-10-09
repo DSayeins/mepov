@@ -48,7 +48,9 @@ Ordre conseillé : 1, puis 2, 3 et 5. La clôture de caisse (4) demande une conc
   focus. Passer par `InkWell` ou `FocusableActionDetector`.
 - [ ] **9. Largeur à 1366 px** : avec le panneau de détail (460 px) ouvert et les 5 colonnes de 110 px
   de la carte, la date peut être tronquée (aggravé par le point 3 : +134 px).
-- [ ] **10. Écran vide** : indiquer le filtre actif et proposer de l'effacer.
+- [x] **10. Écran vide** : indiquer le filtre actif et proposer de l'effacer. — Corrigé : rappel de la
+  période (`DateFilter.label`, aussi utilisé par `AppDateFilterBar`) et bouton « Effacer le filtre »
+  (testés).
 - [ ] **11. Sélecteur de période en anglais** : ajouter `flutter_localizations` et la locale `fr_FR`
   dans `main.dart` (corrige aussi le sélecteur de dates des promotions).
 - [x] **15. Erreur de chargement affichée deux fois** : snackbar du `BlocListener` + message au centre
