@@ -105,8 +105,10 @@ class _CashierViewState extends State<_CashierView> {
 
   Widget _buildBody() {
     return BlocBuilder<CashierBloc, CashierState>(
-      buildWhen: (_, curr) => curr is CashierLoading || curr is CashierInitial || curr is CashierLoaded,
+      buildWhen: (_, curr) =>
+          curr is CashierLoading || curr is CashierInitial || curr is CashierLoaded || curr is CashierFailure,
       builder: (context, state) {
+        if (state is CashierFailure) return _buildFailure(state.message);
         if (state is! CashierLoaded) return const Center(child: CircularProgressIndicator());
         final entries = state.entries;
         if (entries.isEmpty) return const CashierEmptyState();
@@ -140,6 +142,20 @@ class _CashierViewState extends State<_CashierView> {
           ],
         );
       },
+    );
+  }
+
+  /// Échec de chargement : relance sur la période en cours.
+  Widget _buildFailure(String message) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(message, style: AppTextStyles.body),
+          const SizedBox(height: AppSpacing.lg),
+          FilledButton(onPressed: _load, child: Text(AppTexts.cashierRetry)),
+        ],
+      ),
     );
   }
 }

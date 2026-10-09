@@ -168,6 +168,7 @@ class AppTexts {
   static const String cashierEmptyTitle = 'Aucune caisse trouvée';
   static const String cashierEmptySubtitle = 'Les données de caisse apparaîtront ici';
   static const String cashierLoading = 'Chargement des caisses...';
+  static const String cashierRetry = 'Réessayer';
 
   static const String cashierExportSuccess = 'Export réussi';
   static const String cashierExportError = 'Erreur lors de l\'export';

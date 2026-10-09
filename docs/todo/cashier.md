@@ -1,0 +1,51 @@
+# Caisse — reste à faire
+
+État au 2026-10-01, après les corrections de la feature (signe du net, ventilation par mode de paiement,
+accès admin, filtre SQL, plage de dates personnalisée, filtre de dates partagé).
+
+Ordre conseillé : 1, puis 2, 3 et 5. La clôture de caisse (4) demande une conception à part.
+
+## 🔴 Bug
+
+- [x] **1. Spinner sans fin si le chargement échoue.** — Corrigé : message + bouton « Réessayer »
+  (relance sur la période en cours).
+  Le corps de l'écran ne se reconstruit pas sur `CashierFailure`
+  (`lib/features/cashier/presentation/views/cashier_screen.dart`, `buildWhen` de `_buildBody`).
+  Le message d'erreur s'affiche, puis le spinner tourne indéfiniment, sans bouton « Réessayer ».
+
+## 🟠 Fonctionnel
+
+- [ ] **2. Récapitulatif de la période** en haut de l'écran : encaissements, dépenses, net et espèces
+  attendues sur la période filtrée.
+- [ ] **3. Espèces attendues sur la carte du jour**, et pas seulement dans le panneau de détail.
+- [ ] **4. Clôture de caisse** : saisie des espèces comptées, écart avec les espèces attendues,
+  validation horodatée, ticket Z.
+- [ ] **5. « Ce mois-ci » par défaut** au lieu de charger tout l'historique au premier affichage.
+- [ ] **6. Mode de paiement des dépenses.** Les espèces attendues supposent que toutes les dépenses et
+  tous les remboursements sont payés en espèces. À confirmer ; sinon, enregistrer le mode de paiement
+  des dépenses et l'utiliser dans `CashierEntry.cashBalance`.
+
+## 🟡 Confort
+
+- [ ] **7. Garder la liste pendant un rafraîchissement** au lieu de la remplacer par le spinner.
+- [ ] **8. Navigation au clavier** : `CashierCard` et `AppFilterChip` utilisent `GestureDetector`, sans
+  focus. Passer par `InkWell` ou `FocusableActionDetector`.
+- [ ] **9. Largeur à 1366 px** : avec le panneau de détail (460 px) ouvert et les 4 colonnes de 110 px
+  de la carte, la date peut être tronquée.
+- [ ] **10. Écran vide** : indiquer le filtre actif et proposer de l'effacer.
+- [ ] **11. Sélecteur de période en anglais** : ajouter `flutter_localizations` et la locale `fr_FR`
+  dans `main.dart` (corrige aussi le sélecteur de dates des promotions).
+- [ ] **15. Erreur de chargement affichée deux fois** : snackbar du `BlocListener` + message au centre
+  de l'écran (depuis le point 1). Retirer la snackbar pour `CashierFailure`.
+
+## 🧹 Code
+
+- [ ] **12. Format de date dupliqué** (« Lundi 1 octobre 2026 », majuscule recalculée) dans
+  `cashier_card.dart` et `cashier_detail_panel.dart` : extraire un helper dans `Convert`.
+- [ ] **13. Textes inutilisés dans `AppTexts`** : `cashierFilterStart`, `cashierFilterEnd`,
+  `cashierFilterButton`, `cashierFilterApply`, `cashierFilterTitle`, `cashierExportSummary`,
+  `cashierNumber`, `cashierSubtitle`, `cashierLoading`.
+- [ ] **14. Tests d'interface de l'écran** (le BLoC, le datasource, le repository et les filtres sont
+  déjà testés).
+- [ ] **16. Texte « Réessayer » dupliqué** : `cashierRetry` et `dashboardRetry` ont la même valeur ;
+  `launch_screen.dart` l'écrit en dur. Envisager un texte commun dans `AppTexts`.
