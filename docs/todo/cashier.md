@@ -51,8 +51,10 @@ Ordre conseillé : 1, puis 2, 3 et 5. La clôture de caisse (4) demande une conc
 - [ ] **29. `AppTableAction` inaccessible au clavier** : `GestureDetector` sans focus ; les actions des
   tables (modifier, supprimer) et la croix du panneau de détail de la caisse ne sont pas atteignables
   avec Tab.
-- [ ] **9. Largeur à 1366 px** : avec le panneau de détail (460 px) ouvert et les 5 colonnes de 110 px
-  de la carte, la date peut être tronquée (aggravé par le point 3 : +134 px).
+- [x] **9. Largeur à 1366 px** : avec le panneau de détail (460 px) ouvert et les 5 colonnes de 110 px
+  de la carte, la date peut être tronquée (aggravé par le point 3 : +134 px). — En réalité la ligne
+  débordait de 46 px. Corrigé : sous 850 px, la carte passe sur deux lignes (date au-dessus, montants
+  élastiques en dessous) ; testé à 1094 et 618 px.
 - [x] **10. Écran vide** : indiquer le filtre actif et proposer de l'effacer. — Corrigé : rappel de la
   période (`DateFilter.label`, aussi utilisé par `AppDateFilterBar`) et bouton « Effacer le filtre »
   (testés).
