@@ -24,7 +24,6 @@ class CashierDetailPanel extends StatelessWidget {
   final CashierEntry entry;
   final VoidCallback onClose;
 
-  static final _dateFmt = DateFormat('EEEE d MMMM yyyy', 'fr_FR');
   static final _timeFmt = DateFormat('HH:mm', 'fr_FR');
 
   @override
@@ -51,17 +50,11 @@ class CashierDetailPanel extends StatelessWidget {
   }
 
   Widget _buildHeader() {
-    final label = _dateFmt.format(entry.createdAt);
     return Padding(
       padding: const EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.lg, AppSpacing.md, AppSpacing.lg),
       child: Row(
         children: [
-          Expanded(
-            child: Text(
-              label[0].toUpperCase() + label.substring(1),
-              style: AppTextStyles.h3,
-            ),
-          ),
+          Expanded(child: Text(Convert.dayToDisplay(entry.createdAt), style: AppTextStyles.h3)),
           AppTableAction(icon: Icons.close_rounded, hoverColor: AppColors.textMuted, onTap: onClose),
         ],
       ),

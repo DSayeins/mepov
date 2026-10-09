@@ -89,8 +89,9 @@ Ordre conseillé : 1, puis 2, 3 et 5. La clôture de caisse (4) demande une conc
 
 ## 🧹 Code
 
-- [ ] **12. Format de date dupliqué** (« Lundi 1 octobre 2026 », majuscule recalculée) dans
-  `cashier_card.dart` et `cashier_detail_panel.dart` : extraire un helper dans `Convert`.
+- [x] **12. Format de date dupliqué** (« Lundi 1 octobre 2026 », majuscule recalculée) dans
+  `cashier_card.dart` et `cashier_detail_panel.dart` : extraire un helper dans `Convert`. — Corrigé :
+  `Convert.dayToDisplay` (testé).
 - [ ] **13. Textes inutilisés dans `AppTexts`** : `cashierFilterStart`, `cashierFilterEnd`,
   `cashierFilterButton`, `cashierFilterApply`, `cashierFilterTitle`, `cashierExportSummary`,
   `cashierNumber`, `cashierSubtitle`, `cashierLoading`.

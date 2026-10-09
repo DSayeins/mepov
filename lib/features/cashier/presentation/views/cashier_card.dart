@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/helpers/convert.dart';
 import 'package:mepov/cores/models/cashier_entry.dart';
@@ -7,8 +6,6 @@ import 'package:mepov/cores/themes/app_colors.dart';
 import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
-
-final _dateFmt = DateFormat('EEEE d MMMM yyyy', 'fr_FR');
 
 /// Résumé d'une journée de caisse : encaissements, dépenses, remboursements, net et espèces attendues.
 class CashierCard extends StatefulWidget {
@@ -29,7 +26,6 @@ class _CashierCardState extends State<CashierCard> {
   @override
   Widget build(BuildContext context) {
     final e = widget.entry;
-    final label = _dateFmt.format(e.createdAt);
 
     // Focusable au clavier : Tab pour le focus, Entrée ou Espace pour sélectionner.
     return FocusableActionDetector(
@@ -57,7 +53,7 @@ class _CashierCardState extends State<CashierCard> {
           ),
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final date = Text(label[0].toUpperCase() + label.substring(1), style: AppTextStyles.bodyMedium);
+              final date = Text(Convert.dayToDisplay(e.createdAt), style: AppTextStyles.bodyMedium);
               final amounts = [
                 _Amount(label: AppTexts.cashierPayment, value: e.payment, color: AppColors.success),
                 _Amount(label: AppTexts.cashierExpense, value: e.expense, color: AppColors.danger),

@@ -1,7 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:mepov/cores/helpers/convert.dart';
 
 void main() {
+  test('dayToDisplay : jour en toutes lettres, avec majuscule', () async {
+    await initializeDateFormatting('fr_FR');
+    expect(Convert.dayToDisplay(DateTime(2026, 9, 30, 15)), 'Mercredi 30 septembre 2026');
+  });
+
   group('numberToDisplay', () {
     test('sépare les milliers', () {
       expect(Convert.numberToDisplay(0), '0');

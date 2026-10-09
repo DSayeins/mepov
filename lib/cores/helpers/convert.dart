@@ -1,5 +1,9 @@
+import 'package:intl/intl.dart';
+
 class Convert {
   const Convert._();
+
+  static final _dayFmt = DateFormat('EEEE d MMMM yyyy', 'fr_FR');
 
   // ─────────────────────────────────────────────
   //  DATE → STRING
@@ -20,6 +24,9 @@ class Convert {
   /// Formate une date et heure pour l'affichage : `03/06/2024 14:30`.
   static String dateTimeToDisplay(DateTime date) =>
       '${dateToDisplay(date)} ${_pad(date.hour)}:${_pad(date.minute)}';
+
+  /// Formate un jour en toutes lettres : `Mercredi 30 septembre 2026`.
+  static String dayToDisplay(DateTime date) => capitalize(_dayFmt.format(date));
 
   // ─────────────────────────────────────────────
   //  STRING → DATE
