@@ -98,8 +98,9 @@ Ordre conseillé : 1, puis 2, 3 et 5. La clôture de caisse (4) demande une conc
   `cashierExportButton`, lui aussi inutilisé.
 - [ ] **14. Tests d'interface de l'écran** (le BLoC, le datasource, le repository et les filtres sont
   déjà testés).
-- [ ] **16. Texte « Réessayer » dupliqué** : `cashierRetry` et `dashboardRetry` ont la même valeur ;
-  `launch_screen.dart` l'écrit en dur. Envisager un texte commun dans `AppTexts`.
+- [x] **16. Texte « Réessayer » dupliqué** : `cashierRetry` et `dashboardRetry` ont la même valeur ;
+  `launch_screen.dart` l'écrit en dur. Envisager un texte commun dans `AppTexts`. — Corrigé :
+  `AppTexts.retry`, utilisé par la caisse, le tableau de bord et l'écran de lancement.
 - [x] **23. `ExpenseRepositoryImpl` sans gestion d'erreur** : `getAll`, `create`, `update` et `delete`
   laissent remonter les exceptions SQLite au lieu de retourner une `DatabaseFailure`. — Corrigé
   (try/catch → `DatabaseFailure`, testé).

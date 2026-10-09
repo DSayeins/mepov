@@ -192,7 +192,7 @@ class _CashierViewState extends State<_CashierView> {
         children: [
           Text(message, style: AppTextStyles.body),
           const SizedBox(height: AppSpacing.lg),
-          FilledButton(onPressed: _load, child: Text(AppTexts.cashierRetry)),
+          FilledButton(onPressed: _load, child: Text(AppTexts.retry)),
         ],
       ),
     );

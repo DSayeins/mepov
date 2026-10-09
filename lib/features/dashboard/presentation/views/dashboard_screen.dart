@@ -89,7 +89,7 @@ class _DashboardView extends StatelessWidget {
             const SizedBox(height: AppSpacing.lg),
             FilledButton(
               onPressed: () => context.read<DashboardBloc>().add(const LoadDashboardRequested()),
-              child: Text(AppTexts.dashboardRetry),
+              child: Text(AppTexts.retry),
             ),
           ],
         ),

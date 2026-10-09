@@ -126,7 +126,7 @@ class _ErrorSection extends StatelessWidget {
         TextButton(
           onPressed: () => context.read<LaunchBloc>().add(const LaunchInitEvent()),
           child: const Text(
-            'Réessayer',
+            AppTexts.retry,
             style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 0.5),
           ),
         ),

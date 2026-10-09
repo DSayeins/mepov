@@ -31,6 +31,7 @@ class AppTexts {
   static const String filter = 'Filtrer';
   static const String export = 'Exporter';
   static const String apply = 'Appliquer';
+  static const String retry = 'Réessayer';
 
   // ───────────────────────────────────────────
   //  AUTHENTIFICATION
@@ -159,7 +160,6 @@ class AppTexts {
   static const String cashierEmptySubtitle = 'Les données de caisse apparaîtront ici';
   static const String cashierEmptyFiltered = 'Aucune opération sur la période';
   static const String cashierClearFilter = 'Effacer le filtre';
-  static const String cashierRetry = 'Réessayer';
 
   static const String cashierExportSuccess = 'Export réussi';
   static const String cashierExportError = 'Erreur lors de l\'export';
@@ -361,7 +361,6 @@ class AppTexts {
   static const String dashboardLowStock    = 'Stock faible';
   static const String dashboardRecent      = 'Dernières ventes';
   static const String dashboardQty         = 'Qté vendue';
-  static const String dashboardRetry       = 'Réessayer';
 
   // ───────────────────────────────────────────
   //  UTILISATEURS
