@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mepov/cores/di/service_locator.dart';
+import 'package:mepov/cores/enums/date_preset.dart';
 import 'package:mepov/cores/services/user_service.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/models/cashier_entry.dart';
@@ -31,7 +32,7 @@ class CashierScreen extends StatelessWidget {
       return Center(child: Text(AppTexts.errorUnauthorized, style: AppTextStyles.bodySm));
     }
     return BlocProvider(
-      create: (_) => sl<CashierBloc>()..add(const LoadCashierRequested()),
+      create: (_) => sl<CashierBloc>(),
       child: const _CashierView(),
     );
   }
@@ -49,8 +50,15 @@ class _CashierView extends StatefulWidget {
 }
 
 class _CashierViewState extends State<_CashierView> {
-  DateFilter _dateFilter = const DateFilter.none();
+  // Le mois en cours par défaut, pour ne pas charger tout l'historique au premier affichage.
+  DateFilter _dateFilter = const DateFilter.preset(DatePreset.thisMonth);
   CashierEntry? _selected;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
 
   /// Recharge la période choisie ; le filtre est appliqué en SQL.
   void _load() {

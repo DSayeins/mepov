@@ -22,7 +22,8 @@ Ordre conseillé : 1, puis 2, 3 et 5. La clôture de caisse (4) demande une conc
   — Fait : 5e colonne « En caisse » sur `CashierCard` (libellé court pour tenir dans 110 px).
 - [ ] **4. Clôture de caisse** : saisie des espèces comptées, écart avec les espèces attendues,
   validation horodatée, ticket Z.
-- [ ] **5. « Ce mois-ci » par défaut** au lieu de charger tout l'historique au premier affichage.
+- [x] **5. « Ce mois-ci » par défaut** au lieu de charger tout l'historique au premier affichage.
+  — Fait : filtre initial `DatePreset.thisMonth`, premier chargement dans `initState` avec ses bornes.
 - [ ] **6. Mode de paiement des dépenses.** Les espèces attendues supposent que toutes les dépenses et
   tous les remboursements sont payés en espèces. À confirmer ; sinon, enregistrer le mode de paiement
   des dépenses et l'utiliser dans `CashierEntry.cashBalance`.
