@@ -372,6 +372,9 @@ class _AppTableEmptyState extends StatelessWidget {
 class AppTableAction extends StatefulWidget {
   const AppTableAction({super.key, required this.icon, required this.hoverColor, required this.onTap, this.tooltip});
 
+  /// Côté du bouton ; à utiliser pour un emplacement vide qui garde les actions alignées.
+  static const double size = 30;
+
   final IconData icon;
   final Color hoverColor;
   final VoidCallback onTap;
@@ -394,8 +397,8 @@ class _AppTableActionState extends State<AppTableAction> {
         onTap: widget.onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 120),
-          width: 30,
-          height: 30,
+          width: AppTableAction.size,
+          height: AppTableAction.size,
           decoration: BoxDecoration(
             color: _hovered ? widget.hoverColor.withValues(alpha: 0.1) : Colors.transparent,
             borderRadius: BorderRadius.circular(AppRadius.sm),

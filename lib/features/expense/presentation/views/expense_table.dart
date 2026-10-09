@@ -39,7 +39,7 @@ class _ExpenseContent extends StatelessWidget {
                   onTap: () => _ExpenseFormDialog.show(context, expense: e),
                 )
               else
-                const SizedBox(width: 24),
+                const SizedBox(width: AppTableAction.size),
               const SizedBox(width: AppSpacing.xs),
               if (canDelete)
                 AppTableAction(
@@ -56,7 +56,7 @@ class _ExpenseContent extends StatelessWidget {
                   ),
                 )
               else
-                const SizedBox(width: 24),
+                const SizedBox(width: AppTableAction.size),
             ];
           },
         );
