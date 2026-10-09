@@ -44,8 +44,13 @@ Ordre conseillé : 1, puis 2, 3 et 5. La clôture de caisse (4) demande une conc
   — Corrigé : la dernière liste reste affichée sous une barre de progression fine (spinner seulement
   au premier chargement et après un échec) ; le nombre de jours reste aussi affiché. À couvrir par
   les tests d'interface du point 14.
-- [ ] **8. Navigation au clavier** : `CashierCard` et `AppFilterChip` utilisent `GestureDetector`, sans
-  focus. Passer par `InkWell` ou `FocusableActionDetector`.
+- [x] **8. Navigation au clavier** : `CashierCard` et `AppFilterChip` utilisent `GestureDetector`, sans
+  focus. Passer par `InkWell` ou `FocusableActionDetector`. — Corrigé avec `FocusableActionDetector`
+  (`InkWell` serait masqué par le fond opaque) : Tab, Entrée/Espace, bordure accent au focus ; Suppr
+  efface la plage sur la puce (testés).
+- [ ] **29. `AppTableAction` inaccessible au clavier** : `GestureDetector` sans focus ; les actions des
+  tables (modifier, supprimer) et la croix du panneau de détail de la caisse ne sont pas atteignables
+  avec Tab.
 - [ ] **9. Largeur à 1366 px** : avec le panneau de détail (460 px) ouvert et les 5 colonnes de 110 px
   de la carte, la date peut être tronquée (aggravé par le point 3 : +134 px).
 - [x] **10. Écran vide** : indiquer le filtre actif et proposer de l'effacer. — Corrigé : rappel de la

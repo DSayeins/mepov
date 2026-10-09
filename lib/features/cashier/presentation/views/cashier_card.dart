@@ -24,16 +24,19 @@ class CashierCard extends StatefulWidget {
 
 class _CashierCardState extends State<CashierCard> {
   bool _hovered = false;
+  bool _focused = false;
 
   @override
   Widget build(BuildContext context) {
     final e = widget.entry;
     final label = _dateFmt.format(e.createdAt);
 
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
+    // Focusable au clavier : Tab pour le focus, Entrée ou Espace pour sélectionner.
+    return FocusableActionDetector(
+      mouseCursor: SystemMouseCursors.click,
+      onShowHoverHighlight: (v) => setState(() => _hovered = v),
+      onShowFocusHighlight: (v) => setState(() => _focused = v),
+      actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => widget.onTap())},
       child: GestureDetector(
         onTap: widget.onTap,
         child: AnimatedContainer(
@@ -43,7 +46,9 @@ class _CashierCardState extends State<CashierCard> {
             color: AppColors.bgSurface,
             borderRadius: BorderRadius.circular(AppRadius.lg),
             border: Border.all(
-              color: widget.selected
+              color: _focused
+                  ? AppColors.accent
+                  : widget.selected
                   ? AppColors.accent.withValues(alpha: 0.5)
                   : _hovered
                   ? AppColors.border.withValues(alpha: 0.8)

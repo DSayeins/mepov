@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/themes/app_colors.dart';
 import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 
 /// Puce de filtre sélectionnable, partagée par les écrans de liste.
-class AppFilterChip extends StatelessWidget {
+/// Au clavier : Tab pour le focus, Entrée ou Espace pour activer, Suppr pour effacer.
+class AppFilterChip extends StatefulWidget {
   const AppFilterChip({
     super.key,
     required this.label,
@@ -33,33 +35,55 @@ class AppFilterChip extends StatelessWidget {
   final VoidCallback? onClear;
 
   @override
+  State<AppFilterChip> createState() => _AppFilterChipState();
+}
+
+class _AppFilterChipState extends State<AppFilterChip> {
+  bool _focused = false;
+
+  @override
   Widget build(BuildContext context) {
-    final fg = active ? color : AppColors.textMuted;
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
+    final w = widget;
+    final fg = w.active ? w.color : AppColors.textMuted;
+    final border = _focused
+        ? AppColors.accent
+        : w.active
+        ? w.color.withValues(alpha: 0.4)
+        : AppColors.border;
+
+    return FocusableActionDetector(
+      mouseCursor: SystemMouseCursors.click,
+      onShowFocusHighlight: (v) => setState(() => _focused = v),
+      shortcuts: {
+        if (w.onClear != null) const SingleActivator(LogicalKeyboardKey.delete): const _ClearIntent(),
+      },
+      actions: {
+        ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => w.onTap()),
+        if (w.onClear != null) _ClearIntent: CallbackAction<_ClearIntent>(onInvoke: (_) => w.onClear!()),
+      },
       child: GestureDetector(
-        onTap: onTap,
+        onTap: w.onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 140),
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
           decoration: BoxDecoration(
-            color: active ? bg : AppColors.bgElevated,
+            color: w.active ? w.bg : AppColors.bgElevated,
             borderRadius: BorderRadius.circular(AppRadius.sm),
-            border: Border.all(color: active ? color.withValues(alpha: 0.4) : AppColors.border),
+            border: Border.all(color: border),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (icon != null) ...[
-                Icon(icon, size: 14, color: fg),
+              if (w.icon != null) ...[
+                Icon(w.icon, size: 14, color: fg),
                 const SizedBox(width: AppSpacing.xs),
               ],
-              Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: fg)),
-              if (onClear != null) ...[
+              Text(w.label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: fg)),
+              if (w.onClear != null) ...[
                 const SizedBox(width: AppSpacing.xs),
                 Tooltip(
                   message: AppTexts.dateRangeClear,
-                  child: GestureDetector(onTap: onClear, child: Icon(Icons.close_rounded, size: 14, color: fg)),
+                  child: GestureDetector(onTap: w.onClear, child: Icon(Icons.close_rounded, size: 14, color: fg)),
                 ),
               ],
             ],
@@ -68,4 +92,8 @@ class AppFilterChip extends StatelessWidget {
       ),
     );
   }
+}
+
+class _ClearIntent extends Intent {
+  const _ClearIntent();
 }
