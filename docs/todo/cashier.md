@@ -3,7 +3,7 @@
 État au 2026-10-01, après les corrections de la feature (signe du net, ventilation par mode de paiement,
 accès admin, filtre SQL, plage de dates personnalisée, filtre de dates partagé).
 
-Ordre conseillé : 1, puis 2, 3 et 5. La clôture de caisse (4) demande une conception à part.
+Ordre conseillé : 1, puis 2, 3 et 5. La clôture de caisse (4) est facultative et demande une conception à part.
 
 ## 🔴 Bug
 
@@ -24,8 +24,9 @@ Ordre conseillé : 1, puis 2, 3 et 5. La clôture de caisse (4) demande une conc
   `CashierSummaryBar`, calculées par `CashierS ummary.fromEntries` (`cores/models/`, testé).
 - [x] **3. Espèces attendues sur la carte du jour**, et pas seulement dans le panneau de détail.
   — Fait : 5e colonne « En caisse » sur `CashierCard` (libellé court pour tenir dans 110 px).
-- [ ] **4. Clôture de caisse** : saisie des espèces comptées, écart avec les espèces attendues,
-  validation horodatée, ticket Z.
+- [ ] **4. Clôture de caisse** *(facultatif)* : saisie des espèces comptées, écart avec les espèces
+  attendues, validation horodatée, ticket Z. La caisse doit rester utilisable sans clôture ; demande
+  une conception à part.
 - [x] **5. « Ce mois-ci » par défaut** au lieu de charger tout l'historique au premier affichage.
   — Fait : filtre initial `DatePreset.thisMonth`, premier chargement dans `initState` avec ses bornes.
 - [x] **6. Mode de paiement des dépenses.** Les espèces attendues supposent que toutes les dépenses et
@@ -36,7 +37,8 @@ Ordre conseillé : 1, puis 2, 3 et 5. La clôture de caisse (4) demande une conc
   en espèces (`cashExpense`, `cashRefund`).
 - [ ] **21. Synchronisation du mode de paiement des dépenses** : `sync_service` envoie la table
   `expenses` entière, donc la nouvelle colonne `payment_method` aussi. Vérifier que l'API l'accepte et
-  la stocke.
+  la stocke. — Spec transmise au backend : `docs/backend/2026-10-09-sync-mode-de-paiement.md`. En
+  attente de leur retour.
 
 ## 🟡 Confort
 
