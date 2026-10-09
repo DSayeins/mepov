@@ -142,6 +142,7 @@ class SaleLocalDatasource {
           'category': 'Remboursement',
           'created_at': now,
           'sale_id': sale.id,
+          'payment_method': (sale.paymentMethod ?? PaymentMethod.cash).toDb(),
         });
       }
 

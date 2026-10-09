@@ -27,6 +27,7 @@ class _ExpenseFormDialogState extends State<_ExpenseFormDialog> {
   late final TextEditingController _description;
   late final TextEditingController _amount;
   ExpenseCategory? _selectedCategory;
+  late PaymentMethod _method = widget.expense?.paymentMethod ?? PaymentMethod.cash;
 
   bool get _isEdit => widget.expense != null;
 
@@ -68,6 +69,7 @@ class _ExpenseFormDialogState extends State<_ExpenseFormDialog> {
       description: _description.text.trim().isEmpty ? null : _description.text.trim(),
       category: _selectedCategory!.name,
       createdAt: DateTime.now(),
+      paymentMethod: _method,
     );
 
     if (_isEdit) {
@@ -77,6 +79,7 @@ class _ExpenseFormDialogState extends State<_ExpenseFormDialog> {
             description: expense.description,
             category: expense.category,
             amount: expense.amount,
+            paymentMethod: expense.paymentMethod,
           ),
         ),
       );
@@ -125,6 +128,8 @@ class _ExpenseFormDialogState extends State<_ExpenseFormDialog> {
                   inputFormatters: [CurrencyInputFormatter()],
                   validator: (v) => _parseAmount() <= 0 ? AppTexts.emptyField : null,
                 ),
+                const SizedBox(height: AppSpacing.md),
+                _PaymentMethodDropdown(value: _method, onChanged: (m) => setState(() => _method = m)),
                 const SizedBox(height: AppSpacing.xxl),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
@@ -196,31 +201,7 @@ class _CategoryDropdownState extends State<_CategoryDropdown> {
                 setState(() => _value = c);
                 widget.onChanged(c);
               },
-              decoration: InputDecoration(
-                contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-                border: OutlineInputBorder(
-                  borderRadius: AppRadius.small,
-                  borderSide: const BorderSide(color: AppColors.border),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: AppRadius.small,
-                  borderSide: const BorderSide(color: AppColors.border),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: AppRadius.small,
-                  borderSide: const BorderSide(color: AppColors.accent, width: 1.5),
-                ),
-                errorBorder: OutlineInputBorder(
-                  borderRadius: AppRadius.small,
-                  borderSide: const BorderSide(color: AppColors.danger),
-                ),
-                focusedErrorBorder: OutlineInputBorder(
-                  borderRadius: AppRadius.small,
-                  borderSide: const BorderSide(color: AppColors.danger, width: 1.5),
-                ),
-                filled: true,
-                fillColor: AppColors.bgSurface,
-              ),
+              decoration: _dropdownDecoration(),
             ),
           ],
         );
@@ -228,3 +209,62 @@ class _CategoryDropdownState extends State<_CategoryDropdown> {
     );
   }
 }
+
+// ─────────────────────────────────────────────
+//  PAYMENT METHOD DROPDOWN
+// ─────────────────────────────────────────────
+
+class _PaymentMethodDropdown extends StatelessWidget {
+  const _PaymentMethodDropdown({required this.value, required this.onChanged});
+
+  final PaymentMethod value;
+  final ValueChanged<PaymentMethod> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(AppTexts.expensePaymentMethod, style: AppTextStyles.inputLabel),
+        const SizedBox(height: AppSpacing.xs),
+        DropdownButtonFormField<PaymentMethod>(
+          initialValue: value,
+          isExpanded: true,
+          items: PaymentMethod.values
+              .map((m) => DropdownMenuItem(value: m, child: Text(m.label, style: AppTextStyles.input)))
+              .toList(),
+          onChanged: (m) {
+            if (m != null) onChanged(m);
+          },
+          decoration: _dropdownDecoration(),
+        ),
+      ],
+    );
+  }
+}
+
+InputDecoration _dropdownDecoration() => InputDecoration(
+  contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+  border: OutlineInputBorder(
+    borderRadius: AppRadius.small,
+    borderSide: const BorderSide(color: AppColors.border),
+  ),
+  enabledBorder: OutlineInputBorder(
+    borderRadius: AppRadius.small,
+    borderSide: const BorderSide(color: AppColors.border),
+  ),
+  focusedBorder: OutlineInputBorder(
+    borderRadius: AppRadius.small,
+    borderSide: const BorderSide(color: AppColors.accent, width: 1.5),
+  ),
+  errorBorder: OutlineInputBorder(
+    borderRadius: AppRadius.small,
+    borderSide: const BorderSide(color: AppColors.danger),
+  ),
+  focusedErrorBorder: OutlineInputBorder(
+    borderRadius: AppRadius.small,
+    borderSide: const BorderSide(color: AppColors.danger, width: 1.5),
+  ),
+  filled: true,
+  fillColor: AppColors.bgSurface,
+);

@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:mepov/cores/models/payment_method.dart';
 
 class Expense extends Equatable {
   const Expense({
@@ -8,6 +9,7 @@ class Expense extends Equatable {
     required this.createdAt,
     this.description,
     this.saleId,
+    this.paymentMethod = PaymentMethod.cash,
   });
 
   final String id;
@@ -19,6 +21,9 @@ class Expense extends Equatable {
   /// Non null si cette dépense correspond au remboursement d'une vente.
   final String? saleId;
 
+  /// Mode de paiement de la sortie d'argent ; seules les espèces sortent du tiroir.
+  final PaymentMethod paymentMethod;
+
   bool get isRefund => saleId != null;
 
   factory Expense.fromMap(Map<String, dynamic> map) => Expense(
@@ -28,6 +33,9 @@ class Expense extends Equatable {
     category: map['category'] as String,
     createdAt: DateTime.parse(map['created_at'] as String),
     saleId: map['sale_id'] as String?,
+    paymentMethod: map['payment_method'] != null
+        ? PaymentMethod.fromDb(map['payment_method'] as String)
+        : PaymentMethod.cash,
   );
 
   Map<String, dynamic> toMap() => {
@@ -36,6 +44,7 @@ class Expense extends Equatable {
     'category': category,
     'created_at': createdAt.toIso8601String(),
     if (saleId != null) 'sale_id': saleId,
+    'payment_method': paymentMethod.toDb(),
   };
 
   Expense copyWith({
@@ -45,6 +54,7 @@ class Expense extends Equatable {
     String? category,
     DateTime? createdAt,
     String? saleId,
+    PaymentMethod? paymentMethod,
   }) => Expense(
     id: id ?? this.id,
     amount: amount ?? this.amount,
@@ -52,8 +62,9 @@ class Expense extends Equatable {
     category: category ?? this.category,
     createdAt: createdAt ?? this.createdAt,
     saleId: saleId ?? this.saleId,
+    paymentMethod: paymentMethod ?? this.paymentMethod,
   );
 
   @override
-  List<Object?> get props => [id, amount, description, category, createdAt, saleId];
+  List<Object?> get props => [id, amount, description, category, createdAt, saleId, paymentMethod];
 }

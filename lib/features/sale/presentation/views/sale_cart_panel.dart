@@ -53,7 +53,8 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
   void _onModeChanged(_SaleMode m) {
     setState(() {
       _mode = m;
-      _method = null;
+      // Un remboursement se fait en espèces par défaut ; une vente demande un choix explicite.
+      _method = m == _SaleMode.remboursement ? PaymentMethod.cash : null;
       _selectedClient = null;
     });
   }
@@ -188,7 +189,7 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
         children: [
           _SaleModeToggle(mode: _mode, onChanged: _onModeChanged),
           const SizedBox(height: AppSpacing.sm),
-          if (_mode == _SaleMode.caisse) ...[
+          if (_mode == _SaleMode.caisse || _mode == _SaleMode.remboursement) ...[
             Text(AppTexts.salePaymentMethod, style: AppTextStyles.inputLabel),
             const SizedBox(height: AppSpacing.xs),
             _PaymentGrid(selected: _method, onChanged: (m) => setState(() => _method = m)),
@@ -212,7 +213,7 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
             switch (_mode) {
               _SaleMode.caisse => _method != null,
               _SaleMode.credit => _selectedClient != null,
-              _SaleMode.remboursement => true,
+              _SaleMode.remboursement => _method != null,
             };
 
         final label = switch (_mode) {
@@ -280,6 +281,7 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
             status: SaleStatus.completed,
             total: cartState.total,
             createdAt: now,
+            paymentMethod: _method,
             items: refundItems,
           ),
         ),
@@ -287,7 +289,10 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
 
       context.read<CartBloc>().add(const CartCleared());
       context.showSnackBar(AppTexts.saleRefund, type: SnackBarType.success);
-      setState(() => _mode = _SaleMode.caisse);
+      setState(() {
+        _mode = _SaleMode.caisse;
+        _method = null;
+      });
       return;
     }
 

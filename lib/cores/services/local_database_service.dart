@@ -10,7 +10,7 @@ class LocalDatabaseService {
   LocalDatabaseService._();
 
   /// Version courante du schéma.
-  static const int currentVersion = 11;
+  static const int currentVersion = 12;
 
   static const String fileName = 'mepov.db';
   static const String pendingRestoreFileName = 'restore_pending.db';
@@ -149,6 +149,10 @@ class LocalDatabaseService {
       await db.execute('DROP TABLE IF EXISTS servers');
       await _createServersTable(db);
     }
+    if (oldVersion < 12) {
+      // Les dépenses existantes sont réputées payées en espèces.
+      await db.execute("ALTER TABLE expenses ADD COLUMN payment_method TEXT NOT NULL DEFAULT 'cash'");
+    }
   }
 
   static Future<void> _createRecipientsTable(Database db) async {
@@ -255,12 +259,13 @@ class LocalDatabaseService {
   static Future<void> _createExpensesTable(Database db) async {
     await db.execute('''
       CREATE TABLE IF NOT EXISTS expenses (
-        id          TEXT    PRIMARY KEY,
-        amount      INTEGER NOT NULL,
-        description TEXT,
-        category    TEXT    NOT NULL,
-        created_at  TEXT    NOT NULL,
-        sale_id     TEXT
+        id             TEXT    PRIMARY KEY,
+        amount         INTEGER NOT NULL,
+        description    TEXT,
+        category       TEXT    NOT NULL,
+        created_at     TEXT    NOT NULL,
+        sale_id        TEXT,
+        payment_method TEXT    NOT NULL DEFAULT 'cash'
       )
     ''');
   }

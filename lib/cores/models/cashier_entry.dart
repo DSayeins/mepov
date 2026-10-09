@@ -10,6 +10,8 @@ class CashierEntry extends Equatable {
     this.paymentsByMethod = const {},
     this.expense = 0,
     this.refund = 0,
+    this.cashExpense = 0,
+    this.cashRefund = 0,
     this.reference,
     this.saleItems = const [],
     this.expenseItems = const [],
@@ -31,6 +33,12 @@ class CashierEntry extends Equatable {
   /// Montant remboursé.
   final int refund;
 
+  /// Part des dépenses payée en espèces.
+  final int cashExpense;
+
+  /// Part des remboursements payée en espèces.
+  final int cashRefund;
+
   /// Identifiant de l'entité source (sale, expense…).
   final String? reference;
 
@@ -47,11 +55,12 @@ class CashierEntry extends Equatable {
   int get net => payment - expense - refund;
 
   /// Espèces attendues dans le tiroir : encaissements en espèces moins
-  /// dépenses et remboursements (payés en espèces).
-  int get cashBalance => (paymentsByMethod[PaymentMethod.cash] ?? 0) - expense - refund;
+  /// dépenses et remboursements payés en espèces.
+  int get cashBalance => (paymentsByMethod[PaymentMethod.cash] ?? 0) - cashExpense - cashRefund;
 
   @override
   List<Object?> get props => [
-    id, createdAt, paymentsByMethod, expense, refund, reference, saleItems, expenseItems, refundItems,
+    id, createdAt, paymentsByMethod, expense, refund, cashExpense, cashRefund, reference, saleItems, expenseItems,
+    refundItems,
   ];
 }

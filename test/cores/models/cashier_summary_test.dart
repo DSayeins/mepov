@@ -18,6 +18,8 @@ void main() {
         paymentsByMethod: const {PaymentMethod.cash: 10000, PaymentMethod.wave: 5000},
         expense: 2000,
         refund: 1000,
+        cashExpense: 2000,
+        cashRefund: 1000,
       ),
       CashierEntry(
         id: '2026-10-02',
@@ -31,7 +33,8 @@ void main() {
     expect(summary.expense, 2500);
     expect(summary.refund, 1000);
     expect(summary.net, 14500);
-    // Espèces : 10 000 encaissés − 2 500 dépenses − 1 000 remboursés.
-    expect(summary.cashBalance, 6500);
+    // Espèces : 10 000 encaissés − 2 000 de dépense et 1 000 remboursés en espèces
+    // (la dépense de 500 du 2 octobre n'est pas payée en espèces).
+    expect(summary.cashBalance, 7000);
   });
 }

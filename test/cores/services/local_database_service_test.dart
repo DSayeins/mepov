@@ -23,17 +23,19 @@ void main() {
       await db.close();
     });
 
-    test('une base v2 (version client 108bfbd) conserve ses données métier en v11', () async {
+    test('une base v2 (version client 108bfbd) conserve ses données métier en v12', () async {
       await createV2Database(p.join(dir.path, LocalDatabaseService.fileName));
 
       final db = await LocalDatabaseService.openAt(dir.path);
 
-      expect(await db.getVersion(), 11);
+      expect(await db.getVersion(), 12);
       for (final table in ['shops', 'products', 'clients', 'sales', 'sale_items', 'payments', 'expenses']) {
         expect(await db.query(table), hasLength(1), reason: table);
       }
       expect((await db.query('products')).single['name'], 'Riz 5 kg');
       expect((await db.query('expenses')).single['sale_id'], isNull);
+      // v12 : les dépenses existantes sont réputées payées en espèces.
+      expect((await db.query('expenses')).single['payment_method'], 'cash');
       // Migrations v5 et v11 inchangées (décision utilisateur) : comptes et serveur à reconfigurer.
       expect(await db.query('users'), isEmpty);
       expect(await db.query('first_config'), isEmpty);
@@ -133,7 +135,7 @@ void main() {
 
       final db = await LocalDatabaseService.openAt(dir.path);
 
-      expect(await db.getVersion(), 11);
+      expect(await db.getVersion(), 12);
       expect((await db.query('products')).single['name'], 'Riz 5 kg');
       await db.close();
     });

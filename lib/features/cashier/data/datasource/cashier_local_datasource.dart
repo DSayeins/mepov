@@ -18,6 +18,8 @@ class CashierLocalDatasource {
     final paymentsByDay = await _paymentsByDay(period);
     final expensesByDay = await _sumByDay('expenses', 'sale_id IS NULL', period);
     final refundsByDay = await _sumByDay('expenses', 'sale_id IS NOT NULL', period);
+    final cashExpensesByDay = await _sumByDay('expenses', "sale_id IS NULL AND payment_method = 'cash'", period);
+    final cashRefundsByDay = await _sumByDay('expenses', "sale_id IS NOT NULL AND payment_method = 'cash'", period);
 
     final salesByDay = await _salesByDay("type IN ('sale', 'credit')", period);
     final refundSalesByDay = await _salesByDay("type = 'refund'", period);
@@ -39,6 +41,8 @@ class CashierLocalDatasource {
             paymentsByMethod: paymentsByDay[day] ?? const {},
             expense: expensesByDay[day] ?? 0,
             refund: refundsByDay[day] ?? 0,
+            cashExpense: cashExpensesByDay[day] ?? 0,
+            cashRefund: cashRefundsByDay[day] ?? 0,
             saleItems: salesByDay[day] ?? [],
             expenseItems: expenseItemsByDay[day] ?? [],
             refundItems: refundSalesByDay[day] ?? [],

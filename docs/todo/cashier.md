@@ -12,6 +12,9 @@ Ordre conseillé : 1, puis 2, 3 et 5. La clôture de caisse (4) demande une conc
   Le corps de l'écran ne se reconstruit pas sur `CashierFailure`
   (`lib/features/cashier/presentation/views/cashier_screen.dart`, `buildWhen` de `_buildBody`).
   Le message d'erreur s'affiche, puis le spinner tourne indéfiniment, sans bouton « Réessayer ».
+- [ ] **20. `sales.payment_method` jamais écrit** (hors caisse) : `SaleLocalDatasource.create` n'insère
+  pas la colonne, quel que soit le type de vente ; `Sale.paymentMethod` relu depuis la base est donc
+  toujours null. Le mode n'existe que dans `payments` (ventes) et `expenses` (remboursements).
 
 ## 🟠 Fonctionnel
 
@@ -24,9 +27,15 @@ Ordre conseillé : 1, puis 2, 3 et 5. La clôture de caisse (4) demande une conc
   validation horodatée, ticket Z.
 - [x] **5. « Ce mois-ci » par défaut** au lieu de charger tout l'historique au premier affichage.
   — Fait : filtre initial `DatePreset.thisMonth`, premier chargement dans `initState` avec ses bornes.
-- [ ] **6. Mode de paiement des dépenses.** Les espèces attendues supposent que toutes les dépenses et
+- [x] **6. Mode de paiement des dépenses.** Les espèces attendues supposent que toutes les dépenses et
   tous les remboursements sont payés en espèces. À confirmer ; sinon, enregistrer le mode de paiement
-  des dépenses et l'utiliser dans `CashierEntry.cashBalance`.
+  des dépenses et l'utiliser dans `CashierEntry.cashBalance`. — Fait (pas toujours en espèces) :
+  migration v12 (`expenses.payment_method`, `'cash'` par défaut), champ dans le formulaire de dépense,
+  choix du mode en mode remboursement (Espèces présélectionné), `cashBalance` ne retire que les sorties
+  en espèces (`cashExpense`, `cashRefund`).
+- [ ] **21. Synchronisation du mode de paiement des dépenses** : `sync_service` envoie la table
+  `expenses` entière, donc la nouvelle colonne `payment_method` aussi. Vérifier que l'API l'accepte et
+  la stocke.
 
 ## 🟡 Confort
 
@@ -46,6 +55,8 @@ Ordre conseillé : 1, puis 2, 3 et 5. La clôture de caisse (4) demande une conc
   sur l'icône ; un net ou des espèces attendues négatifs gardent un montant de couleur neutre.
 - [ ] **19. Couleur du net incohérente** : vert (`success`) sur `CashierCard`, bleu (`accent`) dans le
   panneau de détail.
+- [ ] **22. Mode de paiement des dépenses non affiché** : ni dans la table des dépenses, ni dans le
+  panneau de détail de la caisse, ni dans l'export Excel des dépenses.
 
 ## 🧹 Code
 
@@ -58,3 +69,6 @@ Ordre conseillé : 1, puis 2, 3 et 5. La clôture de caisse (4) demande une conc
   déjà testés).
 - [ ] **16. Texte « Réessayer » dupliqué** : `cashierRetry` et `dashboardRetry` ont la même valeur ;
   `launch_screen.dart` l'écrit en dur. Envisager un texte commun dans `AppTexts`.
+- [ ] **23. `ExpenseRepositoryImpl` sans gestion d'erreur** : `getAll`, `create`, `update` et `delete`
+  laissent remonter les exceptions SQLite au lieu de retourner une `DatabaseFailure`.
+- [ ] **24. `ExpenseRemoteDatasource` inutilisé** : enregistré nulle part dans la DI, appelé nulle part.

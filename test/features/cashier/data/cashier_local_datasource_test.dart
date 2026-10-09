@@ -23,9 +23,11 @@ void main() {
     'id': '$saleId-$method-$at', 'sale_id': saleId, 'amount': amount, 'payment_method': method, 'created_at': at,
   });
 
-  Future<void> expense(String id, int amount, String at, {String? saleId}) => db.insert('expenses', {
-    'id': id, 'amount': amount, 'category': 'Divers', 'created_at': at, 'sale_id': ?saleId,
-  });
+  Future<void> expense(String id, int amount, String at, {String? saleId, String? method}) =>
+      db.insert('expenses', {
+        'id': id, 'amount': amount, 'category': 'Divers', 'created_at': at, 'sale_id': ?saleId,
+        'payment_method': ?method,
+      });
 
   setUp(() async {
     dir = await createTempDir();
@@ -72,6 +74,19 @@ void main() {
   test('calcule les espèces attendues en caisse', () async {
     final day = (await datasource.getAll()).first;
     // 10 000 encaissés en espèces − 3 000 de dépense − 1 500 remboursés.
+    expect(day.cashBalance, 5500);
+  });
+
+  test('les dépenses et remboursements hors espèces ne sortent pas du tiroir', () async {
+    await expense('d2', 2000, '2026-10-01T13:00:00', method: 'wave');
+    await sale('r2', 'refund', 800, '2026-10-01T14:00:00');
+    await expense('d-r2', 800, '2026-10-01T14:00:00', saleId: 'r2', method: 'card');
+
+    final day = (await datasource.getAll()).first;
+    expect(day.expense, 5000);
+    expect(day.refund, 2300);
+    // Le net compte toutes les sorties ; le tiroir seulement celles en espèces.
+    expect(day.net, 6700);
     expect(day.cashBalance, 5500);
   });
 
