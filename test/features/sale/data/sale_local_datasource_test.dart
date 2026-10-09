@@ -48,4 +48,9 @@ void main() {
     await datasource.create(refund('r2'));
     expect(await refundExpenseMethod('r2'), 'cash');
   });
+
+  test('la vente enregistre son mode de paiement', () async {
+    await datasource.create(refund('r3', method: PaymentMethod.card));
+    expect((await datasource.getAll()).single.paymentMethod, PaymentMethod.card);
+  });
 }

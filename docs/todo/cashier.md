@@ -12,9 +12,10 @@ Ordre conseillé : 1, puis 2, 3 et 5. La clôture de caisse (4) demande une conc
   Le corps de l'écran ne se reconstruit pas sur `CashierFailure`
   (`lib/features/cashier/presentation/views/cashier_screen.dart`, `buildWhen` de `_buildBody`).
   Le message d'erreur s'affiche, puis le spinner tourne indéfiniment, sans bouton « Réessayer ».
-- [ ] **20. `sales.payment_method` jamais écrit** (hors caisse) : `SaleLocalDatasource.create` n'insère
+- [x] **20. `sales.payment_method` jamais écrit** (hors caisse) : `SaleLocalDatasource.create` n'insère
   pas la colonne, quel que soit le type de vente ; `Sale.paymentMethod` relu depuis la base est donc
   toujours null. Le mode n'existe que dans `payments` (ventes) et `expenses` (remboursements).
+  — Corrigé : la colonne est écrite à la création (testé). Les ventes déjà enregistrées restent à null.
 
 ## 🟠 Fonctionnel
 

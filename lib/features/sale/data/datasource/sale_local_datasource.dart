@@ -80,6 +80,7 @@ class SaleLocalDatasource {
         'type': sale.type.toDb(),
         'status': sale.status.toDb(),
         'total': sale.total,
+        if (sale.paymentMethod != null) 'payment_method': sale.paymentMethod!.toDb(),
         if (sale.clientId != null) 'client_id': sale.clientId,
         'created_at': sale.createdAt.toIso8601String(),
       });
