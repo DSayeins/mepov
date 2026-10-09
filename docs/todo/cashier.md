@@ -84,6 +84,7 @@ Ordre conseillé : 1, puis 2, 3 et 5. La clôture de caisse (4) demande une conc
 - [x] **24. `ExpenseRemoteDatasource` inutilisé** : enregistré nulle part dans la DI, appelé nulle part.
   — Corrigé : supprimé, ainsi que les 5 autres datasources distants inutilisés (dashboard, client,
   sale, movement, product). Seul `TransferRemoteDatasource` reste.
-- [ ] **26. Endpoints inutilisés dans `ApiEndpoints`** (après le point 24) : seuls `ping`, `sync`, `login`
+- [x] **26. Endpoints inutilisés dans `ApiEndpoints`** (après le point 24) : seuls `ping`, `sync`, `login`
   et les trois `transfer*` sont encore référencés. `logout`, `me`, `saleStore`, `expense*`,
-  `dashboard`, `paymentStore`, `movement*`, `client*` et `product*` ne le sont plus.
+  `dashboard`, `paymentStore`, `movement*`, `client*` et `product*` ne le sont plus. — Corrigé :
+  endpoints inutilisés supprimés.
