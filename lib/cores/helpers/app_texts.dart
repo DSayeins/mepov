@@ -557,6 +557,23 @@ class AppTexts {
   static const String logEmptySubtitle   = 'Les actions effectuées apparaîtront ici';
   static const String logLoadError       = 'Impossible de charger le journal.';
 
+  static const String logColAction       = 'Action';
+  static const String logColUser         = 'Utilisateur';
+  static const String logColDetails      = 'Détails';
+  static const String logColDate         = 'Date';
+
+  static const String logActionLogin          = 'Connexion';
+  static const String logActionLogout         = 'Déconnexion';
+  static const String logActionSaleCreated    = 'Vente créée';
+  static const String logActionPaymentCreated = 'Paiement effectué';
+  static const String logActionProductCreated = 'Produit ajouté';
+  static const String logActionProductUpdated = 'Produit modifié';
+  static const String logActionProductDeleted = 'Produit supprimé';
+  static const String logActionUserCreated    = 'Utilisateur créé';
+  static const String logActionUserUpdated    = 'Utilisateur modifié';
+  static const String logActionUserDeleted    = 'Utilisateur supprimé';
+  static const String logActionBackupCreated  = 'Sauvegarde créée';
+
   // ───────────────────────────────────────────
   //  SAUVEGARDE
   // ───────────────────────────────────────────

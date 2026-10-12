@@ -127,19 +127,19 @@ class _LogContent extends StatelessWidget {
           const SizedBox(width: 32),
           Expanded(
             flex: 3,
-            child: Text('Action', style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w600)),
+            child: Text(AppTexts.logColAction, style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w600)),
           ),
           Expanded(
             flex: 2,
-            child: Text('Utilisateur', style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w600)),
+            child: Text(AppTexts.logColUser, style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w600)),
           ),
           Expanded(
             flex: 3,
-            child: Text('Détails', style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w600)),
+            child: Text(AppTexts.logColDetails, style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w600)),
           ),
           SizedBox(
             width: 140,
-            child: Text('Date', style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w600)),
+            child: Text(AppTexts.logColDate, style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w600)),
           ),
         ],
       ),

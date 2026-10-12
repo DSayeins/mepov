@@ -1,3 +1,5 @@
+import 'package:mepov/cores/helpers/app_texts.dart';
+
 enum ActivityAction {
   login,
   logout,
@@ -12,17 +14,17 @@ enum ActivityAction {
   backupCreated;
 
   String get label => switch (this) {
-    ActivityAction.login          => 'Connexion',
-    ActivityAction.logout         => 'Déconnexion',
-    ActivityAction.saleCreated    => 'Vente créée',
-    ActivityAction.paymentCreated => 'Paiement effectué',
-    ActivityAction.productCreated => 'Produit ajouté',
-    ActivityAction.productUpdated => 'Produit modifié',
-    ActivityAction.productDeleted => 'Produit supprimé',
-    ActivityAction.userCreated    => 'Utilisateur créé',
-    ActivityAction.userUpdated    => 'Utilisateur modifié',
-    ActivityAction.userDeleted    => 'Utilisateur supprimé',
-    ActivityAction.backupCreated  => 'Sauvegarde créée',
+    ActivityAction.login          => AppTexts.logActionLogin,
+    ActivityAction.logout         => AppTexts.logActionLogout,
+    ActivityAction.saleCreated    => AppTexts.logActionSaleCreated,
+    ActivityAction.paymentCreated => AppTexts.logActionPaymentCreated,
+    ActivityAction.productCreated => AppTexts.logActionProductCreated,
+    ActivityAction.productUpdated => AppTexts.logActionProductUpdated,
+    ActivityAction.productDeleted => AppTexts.logActionProductDeleted,
+    ActivityAction.userCreated    => AppTexts.logActionUserCreated,
+    ActivityAction.userUpdated    => AppTexts.logActionUserUpdated,
+    ActivityAction.userDeleted    => AppTexts.logActionUserDeleted,
+    ActivityAction.backupCreated  => AppTexts.logActionBackupCreated,
   };
 
   String toDb() => name;
