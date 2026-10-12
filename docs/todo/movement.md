@@ -1,0 +1,60 @@
+# Mouvements de stock — reste à faire
+
+État au 2026-10-12, après audit de la feature `movement` (historique et saisie des mouvements d'un
+produit) et des autres écritures dans la table `movements` (ventes, remboursements, transferts).
+
+Ordre conseillé : d'abord les bugs (1 à 5), en commençant par 3, qui conditionne 4 ; puis 6 à 10.
+
+## 🔴 Bug
+
+- [ ] **1. Stock négatif possible** : une sortie (`stockOut`) retire la quantité sans vérifier le stock
+  disponible (`movement_local_datasource.dart`, `create`), et le formulaire ne la limite pas. Une
+  sortie de 50 sur un stock de 10 donne −40.
+- [ ] **2. Impossible d'ajuster le stock à 0** : un ajustement fixe le stock à la quantité saisie, mais
+  le validateur du formulaire refuse 0 (`<= 0`, `movement_form_dialog.dart`). C'est pourtant le cas
+  courant d'un inventaire où il ne reste rien.
+- [ ] **3. Erreurs SQLite non gérées** : `getByProduct`, `create` et `update` n'ont pas de `try/catch`
+  dans `MovementRepositoryImpl`. Une erreur de base fait planter le gestionnaire du BLoC au lieu de
+  produire un `MovementFailure`.
+- [ ] **4. Chargement sans fin en cas d'échec** : le `buildWhen` de `_MovementList` ignore
+  `MovementFailure`. Après un échec, la liste reste en chargement, sans bouton « Réessayer » (même
+  défaut que le point 1 de la caisse).
+- [ ] **5. Historique faux après un transfert** : à l'envoi, le stock est borné à 0
+  (`MAX(0, quantity - ?)`, `transfer_local_datasource.dart`, `decrementStock`) mais le mouvement
+  enregistre la quantité complète. L'historique ne correspond plus au stock.
+
+## 🟠 Fonctionnel
+
+- [ ] **6. Saisie écrasée sur un ajustement** : Origine et Destination sont modifiables, mais `_enrich`
+  (`movement_repository_impl.dart`) les remplace toutes les deux par le nom de la boutique. Ce que
+  l'utilisateur tape est perdu sans avertissement.
+- [ ] **7. Mouvements automatiques modifiables** : les mouvements créés par une vente, un remboursement
+  ou un transfert peuvent être édités depuis l'écran (ex. la raison « vente #… »).
+- [ ] **8. Raison illisible** : les mouvements de vente ont pour raison `vente #<uuid>`, avec
+  l'identifiant complet de 36 caractères.
+- [ ] **9. Stock actuel absent** : l'écran n'affiche pas le stock du produit, alors qu'on en a besoin
+  pour décider d'une sortie ou d'un ajustement.
+- [ ] **10. Mouvements orphelins** : supprimer un produit ne supprime pas ses mouvements ;
+  `deleteByProduct` existe mais n'est appelé nulle part.
+
+## 🟡 Confort
+
+- [ ] **11. Textes en dur** : « mouvement(s) » dans l'en-tête (`movement_header.dart`), et les exemples
+  `Ex : Réassort hebdomadaire`, `Ex : Fournisseur A`, `Ex : Entrepôt B`, `0` dans le formulaire.
+- [ ] **12. Navigation au clavier** : le bouton retour (`movement_header.dart`) et les choix de type du
+  formulaire (`_TypeOption`) utilisent `GestureDetector`, sans focus.
+- [ ] **13. Pas d'info-bulle** sur le bouton de modification d'une ligne.
+- [ ] **14. Date de la liste** : `DateFormat` sans locale et texte d'une autre feature
+  (`AppTexts.cashierDate`), au lieu de `Convert.dateTimeToDisplay`.
+
+## 🧹 Code
+
+- [ ] **15. Couleurs et icônes dupliquées** : celles de chaque type sont définies trois fois (formulaire,
+  `_TypeCell`, puces de l'en-tête). Les centraliser dans `MovementType`, comme `label`.
+- [ ] **16. Code mort** : `deleteByProduct(int)` et `delete(int)` du datasource ne sont jamais appelés,
+  et attendent des identifiants `int` alors que ceux des mouvements et des produits sont des `String`.
+- [ ] **17. Mise à jour sans garde-fou** : `update()` réécrit la ligne sans recalculer le stock.
+  L'interface ne permet de modifier ni le type ni la quantité, mais rien ne l'empêche côté données.
+- [ ] **18. Aucun test** pour la feature (datasource, repository, BLoC, écran).
+- [ ] **19. Doc obsolète** : `docs/features/movement.md` décrit une ancienne architecture (controller,
+  types en `String`, thème sombre, suppression de mouvements).
