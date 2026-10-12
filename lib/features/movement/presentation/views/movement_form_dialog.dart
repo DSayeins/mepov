@@ -267,12 +267,6 @@ class _MovementFormDialogState extends State<_MovementFormDialog> {
     MovementType.stockOut => Icons.north_rounded,
     MovementType.adjustment => Icons.tune_rounded,
   };
-
-  static String _typeLabel(MovementType type) => switch (type) {
-    MovementType.stockIn => AppTexts.movementStockIn,
-    MovementType.stockOut => AppTexts.movementStockOut,
-    MovementType.adjustment => AppTexts.movementAdjustment,
-  };
 }
 
 // ─────────────────────────────────────────────
@@ -291,7 +285,7 @@ class _TypeOption extends StatelessWidget {
     final color = _MovementFormDialogState._typeColor(type);
     final softColor = _MovementFormDialogState._typeSoftColor(type);
     final icon = _MovementFormDialogState._typeIcon(type);
-    final label = _MovementFormDialogState._typeLabel(type);
+    final label = type.label;
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,

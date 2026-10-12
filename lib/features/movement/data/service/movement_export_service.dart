@@ -20,15 +20,9 @@ class MovementExportService {
     ]);
 
     for (final m in movements) {
-      final type = switch (m.type) {
-        MovementType.stockIn => AppTexts.movementStockIn,
-        MovementType.stockOut => AppTexts.movementStockOut,
-        MovementType.adjustment => AppTexts.movementAdjustment,
-      };
-
       builder.addRow([
         _dateFmt.format(m.createdAt),
-        type,
+        m.type.label,
         m.quantity,
         m.origin ?? '',
         m.destination ?? '',

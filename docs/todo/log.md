@@ -61,8 +61,9 @@ Ordre conseillé : d'abord l'architecture (6, 7, 8), qui touche tous les points 
   `log_screen.dart`, au lieu d'`AppColors` et d'`AppRadius`. Le tableau est construit à la main au lieu
   d'utiliser `AppTable`. — Corrigé : `AppTable` (tokens, état vide et chargement inclus) ; date via
   `Convert.dateTimeToDisplay` (testé).
-- [ ] **14. Libellés des types de mouvement dupliqués** : `movement_form_dialog.dart` et
+- [x] **14. Libellés des types de mouvement dupliqués** : `movement_form_dialog.dart` et
   `movement_export_service.dart` refont le `switch` ; utiliser `MovementType.label` (ajouté au point 4).
+  — Corrigé : les deux utilisent `MovementType.label`.
 - [x] **11. Aucun test** pour la feature (datasource, repository, BLoC, écran). — Fait au fil des
   points : datasource (SQLite), repository, use case de purge, BLoC, service, écran, et journalisation
   dans les BLoC des dépenses, des ventes et des produits.
