@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:mepov/cores/di/service_locator.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
+import 'package:mepov/cores/services/user_service.dart';
 import 'package:mepov/cores/themes/app_colors.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
@@ -15,6 +16,10 @@ class LogScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Contrôle avant tout chargement : la barre latérale masque l'entrée, mais la route reste accessible.
+    if (!sl<UserService>().isAdmin) {
+      return Center(child: Text(AppTexts.errorUnauthorized, style: AppTextStyles.bodySm));
+    }
     return BlocProvider(
       create: (_) => sl<LogBloc>()..add(const LoadLogsRequested()),
       child: const _LogView(),
