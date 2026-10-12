@@ -34,6 +34,7 @@ void registerExpense(GetIt sl, Database db) {
       deleteExpense: sl(),
       exportExpenses: sl(),
       exportCategorySummary: sl(),
+      activityLogService: sl(),
     ),
   );
 }

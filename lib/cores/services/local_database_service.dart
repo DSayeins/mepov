@@ -27,6 +27,16 @@ class LocalDatabaseService {
     return failed;
   }
 
+  static bool _restoreApplied = false;
+
+  /// Indique si une restauration en attente vient d'être appliquée, puis réinitialise l'indicateur.
+  /// Sert à la journaliser dans la base restaurée : une entrée écrite avant le redémarrage serait perdue.
+  static bool consumeRestoreApplied() {
+    final applied = _restoreApplied;
+    _restoreApplied = false;
+    return applied;
+  }
+
   static Future<Database> get db async => _db ??= await _init();
 
   static Future<Database> _init() async {
@@ -73,6 +83,7 @@ class LocalDatabaseService {
         final leftover = File('${current.path}$suffix');
         if (await leftover.exists()) await leftover.delete();
       }
+      _restoreApplied = true;
     } catch (e) {
       _restoreFailed = true;
       debugPrint('[LocalDatabaseService] Restauration annulée : $e');

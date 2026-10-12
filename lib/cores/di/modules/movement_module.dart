@@ -27,5 +27,6 @@ void registerMovement(GetIt sl, Database db) {
     createMovement: sl(),
     updateMovement: sl(),
     exportMovements: sl(),
+    activityLogService: sl(),
   ));
 }

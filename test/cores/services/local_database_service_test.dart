@@ -117,6 +117,26 @@ void main() {
       expect(LocalDatabaseService.consumeRestoreFailure(), isFalse);
     });
 
+    test('signale une restauration appliquée, une seule fois (pour le journal)', () async {
+      LocalDatabaseService.consumeRestoreApplied();
+      pending().writeAsStringSync('restauree');
+      await LocalDatabaseService.applyPendingRestore(dir.path);
+      expect(LocalDatabaseService.consumeRestoreApplied(), isTrue);
+      expect(LocalDatabaseService.consumeRestoreApplied(), isFalse);
+    });
+
+    test('pas de restauration signalée sans fichier en attente ou après un échec', () async {
+      LocalDatabaseService.consumeRestoreApplied();
+      await LocalDatabaseService.applyPendingRestore(dir.path);
+      expect(LocalDatabaseService.consumeRestoreApplied(), isFalse);
+
+      current().writeAsStringSync('actuelle');
+      pending().writeAsStringSync('restauree');
+      File(p.join(dir.path, LocalDatabaseService.backupsDirName)).writeAsStringSync('bloque');
+      await LocalDatabaseService.applyPendingRestore(dir.path);
+      expect(LocalDatabaseService.consumeRestoreApplied(), isFalse);
+    });
+
     test('ne lève pas si le fichier en attente ne peut pas être supprimé', () async {
       current().writeAsStringSync('actuelle');
       pending().writeAsStringSync('restauree');

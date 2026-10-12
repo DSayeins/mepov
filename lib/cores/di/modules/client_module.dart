@@ -27,6 +27,7 @@ void registerClient(GetIt sl, Database db) {
       createClient:  sl(),
       updateClient:  sl(),
       deleteClient:  sl(),
+      activityLogService: sl(),
     ),
   );
 }

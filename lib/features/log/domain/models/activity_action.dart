@@ -12,6 +12,19 @@ enum ActivityAction {
   userUpdated,
   userDeleted,
   backupCreated,
+  backupRestored,
+  refundCreated,
+  expenseCreated,
+  expenseUpdated,
+  expenseDeleted,
+  clientCreated,
+  clientUpdated,
+  clientDeleted,
+  movementCreated,
+  movementUpdated,
+  transferSent,
+  promotionCreated,
+  promotionDeleted,
 
   /// Valeur lue en base mais inconnue de cette version (ex. base restaurée depuis une version plus
   /// récente). Jamais écrite.
@@ -28,8 +41,21 @@ enum ActivityAction {
     ActivityAction.userCreated    => AppTexts.logActionUserCreated,
     ActivityAction.userUpdated    => AppTexts.logActionUserUpdated,
     ActivityAction.userDeleted    => AppTexts.logActionUserDeleted,
-    ActivityAction.backupCreated  => AppTexts.logActionBackupCreated,
-    ActivityAction.unknown        => AppTexts.logActionUnknown,
+    ActivityAction.backupCreated    => AppTexts.logActionBackupCreated,
+    ActivityAction.backupRestored   => AppTexts.logActionBackupRestored,
+    ActivityAction.refundCreated    => AppTexts.logActionRefundCreated,
+    ActivityAction.expenseCreated   => AppTexts.logActionExpenseCreated,
+    ActivityAction.expenseUpdated   => AppTexts.logActionExpenseUpdated,
+    ActivityAction.expenseDeleted   => AppTexts.logActionExpenseDeleted,
+    ActivityAction.clientCreated    => AppTexts.logActionClientCreated,
+    ActivityAction.clientUpdated    => AppTexts.logActionClientUpdated,
+    ActivityAction.clientDeleted    => AppTexts.logActionClientDeleted,
+    ActivityAction.movementCreated  => AppTexts.logActionMovementCreated,
+    ActivityAction.movementUpdated  => AppTexts.logActionMovementUpdated,
+    ActivityAction.transferSent     => AppTexts.logActionTransferSent,
+    ActivityAction.promotionCreated => AppTexts.logActionPromotionCreated,
+    ActivityAction.promotionDeleted => AppTexts.logActionPromotionDeleted,
+    ActivityAction.unknown          => AppTexts.logActionUnknown,
   };
 
   String toDb() => name;

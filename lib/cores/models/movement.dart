@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:mepov/cores/helpers/app_texts.dart';
 
 // ─────────────────────────────────────────────
 //  MOVEMENT TYPE
@@ -8,6 +9,13 @@ enum MovementType {
   stockIn,
   stockOut,
   adjustment;
+
+  /// Libellé affiché.
+  String get label => switch (this) {
+    MovementType.stockIn => AppTexts.movementStockIn,
+    MovementType.stockOut => AppTexts.movementStockOut,
+    MovementType.adjustment => AppTexts.movementAdjustment,
+  };
 
   static MovementType fromDb(String value) => switch (value) {
     'stock_in' => MovementType.stockIn,

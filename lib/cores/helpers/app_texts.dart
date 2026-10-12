@@ -573,6 +573,19 @@ class AppTexts {
   static const String logActionUserUpdated    = 'Utilisateur modifié';
   static const String logActionUserDeleted    = 'Utilisateur supprimé';
   static const String logActionBackupCreated  = 'Sauvegarde créée';
+  static const String logActionBackupRestored   = 'Sauvegarde restaurée';
+  static const String logActionRefundCreated    = 'Remboursement effectué';
+  static const String logActionExpenseCreated   = 'Dépense ajoutée';
+  static const String logActionExpenseUpdated   = 'Dépense modifiée';
+  static const String logActionExpenseDeleted   = 'Dépense supprimée';
+  static const String logActionClientCreated    = 'Client ajouté';
+  static const String logActionClientUpdated    = 'Client modifié';
+  static const String logActionClientDeleted    = 'Client supprimé';
+  static const String logActionMovementCreated  = 'Mouvement de stock ajouté';
+  static const String logActionMovementUpdated  = 'Mouvement de stock modifié';
+  static const String logActionTransferSent     = 'Transfert envoyé';
+  static const String logActionPromotionCreated = 'Promotion créée';
+  static const String logActionPromotionDeleted = 'Promotion supprimée';
   static const String logActionUnknown        = 'Action inconnue';
 
   // ───────────────────────────────────────────

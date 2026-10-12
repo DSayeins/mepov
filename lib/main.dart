@@ -8,7 +8,10 @@ import 'package:mepov/cores/di/service_locator.dart';
 import 'package:mepov/cores/router/app_router.dart';
 import 'package:mepov/cores/sync/sync_worker.dart';
 import 'package:mepov/features/backup/domain/usecases/create_auto_backup.dart';
+import 'package:mepov/cores/services/local_database_service.dart';
+import 'package:mepov/features/log/domain/models/activity_action.dart';
 import 'package:mepov/features/log/domain/usecases/purge_activity_logs.dart';
+import 'package:mepov/features/log/services/activity_log_service.dart';
 import 'package:mepov/features/transfer/data/service/transfer_worker.dart';
 import 'package:mepov/cores/themes/app_theme.dart';
 import 'package:mepov/features/auth/presentation/bloc/auth_bloc.dart';
@@ -52,6 +55,11 @@ Future<void> main() async {
   // Un échec ne doit jamais bloquer le démarrage.
   final purge = await sl<PurgeActivityLogs>()();
   purge.fold((failure) => debugPrint('[Log] Purge du journal échouée : ${failure.message}'), (_) {});
+
+  // Restauration appliquée à l'ouverture de la base : journalisée ici, dans la base restaurée.
+  if (LocalDatabaseService.consumeRestoreApplied()) {
+    await sl<ActivityLogService>().log(ActivityAction.backupRestored);
+  }
 
   // ─── Localisation intl (formats de date en français) ────────────────
   await initializeDateFormatting('fr_FR');

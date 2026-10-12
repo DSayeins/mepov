@@ -1,5 +1,6 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:mepov/cores/helpers/convert.dart';
 import 'package:mepov/cores/models/sale.dart';
 import 'package:mepov/cores/models/sale_item.dart';
 import 'package:mepov/features/log/domain/models/activity_action.dart';
@@ -66,7 +67,15 @@ class SaleBloc extends Bloc<SaleEvent, SaleState> {
     result.fold(
       (failure) => emit(SaleFailure(failure.message)),
       (_) {
-        _activityLogService.log(ActivityAction.saleCreated);
+        final sale = event.sale;
+        if (sale.type == SaleType.refund) {
+          _activityLogService.log(
+            ActivityAction.refundCreated,
+            details: [Convert.numberToDisplay(sale.total), ?sale.paymentMethod?.label].join(' · '),
+          );
+        } else {
+          _activityLogService.log(ActivityAction.saleCreated);
+        }
         emit(SaleCreated());
         add(const LoadSalesRequested());
       },

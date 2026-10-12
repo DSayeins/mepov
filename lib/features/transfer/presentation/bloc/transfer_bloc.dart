@@ -4,6 +4,8 @@ import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:mepov/cores/models/transfer.dart';
 import 'package:mepov/cores/services/shop_service.dart';
+import 'package:mepov/features/log/domain/models/activity_action.dart';
+import 'package:mepov/features/log/services/activity_log_service.dart';
 import 'package:mepov/features/transfer/data/service/transfer_worker.dart';
 import 'package:mepov/features/transfer/domain/usecases/get_pending_transfers.dart';
 import 'package:mepov/features/transfer/domain/usecases/get_transfer_history.dart';
@@ -19,7 +21,9 @@ class TransferBloc extends Bloc<TransferEvent, TransferState> {
     required GetTransferHistory getTransferHistory,
     required ShopService shopService,
     required TransferWorker transferWorker,
+    required ActivityLogService activityLogService,
   })  : _getPending = getPendingTransfers,
+        _activityLogService = activityLogService,
         _send = sendTransfer,
         _getHistory = getTransferHistory,
         _shopService = shopService,
@@ -45,6 +49,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState> {
   final SendTransfer _send;
   final GetTransferHistory _getHistory;
   final ShopService _shopService;
+  final ActivityLogService _activityLogService;
 
   Future<void> _onLoadPending(LoadPendingRequested event, Emitter<TransferState> emit) async {
     emit(TransferLoading());
@@ -69,6 +74,10 @@ class TransferBloc extends Bloc<TransferEvent, TransferState> {
       result.fold((f) => emit(TransferFailure(f.message)), (_) {});
       return;
     }
+    _activityLogService.log(
+      ActivityAction.transferSent,
+      details: '${event.productName} × ${event.quantity} → ${event.toShop}',
+    );
     result.fold((_) {}, (queued) => emit(TransferSent(queued: queued)));
   }
 

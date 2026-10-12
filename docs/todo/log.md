@@ -23,8 +23,14 @@ Ordre conseillé : d'abord l'architecture (6, 7, 8), qui touche tous les points 
 
 ## 🟠 Fonctionnel
 
-- [ ] **4. Opérations non journalisées** : dépenses, remboursements, clients, mouvements de stock,
-  transferts, promotions et restauration d'une sauvegarde.
+- [x] **4. Opérations non journalisées** : dépenses, remboursements, clients, mouvements de stock,
+  transferts, promotions et restauration d'une sauvegarde. — Corrigé : 13 nouvelles actions, avec
+  détails (élément supprimé relevé dans la liste chargée). Le remboursement n'est plus journalisé
+  comme « Vente créée ». La restauration est journalisée au démarrage, dans la base restaurée
+  (`LocalDatabaseService.consumeRestoreApplied`), car une entrée écrite avant serait écrasée. Testés :
+  dépenses, remboursement, restauration ; les autres BLoC sont seulement couverts par l'analyse.
+- [ ] **15. Opérations encore non journalisées** (hors périmètre du point 4) : catégories de dépenses,
+  destinataires, serveurs, configuration initiale.
 - [x] **5. Pas de purge** : la table `activity_logs` grossit indéfiniment ; l'écran n'en affiche que
   les 200 dernières lignes. — Corrigé : `PurgeActivityLogs` supprime au démarrage les entrées de plus
   de 12 mois ; un échec est seulement tracé (testé).
@@ -50,4 +56,6 @@ Ordre conseillé : d'abord l'architecture (6, 7, 8), qui touche tous les points 
 - [ ] **10. Jetons de thème non utilisés** : `Colors.white` et des rayons de 12 px en dur dans
   `log_screen.dart`, au lieu d'`AppColors` et d'`AppRadius`. Le tableau est construit à la main au lieu
   d'utiliser `AppTable`.
+- [ ] **14. Libellés des types de mouvement dupliqués** : `movement_form_dialog.dart` et
+  `movement_export_service.dart` refont le `switch` ; utiliser `MovementType.label` (ajouté au point 4).
 - [ ] **11. Aucun test** pour la feature (datasource, repository, BLoC, écran).

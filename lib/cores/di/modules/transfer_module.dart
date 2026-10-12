@@ -33,6 +33,7 @@ void registerTransfer(GetIt sl, Database db) {
       getTransferHistory: sl(),
       shopService: sl(),
       transferWorker: sl(),
+      activityLogService: sl(),
     ),
   );
 }

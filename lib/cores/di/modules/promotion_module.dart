@@ -21,6 +21,7 @@ void registerPromotion(GetIt sl, Database db) {
       getPromotions: sl(),
       createPromotion: sl(),
       deletePromotion: sl(),
+      activityLogService: sl(),
     ),
   );
 }
