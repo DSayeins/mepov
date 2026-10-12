@@ -34,7 +34,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       (failure) => emit(AuthFailure(failure.message)),
       (user) {
         if (user != null) {
-          _activityLogService.log(ActivityAction.login, username: event.username);
+          // Nom affiché (comme pour les autres actions) et non l'identifiant de connexion.
+          _activityLogService.log(ActivityAction.login, username: user.name, userId: user.id);
           emit(AuthSuccess(user));
         } else {
           emit(const AuthFailure(AppTexts.authError));

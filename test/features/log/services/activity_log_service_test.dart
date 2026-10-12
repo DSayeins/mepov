@@ -17,18 +17,28 @@ void main() {
 
   setUp(() {
     datasource = _MockDatasource();
-    service = ActivityLogService(datasource, UserService()..set('Awa', UserRole.admin));
+    service = ActivityLogService(datasource, UserService()..set('Awa', UserRole.admin, id: 7));
+    when(() => datasource.insert(any())).thenAnswer((_) async {});
   });
 
-  test('enregistre l\'action avec l\'utilisateur connecté', () async {
-    when(() => datasource.insert(any())).thenAnswer((_) async {});
+  ActivityLog inserted() => verify(() => datasource.insert(captureAny())).captured.single as ActivityLog;
 
+  test('enregistre l\'action avec l\'utilisateur connecté (nom et identifiant)', () async {
     await service.log(ActivityAction.saleCreated, details: '5 000');
 
-    final log = verify(() => datasource.insert(captureAny())).captured.single as ActivityLog;
+    final log = inserted();
     expect(log.action, ActivityAction.saleCreated);
     expect(log.username, 'Awa');
+    expect(log.userId, '7');
     expect(log.details, '5 000');
+  });
+
+  test('utilisateur explicite (connexion, avant que UserService soit renseigné)', () async {
+    await service.log(ActivityAction.login, username: 'Moussa', userId: 3);
+
+    final log = inserted();
+    expect(log.username, 'Moussa');
+    expect(log.userId, '3');
   });
 
   test('une erreur d\'écriture ne remonte pas à l\'appelant', () async {

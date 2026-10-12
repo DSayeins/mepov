@@ -44,7 +44,7 @@ class LaunchRepositoryImpl implements LaunchRepository {
 
       // 3. Peupler UserService depuis la session
       final user = await _datasource.getActiveUser(session.userId);
-      if (user != null) _userService.set(user.name, user.role);
+      if (user != null) _userService.set(user.name, user.role, id: user.id);
 
       // 4. Peupler ShopService depuis la boutique active
       final shop = await _datasource.getActiveShop();

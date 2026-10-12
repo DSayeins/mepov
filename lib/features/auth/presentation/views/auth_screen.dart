@@ -48,7 +48,7 @@ class _AuthViewState extends State<_AuthView> {
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
         if (state is AuthSuccess) {
-          sl<UserService>().set(state.user.name, state.user.role);
+          sl<UserService>().set(state.user.name, state.user.role, id: state.user.id);
           context.go(AppRoutes.launch);
         }
         if (state is AuthFailure) {

@@ -28,8 +28,13 @@ Ordre conseillé : d'abord l'architecture (6, 7, 8), qui touche tous les points 
 - [x] **5. Pas de purge** : la table `activity_logs` grossit indéfiniment ; l'écran n'en affiche que
   les 200 dernières lignes. — Corrigé : `PurgeActivityLogs` supprime au démarrage les entrées de plus
   de 12 mois ; un échec est seulement tracé (testé).
-- [ ] **9. Détails manquants** : `productDeleted` est journalisé sans détail (on ne sait pas quel
-  produit a été supprimé). `user_id` n'est jamais renseigné par `ActivityLogService`.
+- [x] **9. Détails manquants** : `productDeleted` est journalisé sans détail (on ne sait pas quel
+  produit a été supprimé). `user_id` n'est jamais renseigné par `ActivityLogService`. — Corrigé : nom
+  du produit relevé avant suppression ; `UserService` garde l'identifiant (`set(..., id:)`) et le
+  journal le renseigne. La connexion enregistre désormais le nom affiché, comme les autres actions, et
+  non l'identifiant de connexion (testés).
+- [ ] **13. Autres actions sans détail** : `userDeleted` (quel utilisateur ?) et `saleCreated` (montant,
+  type de vente) sont journalisées sans `details`.
 
 ## 🧹 Code
 

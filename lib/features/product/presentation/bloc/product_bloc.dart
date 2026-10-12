@@ -72,12 +72,16 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
   }
 
   Future<void> _onDelete(DeleteProductRequested event, Emitter<ProductState> emit) async {
+    // Nom relevé avant la suppression, pour le journal.
+    final current = state;
+    final name = current is ProductLoaded ? current.products.where((p) => p.id == event.id).firstOrNull?.name : null;
+
     emit(ProductProcessing());
     final result = await _deleteProduct(event.id);
     result.fold(
       (failure) => emit(ProductFailure(failure.message)),
       (_) {
-        _activityLogService.log(ActivityAction.productDeleted);
+        _activityLogService.log(ActivityAction.productDeleted, details: name);
         add(const LoadProductsRequested());
       },
     );
