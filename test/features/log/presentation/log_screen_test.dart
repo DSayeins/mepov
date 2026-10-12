@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mepov/cores/di/service_locator.dart';
+import 'package:mepov/cores/error/failure.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/models/user.dart';
 import 'package:mepov/cores/services/user_service.dart';
@@ -56,5 +57,21 @@ void main() {
 
     expect(find.text(ActivityAction.login.label), findsOneWidget);
     expect(find.text('Awa'), findsOneWidget);
+    expect(find.text('12/10/2026 09:00'), findsOneWidget);
+  });
+
+  testWidgets('journal vide : message dédié', (tester) async {
+    when(() => getActivityLogs(limit: any(named: 'limit'))).thenAnswer((_) async => const Right([]));
+    await pumpScreen(tester);
+
+    expect(find.text(AppTexts.logEmpty), findsOneWidget);
+  });
+
+  testWidgets('échec de chargement : message d\'erreur du journal', (tester) async {
+    when(() => getActivityLogs(limit: any(named: 'limit')))
+        .thenAnswer((_) async => const Left(DatabaseFailure(message: AppTexts.logLoadError)));
+    await pumpScreen(tester);
+
+    expect(find.text(AppTexts.logLoadError), findsOneWidget);
   });
 }
