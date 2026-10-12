@@ -1,5 +1,6 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/helpers/convert.dart';
 import 'package:mepov/cores/models/sale.dart';
 import 'package:mepov/cores/models/sale_item.dart';
@@ -74,7 +75,11 @@ class SaleBloc extends Bloc<SaleEvent, SaleState> {
             details: [Convert.numberToDisplay(sale.total), ?sale.paymentMethod?.label].join(' · '),
           );
         } else {
-          _activityLogService.log(ActivityAction.saleCreated);
+          final payment = sale.type == SaleType.credit ? AppTexts.saleCredit : sale.paymentMethod?.label;
+          _activityLogService.log(
+            ActivityAction.saleCreated,
+            details: [Convert.numberToDisplay(sale.total), ?payment].join(' · '),
+          );
         }
         emit(SaleCreated());
         add(const LoadSalesRequested());

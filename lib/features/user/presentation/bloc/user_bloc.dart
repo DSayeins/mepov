@@ -80,13 +80,15 @@ class UserBloc extends Bloc<UserEvent, UserState> {
 
   Future<void> _onDelete(DeleteUserRequested event, Emitter<UserState> emit) async {
     final current = _current();
+    // Nom relevé avant la suppression, pour le journal.
+    final name = current.where((u) => u.id == event.id).firstOrNull?.name;
     emit(UserProcessing(current));
     final result = await _deleteUser(event.id);
     if (result.isLeft()) {
       result.fold((f) => emit(UserFailure(f.message, users: current)), (_) {});
       return;
     }
-    _activityLogService.log(ActivityAction.userDeleted);
+    _activityLogService.log(ActivityAction.userDeleted, details: name);
     final refreshed = await _getUsers();
     refreshed.fold((f) => emit(UserFailure(f.message, users: current)), (users) => emit(UserDeleted(users)));
   }

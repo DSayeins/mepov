@@ -42,8 +42,9 @@ Ordre conseillé : d'abord l'architecture (6, 7, 8), qui touche tous les points 
   du produit relevé avant suppression ; `UserService` garde l'identifiant (`set(..., id:)`) et le
   journal le renseigne. La connexion enregistre désormais le nom affiché, comme les autres actions, et
   non l'identifiant de connexion (testés).
-- [ ] **13. Autres actions sans détail** : `userDeleted` (quel utilisateur ?) et `saleCreated` (montant,
-  type de vente) sont journalisées sans `details`.
+- [x] **13. Autres actions sans détail** : `userDeleted` (quel utilisateur ?) et `saleCreated` (montant,
+  type de vente) sont journalisées sans `details`. — Corrigé : nom de l'utilisateur relevé avant
+  suppression ; vente : montant et moyen de paiement, ou « Crédit » (testés).
 
 ## 🧹 Code
 

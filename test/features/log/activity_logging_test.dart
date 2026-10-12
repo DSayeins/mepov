@@ -19,6 +19,12 @@ import 'package:mepov/features/sale/domain/usecases/export_sales.dart';
 import 'package:mepov/features/sale/domain/usecases/get_sale_items.dart';
 import 'package:mepov/features/sale/domain/usecases/get_sales_by_shop.dart';
 import 'package:mepov/features/sale/presentation/bloc/sale_bloc.dart';
+import 'package:mepov/cores/models/user.dart';
+import 'package:mepov/features/user/domain/usecases/create_user.dart';
+import 'package:mepov/features/user/domain/usecases/delete_user.dart';
+import 'package:mepov/features/user/domain/usecases/get_users.dart';
+import 'package:mepov/features/user/domain/usecases/update_user.dart';
+import 'package:mepov/features/user/presentation/bloc/user_bloc.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockLog extends Mock implements ActivityLogService {}
@@ -137,6 +143,53 @@ void main() {
         verifyNever(() => log.log(ActivityAction.saleCreated, details: any(named: 'details')));
       },
     );
+
+    Sale sale(SaleType type, {PaymentMethod? method}) => Sale(
+      id: 's1',
+      type: type,
+      status: type == SaleType.credit ? SaleStatus.deferred : SaleStatus.completed,
+      total: 12500,
+      createdAt: DateTime(2026, 10, 12),
+      paymentMethod: method,
+    );
+
+    blocTest<SaleBloc, SaleState>(
+      'vente au comptant : montant et moyen de paiement',
+      build: build,
+      act: (bloc) => bloc.add(CreateSaleRequested(sale(SaleType.sale, method: PaymentMethod.wave))),
+      verify: (_) => verify(() => log.log(ActivityAction.saleCreated, details: '12 500 · Wave')).called(1),
+    );
+
+    blocTest<SaleBloc, SaleState>(
+      'vente à crédit : montant et mention du crédit',
+      build: build,
+      act: (bloc) => bloc.add(CreateSaleRequested(sale(SaleType.credit))),
+      verify: (_) => verify(() => log.log(ActivityAction.saleCreated, details: '12 500 · Crédit')).called(1),
+    );
+  });
+
+  group('utilisateurs', () {
+    final awa = User(id: 4, name: 'Awa', username: 'awa', passwordHash: 'x', role: UserRole.cashier);
+
+    blocTest<UserBloc, UserState>(
+      'suppression : le nom de l\'utilisateur est relevé avant la suppression',
+      build: () {
+        final getUsers = _MockGetUsers();
+        final deleteUser = _MockDeleteUser();
+        when(() => getUsers()).thenAnswer((_) async => const Right([]));
+        when(() => deleteUser(any())).thenAnswer((_) async => const Right(unit));
+        return UserBloc(
+          getUsers: getUsers,
+          createUser: _MockCreateUser(),
+          updateUser: _MockUpdateUser(),
+          deleteUser: deleteUser,
+          activityLogService: log,
+        );
+      },
+      seed: () => UserLoaded([awa]),
+      act: (bloc) => bloc.add(const DeleteUserRequested(4)),
+      verify: (_) => verify(() => log.log(ActivityAction.userDeleted, details: 'Awa')).called(1),
+    );
   });
 }
 
@@ -151,3 +204,11 @@ class _MockGetSaleItems extends Mock implements GetSaleItems {}
 class _MockExportSales extends Mock implements ExportSales {}
 
 class _MockExportSaleSummary extends Mock implements ExportSaleProductSummary {}
+
+class _MockGetUsers extends Mock implements GetUsers {}
+
+class _MockCreateUser extends Mock implements CreateUser {}
+
+class _MockUpdateUser extends Mock implements UpdateUser {}
+
+class _MockDeleteUser extends Mock implements DeleteUser {}
