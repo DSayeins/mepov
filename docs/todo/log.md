@@ -27,8 +27,9 @@ Ordre conseillé : d'abord l'architecture (6, 7, 8), qui touche tous les points 
 
 ## 🧹 Code
 
-- [ ] **6. Architecture non respectée** : le repository et le use case renvoient `List<ActivityLog>`
-  au lieu de `Either<Failure, T>` ; c'est le BLoC qui fait le `try/catch`.
+- [x] **6. Architecture non respectée** : le repository et le use case renvoient `List<ActivityLog>`
+  au lieu de `Either<Failure, T>` ; c'est le BLoC qui fait le `try/catch`. — Corrigé : `Either`, le
+  repository renvoie une `DatabaseFailure` avec `AppTexts.logLoadError`, le BLoC fait un `fold` (testés).
 - [ ] **7. Textes en dur** : en-têtes du tableau (« Action », « Utilisateur », « Détails », « Date »),
   libellés de `ActivityAction`, message d'erreur du BLoC. `AppTexts.logLoadError` existe mais n'est
   pas utilisé.

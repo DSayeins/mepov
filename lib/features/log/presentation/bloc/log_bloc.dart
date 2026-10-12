@@ -17,11 +17,7 @@ class LogBloc extends Bloc<LogEvent, LogState> {
 
   Future<void> _onLoad(LoadLogsRequested event, Emitter<LogState> emit) async {
     emit(const LogLoading());
-    try {
-      final logs = await _getActivityLogs();
-      emit(LogLoaded(logs));
-    } catch (_) {
-      emit(const LogFailure('Impossible de charger les journaux.'));
-    }
+    final result = await _getActivityLogs();
+    result.fold((failure) => emit(LogFailure(failure.message)), (logs) => emit(LogLoaded(logs)));
   }
 }
