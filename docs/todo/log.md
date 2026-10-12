@@ -1,0 +1,39 @@
+# Journal d'activité — reste à faire
+
+État au 2026-10-12, après relecture de la feature `log` (journal des actions, écran « Journal » réservé
+aux admins).
+
+Ordre conseillé : d'abord l'architecture (6, 7, 8), qui touche tous les points suivants, puis 1 à 5.
+
+## 🔴 Bug
+
+- [ ] **1. Accès non contrôlé** : `LogScreen` ne vérifie pas `isAdmin`. Seule la barre latérale masque
+  l'entrée ; la route `/logs` reste accessible à un non-admin (contrairement à l'écran de caisse).
+- [ ] **2. Erreurs d'écriture non gérées** : les BLoC appellent `_activityLogService.log(...)` sans
+  `await` ni gestion d'erreur. Une erreur SQLite pendant l'écriture devient une erreur asynchrone non
+  capturée.
+- [ ] **3. Action inconnue en base** : `ActivityAction.fromDb` lève une `StateError` sur une valeur
+  inconnue (ex. base restaurée depuis une version plus récente). Une seule ligne de ce type fait
+  échouer le chargement de tout le journal.
+
+## 🟠 Fonctionnel
+
+- [ ] **4. Opérations non journalisées** : dépenses, remboursements, clients, mouvements de stock,
+  transferts, promotions et restauration d'une sauvegarde.
+- [ ] **5. Pas de purge** : la table `activity_logs` grossit indéfiniment ; l'écran n'en affiche que
+  les 200 dernières lignes.
+- [ ] **9. Détails manquants** : `productDeleted` est journalisé sans détail (on ne sait pas quel
+  produit a été supprimé). `user_id` n'est jamais renseigné par `ActivityLogService`.
+
+## 🧹 Code
+
+- [ ] **6. Architecture non respectée** : le repository et le use case renvoient `List<ActivityLog>`
+  au lieu de `Either<Failure, T>` ; c'est le BLoC qui fait le `try/catch`.
+- [ ] **7. Textes en dur** : en-têtes du tableau (« Action », « Utilisateur », « Détails », « Date »),
+  libellés de `ActivityAction`, message d'erreur du BLoC. `AppTexts.logLoadError` existe mais n'est
+  pas utilisé.
+- [ ] **8. Conventions BLoC** : `LogState` est `abstract` au lieu de `sealed`.
+- [ ] **10. Jetons de thème non utilisés** : `Colors.white` et des rayons de 12 px en dur dans
+  `log_screen.dart`, au lieu d'`AppColors` et d'`AppRadius`. Le tableau est construit à la main au lieu
+  d'utiliser `AppTable`.
+- [ ] **11. Aucun test** pour la feature (datasource, repository, BLoC, écran).
