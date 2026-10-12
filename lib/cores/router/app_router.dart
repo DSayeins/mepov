@@ -1,6 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mepov/cores/di/service_locator.dart';
 import 'package:mepov/cores/router/app_routes.dart';
+import 'package:mepov/cores/services/user_service.dart';
 import 'package:mepov/cores/widgets/app_shell.dart';
 import 'package:mepov/features/auth/presentation/views/auth_screen.dart';
 import 'package:mepov/features/backup/presentation/views/backup_screen.dart';
@@ -21,8 +23,16 @@ import 'package:mepov/features/log/presentation/views/log_screen.dart';
 import 'package:mepov/features/promotion/presentation/views/promotion_screen.dart';
 import 'package:mepov/features/user/presentation/views/user_screen.dart';
 
+/// Routes réservées aux administrateurs ; la barre latérale les masque, le routeur les protège.
+const adminRoutes = {AppRoutes.cashier, AppRoutes.users, AppRoutes.logs, AppRoutes.backup};
+
+/// Renvoie un non-admin qui demande une route d'administration au tableau de bord.
+String? adminOnlyRedirect(String location) =>
+    adminRoutes.contains(location) && !sl<UserService>().isAdmin ? AppRoutes.home : null;
+
 final appRouter = GoRouter(
   initialLocation: AppRoutes.launch,
+  redirect: (_, state) => adminOnlyRedirect(state.matchedLocation),
   routes: [
     GoRoute(path: AppRoutes.launch, builder: (context, state) => const LaunchScreen()),
     GoRoute(path: AppRoutes.auth, builder: (_, _) => const AuthScreen()),

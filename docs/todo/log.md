@@ -10,9 +10,12 @@ Ordre conseillé : d'abord l'architecture (6, 7, 8), qui touche tous les points 
 - [x] **1. Accès non contrôlé** : `LogScreen` ne vérifie pas `isAdmin`. Seule la barre latérale masque
   l'entrée ; la route `/logs` reste accessible à un non-admin (contrairement à l'écran de caisse).
   — Corrigé : contrôle avant chargement, comme la caisse (testé).
-- [ ] **12. Même défaut sur les autres écrans admin** (hors feature `log`) : les écrans Utilisateurs
+- [x] **12. Même défaut sur les autres écrans admin** (hors feature `log`) : les écrans Utilisateurs
   (`/users`) et Sauvegarde (`/backup`) ne vérifient pas `isAdmin`, et le routeur n'a pas de
   `redirect`. Envisager un contrôle centralisé dans `app_router.dart` plutôt qu'écran par écran.
+  — Corrigé : `redirect` global du routeur sur `adminRoutes` (caisse, utilisateurs, journal,
+  sauvegarde) vers le tableau de bord ; les contrôles des écrans Caisse et Journal restent en
+  seconde ligne (testé).
 - [x] **2. Erreurs d'écriture non gérées** : les BLoC appellent `_activityLogService.log(...)` sans
   `await` ni gestion d'erreur. Une erreur SQLite pendant l'écriture devient une erreur asynchrone non
   capturée. — Corrigé : `ActivityLogService.log` capture l'erreur (`debugPrint`) et ne lève jamais (testé).
