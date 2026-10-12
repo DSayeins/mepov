@@ -13,9 +13,9 @@ Ordre conseillé : d'abord l'architecture (6, 7, 8), qui touche tous les points 
 - [ ] **12. Même défaut sur les autres écrans admin** (hors feature `log`) : les écrans Utilisateurs
   (`/users`) et Sauvegarde (`/backup`) ne vérifient pas `isAdmin`, et le routeur n'a pas de
   `redirect`. Envisager un contrôle centralisé dans `app_router.dart` plutôt qu'écran par écran.
-- [ ] **2. Erreurs d'écriture non gérées** : les BLoC appellent `_activityLogService.log(...)` sans
+- [x] **2. Erreurs d'écriture non gérées** : les BLoC appellent `_activityLogService.log(...)` sans
   `await` ni gestion d'erreur. Une erreur SQLite pendant l'écriture devient une erreur asynchrone non
-  capturée.
+  capturée. — Corrigé : `ActivityLogService.log` capture l'erreur (`debugPrint`) et ne lève jamais (testé).
 - [ ] **3. Action inconnue en base** : `ActivityAction.fromDb` lève une `StateError` sur une valeur
   inconnue (ex. base restaurée depuis une version plus récente). Une seule ligne de ce type fait
   échouer le chargement de tout le journal.

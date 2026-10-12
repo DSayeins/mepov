@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:mepov/cores/services/user_service.dart';
 import 'package:mepov/features/log/data/datasource/activity_log_local_datasource.dart';
 import 'package:mepov/features/log/domain/models/activity_action.dart';
@@ -10,13 +11,19 @@ class ActivityLogService {
   final ActivityLogLocalDatasource _datasource;
   final UserService _userService;
 
+  /// Ne lève jamais : le journal ne doit pas faire échouer l'opération journalisée,
+  /// et les appelants n'attendent pas le résultat.
   Future<void> log(ActivityAction action, {String? details, String? username}) async {
-    await _datasource.insert(ActivityLog(
-      id:        const Uuid().v4(),
-      username:  username ?? _userService.name,
-      action:    action,
-      details:   details,
-      createdAt: DateTime.now(),
-    ));
+    try {
+      await _datasource.insert(ActivityLog(
+        id:        const Uuid().v4(),
+        username:  username ?? _userService.name,
+        action:    action,
+        details:   details,
+        createdAt: DateTime.now(),
+      ));
+    } catch (e) {
+      debugPrint('[ActivityLogService] Entrée non enregistrée (${action.name}) : $e');
+    }
   }
 }
