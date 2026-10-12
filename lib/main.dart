@@ -8,6 +8,7 @@ import 'package:mepov/cores/di/service_locator.dart';
 import 'package:mepov/cores/router/app_router.dart';
 import 'package:mepov/cores/sync/sync_worker.dart';
 import 'package:mepov/features/backup/domain/usecases/create_auto_backup.dart';
+import 'package:mepov/features/log/domain/usecases/purge_activity_logs.dart';
 import 'package:mepov/features/transfer/data/service/transfer_worker.dart';
 import 'package:mepov/cores/themes/app_theme.dart';
 import 'package:mepov/features/auth/presentation/bloc/auth_bloc.dart';
@@ -46,6 +47,11 @@ Future<void> main() async {
 
   // ─── Initialisation du Service Locator ──────────────────────────────
   await setupLocator();
+
+  // ─── Purge du journal d'activité (plus de 12 mois) ──────────────────
+  // Un échec ne doit jamais bloquer le démarrage.
+  final purge = await sl<PurgeActivityLogs>()();
+  purge.fold((failure) => debugPrint('[Log] Purge du journal échouée : ${failure.message}'), (_) {});
 
   // ─── Localisation intl (formats de date en français) ────────────────
   await initializeDateFormatting('fr_FR');

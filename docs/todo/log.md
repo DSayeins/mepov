@@ -25,8 +25,9 @@ Ordre conseillé : d'abord l'architecture (6, 7, 8), qui touche tous les points 
 
 - [ ] **4. Opérations non journalisées** : dépenses, remboursements, clients, mouvements de stock,
   transferts, promotions et restauration d'une sauvegarde.
-- [ ] **5. Pas de purge** : la table `activity_logs` grossit indéfiniment ; l'écran n'en affiche que
-  les 200 dernières lignes.
+- [x] **5. Pas de purge** : la table `activity_logs` grossit indéfiniment ; l'écran n'en affiche que
+  les 200 dernières lignes. — Corrigé : `PurgeActivityLogs` supprime au démarrage les entrées de plus
+  de 12 mois ; un échec est seulement tracé (testé).
 - [ ] **9. Détails manquants** : `productDeleted` est journalisé sans détail (on ne sait pas quel
   produit a été supprimé). `user_id` n'est jamais renseigné par `ActivityLogService`.
 

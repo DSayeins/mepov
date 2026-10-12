@@ -39,6 +39,15 @@ void main() {
     expect((await datasource.getAll(limit: 2)).map((l) => l.id), ['b', 'c']);
   });
 
+  test('purge : supprime les entrées antérieures à la limite et renvoie leur nombre', () async {
+    await datasource.insert(entry('ancien', DateTime(2025, 10, 11, 23)));
+    await datasource.insert(entry('limite', DateTime(2025, 10, 12)));
+    await datasource.insert(entry('recent', DateTime(2026, 10, 1)));
+
+    expect(await datasource.deleteOlderThan(DateTime(2025, 10, 12)), 1);
+    expect((await datasource.getAll()).map((l) => l.id), ['recent', 'limite']);
+  });
+
   test('une action inconnue en base est lue comme « inconnue » sans bloquer le reste', () async {
     await datasource.insert(entry('a', DateTime(2026, 10, 1)));
     await db.insert('activity_logs', {'id': 'z', 'action': 'actionFuture', 'created_at': '2026-10-02T00:00:00'});

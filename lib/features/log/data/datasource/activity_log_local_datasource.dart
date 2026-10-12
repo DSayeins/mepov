@@ -18,4 +18,8 @@ class ActivityLogLocalDatasource {
     );
     return rows.map(ActivityLog.fromMap).toList();
   }
+
+  /// Supprime les entrées antérieures à [limit] ; renvoie le nombre de lignes supprimées.
+  Future<int> deleteOlderThan(DateTime limit) =>
+      _db.delete('activity_logs', where: 'created_at < ?', whereArgs: [limit.toIso8601String()]);
 }

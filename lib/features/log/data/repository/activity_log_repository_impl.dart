@@ -18,4 +18,13 @@ class ActivityLogRepositoryImpl implements ActivityLogRepository {
       return const Left(DatabaseFailure(message: AppTexts.logLoadError));
     }
   }
+
+  @override
+  Future<Either<Failure, int>> purgeOlderThan(DateTime limit) async {
+    try {
+      return Right(await _datasource.deleteOlderThan(limit));
+    } catch (_) {
+      return const Left(DatabaseFailure());
+    }
+  }
 }
