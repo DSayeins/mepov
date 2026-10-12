@@ -573,6 +573,7 @@ class AppTexts {
   static const String logActionUserUpdated    = 'Utilisateur modifié';
   static const String logActionUserDeleted    = 'Utilisateur supprimé';
   static const String logActionBackupCreated  = 'Sauvegarde créée';
+  static const String logActionUnknown        = 'Action inconnue';
 
   // ───────────────────────────────────────────
   //  SAUVEGARDE

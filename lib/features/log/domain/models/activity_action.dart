@@ -11,7 +11,11 @@ enum ActivityAction {
   userCreated,
   userUpdated,
   userDeleted,
-  backupCreated;
+  backupCreated,
+
+  /// Valeur lue en base mais inconnue de cette version (ex. base restaurée depuis une version plus
+  /// récente). Jamais écrite.
+  unknown;
 
   String get label => switch (this) {
     ActivityAction.login          => AppTexts.logActionLogin,
@@ -25,10 +29,11 @@ enum ActivityAction {
     ActivityAction.userUpdated    => AppTexts.logActionUserUpdated,
     ActivityAction.userDeleted    => AppTexts.logActionUserDeleted,
     ActivityAction.backupCreated  => AppTexts.logActionBackupCreated,
+    ActivityAction.unknown        => AppTexts.logActionUnknown,
   };
 
   String toDb() => name;
 
   static ActivityAction fromDb(String value) =>
-      ActivityAction.values.firstWhere((e) => e.name == value);
+      ActivityAction.values.firstWhere((e) => e.name == value, orElse: () => ActivityAction.unknown);
 }

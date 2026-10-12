@@ -16,9 +16,10 @@ Ordre conseillé : d'abord l'architecture (6, 7, 8), qui touche tous les points 
 - [x] **2. Erreurs d'écriture non gérées** : les BLoC appellent `_activityLogService.log(...)` sans
   `await` ni gestion d'erreur. Une erreur SQLite pendant l'écriture devient une erreur asynchrone non
   capturée. — Corrigé : `ActivityLogService.log` capture l'erreur (`debugPrint`) et ne lève jamais (testé).
-- [ ] **3. Action inconnue en base** : `ActivityAction.fromDb` lève une `StateError` sur une valeur
+- [x] **3. Action inconnue en base** : `ActivityAction.fromDb` lève une `StateError` sur une valeur
   inconnue (ex. base restaurée depuis une version plus récente). Une seule ligne de ce type fait
-  échouer le chargement de tout le journal.
+  échouer le chargement de tout le journal. — Corrigé : valeur `ActivityAction.unknown`
+  (« Action inconnue »), la ligne reste affichée avec son utilisateur et sa date (testé sur SQLite).
 
 ## 🟠 Fonctionnel
 

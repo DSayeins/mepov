@@ -218,6 +218,7 @@ class _LogRow extends StatelessWidget {
     ActivityAction.userUpdated    => Icons.manage_accounts_outlined,
     ActivityAction.userDeleted    => Icons.person_remove_outlined,
     ActivityAction.backupCreated  => Icons.save_alt_rounded,
+    ActivityAction.unknown        => Icons.help_outline_rounded,
   };
 
   Color _actionColor(ActivityAction action) => switch (action) {
@@ -232,5 +233,6 @@ class _LogRow extends StatelessWidget {
     ActivityAction.userUpdated    => AppColors.warning,
     ActivityAction.userDeleted    => AppColors.danger,
     ActivityAction.backupCreated  => AppColors.success,
+    ActivityAction.unknown        => AppColors.textMuted,
   };
 }
