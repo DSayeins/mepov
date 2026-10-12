@@ -34,7 +34,8 @@ Ordre conseillé : d'abord l'architecture (6, 7, 8), qui touche tous les points 
   libellés de `ActivityAction`, message d'erreur du BLoC. `AppTexts.logLoadError` existe mais n'est
   pas utilisé. — Corrigé : `logCol*` et `logAction*` dans `AppTexts` ; le message d'erreur est réglé
   par le point 6.
-- [ ] **8. Conventions BLoC** : `LogState` est `abstract` au lieu de `sealed`.
+- [x] **8. Conventions BLoC** : `LogState` est `abstract` au lieu de `sealed`. — Corrigé : `LogState`
+  et `LogEvent` en `sealed`, sous-classes `final`.
 - [ ] **10. Jetons de thème non utilisés** : `Colors.white` et des rayons de 12 px en dur dans
   `log_screen.dart`, au lieu d'`AppColors` et d'`AppRadius`. Le tableau est construit à la main au lieu
   d'utiliser `AppTable`.
