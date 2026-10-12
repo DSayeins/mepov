@@ -19,6 +19,7 @@ void registerRecipient(GetIt sl, Database db) {
       getRecipients: sl(),
       createRecipient: sl(),
       deleteRecipient: sl(),
+      activityLogService: sl(),
     ),
   );
 }

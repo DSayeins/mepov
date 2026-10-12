@@ -586,6 +586,16 @@ class AppTexts {
   static const String logActionTransferSent     = 'Transfert envoyé';
   static const String logActionPromotionCreated = 'Promotion créée';
   static const String logActionPromotionDeleted = 'Promotion supprimée';
+  static const String logActionExpenseCategoryCreated = 'Catégorie de dépense ajoutée';
+  static const String logActionExpenseCategoryUpdated = 'Catégorie de dépense modifiée';
+  static const String logActionExpenseCategoryDeleted = 'Catégorie de dépense supprimée';
+  static const String logActionRecipientCreated       = 'Destinataire ajouté';
+  static const String logActionRecipientDeleted       = 'Destinataire supprimé';
+  static const String logActionServerAdded            = 'Serveur ajouté';
+  static const String logActionServerUpdated          = 'Serveur modifié';
+  static const String logActionServerActivated        = 'Serveur activé';
+  static const String logActionServerDeleted          = 'Serveur supprimé';
+  static const String logActionFirstSetupCompleted    = 'Configuration initiale terminée';
   static const String logActionUnknown        = 'Action inconnue';
 
   // ───────────────────────────────────────────

@@ -25,6 +25,7 @@ void registerExpenseCategory(GetIt sl, Database db) {
       createExpenseCategory: sl(),
       updateExpenseCategory: sl(),
       deleteExpenseCategory: sl(),
+      activityLogService: sl(),
     ),
   );
 }

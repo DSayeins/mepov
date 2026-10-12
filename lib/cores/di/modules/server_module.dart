@@ -32,6 +32,7 @@ void registerServer(GetIt sl, Database db) {
       activateServer: sl(),
       deleteServer: sl(),
       dio: sl<Dio>(),
+      activityLogService: sl(),
     ),
   );
 }

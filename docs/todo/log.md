@@ -32,8 +32,11 @@ Ordre conseillé : d'abord l'architecture (6, 7, 8), qui touche tous les points 
   comme « Vente créée ». La restauration est journalisée au démarrage, dans la base restaurée
   (`LocalDatabaseService.consumeRestoreApplied`), car une entrée écrite avant serait écrasée. Testés :
   dépenses, remboursement, restauration ; les autres BLoC sont seulement couverts par l'analyse.
-- [ ] **15. Opérations encore non journalisées** (hors périmètre du point 4) : catégories de dépenses,
-  destinataires, serveurs, configuration initiale.
+- [x] **15. Opérations encore non journalisées** (hors périmètre du point 4) : catégories de dépenses,
+  destinataires, serveurs, configuration initiale. — Corrigé : 10 nouvelles actions, avec détails
+  (nom, ou nom et adresse du serveur). La configuration initiale est journalisée une fois terminée,
+  avec le nom de la boutique et sans auteur (personne n'est encore connecté). Testés : suppression d'un
+  serveur, fin de configuration.
 - [x] **5. Pas de purge** : la table `activity_logs` grossit indéfiniment ; l'écran n'en affiche que
   les 200 dernières lignes. — Corrigé : `PurgeActivityLogs` supprime au démarrage les entrées de plus
   de 12 mois ; un échec est seulement tracé (testé).

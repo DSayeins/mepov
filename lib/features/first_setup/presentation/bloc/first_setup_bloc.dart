@@ -6,6 +6,8 @@ import 'package:mepov/features/first_setup/domain/usecases/create_admin_user.dar
 import 'package:mepov/features/first_setup/domain/usecases/mark_configured.dart';
 import 'package:mepov/features/first_setup/domain/usecases/save_server.dart';
 import 'package:mepov/features/first_setup/domain/usecases/save_shop.dart';
+import 'package:mepov/features/log/domain/models/activity_action.dart';
+import 'package:mepov/features/log/services/activity_log_service.dart';
 
 part 'first_setup_event.dart';
 part 'first_setup_state.dart';
@@ -16,7 +18,9 @@ class FirstSetupBloc extends Bloc<FirstSetupEvent, FirstSetupState> {
     required SaveServer saveServer,
     required SaveShop saveShop,
     required MarkConfigured markConfigured,
+    required ActivityLogService activityLogService,
   }) : _createAdminUser = createAdminUser,
+       _activityLogService = activityLogService,
        _saveServer = saveServer,
        _saveShop = saveShop,
        _markConfigured = markConfigured,
@@ -30,6 +34,7 @@ class FirstSetupBloc extends Bloc<FirstSetupEvent, FirstSetupState> {
   final SaveServer _saveServer;
   final SaveShop _saveShop;
   final MarkConfigured _markConfigured;
+  final ActivityLogService _activityLogService;
 
   Future<void> _onUserSubmitted(
     FirstSetupUserSubmitted event,
@@ -70,7 +75,11 @@ class FirstSetupBloc extends Bloc<FirstSetupEvent, FirstSetupState> {
     final markResult = await _markConfigured();
     markResult.fold(
       (failure) => emit(FirstSetupFailure(failure.message)),
-      (_)       => emit(FirstSetupComplete()),
+      (_) {
+        // Aucun utilisateur connecté à ce stade : l'entrée n'a pas d'auteur.
+        _activityLogService.log(ActivityAction.firstSetupCompleted, details: event.shop.name);
+        emit(FirstSetupComplete());
+      },
     );
   }
 }

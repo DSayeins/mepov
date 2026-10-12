@@ -19,7 +19,21 @@ import 'package:mepov/features/sale/domain/usecases/export_sales.dart';
 import 'package:mepov/features/sale/domain/usecases/get_sale_items.dart';
 import 'package:mepov/features/sale/domain/usecases/get_sales_by_shop.dart';
 import 'package:mepov/features/sale/presentation/bloc/sale_bloc.dart';
+import 'package:dio/dio.dart';
+import 'package:mepov/cores/models/server.dart';
+import 'package:mepov/cores/models/shop.dart';
 import 'package:mepov/cores/models/user.dart';
+import 'package:mepov/features/first_setup/domain/usecases/create_admin_user.dart';
+import 'package:mepov/features/first_setup/domain/usecases/mark_configured.dart';
+import 'package:mepov/features/first_setup/domain/usecases/save_server.dart';
+import 'package:mepov/features/first_setup/domain/usecases/save_shop.dart';
+import 'package:mepov/features/first_setup/presentation/bloc/first_setup_bloc.dart';
+import 'package:mepov/features/server/domain/usecases/activate_server.dart';
+import 'package:mepov/features/server/domain/usecases/add_server.dart';
+import 'package:mepov/features/server/domain/usecases/delete_server.dart';
+import 'package:mepov/features/server/domain/usecases/get_all_servers.dart';
+import 'package:mepov/features/server/domain/usecases/update_server.dart';
+import 'package:mepov/features/server/presentation/bloc/server_bloc.dart';
 import 'package:mepov/features/user/domain/usecases/create_user.dart';
 import 'package:mepov/features/user/domain/usecases/delete_user.dart';
 import 'package:mepov/features/user/domain/usecases/get_users.dart';
@@ -54,6 +68,7 @@ void main() {
   setUpAll(() {
     registerFallbackValue(ActivityAction.login);
     registerFallbackValue(taxi);
+    registerFallbackValue(const Shop(id: 'x', name: 'x'));
     registerFallbackValue(Sale(id: 'x', type: SaleType.sale, status: SaleStatus.completed, total: 0, createdAt: DateTime(2026)));
   });
 
@@ -191,6 +206,51 @@ void main() {
       verify: (_) => verify(() => log.log(ActivityAction.userDeleted, details: 'Awa')).called(1),
     );
   });
+
+  group('serveurs et configuration', () {
+    const central = Server(id: 2, name: 'Centrale', address: '192.168.1.10', isActive: false);
+
+    blocTest<ServerBloc, ServerState>(
+      'suppression d\'un serveur : nom et adresse relevés avant la suppression',
+      build: () {
+        final getAll = _MockGetAllServers();
+        final delete = _MockDeleteServer();
+        when(() => getAll()).thenAnswer((_) async => const Right([]));
+        when(() => delete(any())).thenAnswer((_) async => const Right(unit));
+        return ServerBloc(
+          getAllServers: getAll,
+          addServer: _MockAddServer(),
+          updateServer: _MockUpdateServer(),
+          activateServer: _MockActivateServer(),
+          deleteServer: delete,
+          dio: Dio(),
+          activityLogService: log,
+        );
+      },
+      seed: () => const ServerLoaded([central]),
+      act: (bloc) => bloc.add(const DeleteServerRequested(2)),
+      verify: (_) => verify(() => log.log(ActivityAction.serverDeleted, details: 'Centrale (192.168.1.10)')).called(1),
+    );
+
+    blocTest<FirstSetupBloc, FirstSetupState>(
+      'fin de la configuration initiale : nom de la boutique',
+      build: () {
+        final saveShop = _MockSaveShop();
+        final markConfigured = _MockMarkConfigured();
+        when(() => saveShop(any())).thenAnswer((_) async => const Right(null));
+        when(() => markConfigured()).thenAnswer((_) async => const Right(null));
+        return FirstSetupBloc(
+          createAdminUser: _MockCreateAdminUser(),
+          saveServer: _MockSaveServer(),
+          saveShop: saveShop,
+          markConfigured: markConfigured,
+          activityLogService: log,
+        );
+      },
+      act: (bloc) => bloc.add(const FirstSetupShopSubmitted(Shop(id: 'b1', name: 'Boutique Plateau'))),
+      verify: (_) => verify(() => log.log(ActivityAction.firstSetupCompleted, details: 'Boutique Plateau')).called(1),
+    );
+  });
 }
 
 class _MockUpdateExpense extends Mock implements UpdateExpense {}
@@ -212,3 +272,21 @@ class _MockCreateUser extends Mock implements CreateUser {}
 class _MockUpdateUser extends Mock implements UpdateUser {}
 
 class _MockDeleteUser extends Mock implements DeleteUser {}
+
+class _MockGetAllServers extends Mock implements GetAllServers {}
+
+class _MockAddServer extends Mock implements AddServer {}
+
+class _MockUpdateServer extends Mock implements UpdateServer {}
+
+class _MockActivateServer extends Mock implements ActivateServer {}
+
+class _MockDeleteServer extends Mock implements DeleteServer {}
+
+class _MockCreateAdminUser extends Mock implements CreateAdminUser {}
+
+class _MockSaveServer extends Mock implements SaveServer {}
+
+class _MockSaveShop extends Mock implements SaveShop {}
+
+class _MockMarkConfigured extends Mock implements MarkConfigured {}

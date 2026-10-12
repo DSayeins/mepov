@@ -25,6 +25,16 @@ enum ActivityAction {
   transferSent,
   promotionCreated,
   promotionDeleted,
+  expenseCategoryCreated,
+  expenseCategoryUpdated,
+  expenseCategoryDeleted,
+  recipientCreated,
+  recipientDeleted,
+  serverAdded,
+  serverUpdated,
+  serverActivated,
+  serverDeleted,
+  firstSetupCompleted,
 
   /// Valeur lue en base mais inconnue de cette version (ex. base restaurée depuis une version plus
   /// récente). Jamais écrite.
@@ -55,6 +65,16 @@ enum ActivityAction {
     ActivityAction.transferSent     => AppTexts.logActionTransferSent,
     ActivityAction.promotionCreated => AppTexts.logActionPromotionCreated,
     ActivityAction.promotionDeleted => AppTexts.logActionPromotionDeleted,
+    ActivityAction.expenseCategoryCreated => AppTexts.logActionExpenseCategoryCreated,
+    ActivityAction.expenseCategoryUpdated => AppTexts.logActionExpenseCategoryUpdated,
+    ActivityAction.expenseCategoryDeleted => AppTexts.logActionExpenseCategoryDeleted,
+    ActivityAction.recipientCreated       => AppTexts.logActionRecipientCreated,
+    ActivityAction.recipientDeleted       => AppTexts.logActionRecipientDeleted,
+    ActivityAction.serverAdded            => AppTexts.logActionServerAdded,
+    ActivityAction.serverUpdated          => AppTexts.logActionServerUpdated,
+    ActivityAction.serverActivated        => AppTexts.logActionServerActivated,
+    ActivityAction.serverDeleted          => AppTexts.logActionServerDeleted,
+    ActivityAction.firstSetupCompleted    => AppTexts.logActionFirstSetupCompleted,
     ActivityAction.unknown          => AppTexts.logActionUnknown,
   };
 

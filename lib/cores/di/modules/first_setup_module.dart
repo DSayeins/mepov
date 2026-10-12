@@ -16,5 +16,5 @@ void registerFirstSetup(GetIt sl, Database db) {
   sl.registerLazySingleton(() => SaveServer(sl()));
   sl.registerLazySingleton(() => SaveShop(sl()));
   sl.registerLazySingleton(() => MarkConfigured(sl()));
-  sl.registerFactory(() => FirstSetupBloc(createAdminUser: sl(), saveServer: sl(), saveShop: sl(), markConfigured: sl()));
+  sl.registerFactory(() => FirstSetupBloc(createAdminUser: sl(), saveServer: sl(), saveShop: sl(), markConfigured: sl(), activityLogService: sl()));
 }
