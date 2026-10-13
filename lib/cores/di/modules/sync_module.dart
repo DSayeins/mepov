@@ -9,7 +9,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void registerSync(GetIt sl, Database db) {
   sl.registerLazySingleton<SyncService>(
-    () => SyncService(db: db, dio: sl()),
+    () => SyncService(db: db, dio: sl(), networkLog: sl(), status: sl()),
   );
 
   sl.registerLazySingleton<SyncWorker>(() => SyncWorker(syncService: sl(), dio: sl()));

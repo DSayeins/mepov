@@ -10,6 +10,7 @@ import 'package:mepov/cores/services/network_log_service.dart';
 import 'package:mepov/cores/services/shop_service.dart';
 import 'package:mepov/cores/services/token_storage_service.dart';
 import 'package:mepov/cores/services/user_service.dart';
+import 'package:mepov/cores/sync/sync_status_service.dart';
 
 void registerCore(GetIt sl, {required dynamic db}) {
   sl.registerLazySingleton<ShopService>(() => ShopService());
@@ -20,6 +21,8 @@ void registerCore(GetIt sl, {required dynamic db}) {
   sl.registerLazySingleton<TokenStorageService>(() => TokenStorageService(sl()));
 
   sl.registerLazySingleton<NetworkLogService>(() => NetworkLogService());
+
+  sl.registerLazySingleton<SyncStatusService>(() => SyncStatusService());
 
   sl.registerLazySingleton<Dio>(() {
     final networkLog = sl<NetworkLogService>();
@@ -39,6 +42,7 @@ void registerCore(GetIt sl, {required dynamic db}) {
     dio.interceptors.addAll([
       DioInterceptor(
         sl(),
+        status: sl(),
         onRetry: (options) => dio.fetch(options),
       ),
       LogInterceptor(

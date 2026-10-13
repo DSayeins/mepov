@@ -10,6 +10,7 @@ import 'package:mepov/cores/themes/app_text_styles.dart';
 import 'package:mepov/cores/services/token_storage_service.dart';
 import 'package:mepov/cores/widgets/app_confirm_dialog.dart';
 import 'package:mepov/cores/widgets/app_refresh_button.dart';
+import 'package:mepov/cores/sync/sync_status_service.dart';
 import 'package:mepov/cores/widgets/app_snack_bar.dart';
 import 'package:mepov/features/server/presentation/bloc/server_bloc.dart';
 
@@ -242,6 +243,8 @@ class _ServerCardState extends State<_ServerCard> {
     final token = await _TokenDialog.show(context);
     if (token == null || token.isEmpty) return;
     await sl<TokenStorageService>().save(token);
+    // Nouveau token : la connexion expirée signalée dans la barre du haut est levée.
+    sl<SyncStatusService>().clear();
     if (!context.mounted) return;
     context.showSnackBar(AppTexts.successLogin);
   }

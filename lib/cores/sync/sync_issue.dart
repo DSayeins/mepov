@@ -1,0 +1,56 @@
+import 'package:equatable/equatable.dart';
+import 'package:mepov/cores/helpers/app_texts.dart';
+
+/// Problème rendu par le serveur lors d'une synchronisation ou d'un appel à l'API.
+/// Un problème réseau (pas de réponse) n'en est pas un : la synchronisation réessaie seule.
+sealed class SyncIssue extends Equatable {
+  const SyncIssue();
+
+  /// Message affiché à l'utilisateur.
+  String get message;
+
+  @override
+  List<Object?> get props => [];
+}
+
+/// 401 : token expiré, révoqué ou régénéré. Il faut se reconnecter au serveur.
+final class SyncUnauthorized extends SyncIssue {
+  const SyncUnauthorized();
+
+  @override
+  String get message => AppTexts.syncIssueUnauthorized;
+}
+
+/// 403 : le compte n'est rattaché à aucune boutique. À régler par un administrateur.
+final class SyncNoShop extends SyncIssue {
+  const SyncNoShop();
+
+  @override
+  String get message => AppTexts.syncIssueNoShop;
+}
+
+/// 422 : données refusées. [fields] contient les champs en cause (ex. `expenses.0.amount`).
+final class SyncInvalidData extends SyncIssue {
+  const SyncInvalidData(this.fields);
+
+  final List<String> fields;
+
+  @override
+  String get message => AppTexts.syncIssueInvalidData;
+
+  @override
+  List<Object?> get props => [fields];
+}
+
+/// 500 : erreur du serveur ; [reference] permet au backend de la retrouver. Nouvel essai automatique.
+final class SyncServerError extends SyncIssue {
+  const SyncServerError(this.reference);
+
+  final String? reference;
+
+  @override
+  String get message => AppTexts.syncIssueServerError;
+
+  @override
+  List<Object?> get props => [reference];
+}

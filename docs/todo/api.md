@@ -16,18 +16,28 @@ sécurité à traiter rapidement.
 - [ ] **2. Transferts : erreur 422 sur la destination.** Boutique introuvable, ambiguë, ou identique à la
   sienne : afficher le message du serveur au lieu d'un échec générique. Retirer aussi le paramètre
   `shop` de `getPending` et `acknowledge` (ignoré par le serveur).
-- [ ] **3. 401 sur n'importe quelle route : supprimer le token et redemander la connexion.** Aujourd'hui,
+- [x] **3. 401 sur n'importe quelle route : supprimer le token et redemander la connexion.** Aujourd'hui,
   `DioInterceptor` ne fait rien sur un 401 (`onRefreshToken` n'est pas branché) : le token reste en
   place, et la synchronisation échoue en silence à chaque passage. Cas concernés : token inutilisé
   90 jours, déconnexion, révocation ou régénération par un administrateur. À noter : le CLAUDE.md
-  affirme que l'intercepteur « supprime le token et rejette sur 401 », ce qui est faux.
+  affirme que l'intercepteur « supprime le token et rejette sur 401 », ce qui est faux. — Corrigé :
+  sur un 401 (hors connexion elle-même), le token est supprimé et « Connexion au serveur expirée »
+  est signalé dans la barre du haut (badge « Synchro bloquée ») ; un clic ouvre l'écran Serveurs, et
+  enregistrer un nouveau token lève le signalement (testé). Le CLAUDE.md est désormais exact.
 - [ ] **4. 429 à la connexion au serveur.** Après 5 tentatives par minute, afficher « Trop de tentatives,
   réessayez dans N secondes » (en-tête `Retry-After`). Aujourd'hui, `ServerAuthService.login` avale
   toutes les erreurs (`catch (_) → null`) : un 429 est indiscernable d'un mauvais mot de passe.
-- [ ] **5. Erreurs de synchronisation.** Journaliser la `reference` des erreurs 500 et le détail des
+- [x] **5. Erreurs de synchronisation.** Journaliser la `reference` des erreurs 500 et le détail des
   erreurs 422 (nom du champ, ex. `expenses.0.amount`, pas le texte). Signaler le 403 « Aucune
   boutique associée à ce compte » à l'utilisateur ou à l'administrateur. Aujourd'hui, `SyncService`
-  classe tout 4xx en échec sans détail, visible seulement dans `debugPrint`.
+  classe tout 4xx en échec sans détail, visible seulement dans `debugPrint`. — Corrigé : `SyncIssue`
+  (401, 403, 422 avec les champs, 500 avec la référence), écrit dans le journal réseau et partagé par
+  `SyncStatusService` : la synchronisation automatique (toutes les 5 minutes) est enfin visible dans
+  la barre du haut. Le bouton de synchronisation ne s'affichait plus en succès quand le serveur
+  refusait les données (testés : service, intercepteur, BLoC).
+- [ ] **11. Barre du haut au clavier et sans test d'interface** (vu aux points 3 et 5) : le bouton de
+  synchronisation et le badge « Synchro bloquée » utilisent `GestureDetector`, sans focus ; leur
+  affichage n'est pas couvert par un test (la barre du haut dépend de `GoRouterState`).
 
 ## 🔐 Sécurité (relevé dans l'application)
 

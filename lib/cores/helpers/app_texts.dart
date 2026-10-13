@@ -556,6 +556,12 @@ class AppTexts {
   //  JOURNAL D'ACTIVITÉ
   // ───────────────────────────────────────────
 
+  static const String syncBlocked                 = 'Synchro bloquée';
+  static const String syncIssueUnauthorized       = 'Connexion au serveur expirée : reconnectez-vous depuis l\'écran Serveurs.';
+  static const String syncIssueNoShop             = 'Aucune boutique associée à ce compte : contactez l\'administrateur du serveur.';
+  static const String syncIssueInvalidData        = 'Données refusées par le serveur : le détail est dans le journal réseau.';
+  static const String syncIssueServerError        = 'Erreur du serveur : nouvel essai automatique dans 5 minutes.';
+
   static const String logTitle           = 'Journal d\'activité';
   static const String logSubtitle        = 'Historique des actions effectuées';
   static const String logEmpty           = 'Aucune activité';

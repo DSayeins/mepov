@@ -7,6 +7,8 @@ import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/services/shop_service.dart';
 import 'package:mepov/cores/models/user.dart';
 import 'package:mepov/cores/services/user_service.dart';
+import 'package:mepov/cores/sync/sync_issue.dart';
+import 'package:mepov/cores/sync/sync_status_service.dart';
 import 'package:mepov/cores/widgets/app_confirm_dialog.dart';
 import 'package:mepov/cores/router/app_routes.dart';
 import 'package:mepov/cores/themes/app_colors.dart';

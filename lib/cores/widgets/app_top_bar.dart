@@ -145,7 +145,7 @@ class _UserBadge extends StatelessWidget {
   const _UserBadge();
 
   String _roleLabel(UserRole role) => switch (role) {
-    UserRole.admin   => AppTexts.roleAdmin,
+    UserRole.admin => AppTexts.roleAdmin,
     UserRole.cashier => AppTexts.roleCashier,
     UserRole.manager => AppTexts.roleUser,
   };
@@ -182,33 +182,68 @@ class _UserBadge extends StatelessWidget {
 class _SyncButton extends StatelessWidget {
   const _SyncButton();
 
-  @override
-  Widget build(BuildContext context) {
-    return BlocBuilder<SyncBloc, SyncState>(
-      builder: (context, state) {
-        return switch (state) {
-          SyncInProgress() => const SizedBox(
-            width: 18,
-            height: 18,
-            child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.accent),
-          ),
-          SyncSuccess() => const Icon(Icons.check_circle_outline_rounded, size: 18, color: AppColors.success),
-          SyncFailure() => const Icon(Icons.error_outline_rounded, size: 18, color: AppColors.danger),
-          _ => MouseRegion(
-            cursor: SystemMouseCursors.click,
-            child: GestureDetector(
-              onTap: () => context.read<SyncBloc>().add(const SyncRequested()),
-              child: Row(
-                children: [
-                  const Icon(Icons.sync_rounded, size: 16, color: AppColors.textMuted),
-                  const SizedBox(width: AppSpacing.xs),
-                  Text(AppTexts.syncButton, style: AppTextStyles.bodySm.copyWith(color: AppColors.textMuted)),
-                ],
-              ),
+  /// Problème en cours (synchronisation automatique ou manuelle, autre appel à l'API) : visible en
+  /// permanence. Connexion expirée : un clic ouvre l'écran Serveurs ; sinon il relance la synchronisation.
+  Widget _buildIssue(BuildContext context, SyncIssue issue) {
+    return Tooltip(
+      message: issue.message,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          onTap: () => issue is SyncUnauthorized
+              ? context.go(AppRoutes.serverConfig)
+              : context.read<SyncBloc>().add(const SyncRequested()),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
+            decoration: BoxDecoration(color: AppColors.dangerSoft, borderRadius: BorderRadius.circular(6)),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.sync_problem_rounded, size: 14, color: AppColors.danger),
+                const SizedBox(width: AppSpacing.xs),
+                Text(AppTexts.syncBlocked, style: AppTextStyles.caption.copyWith(color: AppColors.danger)),
+              ],
             ),
           ),
-        };
-      },
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<SyncIssue?>(
+      valueListenable: sl<SyncStatusService>().issue,
+      builder: (context, issue, _) => BlocBuilder<SyncBloc, SyncState>(
+        builder: (context, state) {
+          return switch (state) {
+            SyncInProgress() => const SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.accent),
+            ),
+            SyncSuccess() => const Icon(Icons.check_circle_outline_rounded, size: 18, color: AppColors.success),
+            SyncFailure(:final message) => Tooltip(
+              message: message,
+              child: const Icon(Icons.error_outline_rounded, size: 18, color: AppColors.danger),
+            ),
+            _ when issue != null => _buildIssue(context, issue),
+            _ => MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: GestureDetector(
+                onTap: () => context.read<SyncBloc>().add(const SyncRequested()),
+                child: Row(
+                  children: [
+                    const Icon(Icons.sync_rounded, size: 16, color: AppColors.textMuted),
+                    const SizedBox(width: AppSpacing.xs),
+                    Text(AppTexts.syncButton, style: AppTextStyles.bodySm.copyWith(color: AppColors.textMuted)),
+                  ],
+                ),
+              ),
+            ),
+          };
+        },
+      ),
     );
   }
 }
