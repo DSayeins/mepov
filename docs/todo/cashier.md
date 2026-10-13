@@ -35,10 +35,11 @@ Ordre conseillé : 1, puis 2, 3 et 5. La clôture de caisse (4) est facultative 
   migration v12 (`expenses.payment_method`, `'cash'` par défaut), champ dans le formulaire de dépense,
   choix du mode en mode remboursement (Espèces présélectionné), `cashBalance` ne retire que les sorties
   en espèces (`cashExpense`, `cashRefund`).
-- [ ] **21. Synchronisation du mode de paiement des dépenses** : `sync_service` envoie la table
+- [x] **21. Synchronisation du mode de paiement des dépenses** : `sync_service` envoie la table
   `expenses` entière, donc la nouvelle colonne `payment_method` aussi. Vérifier que l'API l'accepte et
-  la stocke. — Spec transmise au backend : `docs/backend/2026-10-09-sync-mode-de-paiement.md`. En
-  attente de leur retour.
+  la stocke. — Spec transmise au backend : `docs/backend/2026-10-09-sync-mode-de-paiement.md`.
+  Confirmé par le backend (`docs/2026-10-09-spec-api-postes.md`, section 1) : validé, stocké, mis à
+  jour ; `sales.payment_method` aussi.
 
 ## 🟡 Confort
 

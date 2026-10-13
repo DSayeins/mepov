@@ -1,0 +1,54 @@
+# API et synchronisation — reste à faire
+
+État au 2026-10-13, d'après la réponse de l'équipe backend (`docs/2026-10-09-spec-api-postes.md`) et une
+relecture de la couche réseau de l'application.
+
+Ordre conseillé : 3 (401) et 5 (erreurs de synchronisation) d'abord : aujourd'hui, un poste peut arrêter
+de synchroniser sans que personne ne le voie. Puis 4, 1 et 2. Les points 6 et 7 sont des failles de
+sécurité à traiter rapidement.
+
+## 🔴 Actions demandées par le backend
+
+- [ ] **1. Transferts : format de l'envoi.** `TransferRemoteDatasource.send` envoie `from_shop` (désormais
+  ignoré, imposé par le compte) et `to_shop` par le nom. Le backend demande `to_shop_id`, mais **aucune
+  route ne permet encore de lister les boutiques** : bloqué tant que `GET /api/shops` n'existe pas.
+  En attendant, `to_shop` reste accepté. Retirer `from_shop` dès maintenant.
+- [ ] **2. Transferts : erreur 422 sur la destination.** Boutique introuvable, ambiguë, ou identique à la
+  sienne : afficher le message du serveur au lieu d'un échec générique. Retirer aussi le paramètre
+  `shop` de `getPending` et `acknowledge` (ignoré par le serveur).
+- [ ] **3. 401 sur n'importe quelle route : supprimer le token et redemander la connexion.** Aujourd'hui,
+  `DioInterceptor` ne fait rien sur un 401 (`onRefreshToken` n'est pas branché) : le token reste en
+  place, et la synchronisation échoue en silence à chaque passage. Cas concernés : token inutilisé
+  90 jours, déconnexion, révocation ou régénération par un administrateur. À noter : le CLAUDE.md
+  affirme que l'intercepteur « supprime le token et rejette sur 401 », ce qui est faux.
+- [ ] **4. 429 à la connexion au serveur.** Après 5 tentatives par minute, afficher « Trop de tentatives,
+  réessayez dans N secondes » (en-tête `Retry-After`). Aujourd'hui, `ServerAuthService.login` avale
+  toutes les erreurs (`catch (_) → null`) : un 429 est indiscernable d'un mauvais mot de passe.
+- [ ] **5. Erreurs de synchronisation.** Journaliser la `reference` des erreurs 500 et le détail des
+  erreurs 422 (nom du champ, ex. `expenses.0.amount`, pas le texte). Signaler le 403 « Aucune
+  boutique associée à ce compte » à l'utilisateur ou à l'administrateur. Aujourd'hui, `SyncService`
+  classe tout 4xx en échec sans détail, visible seulement dans `debugPrint`.
+
+## 🔐 Sécurité (relevé dans l'application)
+
+- [ ] **6. Certificats TLS non vérifiés.** `badCertificateCallback = (cert, host, port) => true` dans
+  `core_module.dart` et `server_auth_service.dart` : n'importe quel certificat est accepté, donc une
+  interception (homme du milieu) est possible, y compris sur la connexion qui transmet le mot de passe.
+  Si c'est pour des serveurs locaux en certificat auto-signé, prévoir plutôt un certificat épinglé.
+- [ ] **7. Journal réseau trop bavard.** Le `LogInterceptor` du client principal écrit le corps complet
+  des requêtes et réponses dans le fichier journal réseau, dont tout le payload de synchronisation
+  (noms et téléphones des clients, ventes). Limiter aux méthodes, URL et codes de réponse.
+
+## 💬 Décisions et réponses au backend
+
+- [ ] **8. Répondre aux questions du backend** (sections 2 et 6 de leur document) :
+  - Combien de postes peuvent travailler en même temps sur une même boutique ?
+  - Le poste garde-t-il tout l'historique en local ? Constat côté app : oui, seul le journal d'activité
+    est purgé (12 mois).
+  - Comment la boutique de destination d'un transfert est-elle choisie ? Constat côté app : dans une
+    liste de « destinataires » saisis à la main dans l'application (table locale `recipients`), dont le
+    nom doit correspondre exactement à celui de la boutique côté serveur.
+- [ ] **9. Cadrer avec le backend** : suppressions logiques, stock calculé côté serveur à partir des
+  mouvements (voir `docs/backend/2026-10-13-sync-source-mouvements.md` pour les règles de stock), et
+  synchronisation incrémentale.
+- [ ] **10. Communiquer aux utilisateurs** : l'interface web est désormais réservée aux administrateurs.
