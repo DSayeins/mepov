@@ -113,6 +113,38 @@ void main() {
     verifyNever(() => createMovement(any()));
   });
 
+  testWidgets('formulaire : un ajustement à 0 est accepté (inventaire sans reste)', (tester) async {
+    when(() => getMovements(any())).thenAnswer((_) async => Right([entry]));
+    when(() => createMovement(any())).thenAnswer((_) async => const Right(unit));
+    await pumpScreen(tester);
+
+    await tester.tap(find.text(AppTexts.movementAdd));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppTexts.movementAdjustment).last);
+    await tester.pump();
+    await tester.enterText(find.byType(TextFormField).first, '0');
+    await tester.tap(find.text(AppTexts.add));
+    await tester.pumpAndSettle();
+
+    final created = verify(() => createMovement(captureAny())).captured.single as Movement;
+    expect(created.type, MovementType.adjustment);
+    expect(created.quantity, 0);
+  });
+
+  testWidgets('formulaire : une entrée à 0 reste refusée', (tester) async {
+    when(() => getMovements(any())).thenAnswer((_) async => Right([entry]));
+    await pumpScreen(tester);
+
+    await tester.tap(find.text(AppTexts.movementAdd));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).first, '0');
+    await tester.tap(find.text(AppTexts.add));
+    await tester.pump();
+
+    expect(find.text(AppTexts.equalToZero), findsOneWidget);
+    verifyNever(() => createMovement(any()));
+  });
+
   testWidgets('échec d\'une création : la liste chargée reste affichée', (tester) async {
     when(() => getMovements(any())).thenAnswer((_) async => Right([entry]));
     when(() => createMovement(any())).thenAnswer((_) async => const Left(DatabaseFailure()));

@@ -15,9 +15,10 @@ Ordre conseillé : d'abord les bugs (1 à 5), en commençant par 3, qui conditio
 - [x] **21. En-tête du formulaire qui déborde** (trouvé en testant le point 1) : la colonne titre et
   sous-titre n'était pas contrainte ; le sous-titre de création (~60 caractères) dépassait les 432 px
   disponibles. — Corrigé : `Expanded`, le sous-titre passe à la ligne.
-- [ ] **2. Impossible d'ajuster le stock à 0** : un ajustement fixe le stock à la quantité saisie, mais
+- [x] **2. Impossible d'ajuster le stock à 0** : un ajustement fixe le stock à la quantité saisie, mais
   le validateur du formulaire refuse 0 (`<= 0`, `movement_form_dialog.dart`). C'est pourtant le cas
-  courant d'un inventaire où il ne reste rien.
+  courant d'un inventaire où il ne reste rien. — Corrigé : 0 accepté pour un ajustement, toujours
+  refusé pour une entrée ou une sortie (testés).
 - [x] **3. Erreurs SQLite non gérées** : `getByProduct`, `create` et `update` n'ont pas de `try/catch`
   dans `MovementRepositoryImpl`. Une erreur de base fait planter le gestionnaire du BLoC au lieu de
   produire un `MovementFailure`. — Corrigé : `DatabaseFailure` (testé).

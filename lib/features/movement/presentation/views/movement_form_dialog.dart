@@ -216,7 +216,8 @@ class _MovementFormDialogState extends State<_MovementFormDialog> {
       validator: (v) {
         if (v == null || v.trim().isEmpty) return AppTexts.emptyField;
         final quantity = int.tryParse(v) ?? 0;
-        if (quantity <= 0) return AppTexts.equalToZero;
+        // Un ajustement fixe le nouveau stock : 0 est valide (inventaire sans reste).
+        if (quantity <= 0 && _type != MovementType.adjustment) return AppTexts.equalToZero;
         final available = _availableStock();
         if (_type == MovementType.stockOut && available != null && quantity > available) {
           return AppTexts.movementInsufficientStock(available);
