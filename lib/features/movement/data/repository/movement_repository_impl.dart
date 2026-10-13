@@ -60,12 +60,16 @@ class MovementRepositoryImpl implements MovementRepository {
     }
   }
 
+  /// Complète avec la boutique active les champs laissés vides ; ne remplace jamais une saisie.
   Movement _enrich(Movement movement, {String? shop}) {
     if (shop == null) return movement;
     return switch (movement.type) {
-      MovementType.stockIn => movement.copyWith(destination: shop),
-      MovementType.stockOut => movement.copyWith(origin: shop),
-      MovementType.adjustment => movement.copyWith(origin: shop, destination: shop),
+      MovementType.stockIn => movement.copyWith(destination: movement.destination ?? shop),
+      MovementType.stockOut => movement.copyWith(origin: movement.origin ?? shop),
+      MovementType.adjustment => movement.copyWith(
+        origin: movement.origin ?? shop,
+        destination: movement.destination ?? shop,
+      ),
     };
   }
 }

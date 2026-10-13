@@ -4,6 +4,7 @@ import 'package:mepov/cores/error/failure.dart';
 import 'package:mepov/cores/error/stock_exception.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/models/movement.dart';
+import 'package:mepov/cores/models/shop.dart';
 import 'package:mepov/features/movement/data/datasource/movement_local_datasource.dart';
 import 'package:mepov/features/movement/data/repository/movement_repository_impl.dart';
 import 'package:mepov/features/movement/data/service/movement_export_service.dart';
@@ -55,6 +56,35 @@ void main() {
     final failure = failureOf(await repository.create(movement));
     expect(failure, isA<ValidationFailure>());
     expect(failure!.message, AppTexts.movementInsufficientStock(3));
+  });
+
+  group('complément avec la boutique active', () {
+    setUp(() {
+      when(() => datasource.getActiveShop()).thenAnswer((_) async => const Shop(id: 's1', name: 'Plateau'));
+      when(() => datasource.create(any())).thenAnswer((_) async {});
+    });
+
+    Future<Movement> created(Movement m) async {
+      await repository.create(m);
+      return verify(() => datasource.create(captureAny())).captured.single as Movement;
+    }
+
+    test('ajustement : l\'origine et la destination saisies sont conservées', () async {
+      final m = await created(
+        movement.copyWith(type: MovementType.adjustment, origin: 'Réserve', destination: 'Rayon'),
+      );
+      expect((m.origin, m.destination), ('Réserve', 'Rayon'));
+    });
+
+    test('ajustement sans origine ni destination : la boutique les complète', () async {
+      final m = await created(movement.copyWith(type: MovementType.adjustment));
+      expect((m.origin, m.destination), ('Plateau', 'Plateau'));
+    });
+
+    test('entrée : la boutique devient la destination', () async {
+      final m = await created(movement.copyWith(origin: 'Fournisseur A'));
+      expect((m.origin, m.destination), ('Fournisseur A', 'Plateau'));
+    });
   });
 
   test('boutique active illisible → DatabaseFailure', () async {

@@ -42,9 +42,10 @@ Ordre conseillé : d'abord les bugs (1 à 5), en commençant par 3, qui conditio
 
 ## 🟠 Fonctionnel
 
-- [ ] **6. Saisie écrasée sur un ajustement** : Origine et Destination sont modifiables, mais `_enrich`
+- [x] **6. Saisie écrasée sur un ajustement** : Origine et Destination sont modifiables, mais `_enrich`
   (`movement_repository_impl.dart`) les remplace toutes les deux par le nom de la boutique. Ce que
-  l'utilisateur tape est perdu sans avertissement.
+  l'utilisateur tape est perdu sans avertissement. — Corrigé : la boutique ne complète que les champs
+  laissés vides (testé).
 - [ ] **7. Mouvements automatiques modifiables** : les mouvements créés par une vente, un remboursement
   ou un transfert peuvent être édités depuis l'écran (ex. la raison « vente #… »).
 - [ ] **8. Raison illisible** : les mouvements de vente ont pour raison `vente #<uuid>`, avec
