@@ -13,9 +13,9 @@ Ordre conseillé : d'abord les bugs (1 à 5), en commençant par 3, qui conditio
 - [ ] **2. Impossible d'ajuster le stock à 0** : un ajustement fixe le stock à la quantité saisie, mais
   le validateur du formulaire refuse 0 (`<= 0`, `movement_form_dialog.dart`). C'est pourtant le cas
   courant d'un inventaire où il ne reste rien.
-- [ ] **3. Erreurs SQLite non gérées** : `getByProduct`, `create` et `update` n'ont pas de `try/catch`
+- [x] **3. Erreurs SQLite non gérées** : `getByProduct`, `create` et `update` n'ont pas de `try/catch`
   dans `MovementRepositoryImpl`. Une erreur de base fait planter le gestionnaire du BLoC au lieu de
-  produire un `MovementFailure`.
+  produire un `MovementFailure`. — Corrigé : `DatabaseFailure` (testé).
 - [ ] **4. Chargement sans fin en cas d'échec** : le `buildWhen` de `_MovementList` ignore
   `MovementFailure`. Après un échec, la liste reste en chargement, sans bouton « Réessayer » (même
   défaut que le point 1 de la caisse).

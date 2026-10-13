@@ -17,17 +17,22 @@ class MovementRepositoryImpl implements MovementRepository {
 
   @override
   Future<Either<Failure, List<Movement>>> getByProduct(String productId) async {
-    final cached = await _local.getByProduct(productId);
-    return Right(cached);
+    try {
+      return Right(await _local.getByProduct(productId));
+    } catch (_) {
+      return const Left(DatabaseFailure());
+    }
   }
 
   @override
   Future<Either<Failure, Unit>> create(Movement movement) async {
-    final shop = await _local.getActiveShop();
-    final enriched = _enrich(movement, shop: shop?.name);
-    await _local.create(enriched);
-
-    return const Right(unit);
+    try {
+      final shop = await _local.getActiveShop();
+      await _local.create(_enrich(movement, shop: shop?.name));
+      return const Right(unit);
+    } catch (_) {
+      return const Left(DatabaseFailure());
+    }
   }
 
   @override
@@ -42,12 +47,13 @@ class MovementRepositoryImpl implements MovementRepository {
 
   @override
   Future<Either<Failure, Unit>> update(Movement movement) async {
-    final shop = await _local.getActiveShop();
-    final enriched = _enrich(movement, shop: shop?.name);
-
-    await _local.update(enriched);
-
-    return const Right(unit);
+    try {
+      final shop = await _local.getActiveShop();
+      await _local.update(_enrich(movement, shop: shop?.name));
+      return const Right(unit);
+    } catch (_) {
+      return const Left(DatabaseFailure());
+    }
   }
 
   Movement _enrich(Movement movement, {String? shop}) {

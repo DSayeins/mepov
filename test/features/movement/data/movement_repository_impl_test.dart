@@ -1,0 +1,55 @@
+import 'package:dartz/dartz.dart' show Either;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mepov/cores/error/failure.dart';
+import 'package:mepov/cores/models/movement.dart';
+import 'package:mepov/features/movement/data/datasource/movement_local_datasource.dart';
+import 'package:mepov/features/movement/data/repository/movement_repository_impl.dart';
+import 'package:mepov/features/movement/data/service/movement_export_service.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _MockDatasource extends Mock implements MovementLocalDatasource {}
+
+class _MockExport extends Mock implements MovementExportService {}
+
+void main() {
+  late _MockDatasource datasource;
+  late MovementRepositoryImpl repository;
+
+  final movement = Movement(
+    id: 'm1',
+    productId: 'p1',
+    type: MovementType.stockIn,
+    quantity: 5,
+    createdAt: DateTime(2026, 10, 13),
+  );
+
+  setUpAll(() => registerFallbackValue(movement));
+
+  setUp(() {
+    datasource = _MockDatasource();
+    repository = MovementRepositoryImpl(localDatasource: datasource, exportService: _MockExport());
+    when(() => datasource.getActiveShop()).thenAnswer((_) async => null);
+  });
+
+  Failure? failureOf(Either<Failure, Object?> result) => result.fold((f) => f, (_) => null);
+
+  test('erreur de lecture → DatabaseFailure', () async {
+    when(() => datasource.getByProduct(any())).thenThrow(StateError('disk'));
+    expect(failureOf(await repository.getByProduct('p1')), isA<DatabaseFailure>());
+  });
+
+  test('erreur de création → DatabaseFailure', () async {
+    when(() => datasource.create(any())).thenThrow(StateError('disk'));
+    expect(failureOf(await repository.create(movement)), isA<DatabaseFailure>());
+  });
+
+  test('erreur de modification → DatabaseFailure', () async {
+    when(() => datasource.update(any())).thenThrow(StateError('disk'));
+    expect(failureOf(await repository.update(movement)), isA<DatabaseFailure>());
+  });
+
+  test('boutique active illisible → DatabaseFailure', () async {
+    when(() => datasource.getActiveShop()).thenThrow(StateError('disk'));
+    expect(failureOf(await repository.create(movement)), isA<DatabaseFailure>());
+  });
+}
