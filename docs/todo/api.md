@@ -19,7 +19,10 @@ sécurité à traiter rapidement.
   pour lister les boutiques (`GET /api/shops`). Il faudra alors remplacer la liste locale de
   « destinataires » (noms saisis à la main) par les boutiques du serveur. Route demandée le
   2026-10-13 (choix validé : liste du serveur), avec deux questions (exclure la boutique du compte,
-  cache hors ligne).
+  cache hors ligne). — **Débloqué** (réponse backend, section 7.1) : `GET /api/shops` en place
+  (`id`, `name`, triée par nom, boutique du compte déjà exclue). Mise en cache autorisée (boutiques ni
+  supprimées ni renommées), à rafraîchir après chaque synchronisation réussie. `to_shop` reste
+  accepté pendant la transition.
 - [x] **2. Transferts : erreur 422 sur la destination.** Boutique introuvable, ambiguë, ou identique à la
   sienne : afficher le message du serveur au lieu d'un échec générique. Retirer aussi le paramètre
   `shop` de `getPending` et `acknowledge` (ignoré par le serveur). — Fait : l'envoi direct affichait
@@ -111,5 +114,9 @@ sécurité à traiter rapidement.
   boutique, volume sans problème).
 - [ ] **16. Suppressions logiques** (suite du point 9) : en attente des réponses du backend. Ajouter
   ensuite `deleted_at` aux tables `products`, `expenses` et `clients` (migration), masquer ces lignes
-  dans l'interface et les envoyer dans la synchronisation au lieu de les supprimer.
+  dans l'interface et les envoyer dans la synchronisation au lieu de les supprimer. — Réponse backend
+  (section 7.2) : format proposé, identique au nôtre (`deleted_at` ISO 8601, `null` = active, valeur
+  non date refusée en 422). Le serveur masque les lignes sans les supprimer, pas de restauration, et
+  traite lui-même les lignes supprimées avant le changement. **Format à leur confirmer** avant qu'ils
+  le développent ; ordre de déploiement libre.
 - [ ] **10. Communiquer aux utilisateurs** : l'interface web est désormais réservée aux administrateurs.
