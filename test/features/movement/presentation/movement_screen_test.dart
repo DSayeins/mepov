@@ -1,0 +1,116 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:dartz/dartz.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:mepov/cores/di/service_locator.dart';
+import 'package:mepov/cores/error/failure.dart';
+import 'package:mepov/cores/helpers/app_texts.dart';
+import 'package:mepov/cores/models/movement.dart';
+import 'package:mepov/cores/models/product.dart';
+import 'package:mepov/features/log/domain/models/activity_action.dart';
+import 'package:mepov/features/log/services/activity_log_service.dart';
+import 'package:mepov/features/movement/domain/usecases/create_movement.dart';
+import 'package:mepov/features/movement/domain/usecases/export_movements.dart';
+import 'package:mepov/features/movement/domain/usecases/get_movements_by_product.dart';
+import 'package:mepov/features/movement/domain/usecases/update_movement.dart';
+import 'package:mepov/features/movement/presentation/bloc/movement_bloc.dart';
+import 'package:mepov/features/movement/presentation/views/movement_screen.dart';
+import 'package:mepov/features/product/presentation/bloc/product_bloc.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _MockGetMovements extends Mock implements GetMovementsByProduct {}
+
+class _MockCreateMovement extends Mock implements CreateMovement {}
+
+class _MockLog extends Mock implements ActivityLogService {}
+
+class _MockProductBloc extends MockBloc<ProductEvent, ProductState> implements ProductBloc {}
+
+void main() {
+  late _MockGetMovements getMovements;
+  late _MockCreateMovement createMovement;
+  late _MockProductBloc productBloc;
+
+  final rice = Product(id: 'p1', name: 'Riz 5 kg', price: 4500, quantity: 10, createdAt: DateTime(2026, 10));
+  final entry = Movement(
+    id: 'm1',
+    productId: 'p1',
+    type: MovementType.stockIn,
+    quantity: 7,
+    reason: 'Réassort',
+    createdAt: DateTime(2026, 10, 13, 9),
+  );
+
+  setUpAll(() {
+    initializeDateFormatting('fr_FR');
+    registerFallbackValue(entry);
+    registerFallbackValue(ActivityAction.login);
+  });
+
+  setUp(() {
+    getMovements = _MockGetMovements();
+    createMovement = _MockCreateMovement();
+    productBloc = _MockProductBloc();
+    when(() => productBloc.state).thenReturn(ProductLoaded([rice]));
+    final log = _MockLog();
+    when(() => log.log(any(), details: any(named: 'details'))).thenAnswer((_) async {});
+    sl.registerFactory<MovementBloc>(
+      () => MovementBloc(
+        getMovementsByProduct: getMovements,
+        createMovement: createMovement,
+        updateMovement: _MockUpdateMovement(),
+        exportMovements: _MockExportMovements(),
+        activityLogService: log,
+      ),
+    );
+  });
+
+  tearDown(() => sl.reset());
+
+  Future<void> pumpScreen(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1366, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: BlocProvider<ProductBloc>.value(value: productBloc, child: const MovementScreen(productId: 'p1')),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('premier chargement en échec : message et « Réessayer » qui relance', (tester) async {
+    when(() => getMovements(any())).thenAnswer((_) async => const Left(DatabaseFailure()));
+    await pumpScreen(tester);
+
+    expect(find.text(AppTexts.retry), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+
+    when(() => getMovements(any())).thenAnswer((_) async => Right([entry]));
+    await tester.tap(find.text(AppTexts.retry));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Réassort'), findsOneWidget);
+  });
+
+  testWidgets('échec d\'une création : la liste chargée reste affichée', (tester) async {
+    when(() => getMovements(any())).thenAnswer((_) async => Right([entry]));
+    when(() => createMovement(any())).thenAnswer((_) async => const Left(DatabaseFailure()));
+    await pumpScreen(tester);
+
+    final bloc = BlocProvider.of<MovementBloc>(tester.element(find.text('Réassort')));
+    bloc.add(CreateMovementRequested(entry.copyWith(id: 'm2')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Réassort'), findsOneWidget);
+    expect(find.text(AppTexts.retry), findsNothing);
+  });
+}
+
+class _MockUpdateMovement extends Mock implements UpdateMovement {}
+
+class _MockExportMovements extends Mock implements ExportMovements {}

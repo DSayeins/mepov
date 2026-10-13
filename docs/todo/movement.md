@@ -16,9 +16,10 @@ Ordre conseillé : d'abord les bugs (1 à 5), en commençant par 3, qui conditio
 - [x] **3. Erreurs SQLite non gérées** : `getByProduct`, `create` et `update` n'ont pas de `try/catch`
   dans `MovementRepositoryImpl`. Une erreur de base fait planter le gestionnaire du BLoC au lieu de
   produire un `MovementFailure`. — Corrigé : `DatabaseFailure` (testé).
-- [ ] **4. Chargement sans fin en cas d'échec** : le `buildWhen` de `_MovementList` ignore
+- [x] **4. Chargement sans fin en cas d'échec** : le `buildWhen` de `_MovementList` ignore
   `MovementFailure`. Après un échec, la liste reste en chargement, sans bouton « Réessayer » (même
-  défaut que le point 1 de la caisse).
+  défaut que le point 1 de la caisse). — Corrigé : sans liste chargée, message et « Réessayer » ;
+  avec une liste (échec d'une création ou d'une modification), la liste reste affichée (testé).
 - [ ] **5. Historique faux après un transfert** : à l'envoi, le stock est borné à 0
   (`MAX(0, quantity - ?)`, `transfer_local_datasource.dart`, `decrementStock`) mais le mouvement
   enregistre la quantité complète. L'historique ne correspond plus au stock.
@@ -44,6 +45,8 @@ Ordre conseillé : d'abord les bugs (1 à 5), en commençant par 3, qui conditio
 - [ ] **12. Navigation au clavier** : le bouton retour (`movement_header.dart`) et les choix de type du
   formulaire (`_TypeOption`) utilisent `GestureDetector`, sans focus.
 - [ ] **13. Pas d'info-bulle** sur le bouton de modification d'une ligne.
+- [ ] **20. Erreur de premier chargement affichée deux fois** : notification du `BlocListener` et message
+  au centre (depuis le point 4). Même défaut que le point 15 de la caisse.
 - [ ] **14. Date de la liste** : `DateFormat` sans locale et texte d'une autre feature
   (`AppTexts.cashierDate`), au lieu de `Convert.dateTimeToDisplay`.
 
