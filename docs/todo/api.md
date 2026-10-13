@@ -9,10 +9,15 @@ sécurité à traiter rapidement.
 
 ## 🔴 Actions demandées par le backend
 
-- [ ] **1. Transferts : format de l'envoi.** `TransferRemoteDatasource.send` envoie `from_shop` (désormais
+- [x] **1. Transferts : format de l'envoi.** `TransferRemoteDatasource.send` envoie `from_shop` (désormais
   ignoré, imposé par le compte) et `to_shop` par le nom. Le backend demande `to_shop_id`, mais **aucune
   route ne permet encore de lister les boutiques** : bloqué tant que `GET /api/shops` n'existe pas.
-  En attendant, `to_shop` reste accepté. Retirer `from_shop` dès maintenant.
+  En attendant, `to_shop` reste accepté. Retirer `from_shop` dès maintenant. — Fait : `from_shop`
+  retiré de toute la chaîne (datasource, repository, use case, BLoC, file hors ligne), ainsi que le
+  paramètre `shop` des transferts en attente et de l'acquittement (testé). `to_shop_id` → point 12.
+- [ ] **12. Transferts : `to_shop_id`** (suite du point 1) : bloqué tant que le backend n'a pas de route
+  pour lister les boutiques (`GET /api/shops`). Il faudra alors remplacer la liste locale de
+  « destinataires » (noms saisis à la main) par les boutiques du serveur.
 - [ ] **2. Transferts : erreur 422 sur la destination.** Boutique introuvable, ambiguë, ou identique à la
   sienne : afficher le message du serveur au lieu d'un échec générique. Retirer aussi le paramètre
   `shop` de `getPending` et `acknowledge` (ignoré par le serveur).

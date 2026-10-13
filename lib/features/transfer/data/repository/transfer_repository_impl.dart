@@ -26,20 +26,18 @@ class TransferRepositoryImpl implements TransferRepository {
 
   @override
   Future<Either<Failure, bool>> send({
-    required String fromShop,
     required String toShop,
     required String productName,
     required int quantity,
   }) async {
     try {
-      final transfer = await _remote.send(fromShop: fromShop, toShop: toShop, productName: productName, quantity: quantity);
+      final transfer = await _remote.send(toShop: toShop, productName: productName, quantity: quantity);
       await _local.insertSent(transfer);
       await _local.decrementStock(productName, quantity, toShop);
       return const Right(false);
     } on DioException catch (e) {
       if (_isOffline(e)) {
         await _local.enqueue('send', {
-          'from_shop': fromShop,
           'to_shop': toShop,
           'product_name': productName,
           'quantity': quantity,

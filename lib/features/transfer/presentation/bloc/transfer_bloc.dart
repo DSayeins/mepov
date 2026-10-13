@@ -63,9 +63,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState> {
 
   Future<void> _onSend(SendTransferRequested event, Emitter<TransferState> emit) async {
     emit(TransferLoading());
-    final shop = _shopService.shopName ?? '';
     final result = await _send(
-      fromShop: shop,
       toShop: event.toShop,
       productName: event.productName,
       quantity: event.quantity,

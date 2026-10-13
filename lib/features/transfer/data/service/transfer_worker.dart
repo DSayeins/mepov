@@ -50,16 +50,16 @@ class TransferWorker {
 
   Future<void> _fetchPending(String shop) async {
     try {
-      final transfers = await _remote.getPending(shop);
+      final transfers = await _remote.getPending();
       var hasNew = false;
       for (final t in transfers) {
         if (await _local.isAcknowledged(t.id)) continue;
         await _local.createStockMovement(t.productName, t.quantity, t.fromShop);
         await _local.insertReceived(t.copyWith(status: 'acknowledged'));
         try {
-          await _remote.acknowledge(t.id, shop);
+          await _remote.acknowledge(t.id);
         } catch (_) {
-          await _local.enqueue('acknowledge', {'id': t.id, 'shop': shop});
+          await _local.enqueue('acknowledge', {'id': t.id});
         }
         hasNew = true;
       }
@@ -77,16 +77,12 @@ class TransferWorker {
           final productName = payload['product_name'] as String;
           final toShop = payload['to_shop'] as String;
           final quantity = payload['quantity'] as int;
-          final transfer = await _remote.send(
-            fromShop: payload['from_shop'] as String,
-            toShop: toShop,
-            productName: productName,
-            quantity: quantity,
-          );
+          // Les éléments mis en file par une version précédente portent encore from_shop : ignoré.
+          final transfer = await _remote.send(toShop: toShop, productName: productName, quantity: quantity);
           await _local.insertSent(transfer);
           await _local.decrementStock(productName, quantity, toShop);
         } else if (action == 'acknowledge') {
-          await _remote.acknowledge(payload['id'] as String, payload['shop'] as String);
+          await _remote.acknowledge(payload['id'] as String);
         }
         await _local.dequeue(item['id'] as String);
       } catch (_) {
