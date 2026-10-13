@@ -1,5 +1,4 @@
 import 'package:get_it/get_it.dart';
-import 'package:mepov/cores/services/server_auth_service.dart';
 import 'package:mepov/features/auth/data/datasource/auth_local_datasource.dart';
 import 'package:mepov/features/auth/data/repository/auth_repository_impl.dart';
 import 'package:mepov/features/auth/domain/repository/auth_repository.dart';
@@ -14,9 +13,6 @@ void registerAuth(GetIt sl, Database db) {
   sl.registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(sl()));
   sl.registerLazySingleton(() => AuthenticateByCredentials(sl()));
   sl.registerLazySingleton(() => Logout(sl()));
-  sl.registerLazySingleton<ServerAuthService>(
-    () => ServerAuthService(serverDatasource: sl(), tokenStorage: sl()),
-  );
   sl.registerLazySingleton(
     () => AuthBloc(
       authenticateByCredentials: sl(),

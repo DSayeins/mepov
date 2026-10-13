@@ -48,9 +48,10 @@ sécurité à traiter rapidement.
   serveur par e-mail et mot de passe : l'utilisateur colle un token dans l'écran Serveurs. Aucune
   requête `POST /api/auth/login` n'est envoyée, donc pas de 429 possible. À revoir si une connexion
   par identifiants est ajoutée (point 14).
-- [ ] **14. `ServerAuthService` inutilisé** (vu au point 4) : enregistré dans la DI, jamais appelé.
+- [x] **14. `ServerAuthService` inutilisé** (vu au point 4) : enregistré dans la DI, jamais appelé.
   Le supprimer, ou l'utiliser pour une connexion par identifiants dans l'écran Serveurs (il faudrait
-  alors gérer le 429 du point 4 et sortir du `catch (_) → null`).
+  alors gérer le 429 du point 4 et sortir du `catch (_) → null`). — Supprimé (fichier et
+  enregistrement DI) ; récupérable dans l'historique git si une connexion par identifiants est ajoutée.
 - [x] **5. Erreurs de synchronisation.** Journaliser la `reference` des erreurs 500 et le détail des
   erreurs 422 (nom du champ, ex. `expenses.0.amount`, pas le texte). Signaler le 403 « Aucune
   boutique associée à ce compte » à l'utilisateur ou à l'administrateur. Aujourd'hui, `SyncService`
