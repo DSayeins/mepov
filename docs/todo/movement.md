@@ -56,9 +56,10 @@ Ordre conseillé : d'abord les bugs (1 à 5), en commençant par 3, qui conditio
   l'identifiant complet de 36 caractères. — Corrigé avec le point 7 : affichage « Vente #3f9c2a1b »
   (8 premiers caractères), « Remboursement #… », « Transfert » pour un transfert sans motif. Le motif
   complet reste en base et dans l'export Excel.
-- [ ] **24. Signaler `movements.source` au backend** : la synchronisation envoie la table `movements`
+- [x] **24. Signaler `movements.source` au backend** : la synchronisation envoie la table `movements`
   entière, donc la nouvelle colonne aussi. À ajouter à une spec backend, comme pour
-  `expenses.payment_method`.
+  `expenses.payment_method`. — Fait : `docs/backend/2026-10-13-sync-source-mouvements.md`, avec les
+  règles de stock utiles à leur projet de stock calculé côté serveur. En attente de leur retour.
 - [x] **9. Stock actuel absent** : l'écran n'affiche pas le stock du produit, alors qu'on en a besoin
   pour décider d'une sortie ou d'un ajustement. — Corrigé : « Stock : N » dans l'en-tête (rouge si
   ≤ 0). Les produits sont rechargés après chaque mouvement enregistré : sinon le stock affiché et la
