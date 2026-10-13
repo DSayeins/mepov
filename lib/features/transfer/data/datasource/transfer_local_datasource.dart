@@ -104,8 +104,10 @@ class TransferLocalDatasource {
         'reason': null,
         'created_at': DateTime.now().toIso8601String(),
       });
+      // Pas de borne à 0 : la marchandise est déjà partie (transfert envoyé). Un stock négatif garde
+      // le stock cohérent avec l'historique et signale l'écart, à corriger par un ajustement.
       await txn.rawUpdate(
-        'UPDATE products SET quantity = MAX(0, quantity - ?) WHERE id = ?',
+        'UPDATE products SET quantity = quantity - ? WHERE id = ?',
         [quantity, productId],
       );
     });

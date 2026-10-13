@@ -26,9 +26,15 @@ Ordre conseillé : d'abord les bugs (1 à 5), en commençant par 3, qui conditio
   `MovementFailure`. Après un échec, la liste reste en chargement, sans bouton « Réessayer » (même
   défaut que le point 1 de la caisse). — Corrigé : sans liste chargée, message et « Réessayer » ;
   avec une liste (échec d'une création ou d'une modification), la liste reste affichée (testé).
-- [ ] **5. Historique faux après un transfert** : à l'envoi, le stock est borné à 0
+- [x] **5. Historique faux après un transfert** : à l'envoi, le stock est borné à 0
   (`MAX(0, quantity - ?)`, `transfer_local_datasource.dart`, `decrementStock`) mais le mouvement
-  enregistre la quantité complète. L'historique ne correspond plus au stock.
+  enregistre la quantité complète. L'historique ne correspond plus au stock. — Corrigé (choix :
+  stock négatif visible) : la quantité envoyée est retirée sans borne ; le stock reste cohérent avec
+  l'historique et le négatif signale l'écart à corriger par un ajustement (testé sur SQLite). Le
+  dialogue d'envoi limite déjà la quantité au stock : l'écart n'arrive que si le stock baisse entre
+  l'envoi et le décompte (transfert mis en file hors ligne).
+- [ ] **22. Stock négatif à l'affichage** (conséquence du point 5) : vérifier comment la liste des
+  produits, l'alerte de stock bas et le panier de vente (quantité maximale) traitent un stock < 0.
 
 ## 🟠 Fonctionnel
 
