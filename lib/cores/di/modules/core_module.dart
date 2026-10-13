@@ -39,9 +39,12 @@ void registerCore(GetIt sl, {required dynamic db}) {
         status: sl(),
         onRetry: (options) => dio.fetch(options),
       ),
+      // Méthode, URL et code de réponse seulement : les corps contiennent tout le payload de
+      // synchronisation (noms et téléphones des clients, ventes). Les détails utiles d'une erreur de
+      // synchronisation (champs en cause, référence) sont journalisés par SyncService.
       LogInterceptor(
-        requestBody: true,
-        responseBody: true,
+        requestBody: false,
+        responseBody: false,
         requestHeader: false,
         responseHeader: false,
         logPrint: (o) {

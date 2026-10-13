@@ -70,9 +70,15 @@ sécurité à traiter rapidement.
   — Corrigé (les serveurs en nom de domaine ont un certificat valide) : HttpClient personnalisé retiré
   des deux clients ; vérification standard avec les autorités reconnues par le système (testé). Les
   serveurs désignés par une adresse IP restent en `http` (pas de TLS), sans changement.
-- [ ] **7. Journal réseau trop bavard.** Le `LogInterceptor` du client principal écrit le corps complet
+- [x] **7. Journal réseau trop bavard.** Le `LogInterceptor` du client principal écrit le corps complet
   des requêtes et réponses dans le fichier journal réseau, dont tout le payload de synchronisation
-  (noms et téléphones des clients, ventes). Limiter aux méthodes, URL et codes de réponse.
+  (noms et téléphones des clients, ventes). Limiter aux méthodes, URL et codes de réponse. — Corrigé :
+  corps et en-têtes retirés ; les détails utiles d'une erreur de synchronisation (champs, référence)
+  sont journalisés par `SyncService` depuis le point 5 (testé).
+- [ ] **15. Anciens journaux réseau** (conséquence du point 7) : sur les postes déjà installés,
+  `network.log` et `network.old.log` (documents de l'utilisateur) contiennent encore les corps écrits
+  avant le correctif, jusqu'à 4 Mo de données clients. Les supprimer une fois au premier lancement de
+  cette version, ou laisser la rotation les écraser.
 
 ## 💬 Décisions et réponses au backend
 
