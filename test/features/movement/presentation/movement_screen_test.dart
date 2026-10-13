@@ -145,6 +145,25 @@ void main() {
     verifyNever(() => createMovement(any()));
   });
 
+  testWidgets('l\'en-tête affiche le stock actuel du produit', (tester) async {
+    when(() => getMovements(any())).thenAnswer((_) async => Right([entry]));
+    await pumpScreen(tester);
+
+    expect(find.text(AppTexts.movementCurrentStock(10)), findsOneWidget);
+  });
+
+  testWidgets('après un mouvement enregistré, les produits sont rechargés (stock à jour)', (tester) async {
+    when(() => getMovements(any())).thenAnswer((_) async => Right([entry]));
+    when(() => createMovement(any())).thenAnswer((_) async => const Right(unit));
+    await pumpScreen(tester);
+    verifyNever(() => productBloc.add(const LoadProductsRequested()));
+
+    BlocProvider.of<MovementBloc>(tester.element(find.text('Réassort'))).add(CreateMovementRequested(entry));
+    await tester.pumpAndSettle();
+
+    verify(() => productBloc.add(const LoadProductsRequested())).called(1);
+  });
+
   testWidgets('échec d\'une création : la liste chargée reste affichée', (tester) async {
     when(() => getMovements(any())).thenAnswer((_) async => Right([entry]));
     when(() => createMovement(any())).thenAnswer((_) async => const Left(DatabaseFailure()));

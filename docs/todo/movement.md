@@ -50,8 +50,10 @@ Ordre conseillé : d'abord les bugs (1 à 5), en commençant par 3, qui conditio
   ou un transfert peuvent être édités depuis l'écran (ex. la raison « vente #… »).
 - [ ] **8. Raison illisible** : les mouvements de vente ont pour raison `vente #<uuid>`, avec
   l'identifiant complet de 36 caractères.
-- [ ] **9. Stock actuel absent** : l'écran n'affiche pas le stock du produit, alors qu'on en a besoin
-  pour décider d'une sortie ou d'un ajustement.
+- [x] **9. Stock actuel absent** : l'écran n'affiche pas le stock du produit, alors qu'on en a besoin
+  pour décider d'une sortie ou d'un ajustement. — Corrigé : « Stock : N » dans l'en-tête (rouge si
+  ≤ 0). Les produits sont rechargés après chaque mouvement enregistré : sinon le stock affiché et la
+  limite de sortie du formulaire restaient ceux d'avant (testés).
 - [ ] **10. Mouvements orphelins** : supprimer un produit ne supprime pas ses mouvements ;
   `deleteByProduct` existe mais n'est appelé nulle part.
 

@@ -53,14 +53,24 @@ class _MovementView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<MovementBloc, MovementState>(
-      listener: (context, state) {
-        if (state is MovementFailure) {
-          context.showSnackBar(state.message, type: SnackBarType.error);
-        } else if (state is MovementExported) {
-          context.showSnackBar(AppTexts.exportSuccess);
-        }
-      },
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<MovementBloc, MovementState>(
+          listener: (context, state) {
+            if (state is MovementFailure) {
+              context.showSnackBar(state.message, type: SnackBarType.error);
+            } else if (state is MovementExported) {
+              context.showSnackBar(AppTexts.exportSuccess);
+            }
+          },
+        ),
+        // Après une création ou une modification réussie (Processing → Loading), le stock a changé :
+        // les produits sont rechargés pour l'en-tête et la limite de sortie du formulaire.
+        BlocListener<MovementBloc, MovementState>(
+          listenWhen: (prev, curr) => prev is MovementProcessing && curr is MovementLoading,
+          listener: (context, _) => context.read<ProductBloc>().add(const LoadProductsRequested()),
+        ),
+      ],
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xxl),
         child: Column(

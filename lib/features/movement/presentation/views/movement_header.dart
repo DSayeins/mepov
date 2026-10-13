@@ -40,15 +40,30 @@ class _MovementHeader extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             Row(
               children: [
+                // Nom et stock actuel ; buildWhen évite qu'ils disparaissent pendant un rechargement.
                 BlocBuilder<ProductBloc, ProductState>(
+                  buildWhen: (_, curr) => curr is ProductLoaded,
                   builder: (context, state) {
                     final product = state is ProductLoaded
                         ? state.products.where((p) => p.id == productId).firstOrNull
                         : null;
                     if (product == null) return const SizedBox.shrink();
-                    return Text(
-                      '${product.name} · ',
-                      style: AppTextStyles.bodySm.copyWith(color: AppColors.textSecondary),
+                    return Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '${product.name} · ',
+                          style: AppTextStyles.bodySm.copyWith(color: AppColors.textSecondary),
+                        ),
+                        Text(
+                          AppTexts.movementCurrentStock(product.quantity),
+                          style: AppTextStyles.bodySm.copyWith(
+                            color: product.isOutOfStock ? AppColors.danger : AppColors.textSecondary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        Text(' · ', style: AppTextStyles.bodySm.copyWith(color: AppColors.textSecondary)),
+                      ],
                     );
                   },
                 ),
