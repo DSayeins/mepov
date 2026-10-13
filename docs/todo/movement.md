@@ -46,10 +46,19 @@ Ordre conseillé : d'abord les bugs (1 à 5), en commençant par 3, qui conditio
   (`movement_repository_impl.dart`) les remplace toutes les deux par le nom de la boutique. Ce que
   l'utilisateur tape est perdu sans avertissement. — Corrigé : la boutique ne complète que les champs
   laissés vides (testé).
-- [ ] **7. Mouvements automatiques modifiables** : les mouvements créés par une vente, un remboursement
-  ou un transfert peuvent être édités depuis l'écran (ex. la raison « vente #… »).
-- [ ] **8. Raison illisible** : les mouvements de vente ont pour raison `vente #<uuid>`, avec
-  l'identifiant complet de 36 caractères.
+- [x] **7. Mouvements automatiques modifiables** : les mouvements créés par une vente, un remboursement
+  ou un transfert peuvent être édités depuis l'écran (ex. la raison « vente #… »). — Corrigé
+  (option retenue : colonne `source`) : migration v13, `movements.source` (`manual`, `sale`, `refund`,
+  `transfer`) renseignée par les ventes, remboursements et transferts, et déduite pour l'existant
+  (motif, sens). Seuls les mouvements `manual` ont un bouton de modification ; une source inconnue
+  n'est pas modifiable (testés : migration, modèle, écritures, écran).
+- [x] **8. Raison illisible** : les mouvements de vente ont pour raison `vente #<uuid>`, avec
+  l'identifiant complet de 36 caractères. — Corrigé avec le point 7 : affichage « Vente #3f9c2a1b »
+  (8 premiers caractères), « Remboursement #… », « Transfert » pour un transfert sans motif. Le motif
+  complet reste en base et dans l'export Excel.
+- [ ] **24. Signaler `movements.source` au backend** : la synchronisation envoie la table `movements`
+  entière, donc la nouvelle colonne aussi. À ajouter à une spec backend, comme pour
+  `expenses.payment_method`.
 - [x] **9. Stock actuel absent** : l'écran n'affiche pas le stock du produit, alors qu'on en a besoin
   pour décider d'une sortie ou d'un ajustement. — Corrigé : « Stock : N » dans l'en-tête (rouge si
   ≤ 0). Les produits sont rechargés après chaque mouvement enregistré : sinon le stock affiché et la

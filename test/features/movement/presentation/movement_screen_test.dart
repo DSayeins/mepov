@@ -164,6 +164,24 @@ void main() {
     verify(() => productBloc.add(const LoadProductsRequested())).called(1);
   });
 
+  testWidgets('mouvements automatiques : non modifiables, motif lisible', (tester) async {
+    final sale = Movement(
+      id: 'm2', productId: 'p1', type: MovementType.stockOut, quantity: 2, source: MovementSource.sale,
+      reason: 'vente #3f9c2a1b-0000-4000-8000-123456789abc', createdAt: DateTime(2026, 10, 13, 10),
+    );
+    final transfer = Movement(
+      id: 'm3', productId: 'p1', type: MovementType.stockIn, quantity: 4, source: MovementSource.transfer,
+      origin: 'Boutique B', createdAt: DateTime(2026, 10, 13, 11),
+    );
+    when(() => getMovements(any())).thenAnswer((_) async => Right([entry, sale, transfer]));
+    await pumpScreen(tester);
+
+    // Seul le mouvement saisi à la main (entry) a un bouton de modification.
+    expect(find.byIcon(Icons.edit_outlined), findsOneWidget);
+    expect(find.text('${AppTexts.movementSourceSale} #3f9c2a1b'), findsOneWidget);
+    expect(find.text(AppTexts.movementSourceTransfer), findsOneWidget);
+  });
+
   testWidgets('échec d\'une création : la liste chargée reste affichée', (tester) async {
     when(() => getMovements(any())).thenAnswer((_) async => Right([entry]));
     when(() => createMovement(any())).thenAnswer((_) async => const Left(DatabaseFailure()));

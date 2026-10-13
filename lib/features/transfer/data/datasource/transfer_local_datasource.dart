@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:mepov/cores/models/movement.dart';
 import 'package:mepov/cores/models/transfer.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:uuid/uuid.dart';
@@ -83,6 +84,7 @@ class TransferLocalDatasource {
         'destination': null,
         'reason': null,
         'created_at': DateTime.now().toIso8601String(),
+        'source': MovementSource.transfer.toDb(),
       });
       await txn.rawUpdate(
         'UPDATE products SET quantity = quantity + ? WHERE id = ?',
@@ -103,6 +105,7 @@ class TransferLocalDatasource {
         'destination': toShop,
         'reason': null,
         'created_at': DateTime.now().toIso8601String(),
+        'source': MovementSource.transfer.toDb(),
       });
       // Pas de borne à 0 : la marchandise est déjà partie (transfert envoyé). Un stock négatif garde
       // le stock cohérent avec l'historique et signale l'écart, à corriger par un ajustement.

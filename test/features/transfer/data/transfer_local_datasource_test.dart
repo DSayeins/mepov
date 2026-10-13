@@ -37,5 +37,14 @@ void main() {
     expect(product['quantity'], -4);
     expect(movement['quantity'], 10);
     expect(movement['type'], 'stock_out');
+    expect(movement['source'], 'transfer');
+  });
+
+  test('un transfert reçu crée un mouvement d\'entrée de source « transfert »', () async {
+    await datasource.createStockMovement('Riz 5 kg', 3, 'Boutique B');
+
+    final movement = (await db.query('movements', where: 'product_id = ?', whereArgs: ['p1'])).single;
+    expect(movement['type'], 'stock_in');
+    expect(movement['source'], 'transfer');
   });
 }

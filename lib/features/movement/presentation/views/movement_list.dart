@@ -41,12 +41,16 @@ class _MovementListState extends State<_MovementList> {
           emptyTitle: AppTexts.movementEmpty,
           emptySubtitle: AppTexts.movementEmptySubtitle,
           rowHeight: 56,
+          // Seuls les mouvements saisis à la main sont modifiables.
           actionsBuilder: (m) => [
-            AppTableAction(
-              icon: Icons.edit_outlined,
-              hoverColor: AppColors.accent,
-              onTap: () => _MovementFormDialog.show(context, productId: productId, movement: m),
-            ),
+            if (m.isManual)
+              AppTableAction(
+                icon: Icons.edit_outlined,
+                hoverColor: AppColors.accent,
+                onTap: () => _MovementFormDialog.show(context, productId: productId, movement: m),
+              )
+            else
+              const SizedBox(width: AppTableAction.size),
           ],
           columns: [
             AppTableColumn(label: AppTexts.movementType, flex: 3, cellBuilder: (m) => _TypeCell(m.type)),

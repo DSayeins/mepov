@@ -23,12 +23,41 @@ void main() {
       await db.close();
     });
 
-    test('une base v2 (version client 108bfbd) conserve ses données métier en v12', () async {
+    test('v13 : la source des mouvements existants est déduite du motif et du sens', () async {
+      final db = await LocalDatabaseService.openAt(dir.path);
+      Future<void> movement(String id, String type, {String? origin, String? destination, String? reason}) =>
+          db.insert('movements', {
+            'id': id, 'product_id': 'p1', 'type': type, 'quantity': 1, 'created_at': '2026-10-01T00:00:00',
+            'origin': origin, 'destination': destination, 'reason': reason,
+          });
+
+      await movement('vente', 'stock_out', reason: 'vente #abc');
+      await movement('remb', 'stock_in', reason: 'remboursement #abc');
+      await movement('transfert-recu', 'stock_in', origin: 'Boutique B');
+      await movement('transfert-envoye', 'stock_out', destination: 'Boutique B');
+      await movement('manuel', 'stock_in', origin: 'Fournisseur', destination: 'Plateau', reason: 'Réassort');
+      await movement('ajustement', 'adjustment', origin: 'Plateau', destination: 'Plateau');
+
+      await LocalDatabaseService.backfillMovementSource(db);
+
+      final sources = {for (final r in await db.query('movements')) r['id']: r['source']};
+      expect(sources, {
+        'vente': 'sale',
+        'remb': 'refund',
+        'transfert-recu': 'transfer',
+        'transfert-envoye': 'transfer',
+        'manuel': 'manual',
+        'ajustement': 'manual',
+      });
+      await db.close();
+    });
+
+    test('une base v2 (version client 108bfbd) conserve ses données métier en v13', () async {
       await createV2Database(p.join(dir.path, LocalDatabaseService.fileName));
 
       final db = await LocalDatabaseService.openAt(dir.path);
 
-      expect(await db.getVersion(), 12);
+      expect(await db.getVersion(), 13);
       for (final table in ['shops', 'products', 'clients', 'sales', 'sale_items', 'payments', 'expenses']) {
         expect(await db.query(table), hasLength(1), reason: table);
       }
@@ -155,7 +184,7 @@ void main() {
 
       final db = await LocalDatabaseService.openAt(dir.path);
 
-      expect(await db.getVersion(), 12);
+      expect(await db.getVersion(), 13);
       expect((await db.query('products')).single['name'], 'Riz 5 kg');
       await db.close();
     });

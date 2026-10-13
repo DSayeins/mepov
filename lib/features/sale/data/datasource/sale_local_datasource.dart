@@ -1,5 +1,6 @@
 import 'package:mepov/cores/models/client.dart';
 import 'package:mepov/cores/models/expense.dart';
+import 'package:mepov/cores/models/movement.dart';
 import 'package:mepov/cores/models/payment.dart';
 import 'package:mepov/cores/models/payment_method.dart';
 import 'package:mepov/cores/models/sale.dart';
@@ -116,6 +117,7 @@ class SaleLocalDatasource {
             'destination': null,
             'reason': 'remboursement #${sale.id}',
             'created_at': now,
+            'source': MovementSource.refund.toDb(),
           });
         } else {
           await txn.rawUpdate('UPDATE products SET quantity = quantity - ? WHERE id = ?', [
@@ -131,6 +133,7 @@ class SaleLocalDatasource {
             'destination': null,
             'reason': 'vente #${sale.id}',
             'created_at': now,
+            'source': MovementSource.sale.toDb(),
           });
         }
       }

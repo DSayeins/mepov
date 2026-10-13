@@ -412,6 +412,9 @@ class AppTexts {
   static const String movementDetails = 'Détails';
   static String movementInsufficientStock(int available) => 'Stock insuffisant : $available disponible';
   static String movementCurrentStock(int quantity) => 'Stock : $quantity';
+  static const String movementSourceSale = 'Vente';
+  static const String movementSourceRefund = 'Remboursement';
+  static const String movementSourceTransfer = 'Transfert';
 
   // ───────────────────────────────────────────
   //  EXPORT

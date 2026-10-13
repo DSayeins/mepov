@@ -10,7 +10,7 @@ class LocalDatabaseService {
   LocalDatabaseService._();
 
   /// Version courante du schéma.
-  static const int currentVersion = 12;
+  static const int currentVersion = 13;
 
   static const String fileName = 'mepov.db';
   static const String pendingRestoreFileName = 'restore_pending.db';
@@ -164,6 +164,23 @@ class LocalDatabaseService {
       // Les dépenses existantes sont réputées payées en espèces.
       await db.execute("ALTER TABLE expenses ADD COLUMN payment_method TEXT NOT NULL DEFAULT 'cash'");
     }
+    if (oldVersion < 13) {
+      await db.execute("ALTER TABLE movements ADD COLUMN source TEXT NOT NULL DEFAULT 'manual'");
+      await backfillMovementSource(db);
+    }
+  }
+
+  /// Déduit la source des mouvements existants (migration v13) : motif des ventes et remboursements,
+  /// sens des transferts (une seule extrémité renseignée, sans motif). Le reste est manuel.
+  static Future<void> backfillMovementSource(DatabaseExecutor db) async {
+    await db.execute("UPDATE movements SET source = 'sale' WHERE reason LIKE 'vente #%'");
+    await db.execute("UPDATE movements SET source = 'refund' WHERE reason LIKE 'remboursement #%'");
+    await db.execute('''
+      UPDATE movements SET source = 'transfer'
+      WHERE reason IS NULL
+        AND ((type = 'stock_in' AND origin IS NOT NULL AND destination IS NULL)
+          OR (type = 'stock_out' AND origin IS NULL AND destination IS NOT NULL))
+    ''');
   }
 
   static Future<void> _createRecipientsTable(Database db) async {
@@ -223,7 +240,8 @@ class LocalDatabaseService {
         origin      TEXT,
         destination TEXT,
         reason      TEXT,
-        created_at  TEXT    NOT NULL
+        created_at  TEXT    NOT NULL,
+        source      TEXT    NOT NULL DEFAULT 'manual'
       )
     ''');
   }

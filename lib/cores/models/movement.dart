@@ -32,6 +32,31 @@ enum MovementType {
 }
 
 // ─────────────────────────────────────────────
+//  MOVEMENT SOURCE
+// ─────────────────────────────────────────────
+
+/// Origine d'un mouvement : saisi à la main, ou créé par une vente, un remboursement, un transfert.
+enum MovementSource {
+  manual,
+  sale,
+  refund,
+  transfer,
+
+  /// Valeur lue en base mais inconnue de cette version ; jamais écrite.
+  unknown;
+
+  static MovementSource fromDb(String? value) => switch (value) {
+    null || 'manual' => MovementSource.manual,
+    'sale' => MovementSource.sale,
+    'refund' => MovementSource.refund,
+    'transfer' => MovementSource.transfer,
+    _ => MovementSource.unknown,
+  };
+
+  String toDb() => name;
+}
+
+// ─────────────────────────────────────────────
 //  MOVEMENT
 // ─────────────────────────────────────────────
 
@@ -45,6 +70,7 @@ class Movement extends Equatable {
     this.origin,
     this.destination,
     this.reason,
+    this.source = MovementSource.manual,
   });
 
   final String id;
@@ -58,6 +84,11 @@ class Movement extends Equatable {
   final String? destination;
   final String? reason;
   final DateTime createdAt;
+  final MovementSource source;
+
+  /// Seuls les mouvements saisis à la main sont modifiables ; les autres suivent leur vente,
+  /// leur remboursement ou leur transfert.
+  bool get isManual => source == MovementSource.manual;
 
   Map<String, dynamic> toMap() => {
     'product_id': productId,
@@ -67,6 +98,7 @@ class Movement extends Equatable {
     'destination': destination,
     'reason': reason,
     'created_at': createdAt.toIso8601String(),
+    'source': source.toDb(),
   };
 
   factory Movement.fromMap(Map<String, dynamic> map) => Movement(
@@ -78,6 +110,7 @@ class Movement extends Equatable {
     destination: map['destination'] as String?,
     reason: map['reason'] as String?,
     createdAt: DateTime.parse(map['created_at'] as String),
+    source: MovementSource.fromDb(map['source'] as String?),
   );
 
   Movement copyWith({
@@ -89,6 +122,7 @@ class Movement extends Equatable {
     String? destination,
     String? reason,
     DateTime? createdAt,
+    MovementSource? source,
   }) => Movement(
     id: id ?? this.id,
     productId: productId ?? this.productId,
@@ -98,8 +132,9 @@ class Movement extends Equatable {
     destination: destination ?? this.destination,
     reason: reason ?? this.reason,
     createdAt: createdAt ?? this.createdAt,
+    source: source ?? this.source,
   );
 
   @override
-  List<Object?> get props => [id, productId, type, quantity, origin, destination, reason, createdAt];
+  List<Object?> get props => [id, productId, type, quantity, origin, destination, reason, createdAt, source];
 }

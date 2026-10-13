@@ -94,11 +94,27 @@ class _MovementDetails extends StatelessWidget {
 
   final Movement movement;
 
+  /// Motif lisible : « Vente #3f9c2a1b » au lieu de l'identifiant complet de la vente ;
+  /// « Transfert » pour un transfert sans motif.
+  static String? _displayReason(Movement m) {
+    String withRef(String label) {
+      final ref = m.reason?.split('#').last ?? '';
+      return ref.isEmpty ? label : '$label #${ref.length > 8 ? ref.substring(0, 8) : ref}';
+    }
+
+    return switch (m.source) {
+      MovementSource.sale => withRef(AppTexts.movementSourceSale),
+      MovementSource.refund => withRef(AppTexts.movementSourceRefund),
+      MovementSource.transfer => m.reason ?? AppTexts.movementSourceTransfer,
+      MovementSource.manual || MovementSource.unknown => m.reason,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final origin      = movement.origin;
     final destination = movement.destination;
-    final reason      = movement.reason;
+    final reason      = _displayReason(movement);
     final hasFlow     = origin != null || destination != null;
 
     if (!hasFlow && reason == null) {
