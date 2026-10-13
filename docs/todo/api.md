@@ -39,9 +39,16 @@ sécurité à traiter rapidement.
   sur un 401 (hors connexion elle-même), le token est supprimé et « Connexion au serveur expirée »
   est signalé dans la barre du haut (badge « Synchro bloquée ») ; un clic ouvre l'écran Serveurs, et
   enregistrer un nouveau token lève le signalement (testé). Le CLAUDE.md est désormais exact.
-- [ ] **4. 429 à la connexion au serveur.** Après 5 tentatives par minute, afficher « Trop de tentatives,
+- [x] **4. 429 à la connexion au serveur.** Après 5 tentatives par minute, afficher « Trop de tentatives,
   réessayez dans N secondes » (en-tête `Retry-After`). Aujourd'hui, `ServerAuthService.login` avale
   toutes les erreurs (`catch (_) → null`) : un 429 est indiscernable d'un mauvais mot de passe.
+  — Sans objet : `ServerAuthService.login` n'est appelé nulle part. L'application ne se connecte pas au
+  serveur par e-mail et mot de passe : l'utilisateur colle un token dans l'écran Serveurs. Aucune
+  requête `POST /api/auth/login` n'est envoyée, donc pas de 429 possible. À revoir si une connexion
+  par identifiants est ajoutée (point 14).
+- [ ] **14. `ServerAuthService` inutilisé** (vu au point 4) : enregistré dans la DI, jamais appelé.
+  Le supprimer, ou l'utiliser pour une connexion par identifiants dans l'écran Serveurs (il faudrait
+  alors gérer le 429 du point 4 et sortir du `catch (_) → null`).
 - [x] **5. Erreurs de synchronisation.** Journaliser la `reference` des erreurs 500 et le détail des
   erreurs 422 (nom du champ, ex. `expenses.0.amount`, pas le texte). Signaler le 403 « Aucune
   boutique associée à ce compte » à l'utilisateur ou à l'administrateur. Aujourd'hui, `SyncService`
