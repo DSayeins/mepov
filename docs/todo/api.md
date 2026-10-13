@@ -63,9 +63,12 @@ sécurité à traiter rapidement.
   `SyncStatusService` : la synchronisation automatique (toutes les 5 minutes) est enfin visible dans
   la barre du haut. Le bouton de synchronisation ne s'affichait plus en succès quand le serveur
   refusait les données (testés : service, intercepteur, BLoC).
-- [ ] **11. Barre du haut au clavier et sans test d'interface** (vu aux points 3 et 5) : le bouton de
+- [x] **11. Barre du haut au clavier et sans test d'interface** (vu aux points 3 et 5) : le bouton de
   synchronisation et le badge « Synchro bloquée » utilisent `GestureDetector`, sans focus ; leur
-  affichage n'est pas couvert par un test (la barre du haut dépend de `GoRouterState`).
+  affichage n'est pas couvert par un test (la barre du haut dépend de `GoRouterState`). — Corrigé :
+  `_TopBarAction` (`FocusableActionDetector`, Entrée/Espace, bordure accent au focus) pour le bouton et
+  le badge ; tests d'interface dans un `GoRouter` minimal (badge, navigation, clavier). Le bouton
+  « Synchroniser » gagne une marge intérieure de 8 px (place de la bordure de focus).
 
 ## 🔐 Sécurité (relevé dans l'application)
 

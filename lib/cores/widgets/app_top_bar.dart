@@ -182,8 +182,6 @@ class _UserBadge extends StatelessWidget {
 class _SyncButton extends StatelessWidget {
   const _SyncButton();
 
-  /// Problème en cours (synchronisation automatique ou manuelle, autre appel à l'API) : visible en
-  /// permanence. Connexion expirée : un clic ouvre l'écran Serveurs ; sinon il relance la synchronisation.
   /// Connexion expirée : écran Serveurs. Transfert refusé : marqué lu, écran Transferts.
   /// Autre problème : nouvelle synchronisation.
   static void _onIssueTap(BuildContext context, SyncIssue issue) {
@@ -198,28 +196,24 @@ class _SyncButton extends StatelessWidget {
     }
   }
 
+  /// Problème en cours (synchronisation automatique ou manuelle, autre appel à l'API) : visible en
+  /// permanence.
   Widget _buildIssue(BuildContext context, SyncIssue issue) {
     return Tooltip(
       message: issue.message,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        child: GestureDetector(
-          onTap: () => _onIssueTap(context, issue),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
-            decoration: BoxDecoration(color: AppColors.dangerSoft, borderRadius: BorderRadius.circular(6)),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.sync_problem_rounded, size: 14, color: AppColors.danger),
-                const SizedBox(width: AppSpacing.xs),
-                Text(
-                  issue is SyncTransferRejected ? AppTexts.syncTransferRejected : AppTexts.syncBlocked,
-                  style: AppTextStyles.caption.copyWith(color: AppColors.danger),
-                ),
-              ],
+      child: _TopBarAction(
+        onTap: () => _onIssueTap(context, issue),
+        background: AppColors.dangerSoft,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.sync_problem_rounded, size: 14, color: AppColors.danger),
+            const SizedBox(width: AppSpacing.xs),
+            Text(
+              issue is SyncTransferRejected ? AppTexts.syncTransferRejected : AppTexts.syncBlocked,
+              style: AppTextStyles.caption.copyWith(color: AppColors.danger),
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -243,21 +237,58 @@ class _SyncButton extends StatelessWidget {
               child: const Icon(Icons.error_outline_rounded, size: 18, color: AppColors.danger),
             ),
             _ when issue != null => _buildIssue(context, issue),
-            _ => MouseRegion(
-              cursor: SystemMouseCursors.click,
-              child: GestureDetector(
-                onTap: () => context.read<SyncBloc>().add(const SyncRequested()),
-                child: Row(
-                  children: [
-                    const Icon(Icons.sync_rounded, size: 16, color: AppColors.textMuted),
-                    const SizedBox(width: AppSpacing.xs),
-                    Text(AppTexts.syncButton, style: AppTextStyles.bodySm.copyWith(color: AppColors.textMuted)),
-                  ],
-                ),
+            _ => _TopBarAction(
+              onTap: () => context.read<SyncBloc>().add(const SyncRequested()),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.sync_rounded, size: 16, color: AppColors.textMuted),
+                  const SizedBox(width: AppSpacing.xs),
+                  Text(AppTexts.syncButton, style: AppTextStyles.bodySm.copyWith(color: AppColors.textMuted)),
+                ],
               ),
             ),
           };
         },
+      ),
+    );
+  }
+}
+
+/// Action cliquable de la barre du haut, accessible au clavier : Tab pour le focus, Entrée ou Espace
+/// pour déclencher, bordure accent au focus.
+class _TopBarAction extends StatefulWidget {
+  const _TopBarAction({required this.onTap, required this.child, this.background = Colors.transparent});
+
+  final VoidCallback onTap;
+  final Widget child;
+  final Color background;
+
+  @override
+  State<_TopBarAction> createState() => _TopBarActionState();
+}
+
+class _TopBarActionState extends State<_TopBarAction> {
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return FocusableActionDetector(
+      mouseCursor: SystemMouseCursors.click,
+      onShowFocusHighlight: (v) => setState(() => _focused = v),
+      actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => widget.onTap())},
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
+          decoration: BoxDecoration(
+            color: widget.background,
+            borderRadius: BorderRadius.circular(6),
+            // Bordure transparente hors focus : la taille ne change pas.
+            border: Border.all(color: _focused ? AppColors.accent : Colors.transparent),
+          ),
+          child: widget.child,
+        ),
       ),
     );
   }
