@@ -67,9 +67,14 @@ Ordre conseillé : d'abord les bugs (1 à 5), en commençant par 3, qui conditio
   `deleteByProduct` existe mais n'est appelé nulle part. — Faux positif de l'audit : le repository des
   produits refuse déjà la suppression d'un produit qui a des mouvements (`hasMovements`,
   `productDeleteBlockedByMovements`). Comportement verrouillé par un test ; aucun changement de code.
-- [ ] **23. `ProductRepositoryImpl` sans gestion d'erreur** (hors feature, vu au point 10) : `getAll`,
+- [x] **23. `ProductRepositoryImpl` sans gestion d'erreur** (hors feature, vu au point 10) : `getAll`,
   `getById`, `create`, `update` et `delete` laissent remonter les exceptions SQLite au lieu de
-  retourner une `DatabaseFailure` (même défaut que celui corrigé sur les dépenses).
+  retourner une `DatabaseFailure` (même défaut que celui corrigé sur les dépenses). — Corrigé :
+  `DatabaseFailure` ; doublon (`ValidationFailure`), produit introuvable et suppression bloquée par
+  des mouvements inchangés (testés).
+- [ ] **25. Statistiques produits : mauvais type d'échec** : `getLowMovementProducts`,
+  `getBestSellers` et `getWorstSellers` renvoient `UnknownFailure` sur une erreur SQLite au lieu de
+  `DatabaseFailure` (message générique au lieu du message base de données).
 
 ## 🟡 Confort
 

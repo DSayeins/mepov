@@ -17,48 +17,62 @@ class ProductRepositoryImpl implements ProductRepository {
 
   @override
   Future<Either<Failure, List<Product>>> getAll() async {
-    final products = await _local.getAll();
-    return Right(products);
+    try {
+      return Right(await _local.getAll());
+    } catch (_) {
+      return const Left(DatabaseFailure());
+    }
   }
 
   @override
   Future<Either<Failure, Product>> getById(String id) async {
-    final product = await _local.getById(id);
-    if (product != null) return Right(product);
-    return const Left(NotFoundFailure());
+    try {
+      final product = await _local.getById(id);
+      if (product != null) return Right(product);
+      return const Left(NotFoundFailure());
+    } catch (_) {
+      return const Left(DatabaseFailure());
+    }
   }
 
   @override
   Future<Either<Failure, Unit>> create(Product product) async {
-    final duplicate = await _local.findSimilar(name: product.name, barcode: product.barcode);
-    if (duplicate != null) return const Left(ValidationFailure());
+    try {
+      final duplicate = await _local.findSimilar(name: product.name, barcode: product.barcode);
+      if (duplicate != null) return const Left(ValidationFailure());
 
-    final id = const Uuid().v4();
-    final newProduct = product.copyWith(id: id, createdAt: DateTime.now());
-
-    await _local.create(newProduct);
-
-    return const Right(unit);
+      final id = const Uuid().v4();
+      await _local.create(product.copyWith(id: id, createdAt: DateTime.now()));
+      return const Right(unit);
+    } catch (_) {
+      return const Left(DatabaseFailure());
+    }
   }
 
   @override
   Future<Either<Failure, Unit>> update(Product product) async {
-    final duplicate = await _local.findSimilar(name: product.name, barcode: product.barcode, excludeId: product.id);
+    try {
+      final duplicate = await _local.findSimilar(name: product.name, barcode: product.barcode, excludeId: product.id);
+      if (duplicate != null) return const Left(ValidationFailure());
 
-    if (duplicate != null) return const Left(ValidationFailure());
-
-    await _local.update(product);
-
-    return const Right(unit);
+      await _local.update(product);
+      return const Right(unit);
+    } catch (_) {
+      return const Left(DatabaseFailure());
+    }
   }
 
   @override
   Future<Either<Failure, Unit>> delete(String id) async {
-    if (await _local.hasMovements(id)) {
-      return Left(ValidationFailure(message: AppTexts.productDeleteBlockedByMovements));
+    try {
+      if (await _local.hasMovements(id)) {
+        return Left(ValidationFailure(message: AppTexts.productDeleteBlockedByMovements));
+      }
+      await _local.delete(id);
+      return const Right(unit);
+    } catch (_) {
+      return const Left(DatabaseFailure());
     }
-    await _local.delete(id);
-    return const Right(unit);
   }
 
   @override
