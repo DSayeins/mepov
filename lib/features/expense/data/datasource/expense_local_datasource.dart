@@ -7,7 +7,7 @@ class ExpenseLocalDatasource {
   final Database _db;
 
   Future<List<Expense>> getAll() async {
-    final rows = await _db.query('expenses', orderBy: 'created_at DESC');
+    final rows = await _db.query('expenses', where: 'deleted_at IS NULL', orderBy: 'created_at DESC');
     return rows.map(Expense.fromMap).toList();
   }
 
@@ -20,6 +20,12 @@ class ExpenseLocalDatasource {
   }
 
   Future<void> delete(String id) async {
-    await _db.delete('expenses', where: 'id = ?', whereArgs: [id]);
+    // Suppression logique : la ligne reste, pour être synchronisée avec son `deleted_at`.
+    await _db.update(
+      'expenses',
+      {'deleted_at': DateTime.now().toIso8601String()},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
   }
 }

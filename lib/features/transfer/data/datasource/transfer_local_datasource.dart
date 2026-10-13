@@ -55,7 +55,8 @@ class TransferLocalDatasource {
   Future<String> findOrCreateProductId(String name) async {
     final rows = await _db.query(
       'products',
-      where: 'LOWER(name) = ?',
+      // Un produit supprimé n'est pas réutilisé : un transfert reçu en crée un nouveau.
+      where: 'LOWER(name) = ? AND deleted_at IS NULL',
       whereArgs: [name.toLowerCase()],
       limit: 1,
     );

@@ -112,11 +112,19 @@ sécurité à traiter rapidement.
   cadrer (proposition `deleted_at` sur `products`, `expenses`, `clients`, trois questions posées) ;
   stock calculé côté serveur et synchronisation incrémentale écartés pour l'instant (un seul poste par
   boutique, volume sans problème).
-- [ ] **16. Suppressions logiques** (suite du point 9) : en attente des réponses du backend. Ajouter
+- [x] **16. Suppressions logiques** (suite du point 9) : en attente des réponses du backend. Ajouter
   ensuite `deleted_at` aux tables `products`, `expenses` et `clients` (migration), masquer ces lignes
   dans l'interface et les envoyer dans la synchronisation au lieu de les supprimer. — Réponse backend
   (section 7.2) : format proposé, identique au nôtre (`deleted_at` ISO 8601, `null` = active, valeur
   non date refusée en 422). Le serveur masque les lignes sans les supprimer, pas de restauration, et
   traite lui-même les lignes supprimées avant le changement. **Format à leur confirmer** avant qu'ils
-  le développent ; ordre de déploiement libre.
+  le développent ; ordre de déploiement libre. — Fait : format confirmé
+  (`docs/backend/2026-10-13-confirmation-deleted-at.md`). Migration v14 (`deleted_at` sur `products`,
+  `expenses`, `clients`) ; supprimer renseigne `deleted_at` au lieu d'effacer ; lignes masquées des
+  listes, doublons, totaux de caisse, tableau de bord, produits peu mouvementés et réception de
+  transfert ; nom conservé dans l'historique des ventes et crédits ; lignes supprimées envoyées dans
+  la synchronisation (testés sur SQLite).
+- [ ] **17. Suppression d'un produit avec mouvements** (conséquence du point 16) : elle reste bloquée
+  (`productDeleteBlockedByMovements`). Ce blocage évitait de perdre l'historique avec une suppression
+  réelle ; la suppression logique le conserve. Décider s'il faut le lever.
 - [ ] **10. Communiquer aux utilisateurs** : l'interface web est désormais réservée aux administrateurs.

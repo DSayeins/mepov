@@ -10,7 +10,10 @@ class LocalDatabaseService {
   LocalDatabaseService._();
 
   /// Version courante du schéma.
-  static const int currentVersion = 13;
+  static const int currentVersion = 14;
+
+  /// Tables à suppression logique (`deleted_at`), voir docs/backend/2026-10-13-confirmation-deleted-at.md.
+  static const List<String> softDeletedTables = ['products', 'expenses', 'clients'];
 
   static const String fileName = 'mepov.db';
   static const String pendingRestoreFileName = 'restore_pending.db';
@@ -168,6 +171,12 @@ class LocalDatabaseService {
       await db.execute("ALTER TABLE movements ADD COLUMN source TEXT NOT NULL DEFAULT 'manual'");
       await backfillMovementSource(db);
     }
+    if (oldVersion < 14) {
+      // Suppressions logiques : la ligne reste (et part dans la synchronisation), masquée de l'interface.
+      for (final table in softDeletedTables) {
+        await db.execute('ALTER TABLE $table ADD COLUMN deleted_at TEXT');
+      }
+    }
   }
 
   /// Déduit la source des mouvements existants (migration v13) : motif des ventes et remboursements,
@@ -225,7 +234,8 @@ class LocalDatabaseService {
         alert_threshold  INTEGER NOT NULL DEFAULT 0,
         description      TEXT,
         barcode          TEXT,
-        created_at       TEXT    NOT NULL DEFAULT ''
+        created_at       TEXT    NOT NULL DEFAULT '',
+        deleted_at       TEXT
       )
     ''');
   }
@@ -280,7 +290,8 @@ class LocalDatabaseService {
         id         TEXT    PRIMARY KEY,
         name       TEXT    NOT NULL,
         phone      TEXT,
-        created_at TEXT    NOT NULL
+        created_at TEXT    NOT NULL,
+        deleted_at TEXT
       )
     ''');
   }
@@ -294,7 +305,8 @@ class LocalDatabaseService {
         category       TEXT    NOT NULL,
         created_at     TEXT    NOT NULL,
         sale_id        TEXT,
-        payment_method TEXT    NOT NULL DEFAULT 'cash'
+        payment_method TEXT    NOT NULL DEFAULT 'cash',
+        deleted_at     TEXT
       )
     ''');
   }

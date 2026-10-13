@@ -9,12 +9,15 @@ class DashboardLocalDatasource {
 
   Future<DashboardData> get() async {
     final salesCount     = await _count('sales');
-    final clientsCount   = await _count('clients');
+    final clientsCount   = await _count('clients', where: 'deleted_at IS NULL');
     final ca             = await _sum('SELECT COALESCE(SUM(total), 0) AS v FROM sales');
     final totalEncaisse  = await _totalEncaisse();
     final creditsCount   = await _count('sales', where: "type = 'credit' AND status = 'deferred'");
     final creditsAmount  = await _creditsAmount();
-    final lowStockCount  = await _count('products', where: 'alert_threshold > 0 AND quantity <= alert_threshold');
+    final lowStockCount  = await _count(
+      'products',
+      where: 'alert_threshold > 0 AND quantity <= alert_threshold AND deleted_at IS NULL',
+    );
     final topProducts    = await _topProducts();
     final recentSales    = await _recentSales();
     final stats          = await _monthlyStats();

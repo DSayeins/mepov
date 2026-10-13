@@ -52,12 +52,16 @@ void main() {
       await db.close();
     });
 
-    test('une base v2 (version client 108bfbd) conserve ses données métier en v13', () async {
+    test('une base v2 (version client 108bfbd) conserve ses données métier en v14', () async {
       await createV2Database(p.join(dir.path, LocalDatabaseService.fileName));
 
       final db = await LocalDatabaseService.openAt(dir.path);
 
-      expect(await db.getVersion(), 13);
+      expect(await db.getVersion(), 14);
+      // v14 : suppressions logiques, toutes les lignes existantes restent actives.
+      for (final table in ['products', 'expenses', 'clients']) {
+        expect((await db.query(table)).single['deleted_at'], isNull, reason: table);
+      }
       for (final table in ['shops', 'products', 'clients', 'sales', 'sale_items', 'payments', 'expenses']) {
         expect(await db.query(table), hasLength(1), reason: table);
       }
@@ -184,7 +188,7 @@ void main() {
 
       final db = await LocalDatabaseService.openAt(dir.path);
 
-      expect(await db.getVersion(), 13);
+      expect(await db.getVersion(), 14);
       expect((await db.query('products')).single['name'], 'Riz 5 kg');
       await db.close();
     });

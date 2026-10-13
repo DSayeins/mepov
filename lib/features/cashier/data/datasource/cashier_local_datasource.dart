@@ -65,10 +65,11 @@ class CashierLocalDatasource {
     return result;
   }
 
+  /// Les dépenses supprimées (`deleted_at`) ne comptent pas.
   Future<Map<String, int>> _sumByDay(String table, String where, _Period period) async {
     final rows = await _db.rawQuery(
       "SELECT strftime('%Y-%m-%d', created_at) AS day, SUM(amount) AS total "
-      'FROM $table WHERE $where AND ${period.sql} GROUP BY day',
+      'FROM $table WHERE $where AND deleted_at IS NULL AND ${period.sql} GROUP BY day',
       period.args,
     );
     return {for (final r in rows) r['day'] as String: (r['total'] as num).toInt()};
@@ -99,7 +100,7 @@ class CashierLocalDatasource {
 
   Future<Map<String, List<Expense>>> _expenseItemsByDay(_Period period) async {
     final rows = await _db.rawQuery(
-      'SELECT * FROM expenses WHERE sale_id IS NULL AND ${period.sql} ORDER BY created_at DESC',
+      'SELECT * FROM expenses WHERE sale_id IS NULL AND deleted_at IS NULL AND ${period.sql} ORDER BY created_at DESC',
       period.args,
     );
     final result = <String, List<Expense>>{};

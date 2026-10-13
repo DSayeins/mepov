@@ -61,6 +61,19 @@ void main() {
     expect(status.issue.value, isNull);
   });
 
+  test('suppressions logiques : les lignes supprimées partent avec leur deleted_at', () async {
+    await db.insert('clients', {
+      'id': 'c1', 'name': 'Awa', 'created_at': '2026-10-01T00:00:00', 'deleted_at': '2026-10-13T09:00:00',
+    });
+    when(() => dio.post(any(), data: any(named: 'data')))
+        .thenAnswer((_) async => Response(requestOptions: RequestOptions(path: '/sync'), statusCode: 200));
+
+    await service.replay();
+
+    final payload = verify(() => dio.post(any(), data: captureAny(named: 'data'))).captured.single as Map;
+    expect((payload['clients'] as List).single['deleted_at'], '2026-10-13T09:00:00');
+  });
+
   test('401 : connexion expirée', () async {
     serverAnswers(401, {'message': 'Unauthenticated.'});
     final result = await service.replay();

@@ -1,18 +1,20 @@
 import 'package:mepov/cores/models/product.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+/// Un produit supprimé reste en base avec `deleted_at` (synchronisé) ; il est exclu de toutes les
+/// lectures de ce datasource.
 class ProductLocalDatasource {
   const ProductLocalDatasource(this._db);
 
   final Database _db;
 
   Future<List<Product>> getAll() async {
-    final rows = await _db.query('products');
+    final rows = await _db.query('products', where: 'deleted_at IS NULL');
     return rows.map(Product.fromMap).toList();
   }
 
   Future<Product?> getById(String id) async {
-    final rows = await _db.query('products', where: 'id = ?', whereArgs: [id], limit: 1);
+    final rows = await _db.query('products', where: 'id = ? AND deleted_at IS NULL', whereArgs: [id], limit: 1);
     if (rows.isEmpty) return null;
     return Product.fromMap(rows.first);
   }
@@ -34,7 +36,7 @@ class ProductLocalDatasource {
     }
     if (excludeId != null) {
       final rows = await _db.rawQuery(
-        'SELECT * FROM products WHERE (${conditions.toString()}) AND id != ? LIMIT 1',
+        'SELECT * FROM products WHERE (${conditions.toString()}) AND id != ? AND deleted_at IS NULL LIMIT 1',
         [...args, excludeId],
       );
       if (rows.isEmpty) return null;
@@ -43,7 +45,7 @@ class ProductLocalDatasource {
 
     final rows = await _db.query(
       'products',
-      where: conditions.toString(),
+      where: '(${conditions.toString()}) AND deleted_at IS NULL',
       whereArgs: args,
       limit: 1,
     );
@@ -63,8 +65,14 @@ class ProductLocalDatasource {
     return rows.isNotEmpty;
   }
 
+  /// Suppression logique : la ligne reste, pour être synchronisée avec son `deleted_at`.
   Future<void> delete(String id) async {
-    await _db.delete('products', where: 'id = ?', whereArgs: [id]);
+    await _db.update(
+      'products',
+      {'deleted_at': DateTime.now().toIso8601String()},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
   }
 
   /// Produits les plus ou moins vendus hors remboursements, triés par quantité vendue.
@@ -89,7 +97,7 @@ class ProductLocalDatasource {
       LEFT JOIN movements m
         ON m.product_id = p.id
         AND m.created_at >= date('now', '-$days days')
-      WHERE p.quantity > 0
+      WHERE p.quantity > 0 AND p.deleted_at IS NULL
       GROUP BY p.id
       HAVING COUNT(m.id) < ?
       ORDER BY move_count ASC

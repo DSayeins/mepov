@@ -8,7 +8,9 @@ class ClientLocalDatasource {
 
   Future<List<Client>> getAll() async {
     await _db.rawDelete('DELETE FROM clients WHERE id IS NULL');
-    final rows = await _db.rawQuery('SELECT * FROM clients WHERE id IS NOT NULL ORDER BY name ASC');
+    final rows = await _db.rawQuery(
+      'SELECT * FROM clients WHERE id IS NOT NULL AND deleted_at IS NULL ORDER BY name ASC',
+    );
     return rows.map(Client.fromMap).toList();
   }
 
@@ -29,6 +31,13 @@ class ClientLocalDatasource {
   }
 
   Future<void> delete(String id) async {
-    await _db.delete('clients', where: 'id = ?', whereArgs: [id]);
+    // Suppression logique : la ligne reste, pour être synchronisée avec son `deleted_at`, et le nom
+    // reste affiché dans l'historique des ventes et des crédits.
+    await _db.update(
+      'clients',
+      {'deleted_at': DateTime.now().toIso8601String()},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
   }
 }
