@@ -8,6 +8,10 @@ abstract class ApiEndpoints {
   // ── Auth ──────────────────────────────────
   static const String login = '/auth/login';
 
+  // ── Shops ─────────────────────────────────
+  /// Boutiques de destination des transferts (celle du compte exclue), triées par nom.
+  static const String shops = '/shops';
+
   // ── Transfers ─────────────────────────────
   static const String transferStore = '/transfers/store';
   static const String transferPending = '/transfers/pending';

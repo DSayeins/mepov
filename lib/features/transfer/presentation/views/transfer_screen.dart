@@ -8,12 +8,11 @@ import 'package:mepov/cores/themes/app_colors.dart';
 import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
-import 'package:mepov/cores/widgets/app_confirm_dialog.dart';
-import 'package:mepov/cores/widgets/app_form_field.dart';
 import 'package:mepov/cores/widgets/app_refresh_button.dart';
 import 'package:mepov/cores/widgets/app_snack_bar.dart';
-import 'package:mepov/features/recipient/domain/models/recipient.dart';
-import 'package:mepov/features/recipient/presentation/bloc/recipient_bloc.dart';
+import 'package:mepov/cores/models/shop.dart';
+import 'package:mepov/cores/widgets/app_table.dart';
+import 'package:mepov/features/transfer/presentation/bloc/destination_bloc.dart';
 import 'package:mepov/features/transfer/presentation/bloc/transfer_bloc.dart';
 import 'package:mepov/features/transfer/presentation/views/transfer_send_dialog.dart';
 
@@ -29,7 +28,7 @@ class TransferScreen extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => sl<TransferBloc>()..add(const LoadHistoryRequested())),
-        BlocProvider(create: (_) => sl<RecipientBloc>()..add(const LoadRecipientsRequested())),
+        BlocProvider(create: (_) => sl<DestinationBloc>()..add(const LoadDestinationsRequested())),
       ],
       child: BlocListener<TransferBloc, TransferState>(
         listenWhen: (_, s) => s is TransferFailure,
@@ -55,7 +54,7 @@ class _TransferTabs extends StatefulWidget {
   State<_TransferTabs> createState() => _TransferTabsState();
 }
 
-enum _TransferTab { sent, received, recipients }
+enum _TransferTab { sent, received, shops }
 
 class _TransferTabsState extends State<_TransferTabs> {
   _TransferTab _tab = _TransferTab.sent;
@@ -69,7 +68,7 @@ class _TransferTabsState extends State<_TransferTabs> {
         Expanded(child: switch (_tab) {
           _TransferTab.sent       => const _TransferSentView(),
           _TransferTab.received   => const _TransferReceivedView(),
-          _TransferTab.recipients => const _TransferRecipientsView(),
+          _TransferTab.shops      => const _TransferShopsView(),
         }),
       ],
     );
@@ -103,10 +102,10 @@ class _TransferTabsState extends State<_TransferTabs> {
           ),
           const SizedBox(width: AppSpacing.xs),
           _TabButton(
-            label: AppTexts.recipientTitle,
+            label: AppTexts.transferShopsTitle,
             icon: Icons.store_outlined,
-            active: _tab == _TransferTab.recipients,
-            onTap: () => setState(() => _tab = _TransferTab.recipients),
+            active: _tab == _TransferTab.shops,
+            onTap: () => setState(() => _tab = _TransferTab.shops),
           ),
         ],
       ),
@@ -401,11 +400,12 @@ class _TransferRow extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────
-//  RECIPIENTS VIEW
+//  SHOPS VIEW
 // ─────────────────────────────────────────────
 
-class _TransferRecipientsView extends StatelessWidget {
-  const _TransferRecipientsView();
+/// Boutiques de destination, fournies par le serveur (lecture seule).
+class _TransferShopsView extends StatelessWidget {
+  const _TransferShopsView();
 
   @override
   Widget build(BuildContext context) {
@@ -416,151 +416,57 @@ class _TransferRecipientsView extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(AppTexts.recipientTitle, style: AppTextStyles.h1),
-              const Spacer(),
-              FilledButton.icon(
-                onPressed: () => _showAddDialog(context),
-                icon: const Icon(Icons.add_rounded, size: 16),
-                label: const Text(AppTexts.recipientAdd),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(AppTexts.transferShopsTitle, style: AppTextStyles.h1),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(AppTexts.transferShopsSubtitle, style: AppTextStyles.bodySm),
+                ],
               ),
+              const Spacer(),
+              AppRefreshButton(onTap: () => context.read<DestinationBloc>().add(const LoadDestinationsRequested())),
             ],
           ),
           const SizedBox(height: AppSpacing.lg),
-          Expanded(child: _RecipientList()),
+          const Expanded(child: _ShopList()),
         ],
       ),
     );
   }
+}
 
-  void _showAddDialog(BuildContext context) {
-    final bloc = context.read<RecipientBloc>();
-    final ctrl = TextEditingController();
-    final formKey = GlobalKey<FormState>();
+class _ShopList extends StatelessWidget {
+  const _ShopList();
 
-    showDialog<void>(
-      context: context,
-      builder: (dialogCtx) => BlocProvider.value(
-        value: bloc,
-        child: Dialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
-          child: SizedBox(
-            width: 380,
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.xl),
-              child: Form(
-                key: formKey,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(AppTexts.recipientAdd, style: AppTextStyles.h2),
-                    const SizedBox(height: AppSpacing.xl),
-                    AppFormField(
-                      controller: ctrl,
-                      label: AppTexts.recipientNameLabel,
-                      hint: AppTexts.recipientNameHint,
-                      autofocus: true,
-                      validator: (v) => (v == null || v.trim().isEmpty) ? AppTexts.emptyField : null,
-                    ),
-                    const SizedBox(height: AppSpacing.xl),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        TextButton(
-                          onPressed: () => Navigator.of(dialogCtx).pop(),
-                          child: const Text(AppTexts.cancel),
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        FilledButton(
-                          onPressed: () {
-                            if (!formKey.currentState!.validate()) return;
-                            bloc.add(CreateRecipientRequested(ctrl.text.trim()));
-                            Navigator.of(dialogCtx).pop();
-                          },
-                          child: const Text(AppTexts.add),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<DestinationBloc, DestinationState>(
+      builder: (context, state) {
+        if (state is DestinationFailure) {
+          return Center(child: Text(state.message, style: AppTextStyles.body));
+        }
+        return AppTable<Shop>(
+          columns: [
+            AppTableColumn(
+              label: AppTexts.transferToShopLabel,
+              flex: 1,
+              cellBuilder: (s) => Row(
+                children: [
+                  const Icon(Icons.store_outlined, size: 16, color: AppColors.textSecondary),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(child: Text(s.name, style: AppTextStyles.bodyMedium, overflow: TextOverflow.ellipsis)),
+                ],
               ),
             ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _RecipientList extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return BlocBuilder<RecipientBloc, RecipientState>(
-      builder: (context, state) {
-        if (state is RecipientLoading || state is RecipientInitial) {
-          return const Center(child: CircularProgressIndicator());
-        }
-
-        final recipients = state is RecipientLoaded ? state.recipients : <Recipient>[];
-
-        if (recipients.isEmpty) {
-          return Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.store_outlined, size: 48, color: AppColors.textMuted.withValues(alpha: 0.4)),
-                const SizedBox(height: AppSpacing.md),
-                Text(AppTexts.recipientEmpty, style: AppTextStyles.h3),
-                const SizedBox(height: AppSpacing.xs),
-                Text(AppTexts.recipientEmptySubtitle, style: AppTextStyles.bodySm),
-              ],
-            ),
-          );
-        }
-
-        return Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(AppRadius.lg),
-            border: Border.all(color: AppColors.border),
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadius.lg),
-            child: ListView.separated(
-              itemCount: recipients.length,
-              separatorBuilder: (_, i) => const Divider(height: 1, color: AppColors.border),
-              itemBuilder: (context, i) => _RecipientRow(recipient: recipients[i]),
-            ),
-          ),
+          ],
+          items: state is DestinationLoaded ? state.shops : const [],
+          isLoading: state is DestinationInitial || state is DestinationLoading,
+          emptyIcon: Icons.store_outlined,
+          emptyTitle: AppTexts.transferShopsEmpty,
+          emptySubtitle: AppTexts.transferShopsEmptySubtitle,
         );
       },
-    );
-  }
-}
-
-class _RecipientRow extends StatelessWidget {
-  const _RecipientRow({required this.recipient});
-
-  final Recipient recipient;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      leading: const Icon(Icons.store_outlined, size: 18, color: AppColors.textSecondary),
-      title: Text(recipient.name, style: AppTextStyles.bodyMedium),
-      trailing: IconButton(
-        icon: const Icon(Icons.delete_outline_rounded, size: 18),
-        color: AppColors.danger,
-        tooltip: AppTexts.delete,
-        onPressed: () => showConfirmDialog(
-          context: context,
-          title: AppTexts.delete,
-          message: AppTexts.recipientDeleteConfirm,
-          confirmLabel: AppTexts.delete,
-          isDanger: true,
-          onConfirm: () => context.read<RecipientBloc>().add(DeleteRecipientRequested(recipient.id)),
-        ),
-      ),
     );
   }
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:mepov/cores/models/shop.dart';
 import 'package:mepov/cores/models/transfer.dart';
 import 'package:mepov/cores/services/shop_service.dart';
 import 'package:mepov/features/log/domain/models/activity_action.dart';
@@ -74,7 +75,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState> {
     }
     _activityLogService.log(
       ActivityAction.transferSent,
-      details: '${event.productName} × ${event.quantity} → ${event.toShop}',
+      details: '${event.productName} × ${event.quantity} → ${event.toShop.name}',
     );
     result.fold((_) {}, (queued) => emit(TransferSent(queued: queued)));
   }

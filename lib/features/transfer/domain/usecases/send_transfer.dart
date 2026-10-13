@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:mepov/cores/error/failure.dart';
+import 'package:mepov/cores/models/shop.dart';
 import 'package:mepov/features/transfer/domain/repository/transfer_repository.dart';
 
 class SendTransfer {
@@ -8,7 +9,7 @@ class SendTransfer {
   final TransferRepository _repository;
 
   Future<Either<Failure, bool>> call({
-    required String toShop,
+    required Shop toShop,
     required String productName,
     required int quantity,
   }) => _repository.send(

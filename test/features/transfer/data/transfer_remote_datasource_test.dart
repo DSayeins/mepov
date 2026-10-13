@@ -22,10 +22,19 @@ void main() {
 
   Response<dynamic> ok(Object data) => Response(requestOptions: RequestOptions(), statusCode: 200, data: data);
 
-  test('envoi : ni from_shop ni shop, la boutique est celle du compte', () async {
+  test('envoi : destination par son identifiant, ni from_shop ni shop', () async {
     when(() => dio.post(any(), data: any(named: 'data'))).thenAnswer((_) async => ok({'data': transfer}));
 
-    await datasource.send(toShop: 'Boutique B', productName: 'Savon', quantity: 2);
+    await datasource.send(toShopId: 'b-2', toShopName: 'Boutique B', productName: 'Savon', quantity: 2);
+
+    final body = verify(() => dio.post(ApiEndpoints.transferStore, data: captureAny(named: 'data'))).captured.single;
+    expect(body, {'to_shop_id': 'b-2', 'product_name': 'Savon', 'quantity': 2});
+  });
+
+  test('envoi mis en file par une version précédente (sans identifiant) : destination par son nom', () async {
+    when(() => dio.post(any(), data: any(named: 'data'))).thenAnswer((_) async => ok({'data': transfer}));
+
+    await datasource.send(toShopName: 'Boutique B', productName: 'Savon', quantity: 2);
 
     final body = verify(() => dio.post(ApiEndpoints.transferStore, data: captureAny(named: 'data'))).captured.single;
     expect(body, {'to_shop': 'Boutique B', 'product_name': 'Savon', 'quantity': 2});

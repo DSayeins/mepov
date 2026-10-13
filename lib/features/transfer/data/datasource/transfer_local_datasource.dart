@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:mepov/cores/models/movement.dart';
+import 'package:mepov/cores/models/shop.dart';
 import 'package:mepov/cores/models/transfer.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:uuid/uuid.dart';
@@ -48,6 +49,23 @@ class TransferLocalDatasource {
       limit: 1,
     );
     return rows.isNotEmpty;
+  }
+
+  // ── Boutiques de destination (cache de GET /api/shops) ────────────────
+
+  /// Remplace le cache par la liste du serveur.
+  Future<void> saveDestinations(List<Shop> shops) async {
+    await _db.transaction((txn) async {
+      await txn.delete('shop_destinations');
+      for (final shop in shops) {
+        await txn.insert('shop_destinations', {'id': shop.id, 'name': shop.name});
+      }
+    });
+  }
+
+  Future<List<Shop>> getDestinations() async {
+    final rows = await _db.query('shop_destinations', orderBy: 'name ASC');
+    return rows.map(Shop.fromMap).toList();
   }
 
   // ── Stock ─────────────────────────────────────────────────────────────

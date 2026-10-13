@@ -15,14 +15,18 @@ sécurité à traiter rapidement.
   En attendant, `to_shop` reste accepté. Retirer `from_shop` dès maintenant. — Fait : `from_shop`
   retiré de toute la chaîne (datasource, repository, use case, BLoC, file hors ligne), ainsi que le
   paramètre `shop` des transferts en attente et de l'acquittement (testé). `to_shop_id` → point 12.
-- [ ] **12. Transferts : `to_shop_id`** (suite du point 1) : bloqué tant que le backend n'a pas de route
+- [x] **12. Transferts : `to_shop_id`** (suite du point 1) : bloqué tant que le backend n'a pas de route
   pour lister les boutiques (`GET /api/shops`). Il faudra alors remplacer la liste locale de
   « destinataires » (noms saisis à la main) par les boutiques du serveur. Route demandée le
   2026-10-13 (choix validé : liste du serveur), avec deux questions (exclure la boutique du compte,
   cache hors ligne). — **Débloqué** (réponse backend, section 7.1) : `GET /api/shops` en place
   (`id`, `name`, triée par nom, boutique du compte déjà exclue). Mise en cache autorisée (boutiques ni
   supprimées ni renommées), à rafraîchir après chaque synchronisation réussie. `to_shop` reste
-  accepté pendant la transition.
+  accepté pendant la transition. — **Corrigé** : destination choisie dans `GET /api/shops`, mise en
+  cache dans la table `shop_destinations` (migration v15, rafraîchie à chaque passage du worker de
+  transferts, repli sur le cache hors ligne). L'envoi transmet `to_shop_id` ; les transferts déjà en
+  file avant la mise à jour partent encore par nom (`to_shop`). L'onglet « Destinataires » devient
+  « Boutiques » (lecture seule) ; la feature `recipient` et sa table sont supprimées (choix validé).
 - [x] **2. Transferts : erreur 422 sur la destination.** Boutique introuvable, ambiguë, ou identique à la
   sienne : afficher le message du serveur au lieu d'un échec générique. Retirer aussi le paramètre
   `shop` de `getPending` et `acknowledge` (ignoré par le serveur). — Fait : l'envoi direct affichait

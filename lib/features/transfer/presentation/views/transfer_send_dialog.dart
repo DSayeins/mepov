@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mepov/cores/di/service_locator.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/models/product.dart';
+import 'package:mepov/cores/models/shop.dart';
 import 'package:mepov/cores/themes/app_colors.dart';
 import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
@@ -11,8 +12,7 @@ import 'package:mepov/cores/themes/app_text_styles.dart';
 import 'package:mepov/cores/widgets/app_form_field.dart';
 import 'package:mepov/cores/widgets/app_snack_bar.dart';
 import 'package:mepov/features/product/presentation/bloc/product_bloc.dart';
-import 'package:mepov/features/recipient/domain/models/recipient.dart';
-import 'package:mepov/features/recipient/presentation/bloc/recipient_bloc.dart';
+import 'package:mepov/features/transfer/presentation/bloc/destination_bloc.dart';
 import 'package:mepov/features/transfer/presentation/bloc/transfer_bloc.dart';
 
 // ─────────────────────────────────────────────
@@ -24,7 +24,7 @@ class TransferSendDialog extends StatefulWidget {
 
   static void show(BuildContext context, {VoidCallback? onSent}) {
     final productBloc  = context.read<ProductBloc>();
-    final recipientBloc = context.read<RecipientBloc>();
+    final destinationBloc = context.read<DestinationBloc>();
 
     // Charge les produits si pas encore chargés
     if (productBloc.state is! ProductLoaded) {
@@ -37,7 +37,7 @@ class TransferSendDialog extends StatefulWidget {
         providers: [
           BlocProvider(create: (_) => sl<TransferBloc>()),
           BlocProvider.value(value: productBloc),
-          BlocProvider.value(value: recipientBloc),
+          BlocProvider.value(value: destinationBloc),
         ],
         child: BlocListener<TransferBloc, TransferState>(
           listener: (ctx, state) {
@@ -64,8 +64,8 @@ class _TransferSendDialogState extends State<TransferSendDialog> {
   final _formKey       = GlobalKey<FormState>();
   final _quantityCtrl  = TextEditingController();
 
-  Product?   _selectedProduct;
-  Recipient? _selectedRecipient;
+  Product? _selectedProduct;
+  Shop?    _selectedShop;
 
   @override
   void dispose() {
@@ -77,7 +77,7 @@ class _TransferSendDialogState extends State<TransferSendDialog> {
     if (!_formKey.currentState!.validate()) return;
     context.read<TransferBloc>().add(
       SendTransferRequested(
-        toShop:      _selectedRecipient!.name,
+        toShop:      _selectedShop!,
         productName: _selectedProduct!.name,
         quantity:    int.parse(_quantityCtrl.text.trim()),
       ),
@@ -100,8 +100,8 @@ class _TransferSendDialogState extends State<TransferSendDialog> {
               children: [
                 Text(AppTexts.transferSendTitle, style: AppTextStyles.h2),
                 const SizedBox(height: AppSpacing.xl),
-                _RecipientDropdown(
-                  onChanged: (r) => setState(() => _selectedRecipient = r),
+                _DestinationDropdown(
+                  onChanged: (s) => setState(() => _selectedShop = s),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 _ProductSearchField(
@@ -161,32 +161,33 @@ class _TransferSendDialogState extends State<TransferSendDialog> {
 }
 
 // ─────────────────────────────────────────────
-//  RECIPIENT DROPDOWN
+//  DESTINATION DROPDOWN
 // ─────────────────────────────────────────────
 
-class _RecipientDropdown extends StatelessWidget {
-  const _RecipientDropdown({required this.onChanged});
+/// Boutiques du serveur (GET /api/shops), ou leur cache hors ligne.
+class _DestinationDropdown extends StatelessWidget {
+  const _DestinationDropdown({required this.onChanged});
 
-  final ValueChanged<Recipient?> onChanged;
+  final ValueChanged<Shop?> onChanged;
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<RecipientBloc, RecipientState>(
+    return BlocBuilder<DestinationBloc, DestinationState>(
       builder: (context, state) {
-        final recipients = state is RecipientLoaded ? state.recipients : <Recipient>[];
+        final shops = state is DestinationLoaded ? state.shops : <Shop>[];
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(AppTexts.transferToShopLabel, style: AppTextStyles.inputLabel),
             const SizedBox(height: AppSpacing.xs),
-            DropdownButtonFormField<Recipient>(
+            DropdownButtonFormField<Shop>(
               initialValue: null,
-              hint: Text(AppTexts.transferSelectRecipient, style: AppTextStyles.inputHint),
+              hint: Text(AppTexts.transferSelectShop, style: AppTextStyles.inputHint),
               isExpanded: true,
               validator: (v) => v == null ? AppTexts.emptyField : null,
-              items: recipients
-                  .map((r) => DropdownMenuItem(value: r, child: Text(r.name, style: AppTextStyles.input)))
+              items: shops
+                  .map((s) => DropdownMenuItem(value: s, child: Text(s.name, style: AppTextStyles.input)))
                   .toList(),
               onChanged: onChanged,
               decoration: _dropdownDecoration(),

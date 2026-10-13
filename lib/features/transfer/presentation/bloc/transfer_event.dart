@@ -17,7 +17,8 @@ final class SendTransferRequested extends TransferEvent {
     required this.quantity,
   });
 
-  final String toShop;
+  /// Boutique de destination, choisie dans la liste du serveur.
+  final Shop toShop;
   final String productName;
   final int quantity;
 

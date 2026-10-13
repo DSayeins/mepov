@@ -53,7 +53,15 @@ class TransferWorker {
       if (_shopService.shopName == null) return;
       flushQueue();
       _fetchPending();
+      refreshDestinations();
     });
+  }
+
+  /// Rafraîchit le cache des boutiques de destination ; en cas d'échec, l'ancien cache est conservé.
+  Future<void> refreshDestinations() async {
+    try {
+      await _local.saveDestinations(await _remote.getShops());
+    } catch (_) {}
   }
 
   Future<void> _fetchPending() async {
@@ -87,8 +95,14 @@ class TransferWorker {
           final productName = payload['product_name'] as String;
           final toShop = payload['to_shop'] as String;
           final quantity = payload['quantity'] as int;
-          // Les éléments mis en file par une version précédente portent encore from_shop : ignoré.
-          final transfer = await _remote.send(toShop: toShop, productName: productName, quantity: quantity);
+          // Un élément mis en file par une version précédente n'a pas d'identifiant : il part par son
+          // nom (encore accepté par le serveur), et son éventuel from_shop est ignoré.
+          final transfer = await _remote.send(
+            toShopId: payload['to_shop_id'] as String?,
+            toShopName: toShop,
+            productName: productName,
+            quantity: quantity,
+          );
           await _local.insertSent(transfer);
           await _local.decrementStock(productName, quantity, toShop);
         } else if (action == 'acknowledge') {

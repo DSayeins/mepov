@@ -509,18 +509,15 @@ class AppTexts {
   // ───────────────────────────────────────────
 
   // ───────────────────────────────────────────
-  //  DESTINATAIRES
+  //  BOUTIQUES DE DESTINATION
   // ───────────────────────────────────────────
 
-  static const String recipientTitle          = 'Destinataires';
-  static const String recipientAdd            = 'Nouveau destinataire';
-  static const String recipientNameLabel      = 'Nom de la boutique';
-  static const String recipientNameHint       = 'Ex : Boutique Centrale';
-  static const String recipientEmpty          = 'Aucun destinataire';
-  static const String recipientEmptySubtitle  = 'Ajoutez des boutiques destinataires pour envoyer des transferts';
-  static const String recipientDeleteConfirm  = 'Voulez-vous supprimer ce destinataire ?';
-  static const String transferSelectProduct   = 'Sélectionner un article';
-  static const String transferSelectRecipient = 'Sélectionner un destinataire';
+  static const String transferShopsTitle         = 'Boutiques';
+  static const String transferShopsSubtitle      = 'Boutiques vers lesquelles envoyer un transfert, fournies par le serveur';
+  static const String transferShopsEmpty         = 'Aucune boutique';
+  static const String transferShopsEmptySubtitle = 'La liste apparaîtra à la prochaine connexion au serveur';
+  static const String transferSelectProduct      = 'Sélectionner un article';
+  static const String transferSelectShop         = 'Sélectionner une boutique';
 
   // ───────────────────────────────────────────
   //  TRANSFERTS

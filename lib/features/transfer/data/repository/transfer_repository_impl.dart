@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:mepov/cores/error/failure.dart';
+import 'package:mepov/cores/models/shop.dart';
 import 'package:mepov/cores/models/transfer.dart';
 import 'package:mepov/cores/network/dio_exception_ext.dart';
 import 'package:mepov/features/transfer/data/datasource/transfer_local_datasource.dart';
@@ -26,19 +27,25 @@ class TransferRepositoryImpl implements TransferRepository {
 
   @override
   Future<Either<Failure, bool>> send({
-    required String toShop,
+    required Shop toShop,
     required String productName,
     required int quantity,
   }) async {
     try {
-      final transfer = await _remote.send(toShop: toShop, productName: productName, quantity: quantity);
+      final transfer = await _remote.send(
+        toShopId: toShop.id,
+        toShopName: toShop.name,
+        productName: productName,
+        quantity: quantity,
+      );
       await _local.insertSent(transfer);
-      await _local.decrementStock(productName, quantity, toShop);
+      await _local.decrementStock(productName, quantity, toShop.name);
       return const Right(false);
     } on DioException catch (e) {
       if (_isOffline(e)) {
         await _local.enqueue('send', {
-          'to_shop': toShop,
+          'to_shop_id': toShop.id,
+          'to_shop': toShop.name,
           'product_name': productName,
           'quantity': quantity,
         });
@@ -54,6 +61,22 @@ class TransferRepositoryImpl implements TransferRepository {
       return Right(await _local.getSentHistory());
     } catch (_) {
       return Left(DatabaseFailure());
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<Shop>>> getDestinations() async {
+    try {
+      final shops = await _remote.getShops();
+      await _local.saveDestinations(shops);
+      return Right(shops);
+    } catch (_) {
+      // Serveur injoignable ou refus : la dernière liste connue (cache autorisé par le backend).
+      try {
+        return Right(await _local.getDestinations());
+      } catch (_) {
+        return const Left(DatabaseFailure());
+      }
     }
   }
 

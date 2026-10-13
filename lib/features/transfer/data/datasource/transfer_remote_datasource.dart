@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:mepov/cores/models/shop.dart';
 import 'package:mepov/cores/models/transfer.dart';
 import 'package:mepov/cores/network/api_endpoints.dart';
 
@@ -9,17 +10,27 @@ class TransferRemoteDatasource {
 
   final Dio _dio;
 
+  /// La destination part par son identifiant ([toShopId]). Sans identifiant (élément mis en file par
+  /// une version précédente), elle part par son nom ([toShopName]), encore accepté par le serveur.
   Future<Transfer> send({
-    required String toShop,
+    String? toShopId,
+    required String toShopName,
     required String productName,
     required int quantity,
   }) async {
     final response = await _dio.post(ApiEndpoints.transferStore, data: {
-      'to_shop': toShop,
+      if (toShopId != null) 'to_shop_id': toShopId else 'to_shop': toShopName,
       'product_name': productName,
       'quantity': quantity,
     });
     return Transfer.fromMap(response.data['data'] as Map<String, dynamic>);
+  }
+
+  /// Boutiques de destination possibles (celle du compte exclue par le serveur), triées par nom.
+  Future<List<Shop>> getShops() async {
+    final response = await _dio.get(ApiEndpoints.shops);
+    final data = response.data['data'] as List<dynamic>;
+    return data.map((e) => Shop.fromMap(e as Map<String, dynamic>)).toList();
   }
 
   /// Transferts `pending` destinés à la boutique du compte.

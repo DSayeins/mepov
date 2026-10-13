@@ -10,7 +10,7 @@ class LocalDatabaseService {
   LocalDatabaseService._();
 
   /// Version courante du schéma.
-  static const int currentVersion = 14;
+  static const int currentVersion = 15;
 
   /// Tables à suppression logique (`deleted_at`), voir docs/backend/2026-10-13-confirmation-deleted-at.md.
   static const List<String> softDeletedTables = ['products', 'expenses', 'clients'];
@@ -118,7 +118,7 @@ class LocalDatabaseService {
     await _createTransfersSentTable(db);
     await _createTransfersReceivedTable(db);
     await _createActivityLogsTable(db);
-    await _createRecipientsTable(db);
+    await _createShopDestinationsTable(db);
     await _createPromotionsTable(db);
     await _createPromotionProductsTable(db);
   }
@@ -177,6 +177,11 @@ class LocalDatabaseService {
         await db.execute('ALTER TABLE $table ADD COLUMN deleted_at TEXT');
       }
     }
+    if (oldVersion < 15) {
+      // Destinations des transferts : liste du serveur (GET /api/shops) au lieu des noms saisis à la main.
+      await db.execute('DROP TABLE IF EXISTS recipients');
+      await _createShopDestinationsTable(db);
+    }
   }
 
   /// Déduit la source des mouvements existants (migration v13) : motif des ventes et remboursements,
@@ -192,11 +197,22 @@ class LocalDatabaseService {
     ''');
   }
 
+  /// Supprimée en v15 ; conservée pour l'enchaînement des migrations depuis une base antérieure à v7.
   static Future<void> _createRecipientsTable(Database db) async {
     await db.execute('''
       CREATE TABLE IF NOT EXISTS recipients (
         id   INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT    NOT NULL
+      )
+    ''');
+  }
+
+  /// Cache des boutiques de destination des transferts (GET /api/shops).
+  static Future<void> _createShopDestinationsTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS shop_destinations (
+        id   TEXT PRIMARY KEY,
+        name TEXT NOT NULL
       )
     ''');
   }

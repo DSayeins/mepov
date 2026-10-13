@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mepov/cores/models/shop.dart';
 import 'package:mepov/cores/services/local_database_service.dart';
 import 'package:mepov/cores/services/network_log_service.dart';
 import 'package:mepov/cores/services/shop_service.dart';
@@ -61,14 +62,39 @@ void main() {
 
   void sendFails(DioException e) => when(
     () => remote.send(
-      toShop: any(named: 'toShop'),
+      toShopId: any(named: 'toShopId'),
+      toShopName: any(named: 'toShopName'),
       productName: any(named: 'productName'),
       quantity: any(named: 'quantity'),
     ),
   ).thenThrow(e);
 
-  Future<void> queueSend() =>
-      local.enqueue('send', {'to_shop': 'Boutique B', 'product_name': 'Savon', 'quantity': 2});
+  Future<void> queueSend() => local.enqueue('send', {
+    'to_shop_id': 'b-2', 'to_shop': 'Boutique B', 'product_name': 'Savon', 'quantity': 2,
+  });
+
+  test('envoi différé : la destination part par son identifiant ; un élément d\'une version précédente '
+      '(sans identifiant) part par son nom', () async {
+    await queueSend();
+    await local.enqueue('send', {'to_shop': 'Boutique C', 'product_name': 'Riz', 'quantity': 1});
+    sendFails(DioException(requestOptions: RequestOptions(path: '/transfers')));
+
+    await worker.flushQueue();
+
+    verify(() => remote.send(toShopId: 'b-2', toShopName: 'Boutique B', productName: 'Savon', quantity: 2))
+        .called(1);
+    verify(() => remote.send(toShopId: null, toShopName: 'Boutique C', productName: 'Riz', quantity: 1)).called(1);
+  });
+
+  test('chaque passage rafraîchit le cache des boutiques ; un échec garde l\'ancien', () async {
+    when(() => remote.getShops()).thenAnswer((_) async => [const Shop(id: 'b-2', name: 'Boutique B')]);
+    await worker.refreshDestinations();
+    expect(await local.getDestinations(), [const Shop(id: 'b-2', name: 'Boutique B')]);
+
+    when(() => remote.getShops()).thenThrow(DioException(requestOptions: RequestOptions()));
+    await worker.refreshDestinations();
+    expect(await local.getDestinations(), hasLength(1));
+  });
 
   test('envoi différé refusé (422) : retiré de la file et signalé avec le message du serveur', () async {
     await queueSend();
