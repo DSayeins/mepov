@@ -184,15 +184,27 @@ class _SyncButton extends StatelessWidget {
 
   /// Problème en cours (synchronisation automatique ou manuelle, autre appel à l'API) : visible en
   /// permanence. Connexion expirée : un clic ouvre l'écran Serveurs ; sinon il relance la synchronisation.
+  /// Connexion expirée : écran Serveurs. Transfert refusé : marqué lu, écran Transferts.
+  /// Autre problème : nouvelle synchronisation.
+  static void _onIssueTap(BuildContext context, SyncIssue issue) {
+    switch (issue) {
+      case SyncUnauthorized():
+        context.go(AppRoutes.serverConfig);
+      case SyncTransferRejected():
+        sl<SyncStatusService>().dismiss();
+        context.go(AppRoutes.transfers);
+      default:
+        context.read<SyncBloc>().add(const SyncRequested());
+    }
+  }
+
   Widget _buildIssue(BuildContext context, SyncIssue issue) {
     return Tooltip(
       message: issue.message,
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
         child: GestureDetector(
-          onTap: () => issue is SyncUnauthorized
-              ? context.go(AppRoutes.serverConfig)
-              : context.read<SyncBloc>().add(const SyncRequested()),
+          onTap: () => _onIssueTap(context, issue),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
             decoration: BoxDecoration(color: AppColors.dangerSoft, borderRadius: BorderRadius.circular(6)),
@@ -201,7 +213,10 @@ class _SyncButton extends StatelessWidget {
               children: [
                 const Icon(Icons.sync_problem_rounded, size: 14, color: AppColors.danger),
                 const SizedBox(width: AppSpacing.xs),
-                Text(AppTexts.syncBlocked, style: AppTextStyles.caption.copyWith(color: AppColors.danger)),
+                Text(
+                  issue is SyncTransferRejected ? AppTexts.syncTransferRejected : AppTexts.syncBlocked,
+                  style: AppTextStyles.caption.copyWith(color: AppColors.danger),
+                ),
               ],
             ),
           ),

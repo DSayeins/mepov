@@ -557,6 +557,7 @@ class AppTexts {
   // ───────────────────────────────────────────
 
   static const String syncBlocked                 = 'Synchro bloquée';
+  static const String syncTransferRejected        = 'Transfert refusé';
   static const String syncIssueUnauthorized       = 'Connexion au serveur expirée : reconnectez-vous depuis l\'écran Serveurs.';
   static const String syncIssueNoShop             = 'Aucune boutique associée à ce compte : contactez l\'administrateur du serveur.';
   static const String syncIssueInvalidData        = 'Données refusées par le serveur : le détail est dans le journal réseau.';

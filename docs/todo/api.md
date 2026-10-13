@@ -29,10 +29,13 @@ sécurité à traiter rapidement.
   journal réseau et le signale dans la barre du haut avec le message du serveur ; un 401 attend la
   reconnexion. Un acquittement refusé (404) est retiré sans signalement (testés). Paramètre `shop` :
   retiré avec le point 1.
-- [ ] **13. Signalement d'un transfert différé refusé trop fugace** (vu au point 2) : il partage
+- [x] **13. Signalement d'un transfert différé refusé trop fugace** (vu au point 2) : il partage
   `SyncStatusService` avec la synchronisation, qui l'efface à son prochain succès (≤ 5 minutes), et
   s'affiche sous le libellé « Synchro bloquée ». Envisager une notification propre aux transferts,
-  conservée jusqu'à lecture.
+  conservée jusqu'à lecture. — Corrigé : une synchronisation réussie n'efface plus un transfert
+  refusé ; badge « Transfert refusé », un clic le marque lu et ouvre l'écran Transferts (testé).
+  Limite : un seul problème est affiché à la fois ; un problème de synchronisation survenu ensuite le
+  remplace (le détail reste dans le journal réseau).
 - [x] **3. 401 sur n'importe quelle route : supprimer le token et redemander la connexion.** Aujourd'hui,
   `DioInterceptor` ne fait rien sur un 401 (`onRefreshToken` n'est pas branché) : le token reste en
   place, et la synchronisation échoue en silence à chaque passage. Cas concernés : token inutilisé
