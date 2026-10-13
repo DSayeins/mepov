@@ -561,6 +561,9 @@ class AppTexts {
   static const String syncIssueNoShop             = 'Aucune boutique associée à ce compte : contactez l\'administrateur du serveur.';
   static const String syncIssueInvalidData        = 'Données refusées par le serveur : le détail est dans le journal réseau.';
   static const String syncIssueServerError        = 'Erreur du serveur : nouvel essai automatique dans 5 minutes.';
+  static String syncIssueTransferRejected(String product, String toShop, String? reason) =>
+      'Transfert refusé par le serveur ($product vers $toShop)${reason == null ? '' : ' : $reason'}. '
+      'Le stock n\'a pas été décompté.';
 
   static const String logTitle           = 'Journal d\'activité';
   static const String logSubtitle        = 'Historique des actions effectuées';

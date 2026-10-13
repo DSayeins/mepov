@@ -3,7 +3,10 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:mepov/cores/network/api_endpoints.dart';
+import 'package:mepov/cores/services/network_log_service.dart';
 import 'package:mepov/cores/services/shop_service.dart';
+import 'package:mepov/cores/sync/sync_issue.dart';
+import 'package:mepov/cores/sync/sync_status_service.dart';
 import 'package:mepov/features/transfer/data/datasource/transfer_local_datasource.dart';
 import 'package:mepov/features/transfer/data/datasource/transfer_remote_datasource.dart';
 
@@ -13,15 +16,21 @@ class TransferWorker {
     required TransferRemoteDatasource remote,
     required ShopService shopService,
     required Dio dio,
+    required NetworkLogService networkLog,
+    required SyncStatusService status,
   }) : _local = local,
        _remote = remote,
        _shopService = shopService,
-       _dio = dio;
+       _dio = dio,
+       _networkLog = networkLog,
+       _status = status;
 
   final TransferLocalDatasource _local;
   final TransferRemoteDatasource _remote;
   final ShopService _shopService;
   final Dio _dio;
+  final NetworkLogService _networkLog;
+  final SyncStatusService _status;
   Timer? _timer;
 
   final _pendingController = StreamController<void>.broadcast();
@@ -41,14 +50,13 @@ class TransferWorker {
   void _tick() {
     _isServerReachable().then((reachable) {
       if (!reachable) return;
-      final shop = _shopService.shopName;
-      if (shop == null) return;
-      _flush(shop);
-      _fetchPending(shop);
+      if (_shopService.shopName == null) return;
+      flushQueue();
+      _fetchPending();
     });
   }
 
-  Future<void> _fetchPending(String shop) async {
+  Future<void> _fetchPending() async {
     try {
       final transfers = await _remote.getPending();
       var hasNew = false;
@@ -67,7 +75,9 @@ class TransferWorker {
     } catch (_) {}
   }
 
-  Future<void> _flush(String shop) async {
+  /// Rejoue la file hors ligne. Un élément refusé par le serveur (4xx sauf 401) est retiré : le renvoyer
+  /// échouerait indéfiniment. Un envoi refusé est signalé ; un 401 attend la reconnexion.
+  Future<void> flushQueue() async {
     final items = await _local.getQueue();
     for (final item in items) {
       final action = item['action'] as String;
@@ -85,8 +95,23 @@ class TransferWorker {
           await _remote.acknowledge(payload['id'] as String);
         }
         await _local.dequeue(item['id'] as String);
+      } on DioException catch (e) {
+        final code = e.response?.statusCode;
+        if (code == null || code == 401 || code >= 500) continue; // réseau, reconnexion, serveur : conservé
+        await _local.dequeue(item['id'] as String);
+        final reason = e.response?.data is Map ? (e.response!.data as Map)['message'] as String? : null;
+        _networkLog.write('[Transfer] $action refusé ($code) : ${reason ?? '—'} $payload');
+        if (action == 'send') {
+          _status.report(
+            SyncTransferRejected(
+              productName: payload['product_name'] as String,
+              toShop: payload['to_shop'] as String,
+              reason: reason,
+            ),
+          );
+        }
       } catch (_) {
-        // conserve en file si l'envoi échoue à nouveau
+        // erreur locale : conservé en file, nouvel essai au prochain passage
       }
     }
     debugPrint('[TransferWorker] flush terminé (${items.length} item(s))');

@@ -18,9 +18,19 @@ sécurité à traiter rapidement.
 - [ ] **12. Transferts : `to_shop_id`** (suite du point 1) : bloqué tant que le backend n'a pas de route
   pour lister les boutiques (`GET /api/shops`). Il faudra alors remplacer la liste locale de
   « destinataires » (noms saisis à la main) par les boutiques du serveur.
-- [ ] **2. Transferts : erreur 422 sur la destination.** Boutique introuvable, ambiguë, ou identique à la
+- [x] **2. Transferts : erreur 422 sur la destination.** Boutique introuvable, ambiguë, ou identique à la
   sienne : afficher le message du serveur au lieu d'un échec générique. Retirer aussi le paramètre
-  `shop` de `getPending` et `acknowledge` (ignoré par le serveur).
+  `shop` de `getPending` et `acknowledge` (ignoré par le serveur). — Fait : l'envoi direct affichait
+  déjà le message du serveur (verrouillé par un test). Le vrai défaut était l'envoi différé (file
+  hors ligne) : refusé, il restait en file et repartait toutes les 2 minutes indéfiniment, sans
+  personne pour le voir. Désormais, un refus (4xx sauf 401) le retire de la file, l'écrit dans le
+  journal réseau et le signale dans la barre du haut avec le message du serveur ; un 401 attend la
+  reconnexion. Un acquittement refusé (404) est retiré sans signalement (testés). Paramètre `shop` :
+  retiré avec le point 1.
+- [ ] **13. Signalement d'un transfert différé refusé trop fugace** (vu au point 2) : il partage
+  `SyncStatusService` avec la synchronisation, qui l'efface à son prochain succès (≤ 5 minutes), et
+  s'affiche sous le libellé « Synchro bloquée ». Envisager une notification propre aux transferts,
+  conservée jusqu'à lecture.
 - [x] **3. 401 sur n'importe quelle route : supprimer le token et redemander la connexion.** Aujourd'hui,
   `DioInterceptor` ne fait rien sur un 401 (`onRefreshToken` n'est pas branché) : le token reste en
   place, et la synchronisation échoue en silence à chaque passage. Cas concernés : token inutilisé

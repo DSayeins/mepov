@@ -23,7 +23,14 @@ void registerTransfer(GetIt sl, Database db) {
   sl.registerLazySingleton(() => GetTransferHistory(sl()));
 
   sl.registerLazySingleton<TransferWorker>(
-    () => TransferWorker(local: sl(), remote: sl(), shopService: sl(), dio: sl()),
+    () => TransferWorker(
+      local: sl(),
+      remote: sl(),
+      shopService: sl(),
+      dio: sl(),
+      networkLog: sl(),
+      status: sl(),
+    ),
   );
 
   sl.registerFactory(

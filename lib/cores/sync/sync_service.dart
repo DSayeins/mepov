@@ -65,7 +65,7 @@ class SyncService {
   static String _describe(SyncIssue issue) => switch (issue) {
     SyncInvalidData(:final fields) => 'champs=${fields.join(', ')}',
     SyncServerError(:final reference) => 'reference=${reference ?? '—'}',
-    SyncUnauthorized() || SyncNoShop() => issue.runtimeType.toString(),
+    SyncUnauthorized() || SyncNoShop() || SyncTransferRejected() => issue.runtimeType.toString(),
   };
 
   Future<Map<String, dynamic>> _buildPayload() async {

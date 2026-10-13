@@ -42,6 +42,24 @@ final class SyncInvalidData extends SyncIssue {
   List<Object?> get props => [fields];
 }
 
+/// Transfert mis en file hors ligne, puis refusé par le serveur à l'envoi (ex. destination
+/// introuvable) : retiré de la file, le stock n'a pas été décompté.
+final class SyncTransferRejected extends SyncIssue {
+  const SyncTransferRejected({required this.productName, required this.toShop, this.reason});
+
+  final String productName;
+  final String toShop;
+
+  /// Message du serveur.
+  final String? reason;
+
+  @override
+  String get message => AppTexts.syncIssueTransferRejected(productName, toShop, reason);
+
+  @override
+  List<Object?> get props => [productName, toShop, reason];
+}
+
 /// 500 : erreur du serveur ; [reference] permet au backend de la retrouver. Nouvel essai automatique.
 final class SyncServerError extends SyncIssue {
   const SyncServerError(this.reference);
