@@ -124,7 +124,8 @@ sécurité à traiter rapidement.
   listes, doublons, totaux de caisse, tableau de bord, produits peu mouvementés et réception de
   transfert ; nom conservé dans l'historique des ventes et crédits ; lignes supprimées envoyées dans
   la synchronisation (testés sur SQLite).
-- [ ] **17. Suppression d'un produit avec mouvements** (conséquence du point 16) : elle reste bloquée
+- [x] **17. Suppression d'un produit avec mouvements** (conséquence du point 16) : elle reste bloquée
   (`productDeleteBlockedByMovements`). Ce blocage évitait de perdre l'historique avec une suppression
-  réelle ; la suppression logique le conserve. Décider s'il faut le lever.
+  réelle ; la suppression logique le conserve. Décider s'il faut le lever. — Décision : le blocage
+  est conservé. Aucun changement.
 - [ ] **10. Communiquer aux utilisateurs** : l'interface web est désormais réservée aux administrateurs.
