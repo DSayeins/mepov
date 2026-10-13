@@ -78,10 +78,13 @@ sécurité à traiter rapidement.
   (noms et téléphones des clients, ventes). Limiter aux méthodes, URL et codes de réponse. — Corrigé :
   corps et en-têtes retirés ; les détails utiles d'une erreur de synchronisation (champs, référence)
   sont journalisés par `SyncService` depuis le point 5 (testé).
-- [ ] **15. Anciens journaux réseau** (conséquence du point 7) : sur les postes déjà installés,
+- [x] **15. Anciens journaux réseau** (conséquence du point 7) : sur les postes déjà installés,
   `network.log` et `network.old.log` (documents de l'utilisateur) contiennent encore les corps écrits
   avant le correctif, jusqu'à 4 Mo de données clients. Les supprimer une fois au premier lancement de
-  cette version, ou laisser la rotation les écraser.
+  cette version, ou laisser la rotation les écraser. — Corrigé : le journal s'appelle désormais
+  `network-v2.log` ; les anciens fichiers sont supprimés à la première ouverture du journal (sans
+  marqueur à mémoriser, l'opération est sans effet ensuite) (testé). Pour une recherche dans les
+  journaux d'un poste : chercher `network-v2.log` dans les documents de l'utilisateur.
 
 ## 💬 Décisions et réponses au backend
 
