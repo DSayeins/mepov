@@ -17,7 +17,9 @@ sécurité à traiter rapidement.
   paramètre `shop` des transferts en attente et de l'acquittement (testé). `to_shop_id` → point 12.
 - [ ] **12. Transferts : `to_shop_id`** (suite du point 1) : bloqué tant que le backend n'a pas de route
   pour lister les boutiques (`GET /api/shops`). Il faudra alors remplacer la liste locale de
-  « destinataires » (noms saisis à la main) par les boutiques du serveur.
+  « destinataires » (noms saisis à la main) par les boutiques du serveur. Route demandée le
+  2026-10-13 (choix validé : liste du serveur), avec deux questions (exclure la boutique du compte,
+  cache hors ligne).
 - [x] **2. Transferts : erreur 422 sur la destination.** Boutique introuvable, ambiguë, ou identique à la
   sienne : afficher le message du serveur au lieu d'un échec générique. Retirer aussi le paramètre
   `shop` de `getPending` et `acknowledge` (ignoré par le serveur). — Fait : l'envoi direct affichait
@@ -82,14 +84,22 @@ sécurité à traiter rapidement.
 
 ## 💬 Décisions et réponses au backend
 
-- [ ] **8. Répondre aux questions du backend** (sections 2 et 6 de leur document) :
+- [x] **8. Répondre aux questions du backend** (sections 2 et 6 de leur document) — Fait :
+  `docs/backend/2026-10-13-reponse-api-postes.md` (un poste par boutique, historique complet gardé en
+  local, destination choisie dans la liste des boutiques du serveur : `GET /api/shops` demandé).
   - Combien de postes peuvent travailler en même temps sur une même boutique ?
   - Le poste garde-t-il tout l'historique en local ? Constat côté app : oui, seul le journal d'activité
     est purgé (12 mois).
   - Comment la boutique de destination d'un transfert est-elle choisie ? Constat côté app : dans une
     liste de « destinataires » saisis à la main dans l'application (table locale `recipients`), dont le
     nom doit correspondre exactement à celui de la boutique côté serveur.
-- [ ] **9. Cadrer avec le backend** : suppressions logiques, stock calculé côté serveur à partir des
+- [x] **9. Cadrer avec le backend** : suppressions logiques, stock calculé côté serveur à partir des
   mouvements (voir `docs/backend/2026-10-13-sync-source-mouvements.md` pour les règles de stock), et
-  synchronisation incrémentale.
+  synchronisation incrémentale. — Position transmise dans la même réponse : suppressions logiques à
+  cadrer (proposition `deleted_at` sur `products`, `expenses`, `clients`, trois questions posées) ;
+  stock calculé côté serveur et synchronisation incrémentale écartés pour l'instant (un seul poste par
+  boutique, volume sans problème).
+- [ ] **16. Suppressions logiques** (suite du point 9) : en attente des réponses du backend. Ajouter
+  ensuite `deleted_at` aux tables `products`, `expenses` et `clients` (migration), masquer ces lignes
+  dans l'interface et les envoyer dans la synchronisation au lieu de les supprimer.
 - [ ] **10. Communiquer aux utilisateurs** : l'interface web est désormais réservée aux administrateurs.
