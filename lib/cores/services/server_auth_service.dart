@@ -1,7 +1,4 @@
-import 'dart:io';
-
 import 'package:dio/dio.dart';
-import 'package:dio/io.dart';
 import 'package:mepov/cores/network/api_endpoints.dart';
 import 'package:mepov/cores/services/token_storage_service.dart';
 import 'package:mepov/features/server/data/datasource/server_local_datasource.dart';
@@ -31,12 +28,6 @@ class ServerAuthService {
           headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
         ),
       );
-      (dio.httpClientAdapter as IOHttpClientAdapter).createHttpClient = () {
-        final context = SecurityContext(withTrustedRoots: false);
-        return HttpClient(context: context)
-          ..badCertificateCallback = (cert, host, port) => true;
-      };
-
       final response = await dio.post(
         ApiEndpoints.login,
         data: {'email': email, 'password': password},

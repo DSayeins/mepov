@@ -1,7 +1,4 @@
-import 'dart:io';
-
 import 'package:dio/dio.dart';
-import 'package:dio/io.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
@@ -33,11 +30,8 @@ void registerCore(GetIt sl, {required dynamic db}) {
         headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
       ),
     );
-    (dio.httpClientAdapter as IOHttpClientAdapter).createHttpClient = () {
-      final context = SecurityContext(withTrustedRoots: false);
-      return HttpClient(context: context)
-        ..badCertificateCallback = (cert, host, port) => true;
-    };
+    // Certificats vérifiés avec les autorités reconnues par le système : pas de HttpClient
+    // personnalisé (un badCertificateCallback qui accepte tout permettrait une interception).
 
     dio.interceptors.addAll([
       DioInterceptor(

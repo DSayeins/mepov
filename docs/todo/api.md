@@ -63,10 +63,13 @@ sécurité à traiter rapidement.
 
 ## 🔐 Sécurité (relevé dans l'application)
 
-- [ ] **6. Certificats TLS non vérifiés.** `badCertificateCallback = (cert, host, port) => true` dans
+- [x] **6. Certificats TLS non vérifiés.** `badCertificateCallback = (cert, host, port) => true` dans
   `core_module.dart` et `server_auth_service.dart` : n'importe quel certificat est accepté, donc une
   interception (homme du milieu) est possible, y compris sur la connexion qui transmet le mot de passe.
   Si c'est pour des serveurs locaux en certificat auto-signé, prévoir plutôt un certificat épinglé.
+  — Corrigé (les serveurs en nom de domaine ont un certificat valide) : HttpClient personnalisé retiré
+  des deux clients ; vérification standard avec les autorités reconnues par le système (testé). Les
+  serveurs désignés par une adresse IP restent en `http` (pas de TLS), sans changement.
 - [ ] **7. Journal réseau trop bavard.** Le `LogInterceptor` du client principal écrit le corps complet
   des requêtes et réponses dans le fichier journal réseau, dont tout le payload de synchronisation
   (noms et téléphones des clients, ventes). Limiter aux méthodes, URL et codes de réponse.
