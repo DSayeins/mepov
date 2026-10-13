@@ -410,6 +410,7 @@ class AppTexts {
   static const String movementReason = 'Motif';
   static const String movementType = 'Type';
   static const String movementDetails = 'Détails';
+  static String movementInsufficientStock(int available) => 'Stock insuffisant : $available disponible';
 
   // ───────────────────────────────────────────
   //  EXPORT

@@ -158,13 +158,16 @@ class _MovementFormDialogState extends State<_MovementFormDialog> {
           child: Icon(_typeIcon(_type), size: 18, color: _accentColor),
         ),
         const SizedBox(width: AppSpacing.md),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(_isEdit ? AppTexts.edit : AppTexts.movementAdd, style: AppTextStyles.h2),
-            const SizedBox(height: 2),
-            Text(_isEdit ? AppTexts.movementEditSubtitle : AppTexts.movementAddSubtitle, style: AppTextStyles.bodySm),
-          ],
+        // Expanded : le sous-titre passe à la ligne au lieu de déborder du dialogue (480 px).
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(_isEdit ? AppTexts.edit : AppTexts.movementAdd, style: AppTextStyles.h2),
+              const SizedBox(height: 2),
+              Text(_isEdit ? AppTexts.movementEditSubtitle : AppTexts.movementAddSubtitle, style: AppTextStyles.bodySm),
+            ],
+          ),
         ),
       ],
     );
@@ -196,6 +199,13 @@ class _MovementFormDialogState extends State<_MovementFormDialog> {
     );
   }
 
+  /// Stock du produit d'après la liste chargée ; null si elle n'est pas disponible
+  /// (la vérification en base reste la garantie).
+  int? _availableStock() {
+    final state = context.read<ProductBloc>().state;
+    return state is ProductLoaded ? state.products.where((p) => p.id == widget.productId).firstOrNull?.quantity : null;
+  }
+
   Widget _buildQuantityField() {
     return AppFormField(
       controller: _quantity,
@@ -205,7 +215,12 @@ class _MovementFormDialogState extends State<_MovementFormDialog> {
       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
       validator: (v) {
         if (v == null || v.trim().isEmpty) return AppTexts.emptyField;
-        if ((int.tryParse(v) ?? 0) <= 0) return AppTexts.equalToZero;
+        final quantity = int.tryParse(v) ?? 0;
+        if (quantity <= 0) return AppTexts.equalToZero;
+        final available = _availableStock();
+        if (_type == MovementType.stockOut && available != null && quantity > available) {
+          return AppTexts.movementInsufficientStock(available);
+        }
         return null;
       },
     );

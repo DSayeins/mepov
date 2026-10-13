@@ -1,5 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:mepov/cores/error/failure.dart';
+import 'package:mepov/cores/error/stock_exception.dart';
+import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/models/movement.dart';
 import 'package:mepov/features/movement/data/datasource/movement_local_datasource.dart';
 import 'package:mepov/features/movement/data/service/movement_export_service.dart';
@@ -30,6 +32,8 @@ class MovementRepositoryImpl implements MovementRepository {
       final shop = await _local.getActiveShop();
       await _local.create(_enrich(movement, shop: shop?.name));
       return const Right(unit);
+    } on InsufficientStockException catch (e) {
+      return Left(ValidationFailure(message: AppTexts.movementInsufficientStock(e.available)));
     } catch (_) {
       return const Left(DatabaseFailure());
     }

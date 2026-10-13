@@ -1,6 +1,8 @@
 import 'package:dartz/dartz.dart' show Either;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mepov/cores/error/failure.dart';
+import 'package:mepov/cores/error/stock_exception.dart';
+import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/models/movement.dart';
 import 'package:mepov/features/movement/data/datasource/movement_local_datasource.dart';
 import 'package:mepov/features/movement/data/repository/movement_repository_impl.dart';
@@ -46,6 +48,13 @@ void main() {
   test('erreur de modification → DatabaseFailure', () async {
     when(() => datasource.update(any())).thenThrow(StateError('disk'));
     expect(failureOf(await repository.update(movement)), isA<DatabaseFailure>());
+  });
+
+  test('stock insuffisant → ValidationFailure avec le stock disponible', () async {
+    when(() => datasource.create(any())).thenThrow(const InsufficientStockException(3));
+    final failure = failureOf(await repository.create(movement));
+    expect(failure, isA<ValidationFailure>());
+    expect(failure!.message, AppTexts.movementInsufficientStock(3));
   });
 
   test('boutique active illisible → DatabaseFailure', () async {

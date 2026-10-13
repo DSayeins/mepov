@@ -1,3 +1,4 @@
+import 'package:mepov/cores/error/stock_exception.dart';
 import 'package:mepov/cores/models/movement.dart';
 import 'package:mepov/cores/models/shop.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -17,8 +18,15 @@ class MovementLocalDatasource {
     return rows.map(Movement.fromMap).toList();
   }
 
+  /// Lève [InsufficientStockException] si une sortie dépasse le stock ; rien n'est alors écrit.
   Future<void> create(Movement movement) async {
     await _db.transaction((txn) async {
+      if (movement.type == MovementType.stockOut) {
+        final rows = await txn.query('products', columns: ['quantity'], where: 'id = ?', whereArgs: [movement.productId]);
+        final available = rows.isEmpty ? 0 : rows.first['quantity'] as int;
+        if (movement.quantity > available) throw InsufficientStockException(available);
+      }
+
       await txn.insert('movements', {...movement.toMap(), 'id': movement.id});
 
       final sql = switch (movement.type) {

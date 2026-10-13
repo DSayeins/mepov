@@ -73,11 +73,11 @@ void main() {
     tester.view.physicalSize = const Size(1366, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    // ProductBloc au-dessus de MaterialApp, comme dans main.dart : les dialogues y ont accès.
     await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: BlocProvider<ProductBloc>.value(value: productBloc, child: const MovementScreen(productId: 'p1')),
-        ),
+      BlocProvider<ProductBloc>.value(
+        value: productBloc,
+        child: const MaterialApp(home: Scaffold(body: MovementScreen(productId: 'p1'))),
       ),
     );
     await tester.pumpAndSettle();
@@ -95,6 +95,22 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Réassort'), findsOneWidget);
+  });
+
+  testWidgets('formulaire : une sortie supérieure au stock est refusée', (tester) async {
+    when(() => getMovements(any())).thenAnswer((_) async => Right([entry]));
+    await pumpScreen(tester);
+
+    await tester.tap(find.text(AppTexts.movementAdd));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppTexts.movementStockOut).last);
+    await tester.pump();
+    await tester.enterText(find.byType(TextFormField).first, '11');
+    await tester.tap(find.text(AppTexts.add));
+    await tester.pump();
+
+    expect(find.text(AppTexts.movementInsufficientStock(10)), findsOneWidget);
+    verifyNever(() => createMovement(any()));
   });
 
   testWidgets('échec d\'une création : la liste chargée reste affichée', (tester) async {
