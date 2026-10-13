@@ -101,7 +101,7 @@ class _SaleProductPanelState extends State<SaleProductPanel> {
                   flex: 4,
                   cellBuilder: (p) => Text(
                     p.name,
-                    style: p.quantity == 0
+                    style: p.isOutOfStock
                         ? AppTextStyles.bodyMedium.copyWith(color: AppColors.textMuted)
                         : AppTextStyles.bodyMedium,
                     overflow: TextOverflow.ellipsis,
@@ -110,7 +110,7 @@ class _SaleProductPanelState extends State<SaleProductPanel> {
                 AppTableColumn(
                   label: AppTexts.productPrice,
                   flex: 2,
-                  cellBuilder: (p) => _SalePriceCell(price: p.price, dimmed: p.quantity == 0),
+                  cellBuilder: (p) => _SalePriceCell(price: p.price, dimmed: p.isOutOfStock),
                 ),
                 AppTableColumn(
                   label: AppTexts.productQuantity,
@@ -119,7 +119,7 @@ class _SaleProductPanelState extends State<SaleProductPanel> {
                 ),
               ],
               actionsBuilder: (p) {
-                if (p.quantity == 0) return [];
+                if (p.isOutOfStock) return [];
                 final inCart = cartState is CartReady && cartState.contains(p.id);
                 if (inCart) return [const _InCartIndicator()];
                 return [
@@ -316,15 +316,16 @@ class _SaleStockCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (product.quantity == 0) {
+    if (product.isOutOfStock) {
       return Align(
         alignment: Alignment.centerLeft,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
           decoration: BoxDecoration(color: AppColors.dangerSoft, borderRadius: BorderRadius.circular(AppRadius.sm)),
-          child: const Text(
-            '0',
-            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.danger),
+          // Quantité réelle : un stock négatif signale un écart à corriger.
+          child: Text(
+            '${product.quantity}',
+            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.danger),
           ),
         ),
       );

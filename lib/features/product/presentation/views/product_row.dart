@@ -68,10 +68,14 @@ class _StockCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isLow = alertThreshold > 0 && quantity <= alertThreshold;
+    // Rupture (stock nul ou négatif) signalée même sans seuil d'alerte.
+    final isOut = quantity <= 0;
+    final isLow = isOut || (alertThreshold > 0 && quantity <= alertThreshold);
     final isNear = alertThreshold > 0 && !isLow && quantity <= alertThreshold * 2;
 
-    final textColor = isLow
+    final textColor = isOut
+        ? AppColors.danger
+        : isLow
         ? AppColors.warning
         : isNear
             ? AppColors.warning.withValues(alpha: 0.8)
@@ -95,7 +99,7 @@ class _StockCell extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (isLow) ...[
-              const Icon(Icons.warning_amber_rounded, size: 11, color: AppColors.warning),
+              Icon(Icons.warning_amber_rounded, size: 11, color: isOut ? AppColors.danger : AppColors.warning),
               const SizedBox(width: 3),
             ],
             Text(

@@ -23,6 +23,9 @@ class Product extends Equatable {
 
   bool get isLowStock => quantity <= alertThreshold;
 
+  /// Rien à vendre : stock nul, ou négatif après un transfert envoyé au-delà du stock restant.
+  bool get isOutOfStock => quantity <= 0;
+
   Map<String, dynamic> toMap() => {
     'name': name,
     'price': price,

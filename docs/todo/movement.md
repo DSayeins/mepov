@@ -33,8 +33,12 @@ Ordre conseillé : d'abord les bugs (1 à 5), en commençant par 3, qui conditio
   l'historique et le négatif signale l'écart à corriger par un ajustement (testé sur SQLite). Le
   dialogue d'envoi limite déjà la quantité au stock : l'écart n'arrive que si le stock baisse entre
   l'envoi et le décompte (transfert mis en file hors ligne).
-- [ ] **22. Stock négatif à l'affichage** (conséquence du point 5) : vérifier comment la liste des
+- [x] **22. Stock négatif à l'affichage** (conséquence du point 5) : vérifier comment la liste des
   produits, l'alerte de stock bas et le panier de vente (quantité maximale) traitent un stock < 0.
+  — Corrigé : un produit à stock négatif restait vendable (la vente n'était bloquée que pour `== 0`).
+  `Product.isOutOfStock` (`<= 0`, testé) utilisé dans le panneau de vente, qui affiche la quantité
+  réelle au lieu de « 0 » ; la liste des produits signale la rupture en rouge, même sans seuil
+  d'alerte. Alerte de stock bas et produits peu mouvementés : déjà corrects.
 
 ## 🟠 Fonctionnel
 
