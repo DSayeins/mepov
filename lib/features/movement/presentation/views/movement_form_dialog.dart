@@ -187,7 +187,12 @@ class _MovementFormDialogState extends State<_MovementFormDialog> {
               children: [
                 for (final type in MovementType.values) ...[
                   Expanded(
-                    child: _TypeOption(type: type, selected: _type == type, onTap: () => setState(() => _type = type)),
+                    child: _TypeOption(
+                      type: type,
+                      selected: _type == type,
+                      enabled: !_isEdit,
+                      onTap: () => setState(() => _type = type),
+                    ),
                   ),
                   if (type != MovementType.adjustment) const SizedBox(width: AppSpacing.xs),
                 ],
@@ -289,31 +294,52 @@ class _MovementFormDialogState extends State<_MovementFormDialog> {
 //  TYPE OPTION
 // ─────────────────────────────────────────────
 
-class _TypeOption extends StatelessWidget {
-  const _TypeOption({required this.type, required this.selected, required this.onTap});
+/// Choix du type, accessible au clavier : Tab pour le focus, Entrée ou Espace pour sélectionner.
+class _TypeOption extends StatefulWidget {
+  const _TypeOption({required this.type, required this.selected, required this.enabled, required this.onTap});
 
   final MovementType type;
   final bool selected;
+
+  /// Faux en modification : le type n'est plus modifiable, ni à la souris ni au clavier.
+  final bool enabled;
   final VoidCallback onTap;
 
   @override
+  State<_TypeOption> createState() => _TypeOptionState();
+}
+
+class _TypeOptionState extends State<_TypeOption> {
+  bool _focused = false;
+
+  @override
   Widget build(BuildContext context) {
+    final type = widget.type;
+    final selected = widget.selected;
     final color = _MovementFormDialogState._typeColor(type);
     final softColor = _MovementFormDialogState._typeSoftColor(type);
     final icon = _MovementFormDialogState._typeIcon(type);
     final label = type.label;
+    final border = _focused
+        ? AppColors.accent
+        : selected
+        ? color
+        : AppColors.border;
 
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
+    return FocusableActionDetector(
+      enabled: widget.enabled,
+      mouseCursor: SystemMouseCursors.click,
+      onShowFocusHighlight: (v) => setState(() => _focused = v),
+      actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => widget.onTap())},
       child: GestureDetector(
-        onTap: onTap,
+        onTap: widget.onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: AppSpacing.xs),
           decoration: BoxDecoration(
             color: selected ? softColor : AppColors.bgElevated,
             borderRadius: BorderRadius.circular(AppRadius.sm),
-            border: Border.all(color: selected ? color : AppColors.border, width: selected ? 1.5 : 1),
+            border: Border.all(color: border, width: selected || _focused ? 1.5 : 1),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,

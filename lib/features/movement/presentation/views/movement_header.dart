@@ -14,23 +14,7 @@ class _MovementHeader extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        // Bouton retour
-        MouseRegion(
-          cursor: SystemMouseCursors.click,
-          child: GestureDetector(
-            onTap: () => context.pop(),
-            child: Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: AppColors.bgElevated,
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: const Icon(Icons.arrow_back_rounded, size: 16, color: AppColors.textSecondary),
-            ),
-          ),
-        ),
+        const _BackButton(),
         const SizedBox(width: AppSpacing.lg),
         // Titre + compteur
         Column(
@@ -169,6 +153,44 @@ class _MovementHeader extends StatelessWidget {
           label: const Text(AppTexts.movementAdd),
         ),
       ],
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+//  BACK BUTTON
+// ─────────────────────────────────────────────
+
+/// Bouton retour accessible au clavier : Tab pour le focus, Entrée ou Espace pour revenir.
+class _BackButton extends StatefulWidget {
+  const _BackButton();
+
+  @override
+  State<_BackButton> createState() => _BackButtonState();
+}
+
+class _BackButtonState extends State<_BackButton> {
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return FocusableActionDetector(
+      mouseCursor: SystemMouseCursors.click,
+      onShowFocusHighlight: (v) => setState(() => _focused = v),
+      actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => context.pop())},
+      child: GestureDetector(
+        onTap: () => context.pop(),
+        child: Container(
+          width: 32,
+          height: 32,
+          decoration: BoxDecoration(
+            color: AppColors.bgElevated,
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+            border: Border.all(color: _focused ? AppColors.accent : AppColors.border),
+          ),
+          child: const Icon(Icons.arrow_back_rounded, size: 16, color: AppColors.textSecondary),
+        ),
+      ),
     );
   }
 }
