@@ -77,6 +77,12 @@ Ordre conseillé : d'abord les bugs (1 à 5), en commençant par 3, qui conditio
   `getBestSellers` et `getWorstSellers` renvoient `UnknownFailure` sur une erreur SQLite au lieu de
   `DatabaseFailure` (message générique au lieu du message base de données). — Corrigé :
   `DatabaseFailure` (testé). L'export Excel garde `UnknownFailure` (erreur de fichier, pas de base).
+- [ ] **26. Modification : un champ vidé n'est pas effacé** : le formulaire passe `null` pour un champ
+  vidé, mais `Movement.copyWith` garde alors l'ancienne valeur (`origin ?? this.origin`). Vider
+  l'origine, la destination ou le motif d'un mouvement est donc sans effet.
+- [ ] **27. `ClientRepositoryImpl` sans gestion d'erreur** (hors feature, vu au point 16) : aucune
+  méthode n'a de `try/catch`, les erreurs SQLite remontent au lieu d'une `DatabaseFailure` (même
+  défaut que le point 23 sur les produits).
 
 ## 🟡 Confort
 
@@ -109,6 +115,9 @@ Ordre conseillé : d'abord les bugs (1 à 5), en commençant par 3, qui conditio
 - [x] **17. Mise à jour sans garde-fou** : `update()` réécrit la ligne sans recalculer le stock.
   L'interface ne permet de modifier ni le type ni la quantité, mais rien ne l'empêche côté données.
   — Corrigé : `update()` n'écrit plus que l'origine, la destination et le motif (testé).
-- [ ] **18. Aucun test** pour la feature (datasource, repository, BLoC, écran).
+- [x] **18. Aucun test** pour la feature (datasource, repository, BLoC, écran). — Corrigé : le
+  datasource, le repository et l'écran étaient déjà couverts au fil des points précédents. Il
+  manquait le BLoC : `movement_bloc_test.dart` (chargement, création, modification, export ; succès
+  et échec).
 - [ ] **19. Doc obsolète** : `docs/features/movement.md` décrit une ancienne architecture (controller,
   types en `String`, thème sombre, suppression de mouvements).
