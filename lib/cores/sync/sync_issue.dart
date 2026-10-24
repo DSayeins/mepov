@@ -13,6 +13,25 @@ sealed class SyncIssue extends Equatable {
   List<Object?> get props => [];
 }
 
+/// Raison pour laquelle le serveur n'a pas été atteint (pas de réponse). Ce n'est pas un [SyncIssue] :
+/// la synchronisation automatique réessaie sans rien signaler ; une synchronisation manuelle l'affiche.
+enum SyncUnreachable {
+  /// Aucun serveur actif : adresse vide, rien n'est envoyé.
+  noServer,
+
+  /// Handshake TLS ou certificat refusé par le poste.
+  insecureConnection,
+
+  /// Réseau indisponible, délai dépassé, serveur éteint.
+  network;
+
+  String get message => switch (this) {
+    SyncUnreachable.noServer => AppTexts.syncUnreachableNoServer,
+    SyncUnreachable.insecureConnection => AppTexts.syncUnreachableInsecure,
+    SyncUnreachable.network => AppTexts.syncUnreachableNetwork,
+  };
+}
+
 /// 401 : token expiré, révoqué ou régénéré. Il faut se reconnecter au serveur.
 final class SyncUnauthorized extends SyncIssue {
   const SyncUnauthorized();

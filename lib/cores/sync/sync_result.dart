@@ -7,6 +7,7 @@ class SyncResult extends Equatable {
     required this.failed,
     required this.pending,
     this.issue,
+    this.unreachable,
   });
 
   /// Nombre d'entrées synchronisées avec succès.
@@ -21,11 +22,15 @@ class SyncResult extends Equatable {
   /// Problème rendu par le serveur, s'il y en a un.
   final SyncIssue? issue;
 
+  /// Raison pour laquelle le serveur n'a pas été atteint, s'il ne l'a pas été.
+  final SyncUnreachable? unreachable;
+
   bool get allSynced => pending == 0 && failed == 0;
 
   @override
-  List<Object?> get props => [synced, failed, pending, issue];
+  List<Object?> get props => [synced, failed, pending, issue, unreachable];
 
   @override
-  String toString() => 'SyncResult(synced: $synced, failed: $failed, pending: $pending, issue: $issue)';
+  String toString() =>
+      'SyncResult(synced: $synced, failed: $failed, pending: $pending, issue: $issue, unreachable: $unreachable)';
 }

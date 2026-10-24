@@ -565,6 +565,9 @@ class AppTexts {
   static const String syncIssueNoShop             = 'Aucune boutique associée à ce compte : contactez l\'administrateur du serveur.';
   static const String syncIssueInvalidData        = 'Données refusées par le serveur : le détail est dans le journal réseau.';
   static const String syncIssueServerError        = 'Erreur du serveur : nouvel essai automatique dans 5 minutes.';
+  static const String syncUnreachableNoServer     = 'Aucun serveur actif : activez-en un depuis l\'écran Serveurs.';
+  static const String syncUnreachableInsecure     = 'Connexion sécurisée refusée par ce poste (certificat) : le détail est dans le journal réseau.';
+  static const String syncUnreachableNetwork      = 'Serveur injoignable : vérifiez la connexion internet.';
   static String syncIssueTransferRejected(String product, String toShop, String? reason) =>
       'Transfert refusé par le serveur ($product vers $toShop)${reason == null ? '' : ' : $reason'}. '
       'Le stock n\'a pas été décompté.';

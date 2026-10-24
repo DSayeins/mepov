@@ -136,8 +136,14 @@ sécurité à traiter rapidement.
   `rror: true`). Une requête produit plusieurs lignes, écrites en parallèle sans attente : les
   écritures se recouvrent en fin de fichier. — Corrigé : écritures en file, lecture après les
   écritures en cours (testé).
-- [ ] **19. Synchronisation sans adresse de serveur** : `No host specified in URI /sync` alors qu'un
-  serveur actif existe en base (vu le 2026-10-24 à 12:14). Cause à identifier.
+- [x] **19. Synchronisation sans adresse de serveur** : `No host specified in URI /sync` alors qu'un
+  serveur actif existe en base (vu le 2026-10-24 à 12:14). Cause à identifier. — Cause : aucun
+  serveur n'était actif au moment de la synchronisation (activé ensuite, base modifiée à 12:19) ;
+  aucun chemin du code ne laisse l'adresse vide avec un serveur actif. Vrai défaut : une
+  synchronisation manuelle qui n'atteint pas le serveur (pas de serveur, handshake, réseau)
+  s'affichait en **succès**. Corrigé : `SyncResult.unreachable` (aucun serveur actif, connexion
+  sécurisée refusée, réseau), échec affiché avec la raison, raison journalisée ; rien n'est envoyé
+  sans serveur actif. La synchronisation automatique reste silencieuse (testés).
 - [ ] **20. Erreur de handshake sur le poste du client** depuis la vérification TLS rétablie. Le
   certificat (Let's Encrypt YE1, chaîne YE1 ← ISRG Root YE ← X2 ← X1) est valide ; piste : racine
   absente du magasin Windows du poste (Windows ajoute les racines à la demande pour les navigateurs,

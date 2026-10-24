@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:mepov/cores/network/api_endpoints.dart';
 import 'package:mepov/cores/services/network_log_service.dart';
@@ -26,6 +28,10 @@ class SyncService {
 
   Future<SyncResult> replay() async {
     if (_isRunning) return const SyncResult(synced: 0, failed: 0, pending: 0);
+    // Sans serveur actif, Dio partirait vers « /sync » sans hôte.
+    if (_dio.options.baseUrl.isEmpty) {
+      return const SyncResult(synced: 0, failed: 0, pending: 1, unreachable: SyncUnreachable.noServer);
+    }
     _isRunning = true;
     try {
       final payload = await _buildPayload();
@@ -35,8 +41,13 @@ class SyncService {
         _status.clear();
         return const SyncResult(synced: 1, failed: 0, pending: 0);
       } on DioException catch (e) {
-        // Pas de réponse (réseau) : nouvel essai au prochain passage, sans problème à signaler.
-        if (e.response == null) return const SyncResult(synced: 0, failed: 0, pending: 1);
+        // Pas de réponse : nouvel essai au prochain passage, sans problème signalé ; la raison est
+        // rendue pour une synchronisation manuelle et journalisée.
+        if (e.response == null) {
+          final reason = _unreachableOf(e);
+          _networkLog.write('[Sync] serveur non atteint (${reason.name}) : ${e.type.name} ${e.error ?? e.message ?? ''}');
+          return SyncResult(synced: 0, failed: 0, pending: 1, unreachable: reason);
+        }
 
         final issue = _issueOf(e.response!);
         _networkLog.write('[Sync] ${e.response!.statusCode} ${_describe(issue)}');
@@ -49,6 +60,12 @@ class SyncService {
       _isRunning = false;
     }
   }
+
+  /// Handshake ou certificat refusé : erreur TLS, distincte d'une simple coupure réseau.
+  static SyncUnreachable _unreachableOf(DioException e) =>
+      e.type == DioExceptionType.badCertificate || e.error is TlsException
+      ? SyncUnreachable.insecureConnection
+      : SyncUnreachable.network;
 
   /// Traduit la réponse du serveur (codes documentés par le backend, section 4.3).
   static SyncIssue _issueOf(Response<dynamic> response) {

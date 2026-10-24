@@ -26,6 +26,17 @@ void main() {
   );
 
   blocTest<SyncBloc, SyncState>(
+    'serveur non atteint : échec affiché avec la raison, pas de succès',
+    build: () => SyncBloc(syncData: syncData),
+    setUp: () => when(() => syncData()).thenAnswer(
+      (_) async => const Right(SyncResult(synced: 0, failed: 0, pending: 1, unreachable: SyncUnreachable.noServer)),
+    ),
+    act: (bloc) => bloc.add(const SyncRequested()),
+    wait: const Duration(seconds: 4),
+    expect: () => [SyncInProgress(), SyncFailure(SyncUnreachable.noServer.message), SyncInitial()],
+  );
+
+  blocTest<SyncBloc, SyncState>(
     'synchronisation réussie',
     build: () => SyncBloc(syncData: syncData),
     setUp: () => when(() => syncData()).thenAnswer((_) async => const Right(SyncResult(synced: 1, failed: 0, pending: 0))),

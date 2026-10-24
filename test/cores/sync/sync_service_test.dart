@@ -33,6 +33,7 @@ void main() {
     log = _MockNetworkLog();
     status = SyncStatusService();
     service = SyncService(db: db, dio: dio, networkLog: log, status: status);
+    when(() => dio.options).thenReturn(BaseOptions(baseUrl: 'https://falabi-corporation.com/api'));
   });
 
   tearDown(() async {
@@ -116,5 +117,32 @@ void main() {
 
     expect(result.pending, 1);
     expect(result.issue, isNull);
+    expect(result.unreachable, SyncUnreachable.network);
+    expect(status.issue.value, isNull);
+  });
+
+  test('aucun serveur actif : rien n\'est envoyé, raison donnée', () async {
+    when(() => dio.options).thenReturn(BaseOptions());
+
+    final result = await service.replay();
+
+    expect(result.pending, 1);
+    expect(result.unreachable, SyncUnreachable.noServer);
+    verifyNever(() => dio.post(any(), data: any(named: 'data')));
+  });
+
+  test('handshake refusé : connexion sécurisée refusée, journalisé', () async {
+    when(() => dio.post(any(), data: any(named: 'data'))).thenThrow(
+      DioException(
+        requestOptions: RequestOptions(path: '/sync'),
+        type: DioExceptionType.connectionError,
+        error: const HandshakeException('CERTIFICATE_VERIFY_FAILED'),
+      ),
+    );
+
+    final result = await service.replay();
+
+    expect(result.unreachable, SyncUnreachable.insecureConnection);
+    verify(() => log.write(any(that: contains('CERTIFICATE_VERIFY_FAILED')))).called(1);
   });
 }

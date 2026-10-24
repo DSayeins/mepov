@@ -21,12 +21,14 @@ class SyncBloc extends Bloc<SyncEvent, SyncState> {
   ) async {
     emit(SyncInProgress());
     final result = await _syncData();
-    // Un refus du serveur arrive comme un résultat : sans ce test, il s'afficherait en succès.
+    // Un refus du serveur ou un serveur non atteint arrive comme un résultat : sans ce test, il
+    // s'afficherait en succès.
     result.fold(
       (failure) => emit(SyncFailure(failure.message)),
-      (syncResult) => switch (syncResult.issue) {
-        final issue? => emit(SyncFailure(issue.message)),
-        null => emit(SyncSuccess(syncResult)),
+      (syncResult) => switch (syncResult) {
+        SyncResult(:final issue?) => emit(SyncFailure(issue.message)),
+        SyncResult(:final unreachable?) => emit(SyncFailure(unreachable.message)),
+        _ => emit(SyncSuccess(syncResult)),
       },
     );
     await Future.delayed(const Duration(seconds: 3));
