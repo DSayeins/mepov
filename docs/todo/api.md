@@ -165,5 +165,14 @@ sécurité à traiter rapidement.
   dépasse ce que le serveur traite en 60 s. C'est la limite « volume » de l'audit commun (section 7.3
   de `docs/2026-10-09-spec-api-postes.md`), reportée car « le volume n'est pas un problème ».
   Pistes : délai plus long pour `/sync` seul (court terme) ; synchronisation incrémentale avec le
-  backend (durable) ; durée et limites d'exécution à vérifier côté serveur.
+  backend (durable) ; durée et limites d'exécution à vérifier côté serveur. — Cause trouvée côté
+  backend (mesurée en local, 2026-10-24) : la validation `*` de `SyncController` croît bien plus vite
+  que le volume (1 000 ventes : 40 s ; 2 000 : 4 min) ; ligne par ligne, mêmes règles : 4,4 s pour
+  2 000 ventes, 22 s pour 10 000. Autres limites vues : un seul `upsert` par table (plafond MySQL de
+  65 535 valeurs, vers 7 000 lignes de vente) ; toute la base réécrite à chaque synchronisation.
+  À transmettre au backend.
+- [ ] **23. Synchronisation incrémentale** (demandée le 2026-10-24, après le point 22) : remplacer
+  l'envoi complet des tables par un service plus poussé (n'envoyer que ce qui a changé depuis la
+  dernière synchronisation réussie). Protocole à concevoir avec le backend (proposition « volume »
+  de la section 7.3 de `docs/2026-10-09-spec-api-postes.md`).
 - [ ] **10. Communiquer aux utilisateurs** : l'interface web est désormais réservée aux administrateurs.
