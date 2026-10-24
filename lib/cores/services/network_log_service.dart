@@ -21,6 +21,10 @@ class NetworkLogService {
   final Future<Directory> Function() _directory;
   File? _file;
 
+  /// Écritures en file : lancées en parallèle, elles se recouvraient en fin de fichier et
+  /// tronquaient les lignes (une requête en produit plusieurs).
+  Future<void> _pending = Future.value();
+
   Future<File> _getFile() async {
     if (_file != null) return _file!;
     final dir  = await _directory();
@@ -35,7 +39,9 @@ class NetworkLogService {
   }
 
   void write(Object message) {
-    unawaited(_write(message.toString()));
+    final text = message.toString();
+    _pending = _pending.then((_) => _write(text));
+    unawaited(_pending);
   }
 
   Future<void> _write(String message) async {
@@ -51,8 +57,9 @@ class NetworkLogService {
     } catch (_) {}
   }
 
-  /// Retourne le contenu du fichier log courant (vide si absent).
+  /// Retourne le contenu du fichier log courant (vide si absent), après les écritures en cours.
   Future<String> readLog() async {
+    await _pending;
     try {
       final file = await _getFile();
       if (!await file.exists()) return '';

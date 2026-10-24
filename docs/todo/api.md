@@ -132,4 +132,14 @@ sécurité à traiter rapidement.
   (`productDeleteBlockedByMovements`). Ce blocage évitait de perdre l'historique avec une suppression
   réelle ; la suppression logique le conserve. Décider s'il faut le lever. — Décision : le blocage
   est conservé. Aucun changement.
+- [x] **18. Journal réseau illisible** : `network-v2.log` contient des lignes tronquées (`xtra: {}`,
+  `rror: true`). Une requête produit plusieurs lignes, écrites en parallèle sans attente : les
+  écritures se recouvrent en fin de fichier. — Corrigé : écritures en file, lecture après les
+  écritures en cours (testé).
+- [ ] **19. Synchronisation sans adresse de serveur** : `No host specified in URI /sync` alors qu'un
+  serveur actif existe en base (vu le 2026-10-24 à 12:14). Cause à identifier.
+- [ ] **20. Erreur de handshake sur le poste du client** depuis la vérification TLS rétablie. Le
+  certificat (Let's Encrypt YE1, chaîne YE1 ← ISRG Root YE ← X2 ← X1) est valide ; piste : racine
+  absente du magasin Windows du poste (Windows ajoute les racines à la demande pour les navigateurs,
+  pas pour Dart).
 - [ ] **10. Communiquer aux utilisateurs** : l'interface web est désormais réservée aux administrateurs.

@@ -31,4 +31,15 @@ void main() {
     final second = NetworkLogService(directory: () async => dir);
     expect(await second.readLog(), contains('GET /api/ping 200'));
   });
+
+  test('écritures en rafale (une requête = plusieurs lignes) : toutes intactes, dans l\'ordre', () async {
+    final service = NetworkLogService(directory: () async => dir);
+    final lines = [for (var i = 0; i < 50; i++) 'ligne $i : ${'x' * 40}'];
+    for (final line in lines) {
+      service.write(line);
+    }
+
+    final log = await service.readLog();
+    expect(log.trim().split('\n'), lines);
+  });
 }
