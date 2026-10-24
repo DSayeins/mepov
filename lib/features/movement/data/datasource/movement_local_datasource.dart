@@ -48,12 +48,4 @@ class MovementLocalDatasource {
     if (rows.isEmpty) return null;
     return Shop.fromMap(rows.first);
   }
-
-  Future<void> deleteByProduct(int productId) async {
-    await _db.delete('movements', where: 'product_id = ?', whereArgs: [productId]);
-  }
-
-  Future<void> delete(int id) async {
-    await _db.delete('movements', where: 'id = ?', whereArgs: [id]);
-  }
 }

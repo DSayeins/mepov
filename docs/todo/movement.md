@@ -103,8 +103,9 @@ Ordre conseillé : d'abord les bugs (1 à 5), en commençant par 3, qui conditio
   `_TypeCell`, puces de l'en-tête). Les centraliser dans `MovementType`, comme `label`. — Corrigé :
   extension `_MovementTypeStyle` (`movement_type_style.dart`, côté présentation, pour garder le
   modèle indépendant de Flutter), utilisée aussi par `_QuantityDisplay` (quatrième copie de la couleur).
-- [ ] **16. Code mort** : `deleteByProduct(int)` et `delete(int)` du datasource ne sont jamais appelés,
+- [x] **16. Code mort** : `deleteByProduct(int)` et `delete(int)` du datasource ne sont jamais appelés,
   et attendent des identifiants `int` alors que ceux des mouvements et des produits sont des `String`.
+  — Corrigé : supprimés (l'historique des mouvements ne se supprime pas).
 - [ ] **17. Mise à jour sans garde-fou** : `update()` réécrit la ligne sans recalculer le stock.
   L'interface ne permet de modifier ni le type ni la quantité, mais rien ne l'empêche côté données.
 - [ ] **18. Aucun test** pour la feature (datasource, repository, BLoC, écran).
