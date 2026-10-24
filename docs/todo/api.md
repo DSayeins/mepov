@@ -156,6 +156,10 @@ sécurité à traiter rapidement.
   la limite de 10 s était dépassée. — Corrigé : connexion 30 s, réponse 60 s (testé). Les pings des
   workers de synchronisation et de transferts imposaient en plus 3 s : la synchronisation
   automatique ne partait jamais sur ce poste ; ils utilisent désormais les délais globaux (testé).
+  Toujours en échec ensuite (`receiveTimeout` à 60 s) sur cette seule machine du client, alors que
+  `curl` y aboutit : piste IPv6 défaillant sur le poste (non mesurée, diagnostic impossible sur
+  place). — Connexions forcées en IPv4 (`cores/network/ipv4_connection.dart`, testé ; vérifié sur le
+  vrai serveur en HTTPS). **À confirmer sur le poste du client ; à retirer si sans effet.**
   Cause des 8 s
   de handshake non établie (vérification de révocation de `curl.exe` ou réseau du client) : test
   `curl.exe --ssl-no-revoke` à faire sur le poste.
