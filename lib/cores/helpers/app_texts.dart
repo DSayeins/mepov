@@ -410,6 +410,7 @@ class AppTexts {
   static const String movementReason = 'Motif';
   static const String movementType = 'Type';
   static const String movementDetails = 'Détails';
+  static const String movementDate = 'Date';
   static String movementInsufficientStock(int available) => 'Stock insuffisant : $available disponible';
   static String movementCurrentStock(int quantity) => 'Stock : $quantity';
   static String movementCount(int count) => '$count mouvement${count > 1 ? 's' : ''}';

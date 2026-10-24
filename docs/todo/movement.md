@@ -91,8 +91,9 @@ Ordre conseillé : d'abord les bugs (1 à 5), en commençant par 3, qui conditio
   comme les autres tableaux.
 - [ ] **20. Erreur de premier chargement affichée deux fois** : notification du `BlocListener` et message
   au centre (depuis le point 4). Même défaut que le point 15 de la caisse.
-- [ ] **14. Date de la liste** : `DateFormat` sans locale et texte d'une autre feature
-  (`AppTexts.cashierDate`), au lieu de `Convert.dateTimeToDisplay`.
+- [x] **14. Date de la liste** : `DateFormat` sans locale et texte d'une autre feature
+  (`AppTexts.cashierDate`), au lieu de `Convert.dateTimeToDisplay`. — Corrigé :
+  `Convert.dateTimeToDisplay` et `AppTexts.movementDate` ; import `intl` retiré de l'écran.
 
 ## 🧹 Code
 

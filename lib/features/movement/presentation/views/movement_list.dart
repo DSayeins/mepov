@@ -66,10 +66,10 @@ class _MovementListState extends State<_MovementList> {
               cellBuilder: (m) => _MovementDetails(movement: m),
             ),
             AppTableColumn(
-              label: AppTexts.cashierDate,
+              label: AppTexts.movementDate,
               flex: 3,
               cellBuilder: (m) => Text(
-                DateFormat('dd/MM/yyyy HH:mm').format(m.createdAt),
+                Convert.dateTimeToDisplay(m.createdAt),
                 style: AppTextStyles.caption.copyWith(color: AppColors.textMuted),
               ),
             ),
