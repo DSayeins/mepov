@@ -156,7 +156,14 @@ sécurité à traiter rapidement.
   la limite de 10 s était dépassée. — Corrigé : connexion 30 s, réponse 60 s (testé). Les pings des
   workers de synchronisation et de transferts imposaient en plus 3 s : la synchronisation
   automatique ne partait jamais sur ce poste ; ils utilisent désormais les délais globaux (testé).
-  Cause des 8 s
-  de handshake non établie (vérification de révocation de `curl.exe` ou réseau du client) : test
-  `curl.exe --ssl-no-revoke` à faire sur le poste.
+  Cause des 8 s de handshake non établie (vérification de révocation de `curl.exe` ou réseau du
+  client). Une piste IPv6 (connexions forcées en IPv4) a été essayée puis annulée : le journal du
+  poste montre que `/ping`, `/shops` et `/transfers/pending` répondent.
+- [ ] **22. `/sync` ne répond pas en 60 s sur un poste client** (journal du poste, 2026-10-24) :
+  seule la synchronisation échoue (`receiveTimeout` à 10 s puis à 60 s), les autres requêtes
+  aboutissent. Chaque synchronisation envoie toutes les tables en entier ; sur ce poste, le volume
+  dépasse ce que le serveur traite en 60 s. C'est la limite « volume » de l'audit commun (section 7.3
+  de `docs/2026-10-09-spec-api-postes.md`), reportée car « le volume n'est pas un problème ».
+  Pistes : délai plus long pour `/sync` seul (court terme) ; synchronisation incrémentale avec le
+  backend (durable) ; durée et limites d'exécution à vérifier côté serveur.
 - [ ] **10. Communiquer aux utilisateurs** : l'interface web est désormais réservée aux administrateurs.
