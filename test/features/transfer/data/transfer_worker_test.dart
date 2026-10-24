@@ -51,6 +51,30 @@ void main() {
     await dir.delete(recursive: true);
   });
 
+  test('ping : délais globaux du client, pas de délai court (handshake de 9 s chez un client)', () async {
+    final dio = Dio(BaseOptions(baseUrl: 'https://serveur/api', receiveTimeout: const Duration(seconds: 60)));
+    RequestOptions? ping;
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          ping = options;
+          handler.resolve(Response(requestOptions: options, statusCode: 200));
+        },
+      ),
+    );
+    final pingWorker = TransferWorker(
+      local: local,
+      remote: remote,
+      shopService: ShopService(),
+      dio: dio,
+      networkLog: _MockNetworkLog(),
+      status: status,
+    );
+
+    expect(await pingWorker.isServerReachable(), isTrue);
+    expect(ping!.receiveTimeout, const Duration(seconds: 60));
+  });
+
   DioException answer(int code, [Map<String, dynamic>? body]) {
     final options = RequestOptions(path: '/transfers');
     return DioException(

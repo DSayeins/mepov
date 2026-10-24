@@ -30,7 +30,7 @@ class SyncWorker {
   /// Vérifie la connectivité puis déclenche [SyncService.replay].
   /// Les erreurs réseau sont silencieuses — la prochaine tick réessaiera.
   void _tick() {
-    _isServerReachable().then((reachable) {
+    isServerReachable().then((reachable) {
       if (!reachable) return;
       _syncService.replay().then((result) {
         if (result.synced > 0 || result.failed > 0) {
@@ -40,15 +40,14 @@ class SyncWorker {
     });
   }
 
-  /// Ping le serveur avec un timeout court pour détecter la connectivité.
+  /// Ping le serveur pour détecter la connectivité, avec les délais globaux du client : un délai
+  /// court (3 s) échouait sur les réseaux où le seul handshake TLS prend 8 à 9 s.
   /// Retourne `false` si [baseUrl] est vide ou si le ping échoue.
-  Future<bool> _isServerReachable() async {
+  @visibleForTesting
+  Future<bool> isServerReachable() async {
     if (_dio.options.baseUrl.isEmpty) return false;
     try {
-      await _dio.get(
-        ApiEndpoints.ping,
-        options: Options(sendTimeout: const Duration(seconds: 3), receiveTimeout: const Duration(seconds: 3)),
-      );
+      await _dio.get(ApiEndpoints.ping);
       return true;
     } catch (_) {
       return false;

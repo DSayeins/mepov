@@ -153,7 +153,10 @@ sécurité à traiter rapidement.
   système pour Dio ; validation inchangée (testé). À confirmer sur le poste du client.
 - [x] **21. `receiveTimeout` sur toutes les requêtes chez le client** (après le point 20) : depuis son
   poste, `/ping` met 9,8 s, dont 8,2 s de handshake TLS (0,4 s depuis le poste de développement) ;
-  la limite de 10 s était dépassée. — Corrigé : connexion 30 s, réponse 60 s (testé). Cause des 8 s
+  la limite de 10 s était dépassée. — Corrigé : connexion 30 s, réponse 60 s (testé). Les pings des
+  workers de synchronisation et de transferts imposaient en plus 3 s : la synchronisation
+  automatique ne partait jamais sur ce poste ; ils utilisent désormais les délais globaux (testé).
+  Cause des 8 s
   de handshake non établie (vérification de révocation de `curl.exe` ou réseau du client) : test
   `curl.exe --ssl-no-revoke` à faire sur le poste.
 - [ ] **10. Communiquer aux utilisateurs** : l'interface web est désormais réservée aux administrateurs.

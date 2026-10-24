@@ -48,7 +48,7 @@ class TransferWorker {
   }
 
   void _tick() {
-    _isServerReachable().then((reachable) {
+    isServerReachable().then((reachable) {
       if (!reachable) return;
       if (_shopService.shopName == null) return;
       flushQueue();
@@ -131,13 +131,12 @@ class TransferWorker {
     debugPrint('[TransferWorker] flush terminé (${items.length} item(s))');
   }
 
-  Future<bool> _isServerReachable() async {
+  /// Délais globaux du client : un délai court (3 s) échouait sur les réseaux lents.
+  @visibleForTesting
+  Future<bool> isServerReachable() async {
     if (_dio.options.baseUrl.isEmpty) return false;
     try {
-      await _dio.get(
-        ApiEndpoints.ping,
-        options: Options(sendTimeout: const Duration(seconds: 3), receiveTimeout: const Duration(seconds: 3)),
-      );
+      await _dio.get(ApiEndpoints.ping);
       return true;
     } catch (_) {
       return false;
