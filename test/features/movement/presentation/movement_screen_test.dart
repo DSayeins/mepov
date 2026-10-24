@@ -193,6 +193,16 @@ void main() {
 
     expect(find.text('Réassort'), findsOneWidget);
     expect(find.text(AppTexts.retry), findsNothing);
+    // Pas de message au centre : l'échec est signalé par la notification.
+    expect(find.text(const DatabaseFailure().message), findsOneWidget);
+  });
+
+  testWidgets('premier chargement en échec : message affiché une seule fois (pas de notification)', (tester) async {
+    when(() => getMovements(any())).thenAnswer((_) async => const Left(DatabaseFailure()));
+    await pumpScreen(tester);
+
+    expect(find.text(const DatabaseFailure().message), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
   });
 }
 

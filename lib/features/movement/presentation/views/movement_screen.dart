@@ -45,10 +45,21 @@ class MovementScreen extends StatelessWidget {
 //  VIEW
 // ─────────────────────────────────────────────
 
-class _MovementView extends StatelessWidget {
+class _MovementView extends StatefulWidget {
   const _MovementView({required this.productId});
 
   final String productId;
+
+  @override
+  State<_MovementView> createState() => _MovementViewState();
+}
+
+class _MovementViewState extends State<_MovementView> {
+  /// Faux tant qu'aucune liste n'est chargée : l'échec est alors affiché au centre par la liste,
+  /// la notification ferait doublon.
+  bool _loadedOnce = false;
+
+  String get productId => widget.productId;
 
   @override
   Widget build(BuildContext context) {
@@ -56,8 +67,10 @@ class _MovementView extends StatelessWidget {
       listeners: [
         BlocListener<MovementBloc, MovementState>(
           listener: (context, state) {
-            if (state is MovementFailure) {
-              context.showSnackBar(state.message, type: SnackBarType.error);
+            if (state is MovementLoaded) {
+              _loadedOnce = true;
+            } else if (state is MovementFailure) {
+              if (_loadedOnce) context.showSnackBar(state.message, type: SnackBarType.error);
             } else if (state is MovementExported) {
               context.showSnackBar(AppTexts.exportSuccess);
             }

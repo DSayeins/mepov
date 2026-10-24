@@ -89,8 +89,10 @@ Ordre conseillé : d'abord les bugs (1 à 5), en commençant par 3, qui conditio
   choix de type sont aussi exclus du focus (le `IgnorePointer` ne bloquait que la souris).
 - [x] **13. Pas d'info-bulle** sur le bouton de modification d'une ligne. — Corrigé : `AppTexts.edit`,
   comme les autres tableaux.
-- [ ] **20. Erreur de premier chargement affichée deux fois** : notification du `BlocListener` et message
-  au centre (depuis le point 4). Même défaut que le point 15 de la caisse.
+- [x] **20. Erreur de premier chargement affichée deux fois** : notification du `BlocListener` et message
+  au centre (depuis le point 4). Même défaut que le point 15 de la caisse. — Corrigé : pas de
+  notification tant qu'aucune liste n'est chargée. Elle reste pour les autres échecs (création,
+  modification, export, rechargement), où la liste reste affichée sans message au centre (testé).
 - [x] **14. Date de la liste** : `DateFormat` sans locale et texte d'une autre feature
   (`AppTexts.cashierDate`), au lieu de `Convert.dateTimeToDisplay`. — Corrigé :
   `Convert.dateTimeToDisplay` et `AppTexts.movementDate` ; import `intl` retiré de l'écran.
