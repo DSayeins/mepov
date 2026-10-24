@@ -106,8 +106,9 @@ Ordre conseillé : d'abord les bugs (1 à 5), en commençant par 3, qui conditio
 - [x] **16. Code mort** : `deleteByProduct(int)` et `delete(int)` du datasource ne sont jamais appelés,
   et attendent des identifiants `int` alors que ceux des mouvements et des produits sont des `String`.
   — Corrigé : supprimés (l'historique des mouvements ne se supprime pas).
-- [ ] **17. Mise à jour sans garde-fou** : `update()` réécrit la ligne sans recalculer le stock.
+- [x] **17. Mise à jour sans garde-fou** : `update()` réécrit la ligne sans recalculer le stock.
   L'interface ne permet de modifier ni le type ni la quantité, mais rien ne l'empêche côté données.
+  — Corrigé : `update()` n'écrit plus que l'origine, la destination et le motif (testé).
 - [ ] **18. Aucun test** pour la feature (datasource, repository, BLoC, écran).
 - [ ] **19. Doc obsolète** : `docs/features/movement.md` décrit une ancienne architecture (controller,
   types en `String`, thème sombre, suppression de mouvements).

@@ -39,8 +39,15 @@ class MovementLocalDatasource {
     });
   }
 
+  /// Ne modifie que l'origine, la destination et le motif : le type et la quantité ont déjà été
+  /// appliqués au stock à la création, les réécrire le rendrait faux.
   Future<void> update(Movement movement) async {
-    await _db.update('movements', movement.toMap(), where: 'id = ?', whereArgs: [movement.id]);
+    await _db.update(
+      'movements',
+      {'origin': movement.origin, 'destination': movement.destination, 'reason': movement.reason},
+      where: 'id = ?',
+      whereArgs: [movement.id],
+    );
   }
 
   Future<Shop?> getActiveShop() async {

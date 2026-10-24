@@ -52,4 +52,19 @@ void main() {
     expect(await stock(), 10);
     expect(await datasource.getByProduct('p1'), isEmpty);
   });
+
+  test('modification : seuls origine, destination et motif changent, le stock reste juste', () async {
+    await datasource.create(movement('m1', MovementType.stockIn, 5));
+
+    await datasource.update(
+      movement('m1', MovementType.stockOut, 99).copyWith(origin: 'Fournisseur A', reason: 'Réassort'),
+    );
+
+    final saved = (await datasource.getByProduct('p1')).single;
+    expect(saved.type, MovementType.stockIn);
+    expect(saved.quantity, 5);
+    expect(saved.origin, 'Fournisseur A');
+    expect(saved.reason, 'Réassort');
+    expect(await stock(), 15);
+  });
 }
