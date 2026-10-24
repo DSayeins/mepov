@@ -1,8 +1,12 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
+import 'package:dio/io.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mepov/cores/network/dio_interceptor.dart';
+import 'package:mepov/cores/network/trusted_roots.dart';
 import 'package:mepov/cores/services/network_log_service.dart';
 import 'package:mepov/cores/services/shop_service.dart';
 import 'package:mepov/cores/services/token_storage_service.dart';
@@ -30,8 +34,11 @@ void registerCore(GetIt sl, {required dynamic db}) {
         headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
       ),
     );
-    // Certificats vérifiés avec les autorités reconnues par le système : pas de HttpClient
-    // personnalisé (un badCertificateCallback qui accepte tout permettrait une interception).
+    // Certificats vérifiés avec les autorités du système, plus la racine Let's Encrypt embarquée
+    // (absente du magasin Windows de certains postes). Jamais de badCertificateCallback qui
+    // accepte tout : il permettrait une interception.
+    final securityContext = appSecurityContext();
+    dio.httpClientAdapter = IOHttpClientAdapter(createHttpClient: () => HttpClient(context: securityContext));
 
     dio.interceptors.addAll([
       DioInterceptor(

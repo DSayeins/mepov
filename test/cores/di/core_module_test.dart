@@ -10,8 +10,10 @@ void main() {
 
   test('TLS : certificats vérifiés avec les autorités reconnues (aucun contournement)', () {
     final adapter = sl<Dio>().httpClientAdapter as IOHttpClientAdapter;
-    // Pas de HttpClient personnalisé (contexte sans racines + badCertificateCallback qui acceptait tout).
-    expect(adapter.createHttpClient, isNull);
+    // Client avec le contexte de l'application (racines du système + ISRG Root X1), sans
+    // validation personnalisée qui accepterait tout.
+    expect(adapter.createHttpClient, isNotNull);
+    expect(adapter.createHttpClient!(), isNotNull);
     expect(adapter.validateCertificate, isNull);
   });
 

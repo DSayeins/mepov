@@ -144,8 +144,11 @@ sécurité à traiter rapidement.
   s'affichait en **succès**. Corrigé : `SyncResult.unreachable` (aucun serveur actif, connexion
   sécurisée refusée, réseau), échec affiché avec la raison, raison journalisée ; rien n'est envoyé
   sans serveur actif. La synchronisation automatique reste silencieuse (testés).
-- [ ] **20. Erreur de handshake sur le poste du client** depuis la vérification TLS rétablie. Le
+- [x] **20. Erreur de handshake sur le poste du client** depuis la vérification TLS rétablie. Le
   certificat (Let's Encrypt YE1, chaîne YE1 ← ISRG Root YE ← X2 ← X1) est valide ; piste : racine
   absente du magasin Windows du poste (Windows ajoute les racines à la demande pour les navigateurs,
-  pas pour Dart).
+  pas pour Dart). — Cause confirmée : `unable to get local issuer certificate` sur le poste du
+  client ; serveur sain (SSL Labs : A, chaîne complète jusqu'à ISRG Root X1). Corrigé : ISRG Root X1
+  embarquée (`cores/network/trusted_roots.dart`, empreinte vérifiée) et ajoutée aux racines du
+  système pour Dio ; validation inchangée (testé). À confirmer sur le poste du client.
 - [ ] **10. Communiquer aux utilisateurs** : l'interface web est désormais réservée aux administrateurs.
