@@ -12,28 +12,43 @@ class ClientRepositoryImpl implements ClientRepository {
 
   @override
   Future<Either<Failure, List<Client>>> getClients() async {
-    final clients = await _local.getAll();
-    return Right(clients);
+    try {
+      return Right(await _local.getAll());
+    } catch (_) {
+      return const Left(DatabaseFailure());
+    }
   }
 
   @override
   Future<Either<Failure, Unit>> create(Client dto) async {
-    await _local.create(dto);
-    return Right(unit);
+    try {
+      await _local.create(dto);
+      return const Right(unit);
+    } catch (_) {
+      return const Left(DatabaseFailure());
+    }
   }
 
   @override
   Future<Either<Failure, Unit>> update(Client dto) async {
-    await _local.update(dto);
-    return Right(unit);
+    try {
+      await _local.update(dto);
+      return const Right(unit);
+    } catch (_) {
+      return const Left(DatabaseFailure());
+    }
   }
 
   @override
   Future<Either<Failure, Unit>> delete(String id) async {
-    if (await _local.hasCredits(id)) {
-      return Left(ValidationFailure(message: AppTexts.clientDeleteBlockedByCredits));
+    try {
+      if (await _local.hasCredits(id)) {
+        return Left(ValidationFailure(message: AppTexts.clientDeleteBlockedByCredits));
+      }
+      await _local.delete(id);
+      return const Right(unit);
+    } catch (_) {
+      return const Left(DatabaseFailure());
     }
-    await _local.delete(id);
-    return const Right(unit);
   }
 }

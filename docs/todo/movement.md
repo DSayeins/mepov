@@ -83,9 +83,10 @@ Ordre conseillé : d'abord les bugs (1 à 5), en commençant par 3, qui conditio
   formulaire construit le mouvement modifié explicitement (testé). Comme à la création, un champ
   vidé que la boutique active complète (destination d'une entrée, origine d'une sortie) reprend
   le nom de la boutique.
-- [ ] **27. `ClientRepositoryImpl` sans gestion d'erreur** (hors feature, vu au point 16) : aucune
+- [x] **27. `ClientRepositoryImpl` sans gestion d'erreur** (hors feature, vu au point 16) : aucune
   méthode n'a de `try/catch`, les erreurs SQLite remontent au lieu d'une `DatabaseFailure` (même
-  défaut que le point 23 sur les produits).
+  défaut que le point 23 sur les produits). — Corrigé : `DatabaseFailure` ; client avec crédits
+  (`ValidationFailure`) inchangé (testé, premier test du repository clients).
 
 ## 🟡 Confort
 
