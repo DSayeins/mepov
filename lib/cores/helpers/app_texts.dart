@@ -412,6 +412,11 @@ class AppTexts {
   static const String movementDetails = 'Détails';
   static String movementInsufficientStock(int available) => 'Stock insuffisant : $available disponible';
   static String movementCurrentStock(int quantity) => 'Stock : $quantity';
+  static String movementCount(int count) => '$count mouvement${count > 1 ? 's' : ''}';
+  static const String movementQuantityHint = '0';
+  static const String movementReasonHint = 'Ex : Réassort hebdomadaire';
+  static const String movementOriginHint = 'Ex : Fournisseur A';
+  static const String movementDestinationHint = 'Ex : Entrepôt B';
   static const String movementSourceSale = 'Vente';
   static const String movementSourceRefund = 'Remboursement';
   static const String movementSourceTransfer = 'Transfert';

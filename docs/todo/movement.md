@@ -80,8 +80,9 @@ Ordre conseillé : d'abord les bugs (1 à 5), en commençant par 3, qui conditio
 
 ## 🟡 Confort
 
-- [ ] **11. Textes en dur** : « mouvement(s) » dans l'en-tête (`movement_header.dart`), et les exemples
+- [x] **11. Textes en dur** : « mouvement(s) » dans l'en-tête (`movement_header.dart`), et les exemples
   `Ex : Réassort hebdomadaire`, `Ex : Fournisseur A`, `Ex : Entrepôt B`, `0` dans le formulaire.
+  — Corrigé : `AppTexts.movementCount` et `movement*Hint`.
 - [ ] **12. Navigation au clavier** : le bouton retour (`movement_header.dart`) et les choix de type du
   formulaire (`_TypeOption`) utilisent `GestureDetector`, sans focus.
 - [ ] **13. Pas d'info-bulle** sur le bouton de modification d'une ligne.

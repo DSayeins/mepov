@@ -133,7 +133,7 @@ class _MovementFormDialogState extends State<_MovementFormDialog> {
                     AppFormField(
                       controller: _reason,
                       label: AppTexts.movementReason,
-                      hint: 'Ex : Réassort hebdomadaire',
+                      hint: AppTexts.movementReasonHint,
                     ),
                     const SizedBox(height: AppSpacing.xxl),
                     _buildActions(),
@@ -210,7 +210,7 @@ class _MovementFormDialogState extends State<_MovementFormDialog> {
     return AppFormField(
       controller: _quantity,
       label: AppTexts.productQuantity,
-      hint: '0',
+      hint: AppTexts.movementQuantityHint,
       keyboardType: TextInputType.number,
       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
       validator: (v) {
@@ -234,7 +234,7 @@ class _MovementFormDialogState extends State<_MovementFormDialog> {
           child: AppFormField(
             controller: _origin,
             label: AppTexts.movementOrigin,
-            hint: 'Ex : Fournisseur A',
+            hint: AppTexts.movementOriginHint,
             enabled: _type != MovementType.stockOut,
           ),
         ),
@@ -243,7 +243,7 @@ class _MovementFormDialogState extends State<_MovementFormDialog> {
           child: AppFormField(
             controller: _destination,
             label: AppTexts.movementDestination,
-            hint: 'Ex : Entrepôt B',
+            hint: AppTexts.movementDestinationHint,
             enabled: _type != MovementType.stockIn,
           ),
         ),

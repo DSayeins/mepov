@@ -71,7 +71,7 @@ class _MovementHeader extends StatelessWidget {
                   buildWhen: (_, curr) => curr is MovementLoaded,
                   builder: (context, state) {
                     final count = state is MovementLoaded ? state.movements.length : 0;
-                    return Text('$count mouvement${count > 1 ? 's' : ''}', style: AppTextStyles.bodySm);
+                    return Text(AppTexts.movementCount(count), style: AppTextStyles.bodySm);
                   },
                 ),
               ],
