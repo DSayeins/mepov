@@ -90,7 +90,7 @@ class ProductRepositoryImpl implements ProductRepository {
     try {
       return Right(await _local.getLowMovementProducts(days: days, maxMovements: maxMovements));
     } catch (_) {
-      return const Left(UnknownFailure());
+      return const Left(DatabaseFailure());
     }
   }
 
@@ -99,7 +99,7 @@ class ProductRepositoryImpl implements ProductRepository {
     try {
       return Right(await _local.getSalesByProduct(ascending: false, limit: limit));
     } catch (_) {
-      return const Left(UnknownFailure());
+      return const Left(DatabaseFailure());
     }
   }
 
@@ -108,7 +108,7 @@ class ProductRepositoryImpl implements ProductRepository {
     try {
       return Right(await _local.getSalesByProduct(ascending: true, limit: limit));
     } catch (_) {
-      return const Left(UnknownFailure());
+      return const Left(DatabaseFailure());
     }
   }
 }

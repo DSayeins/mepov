@@ -73,9 +73,10 @@ Ordre conseillé : d'abord les bugs (1 à 5), en commençant par 3, qui conditio
   retourner une `DatabaseFailure` (même défaut que celui corrigé sur les dépenses). — Corrigé :
   `DatabaseFailure` ; doublon (`ValidationFailure`), produit introuvable et suppression bloquée par
   des mouvements inchangés (testés).
-- [ ] **25. Statistiques produits : mauvais type d'échec** : `getLowMovementProducts`,
+- [x] **25. Statistiques produits : mauvais type d'échec** : `getLowMovementProducts`,
   `getBestSellers` et `getWorstSellers` renvoient `UnknownFailure` sur une erreur SQLite au lieu de
-  `DatabaseFailure` (message générique au lieu du message base de données).
+  `DatabaseFailure` (message générique au lieu du message base de données). — Corrigé :
+  `DatabaseFailure` (testé). L'export Excel garde `UnknownFailure` (erreur de fichier, pas de base).
 
 ## 🟡 Confort
 

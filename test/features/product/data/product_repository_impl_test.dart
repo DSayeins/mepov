@@ -74,4 +74,25 @@ void main() {
     ).thenThrow(StateError('disk'));
     expect(failureOf(await repository.create(rice)), isA<DatabaseFailure>());
   });
+
+  test('erreur des produits peu mouvementés → DatabaseFailure', () async {
+    when(
+      () => datasource.getLowMovementProducts(
+        days: any(named: 'days'),
+        maxMovements: any(named: 'maxMovements'),
+      ),
+    ).thenThrow(StateError('disk'));
+    expect(failureOf(await repository.getLowMovementProducts()), isA<DatabaseFailure>());
+  });
+
+  test('erreur des meilleures et pires ventes → DatabaseFailure', () async {
+    when(
+      () => datasource.getSalesByProduct(
+        ascending: any(named: 'ascending'),
+        limit: any(named: 'limit'),
+      ),
+    ).thenThrow(StateError('disk'));
+    expect(failureOf(await repository.getBestSellers()), isA<DatabaseFailure>());
+    expect(failureOf(await repository.getWorstSellers()), isA<DatabaseFailure>());
+  });
 }
