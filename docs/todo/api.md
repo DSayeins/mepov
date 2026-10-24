@@ -159,7 +159,7 @@ sécurité à traiter rapidement.
   Cause des 8 s de handshake non établie (vérification de révocation de `curl.exe` ou réseau du
   client). Une piste IPv6 (connexions forcées en IPv4) a été essayée puis annulée : le journal du
   poste montre que `/ping`, `/shops` et `/transfers/pending` répondent.
-- [ ] **22. `/sync` ne répond pas en 60 s sur un poste client** (journal du poste, 2026-10-24) :
+- [x] **22. `/sync` ne répond pas en 60 s sur un poste client** (journal du poste, 2026-10-24) :
   seule la synchronisation échoue (`receiveTimeout` à 10 s puis à 60 s), les autres requêtes
   aboutissent. Chaque synchronisation envoie toutes les tables en entier ; sur ce poste, le volume
   dépasse ce que le serveur traite en 60 s. C'est la limite « volume » de l'audit commun (section 7.3
@@ -170,7 +170,12 @@ sécurité à traiter rapidement.
   que le volume (1 000 ventes : 40 s ; 2 000 : 4 min) ; ligne par ligne, mêmes règles : 4,4 s pour
   2 000 ventes, 22 s pour 10 000. Autres limites vues : un seul `upsert` par table (plafond MySQL de
   65 535 valeurs, vers 7 000 lignes de vente) ; toute la base réécrite à chaque synchronisation.
-  À transmettre au backend.
+  — Corrigé dans le backend à la demande de l'utilisateur (`mepov-backend` 797d57f, poussé) :
+  validation ligne par ligne (`SyncPayloadValidator`, mêmes règles, champs inconnus écartés, erreurs
+  `table.index.champ` inchangées) ; upserts et vérifications d'appartenance par lots de 500. Test :
+  2 000 ventes synchronisées bien sous 30 s (suite backend 146 tests). **Effectif seulement après
+  déploiement du backend sur le serveur** (aucun déploiement automatique). Réécriture complète à
+  chaque synchronisation : point 23.
 - [ ] **23. Synchronisation incrémentale** (demandée le 2026-10-24, après le point 22) : remplacer
   l'envoi complet des tables par un service plus poussé (n'envoyer que ce qui a changé depuis la
   dernière synchronisation réussie). Protocole à concevoir avec le backend (proposition « volume »
