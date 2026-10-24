@@ -87,7 +87,8 @@ Ordre conseillé : d'abord les bugs (1 à 5), en commençant par 3, qui conditio
   formulaire (`_TypeOption`) utilisent `GestureDetector`, sans focus. — Corrigé :
   `FocusableActionDetector` (Tab, Entrée ou Espace, bordure accent au focus) ; en modification, les
   choix de type sont aussi exclus du focus (le `IgnorePointer` ne bloquait que la souris).
-- [ ] **13. Pas d'info-bulle** sur le bouton de modification d'une ligne.
+- [x] **13. Pas d'info-bulle** sur le bouton de modification d'une ligne. — Corrigé : `AppTexts.edit`,
+  comme les autres tableaux.
 - [ ] **20. Erreur de premier chargement affichée deux fois** : notification du `BlocListener` et message
   au centre (depuis le point 4). Même défaut que le point 15 de la caisse.
 - [ ] **14. Date de la liste** : `DateFormat` sans locale et texte d'une autre feature

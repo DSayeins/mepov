@@ -47,6 +47,7 @@ class _MovementListState extends State<_MovementList> {
               AppTableAction(
                 icon: Icons.edit_outlined,
                 hoverColor: AppColors.accent,
+                tooltip: AppTexts.edit,
                 onTap: () => _MovementFormDialog.show(context, productId: productId, movement: m),
               )
             else
