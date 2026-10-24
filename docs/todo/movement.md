@@ -119,5 +119,6 @@ Ordre conseillé : d'abord les bugs (1 à 5), en commençant par 3, qui conditio
   datasource, le repository et l'écran étaient déjà couverts au fil des points précédents. Il
   manquait le BLoC : `movement_bloc_test.dart` (chargement, création, modification, export ; succès
   et échec).
-- [ ] **19. Doc obsolète** : `docs/features/movement.md` décrit une ancienne architecture (controller,
-  types en `String`, thème sombre, suppression de mouvements).
+- [x] **19. Doc obsolète** : `docs/features/movement.md` décrit une ancienne architecture (controller,
+  types en `String`, thème sombre, suppression de mouvements). — Corrigé : doc réécrite d'après le
+  code actuel (sources, couches, BLoC, écran, tests).
