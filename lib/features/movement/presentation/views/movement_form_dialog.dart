@@ -53,17 +53,9 @@ class _MovementFormDialogState extends State<_MovementFormDialog> {
     super.dispose();
   }
 
-  Color get _accentColor => switch (_type) {
-    MovementType.stockIn => AppColors.success,
-    MovementType.stockOut => AppColors.danger,
-    MovementType.adjustment => AppColors.warning,
-  };
+  Color get _accentColor => _type.color;
 
-  Color get _accentSoft => switch (_type) {
-    MovementType.stockIn => AppColors.successSoft,
-    MovementType.stockOut => AppColors.dangerSoft,
-    MovementType.adjustment => AppColors.warningSoft,
-  };
+  Color get _accentSoft => _type.softColor;
 
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
@@ -155,7 +147,7 @@ class _MovementFormDialogState extends State<_MovementFormDialog> {
           width: 36,
           height: 36,
           decoration: BoxDecoration(color: _accentSoft, borderRadius: BorderRadius.circular(AppRadius.sm)),
-          child: Icon(_typeIcon(_type), size: 18, color: _accentColor),
+          child: Icon(_type.icon, size: 18, color: _accentColor),
         ),
         const SizedBox(width: AppSpacing.md),
         // Expanded : le sous-titre passe à la ligne au lieu de déborder du dialogue (480 px).
@@ -270,24 +262,6 @@ class _MovementFormDialogState extends State<_MovementFormDialog> {
       ],
     );
   }
-
-  static Color _typeColor(MovementType type) => switch (type) {
-    MovementType.stockIn => AppColors.success,
-    MovementType.stockOut => AppColors.danger,
-    MovementType.adjustment => AppColors.warning,
-  };
-
-  static Color _typeSoftColor(MovementType type) => switch (type) {
-    MovementType.stockIn => AppColors.successSoft,
-    MovementType.stockOut => AppColors.dangerSoft,
-    MovementType.adjustment => AppColors.warningSoft,
-  };
-
-  static IconData _typeIcon(MovementType type) => switch (type) {
-    MovementType.stockIn => Icons.south_rounded,
-    MovementType.stockOut => Icons.north_rounded,
-    MovementType.adjustment => Icons.tune_rounded,
-  };
 }
 
 // ─────────────────────────────────────────────
@@ -316,9 +290,9 @@ class _TypeOptionState extends State<_TypeOption> {
   Widget build(BuildContext context) {
     final type = widget.type;
     final selected = widget.selected;
-    final color = _MovementFormDialogState._typeColor(type);
-    final softColor = _MovementFormDialogState._typeSoftColor(type);
-    final icon = _MovementFormDialogState._typeIcon(type);
+    final color = type.color;
+    final softColor = type.softColor;
+    final icon = type.icon;
     final label = type.label;
     final border = _focused
         ? AppColors.accent

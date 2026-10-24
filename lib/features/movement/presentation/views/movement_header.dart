@@ -77,29 +77,11 @@ class _MovementHeader extends StatelessWidget {
 
             return Row(
               children: [
-                if (inCount > 0)
-                  _StatChip(
-                    count: inCount,
-                    label: AppTexts.movementStockIn,
-                    color: AppColors.success,
-                    bg: AppColors.successSoft,
-                  ),
+                if (inCount > 0) _StatChip(count: inCount, type: MovementType.stockIn),
                 if (inCount > 0 && (outCount > 0 || adjCount > 0)) const SizedBox(width: AppSpacing.xs),
-                if (outCount > 0)
-                  _StatChip(
-                    count: outCount,
-                    label: AppTexts.movementStockOut,
-                    color: AppColors.danger,
-                    bg: AppColors.dangerSoft,
-                  ),
+                if (outCount > 0) _StatChip(count: outCount, type: MovementType.stockOut),
                 if (outCount > 0 && adjCount > 0) const SizedBox(width: AppSpacing.xs),
-                if (adjCount > 0)
-                  _StatChip(
-                    count: adjCount,
-                    label: AppTexts.movementAdjustment,
-                    color: AppColors.warning,
-                    bg: AppColors.warningSoft,
-                  ),
+                if (adjCount > 0) _StatChip(count: adjCount, type: MovementType.adjustment),
                 const SizedBox(width: AppSpacing.lg),
               ],
             );
@@ -200,21 +182,19 @@ class _BackButtonState extends State<_BackButton> {
 // ─────────────────────────────────────────────
 
 class _StatChip extends StatelessWidget {
-  const _StatChip({required this.count, required this.label, required this.color, required this.bg});
+  const _StatChip({required this.count, required this.type});
 
   final int count;
-  final String label;
-  final Color color;
-  final Color bg;
+  final MovementType type;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.sm)),
+      decoration: BoxDecoration(color: type.softColor, borderRadius: BorderRadius.circular(AppRadius.sm)),
       child: Text(
-        '$count $label',
-        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color, height: 1.4),
+        '$count ${type.label}',
+        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: type.color, height: 1.4),
       ),
     );
   }

@@ -11,12 +11,6 @@ class _TypeCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (IconData icon, Color color, Color bg, String label) = switch (type) {
-      MovementType.stockIn    => (Icons.south_rounded,   AppColors.success, AppColors.successSoft, AppTexts.movementStockIn),
-      MovementType.stockOut   => (Icons.north_rounded,   AppColors.danger,  AppColors.dangerSoft,  AppTexts.movementStockOut),
-      MovementType.adjustment => (Icons.tune_rounded,    AppColors.warning, AppColors.warningSoft, AppTexts.movementAdjustment),
-    };
-
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -24,15 +18,15 @@ class _TypeCell extends StatelessWidget {
           width: 26,
           height: 26,
           decoration: BoxDecoration(
-            color: bg,
+            color: type.softColor,
             borderRadius: BorderRadius.circular(AppRadius.sm),
           ),
-          child: Icon(icon, size: 13, color: color),
+          child: Icon(type.icon, size: 13, color: type.color),
         ),
         const SizedBox(width: AppSpacing.sm),
         Text(
-          label,
-          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: color),
+          type.label,
+          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: type.color),
         ),
       ],
     );
@@ -51,11 +45,12 @@ class _QuantityDisplay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (String prefix, Color color) = switch (type) {
-      MovementType.stockIn    => ('+', AppColors.success),
-      MovementType.stockOut   => ('−', AppColors.danger),
-      MovementType.adjustment => ('=', AppColors.warning),
+    final prefix = switch (type) {
+      MovementType.stockIn => '+',
+      MovementType.stockOut => '−',
+      MovementType.adjustment => '=',
     };
+    final color = type.color;
 
     return RichText(
       text: TextSpan(

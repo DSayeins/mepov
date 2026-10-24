@@ -22,6 +22,7 @@ part 'movement_form_dialog.dart';
 part 'movement_header.dart';
 part 'movement_tile.dart';
 part 'movement_list.dart';
+part 'movement_type_style.dart';
 
 // ─────────────────────────────────────────────
 //  MOVEMENT SCREEN

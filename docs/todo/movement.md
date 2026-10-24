@@ -99,8 +99,10 @@ Ordre conseillé : d'abord les bugs (1 à 5), en commençant par 3, qui conditio
 
 ## 🧹 Code
 
-- [ ] **15. Couleurs et icônes dupliquées** : celles de chaque type sont définies trois fois (formulaire,
-  `_TypeCell`, puces de l'en-tête). Les centraliser dans `MovementType`, comme `label`.
+- [x] **15. Couleurs et icônes dupliquées** : celles de chaque type sont définies trois fois (formulaire,
+  `_TypeCell`, puces de l'en-tête). Les centraliser dans `MovementType`, comme `label`. — Corrigé :
+  extension `_MovementTypeStyle` (`movement_type_style.dart`, côté présentation, pour garder le
+  modèle indépendant de Flutter), utilisée aussi par `_QuantityDisplay` (quatrième copie de la couleur).
 - [ ] **16. Code mort** : `deleteByProduct(int)` et `delete(int)` du datasource ne sont jamais appelés,
   et attendent des identifiants `int` alors que ceux des mouvements et des produits sont des `String`.
 - [ ] **17. Mise à jour sans garde-fou** : `update()` réécrit la ligne sans recalculer le stock.
