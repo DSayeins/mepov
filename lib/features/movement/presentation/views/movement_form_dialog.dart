@@ -65,8 +65,22 @@ class _MovementFormDialogState extends State<_MovementFormDialog> {
     final reason = _reason.text.trim().isEmpty ? null : _reason.text.trim();
 
     if (_isEdit) {
+      // Construit explicitement : copyWith garderait l'ancienne valeur d'un champ vidé (null).
+      final m = widget.movement!;
       context.read<MovementBloc>().add(
-        UpdateMovementRequested(widget.movement!.copyWith(origin: origin, destination: destination, reason: reason)),
+        UpdateMovementRequested(
+          Movement(
+            id: m.id,
+            productId: m.productId,
+            type: m.type,
+            quantity: m.quantity,
+            createdAt: m.createdAt,
+            source: m.source,
+            origin: origin,
+            destination: destination,
+            reason: reason,
+          ),
+        ),
       );
     } else {
       context.read<MovementBloc>().add(

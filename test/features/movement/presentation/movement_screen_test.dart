@@ -31,6 +31,7 @@ class _MockProductBloc extends MockBloc<ProductEvent, ProductState> implements P
 void main() {
   late _MockGetMovements getMovements;
   late _MockCreateMovement createMovement;
+  late _MockUpdateMovement updateMovement;
   late _MockProductBloc productBloc;
 
   final rice = Product(id: 'p1', name: 'Riz 5 kg', price: 4500, quantity: 10, createdAt: DateTime(2026, 10));
@@ -52,6 +53,7 @@ void main() {
   setUp(() {
     getMovements = _MockGetMovements();
     createMovement = _MockCreateMovement();
+    updateMovement = _MockUpdateMovement();
     productBloc = _MockProductBloc();
     when(() => productBloc.state).thenReturn(ProductLoaded([rice]));
     final log = _MockLog();
@@ -60,7 +62,7 @@ void main() {
       () => MovementBloc(
         getMovementsByProduct: getMovements,
         createMovement: createMovement,
-        updateMovement: _MockUpdateMovement(),
+        updateMovement: updateMovement,
         exportMovements: _MockExportMovements(),
         activityLogService: log,
       ),
@@ -195,6 +197,26 @@ void main() {
     expect(find.text(AppTexts.retry), findsNothing);
     // Pas de message au centre : l'échec est signalé par la notification.
     expect(find.text(const DatabaseFailure().message), findsOneWidget);
+  });
+
+  testWidgets('modification : un champ vidé est effacé', (tester) async {
+    final withOrigin = entry.copyWith(origin: 'Fournisseur A');
+    when(() => getMovements(any())).thenAnswer((_) async => Right([withOrigin]));
+    when(() => updateMovement(any())).thenAnswer((_) async => const Right(unit));
+    await pumpScreen(tester);
+
+    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await tester.pumpAndSettle();
+    // En modification : origine, destination, motif (pas de quantité).
+    await tester.enterText(find.byType(TextFormField).first, '');
+    await tester.enterText(find.byType(TextFormField).last, '');
+    await tester.tap(find.text(AppTexts.save));
+    await tester.pumpAndSettle();
+
+    final updated = verify(() => updateMovement(captureAny())).captured.single as Movement;
+    expect(updated.origin, isNull);
+    expect(updated.reason, isNull);
+    expect(updated.quantity, 7);
   });
 
   testWidgets('premier chargement en échec : message affiché une seule fois (pas de notification)', (tester) async {

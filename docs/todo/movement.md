@@ -77,9 +77,12 @@ Ordre conseillé : d'abord les bugs (1 à 5), en commençant par 3, qui conditio
   `getBestSellers` et `getWorstSellers` renvoient `UnknownFailure` sur une erreur SQLite au lieu de
   `DatabaseFailure` (message générique au lieu du message base de données). — Corrigé :
   `DatabaseFailure` (testé). L'export Excel garde `UnknownFailure` (erreur de fichier, pas de base).
-- [ ] **26. Modification : un champ vidé n'est pas effacé** : le formulaire passe `null` pour un champ
+- [x] **26. Modification : un champ vidé n'est pas effacé** : le formulaire passe `null` pour un champ
   vidé, mais `Movement.copyWith` garde alors l'ancienne valeur (`origin ?? this.origin`). Vider
-  l'origine, la destination ou le motif d'un mouvement est donc sans effet.
+  l'origine, la destination ou le motif d'un mouvement est donc sans effet. — Corrigé : le
+  formulaire construit le mouvement modifié explicitement (testé). Comme à la création, un champ
+  vidé que la boutique active complète (destination d'une entrée, origine d'une sortie) reprend
+  le nom de la boutique.
 - [ ] **27. `ClientRepositoryImpl` sans gestion d'erreur** (hors feature, vu au point 16) : aucune
   méthode n'a de `try/catch`, les erreurs SQLite remontent au lieu d'une `DatabaseFailure` (même
   défaut que le point 23 sur les produits).
