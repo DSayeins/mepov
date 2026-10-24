@@ -17,6 +17,12 @@ void main() {
     expect(adapter.validateCertificate, isNull);
   });
 
+  test('délais adaptés aux réseaux lents (handshake de 9 s observé chez un client)', () {
+    final options = sl<Dio>().options;
+    expect(options.connectTimeout, const Duration(seconds: 30));
+    expect(options.receiveTimeout, const Duration(seconds: 60));
+  });
+
   test('journal réseau : méthode, URL et code de réponse, sans corps ni en-têtes', () {
     final log = sl<Dio>().interceptors.whereType<LogInterceptor>().single;
     expect(log.requestBody, isFalse);

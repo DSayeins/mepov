@@ -29,8 +29,10 @@ void registerCore(GetIt sl, {required dynamic db}) {
     final networkLog = sl<NetworkLogService>();
     final dio = Dio(
       BaseOptions(
-        connectTimeout: const Duration(seconds: 10),
-        receiveTimeout: const Duration(seconds: 10),
+        // Réseaux lents : chez un client, le seul handshake TLS prend 8 à 9 s ; la synchronisation
+        // envoie toute la base et le serveur doit la traiter avant de répondre.
+        connectTimeout: const Duration(seconds: 30),
+        receiveTimeout: const Duration(seconds: 60),
         headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
       ),
     );

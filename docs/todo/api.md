@@ -151,4 +151,9 @@ sécurité à traiter rapidement.
   client ; serveur sain (SSL Labs : A, chaîne complète jusqu'à ISRG Root X1). Corrigé : ISRG Root X1
   embarquée (`cores/network/trusted_roots.dart`, empreinte vérifiée) et ajoutée aux racines du
   système pour Dio ; validation inchangée (testé). À confirmer sur le poste du client.
+- [x] **21. `receiveTimeout` sur toutes les requêtes chez le client** (après le point 20) : depuis son
+  poste, `/ping` met 9,8 s, dont 8,2 s de handshake TLS (0,4 s depuis le poste de développement) ;
+  la limite de 10 s était dépassée. — Corrigé : connexion 30 s, réponse 60 s (testé). Cause des 8 s
+  de handshake non établie (vérification de révocation de `curl.exe` ou réseau du client) : test
+  `curl.exe --ssl-no-revoke` à faire sur le poste.
 - [ ] **10. Communiquer aux utilisateurs** : l'interface web est désormais réservée aux administrateurs.
