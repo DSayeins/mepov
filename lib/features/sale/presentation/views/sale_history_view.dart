@@ -206,6 +206,11 @@ class _SaleHistoryViewState extends State<SaleHistoryView> {
           cellBuilder: (s) => _ItemsCountBadge(count: s.items?.length),
         ),
         AppTableColumn(
+          label: AppTexts.saleUser,
+          flex: 2,
+          cellBuilder: (s) => Text(s.userName ?? '', style: AppTextStyles.body, overflow: TextOverflow.ellipsis),
+        ),
+        AppTableColumn(
           label: AppTexts.saleClient,
           flex: 3,
           cellBuilder: (s) => s.client != null

@@ -156,7 +156,7 @@ void main() {
         ),
       ),
       verify: (_) {
-        verify(() => log.log(ActivityAction.refundCreated, details: '1 500 · Espèces')).called(1);
+        verify(() => log.log(ActivityAction.refundCreated, details: 'Ticket n° R1 · 1 500 · Espèces')).called(1);
         verifyNever(() => log.log(ActivityAction.saleCreated, details: any(named: 'details')));
       },
     );
@@ -174,14 +174,14 @@ void main() {
       'vente au comptant : montant et moyen de paiement',
       build: build,
       act: (bloc) => bloc.add(CreateSaleRequested(sale(SaleType.sale, method: PaymentMethod.wave))),
-      verify: (_) => verify(() => log.log(ActivityAction.saleCreated, details: '12 500 · Wave')).called(1),
+      verify: (_) => verify(() => log.log(ActivityAction.saleCreated, details: 'Ticket n° S1 · 12 500 · Wave')).called(1),
     );
 
     blocTest<SaleBloc, SaleState>(
       'vente à crédit : montant et mention du crédit',
       build: build,
       act: (bloc) => bloc.add(CreateSaleRequested(sale(SaleType.credit))),
-      verify: (_) => verify(() => log.log(ActivityAction.saleCreated, details: '12 500 · Crédit')).called(1),
+      verify: (_) => verify(() => log.log(ActivityAction.saleCreated, details: 'Ticket n° S1 · 12 500 · Crédit')).called(1),
     );
   });
 

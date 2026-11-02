@@ -97,4 +97,11 @@ void main() {
 
     expect((await datasource.getAll()).length, 40000);
   });
+
+  test('la vente conserve son auteur', () async {
+    await datasource.create(refund('r5').copyWith(userId: '7', userName: 'Awa'));
+
+    final sale = (await datasource.getAll()).single;
+    expect((sale.userId, sale.userName), ('7', 'Awa'));
+  });
 }

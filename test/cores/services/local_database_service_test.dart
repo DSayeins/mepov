@@ -60,12 +60,23 @@ void main() {
       await db.close();
     });
 
-    test('une base v2 (version client 108bfbd) conserve ses données métier en v15', () async {
+    test('v16 : la vente enregistre son auteur ; inconnu pour les ventes existantes', () async {
       await createV2Database(p.join(dir.path, LocalDatabaseService.fileName));
 
       final db = await LocalDatabaseService.openAt(dir.path);
 
-      expect(await db.getVersion(), 15);
+      final sale = (await db.query('sales')).single;
+      expect(sale.containsKey('user_id'), isTrue);
+      expect(sale['user_name'], isNull);
+      await db.close();
+    });
+
+    test('une base v2 (version client 108bfbd) conserve ses données métier en v16', () async {
+      await createV2Database(p.join(dir.path, LocalDatabaseService.fileName));
+
+      final db = await LocalDatabaseService.openAt(dir.path);
+
+      expect(await db.getVersion(), 16);
       // v14 : suppressions logiques, toutes les lignes existantes restent actives.
       for (final table in ['products', 'expenses', 'clients']) {
         expect((await db.query(table)).single['deleted_at'], isNull, reason: table);
@@ -196,7 +207,7 @@ void main() {
 
       final db = await LocalDatabaseService.openAt(dir.path);
 
-      expect(await db.getVersion(), 15);
+      expect(await db.getVersion(), 16);
       expect((await db.query('products')).single['name'], 'Riz 5 kg');
       await db.close();
     });

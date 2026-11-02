@@ -65,6 +65,8 @@ class Sale extends Equatable {
     this.payments,
     this.items,
     this.expenses,
+    this.userId,
+    this.userName,
   });
 
   final String id;
@@ -94,6 +96,10 @@ class Sale extends Equatable {
   /// Dépenses liées (remboursements) — null si non encore chargées.
   final List<Expense>? expenses;
 
+  /// Utilisateur qui a enregistré la vente ; null pour les ventes antérieures à la migration v16.
+  final String? userId;
+  final String? userName;
+
   bool get isCredit => type == SaleType.credit;
   bool get isDeferred => status == SaleStatus.deferred;
   bool get isSolde => type == SaleType.credit && status == SaleStatus.completed;
@@ -111,6 +117,8 @@ class Sale extends Equatable {
     'created_at': createdAt.toIso8601String(),
     if (paymentMethod != null) 'payment_method': paymentMethod!.toDb(),
     if (clientId != null) 'client_id': clientId,
+    if (userId != null) 'user_id': userId,
+    if (userName != null) 'user_name': userName,
   };
 
   factory Sale.fromMap(Map<String, dynamic> map) => Sale(
@@ -121,6 +129,8 @@ class Sale extends Equatable {
     createdAt: DateTime.parse(map['created_at'] as String),
     paymentMethod: map['payment_method'] != null ? PaymentMethod.fromDb(map['payment_method'] as String) : null,
     clientId: map['client_id'] as String?,
+    userId: map['user_id'] as String?,
+    userName: map['user_name'] as String?,
     client: map['client'] != null ? Client.fromMap(map['client'] as Map<String, dynamic>) : null,
     payments: map['payments'] != null
         ? (map['payments'] as List<dynamic>).map((e) => Payment.fromMap(e as Map<String, dynamic>)).toList()
@@ -145,6 +155,8 @@ class Sale extends Equatable {
     List<Payment>? payments,
     List<SaleItem>? items,
     List<Expense>? expenses,
+    String? userId,
+    String? userName,
   }) => Sale(
     id: id ?? this.id,
     type: type ?? this.type,
@@ -157,8 +169,24 @@ class Sale extends Equatable {
     payments: payments ?? this.payments,
     items: items ?? this.items,
     expenses: expenses ?? this.expenses,
+    userId: userId ?? this.userId,
+    userName: userName ?? this.userName,
   );
 
   @override
-  List<Object?> get props => [id, type, status, total, createdAt, paymentMethod, clientId, client, payments, items, expenses];
+  List<Object?> get props => [
+    id,
+    type,
+    status,
+    total,
+    createdAt,
+    paymentMethod,
+    clientId,
+    client,
+    payments,
+    items,
+    expenses,
+    userId,
+    userName,
+  ];
 }

@@ -78,13 +78,14 @@ class SaleBloc extends Bloc<SaleEvent, SaleState> {
         if (sale.type == SaleType.refund) {
           _activityLogService.log(
             ActivityAction.refundCreated,
-            details: [Convert.numberToDisplay(sale.total), ?sale.paymentMethod?.label].join(' · '),
+            details: [AppTexts.saleTicketNumber(sale.id), Convert.numberToDisplay(sale.total), ?sale.paymentMethod?.label]
+                .join(' · '),
           );
         } else {
           final payment = sale.type == SaleType.credit ? AppTexts.saleCredit : sale.paymentMethod?.label;
           _activityLogService.log(
             ActivityAction.saleCreated,
-            details: [Convert.numberToDisplay(sale.total), ?payment].join(' · '),
+            details: [AppTexts.saleTicketNumber(sale.id), Convert.numberToDisplay(sale.total), ?payment].join(' · '),
           );
         }
         emit(SaleCreated(sale.type));

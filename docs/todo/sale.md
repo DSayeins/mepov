@@ -71,10 +71,15 @@ changent le plus le quotidien du caissier, puis le reste.
   création d'un crédit.
 - [ ] **10. Remise** : montant par ligne seulement ; pas de pourcentage ni de remise globale.
 - [ ] **11. Créer un client pendant une vente à crédit** (aujourd'hui, il faut quitter l'écran).
-- [ ] **20. Auteur de chaque vente et remboursement** : la table `sales` n'enregistre pas l'utilisateur ;
+- [x] **20. Auteur de chaque vente et remboursement** : la table `sales` n'enregistre pas l'utilisateur ;
   seul le journal d'activité le nomme, sans identifiant de la vente (rapprochement à la main par
   l'heure et le montant). Enregistrer l'utilisateur (identifiant et nom) sur la vente (migration),
   l'afficher dans le détail, l'historique et l'export ; ajouter l'identifiant de la vente au journal.
+  → Fait : migration v16 (`sales.user_id`, `sales.user_name`, null pour les ventes existantes) ; le
+  repository enregistre l'utilisateur connecté (`UserService`) ; « Par … » dans le détail, colonne
+  « Utilisateur » dans l'historique et l'export ; le journal commence par le numéro de ticket
+  (« Ticket n° … · montant · paiement »). Numéros de migration décalés : synchronisation incrémentale
+  en v17, clôture de caisse en v17 ou v18. Non envoyé au serveur : le backend ignore ces colonnes.
 - [ ] **12. Historique** : réservé aux administrateurs (un caissier ne voit pas ses ventes du jour) ;
   pas de filtre « Remboursement », pas de recherche (client, article, montant), pas de total sur la
   période filtrée.

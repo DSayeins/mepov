@@ -22,7 +22,7 @@ void registerSale(GetIt sl, Database db) {
   sl.registerLazySingleton<SaleTicketSettings>(() => SaleTicketSettings(sl()));
 
   sl.registerLazySingleton<SaleRepository>(
-    () => SaleRepositoryImpl(localDatasource: sl(), exportService: sl(), ticketService: sl()),
+    () => SaleRepositoryImpl(localDatasource: sl(), exportService: sl(), ticketService: sl(), userService: sl()),
   );
 
   sl.registerLazySingleton(() => GetSalesByShop(sl()));

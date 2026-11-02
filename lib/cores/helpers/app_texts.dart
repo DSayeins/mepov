@@ -291,7 +291,10 @@ class AppTexts {
   static const String saleTicketError = "Impossible d'imprimer le ticket";
   static const String saleTicketReduction = 'Remise';
   static const String saleTicketThanks = 'Merci de votre visite';
-  static String saleTicketNumber(String saleId) => 'Ticket n° ${saleId.substring(0, 8).toUpperCase()}';
+  static String saleTicketNumber(String saleId) =>
+      'Ticket n° ${saleId.substring(0, saleId.length < 8 ? saleId.length : 8).toUpperCase()}';
+  static const String saleUser = 'Utilisateur';
+  static String saleBy(String name) => 'Par $name';
   static const String salePaymentMethod = 'Moyen de paiement';
   static const String salePayments = 'Paiements';
   static const String saleConfirm = 'Confirmer la vente';

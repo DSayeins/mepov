@@ -67,6 +67,8 @@ class SaleLocalDatasource {
         items: itemsBySale[sid] ?? [],
         payments: paymentsBySale[sid] ?? [],
         expenses: expensesBySale[sid] ?? [],
+        userId: row['user_id'] as String?,
+        userName: row['user_name'] as String?,
       );
     }).toList();
   }
@@ -87,6 +89,8 @@ class SaleLocalDatasource {
         if (sale.paymentMethod != null) 'payment_method': sale.paymentMethod!.toDb(),
         if (sale.clientId != null) 'client_id': sale.clientId,
         'created_at': sale.createdAt.toIso8601String(),
+        'user_id': sale.userId,
+        'user_name': sale.userName,
       });
 
       // 2. Insérer les lignes, décrémenter le stock et enregistrer le mouvement

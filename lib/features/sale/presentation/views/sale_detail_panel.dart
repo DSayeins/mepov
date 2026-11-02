@@ -55,6 +55,7 @@ class SaleDetailPanel extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(_formatDate(sale.createdAt), style: AppTextStyles.h3),
+                if (sale.userName case final name?) Text(AppTexts.saleBy(name), style: AppTextStyles.bodySm),
                 const SizedBox(height: AppSpacing.xs),
                 Row(
                   children: [
