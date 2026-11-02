@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/models/sale.dart';
 
 class Client extends Equatable {
@@ -17,6 +18,12 @@ class Client extends Equatable {
 
   /// Ventes associées — null si non encore chargées.
   final List<Sale>? sales;
+
+  /// Initiale affichée dans l'avatar ; « ? » si le nom est vide.
+  String get initial {
+    final trimmed = name.trim();
+    return trimmed.isEmpty ? AppTexts.unknownInitial : trimmed[0].toUpperCase();
+  }
 
   Map<String, dynamic> toMap() => {
     'name': name,

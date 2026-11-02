@@ -142,4 +142,6 @@ changent le plus le quotidien du caissier, puis le reste.
 - [ ] **18. Tests** : aucun test du panier, du BLoC des ventes ni de l'écran (seul le datasource est
   couvert). Le détail d'une vente recharge ses lignes (`LoadSaleItemsRequested`) alors qu'elles sont
   déjà chargées avec l'historique.
-- [ ] **19. Plantage si un client a un nom vide** : `widget.client.name[0]` (`_ClientTile`).
+- [x] **19. Plantage si un client a un nom vide** : `widget.client.name[0]` (`_ClientTile`).
+  → Corrigé : `Client.initial` (première lettre du nom sans espaces, « ? » si vide), utilisé par
+  `_ClientTile` et par la liste des clients (`client_table.dart`, même plantage). Test : `client_test.dart`.

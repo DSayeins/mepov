@@ -1182,7 +1182,7 @@ class _ClientTileState extends State<_ClientTile> {
                 decoration: BoxDecoration(color: AppColors.accentSoft, shape: BoxShape.circle),
                 alignment: Alignment.center,
                 child: Text(
-                  widget.client.name[0].toUpperCase(),
+                  widget.client.initial,
                   style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.accent),
                 ),
               ),

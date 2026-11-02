@@ -106,7 +106,7 @@ final _clientColumns = <AppTableColumn<Client>>[
           decoration: const BoxDecoration(color: AppColors.accentSoft, shape: BoxShape.circle),
           alignment: Alignment.center,
           child: Text(
-            c.name[0].toUpperCase(),
+            c.initial,
             style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.accent),
           ),
         ),
