@@ -48,18 +48,19 @@ class TicketZService {
             crossAxisAlignment: pw.CrossAxisAlignment.stretch,
             children: [
               pw.Text(
-                c.shopName,
-                style: pw.TextStyle(font: bold, fontSize: 12),
-                textAlign: pw.TextAlign.center,
-              ),
-              pw.SizedBox(height: 4),
-              pw.Text(
                 AppTexts.ticketZTitle,
                 style: pw.TextStyle(font: bold, fontSize: 11),
                 textAlign: pw.TextAlign.center,
               ),
               pw.Text(AppTexts.ticketZNumber(c.number), style: strong, textAlign: pw.TextAlign.center),
               pw.SizedBox(height: 4),
+              pw.Text(
+                c.shopName,
+                style: pw.TextStyle(font: bold, fontSize: 12),
+                textAlign: pw.TextAlign.center,
+              ),
+              pw.SizedBox(height: 4),
+              pw.Text(AppTexts.ticketZPeriod, style: small),
               line(AppTexts.ticketZFrom, _dateFmt.format(c.periodStart), style: small),
               line(AppTexts.ticketZTo, _dateFmt.format(c.periodEnd), style: small),
               pw.Divider(thickness: 0.5),
