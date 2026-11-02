@@ -18,6 +18,30 @@ class CashierEntry extends Equatable {
     this.refundItems = const [],
   });
 
+  /// Agrège plusieurs jours en une seule entrée (somme des montants et des modes, listes concaténées).
+  factory CashierEntry.combine({
+    required String id,
+    required DateTime createdAt,
+    required List<CashierEntry> days,
+  }) {
+    final payments = <PaymentMethod, int>{};
+    for (final day in days) {
+      day.paymentsByMethod.forEach((method, amount) => payments[method] = (payments[method] ?? 0) + amount);
+    }
+    return CashierEntry(
+      id: id,
+      createdAt: createdAt,
+      paymentsByMethod: payments,
+      expense: days.fold(0, (sum, d) => sum + d.expense),
+      refund: days.fold(0, (sum, d) => sum + d.refund),
+      cashExpense: days.fold(0, (sum, d) => sum + d.cashExpense),
+      cashRefund: days.fold(0, (sum, d) => sum + d.cashRefund),
+      saleItems: [for (final d in days) ...d.saleItems],
+      expenseItems: [for (final d in days) ...d.expenseItems],
+      refundItems: [for (final d in days) ...d.refundItems],
+    );
+  }
+
   final String id;
   final DateTime createdAt;
 

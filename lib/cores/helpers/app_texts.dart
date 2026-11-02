@@ -333,6 +333,11 @@ class AppTexts {
   static const String saleWave = 'Wave';
   static const String saleCredit = 'Crédit';
   static const String saleDate = 'Date';
+  static const String closureReasonChangeError = 'Erreur de rendu de monnaie';
+  static const String closureReasonUnrecordedSale = 'Vente non saisie';
+  static const String closureReasonUnrecordedExpense = 'Dépense non saisie';
+  static const String closureReasonLossOrTheft = 'Perte ou vol';
+  static const String closureReasonOther = 'Autre';
   static const String saleTotal = 'Total';
   static const String saleItemsCount = 'Articles';
   static const String saleItemProduct = 'Produit';

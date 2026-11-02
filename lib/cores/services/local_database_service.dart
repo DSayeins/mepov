@@ -10,7 +10,10 @@ class LocalDatabaseService {
   LocalDatabaseService._();
 
   /// Version courante du schéma.
-  static const int currentVersion = 18;
+  static const int currentVersion = 19;
+
+  /// Clé de `app_settings` : instant de mise en service de la clôture de caisse.
+  static const String closureServiceStartKey = 'closure_service_start';
 
   /// Tables à suppression logique (`deleted_at`), voir docs/backend/2026-10-13-confirmation-deleted-at.md.
   static const List<String> softDeletedTables = ['products', 'expenses', 'clients'];
@@ -122,6 +125,8 @@ class LocalDatabaseService {
     await _createPromotionsTable(db);
     await _createPromotionProductsTable(db);
     await _createCartTables(db);
+    await _createClosureTables(db);
+    await _saveClosureServiceStart(db);
   }
 
   static Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
@@ -196,6 +201,53 @@ class LocalDatabaseService {
       // Panier en cours : conservé si l'application se ferme pendant une vente.
       await _createCartTables(db);
     }
+    if (oldVersion < 19) {
+      // Clôtures de caisse ; les opérations antérieures à la migration ne sont jamais clôturées.
+      await _createClosureTables(db);
+      await _saveClosureServiceStart(db);
+    }
+  }
+
+  static Future<void> _saveClosureServiceStart(Database db) async {
+    await db.insert('app_settings', {
+      'key': closureServiceStartKey,
+      'value': DateTime.now().toIso8601String(),
+    }, conflictAlgorithm: ConflictAlgorithm.ignore);
+  }
+
+  static Future<void> _createClosureTables(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS app_settings (
+        key   TEXT PRIMARY KEY,
+        value TEXT NOT NULL
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS cashier_closures (
+        id                 TEXT    PRIMARY KEY,
+        number             INTEGER NOT NULL,
+        shop_id            TEXT    NOT NULL,
+        shop_name          TEXT    NOT NULL,
+        period_start       TEXT    NOT NULL,
+        period_end         TEXT    NOT NULL,
+        payments_by_method TEXT    NOT NULL,
+        expense            INTEGER NOT NULL,
+        refund             INTEGER NOT NULL,
+        cash_expense       INTEGER NOT NULL,
+        cash_refund        INTEGER NOT NULL,
+        sales_count        INTEGER NOT NULL,
+        expenses_count     INTEGER NOT NULL,
+        expected           INTEGER NOT NULL,
+        counted            INTEGER NOT NULL,
+        gap                INTEGER NOT NULL,
+        reason             TEXT,
+        comment            TEXT,
+        user_id            TEXT    NOT NULL,
+        user_name          TEXT    NOT NULL,
+        created_at         TEXT    NOT NULL,
+        UNIQUE (shop_id, number)
+      )
+    ''');
   }
 
   /// Déduit la source des mouvements existants (migration v13) : motif des ventes et remboursements,

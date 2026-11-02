@@ -80,12 +80,31 @@ void main() {
       await db.close();
     });
 
-    test('une base v2 (version client 108bfbd) conserve ses données métier en v18', () async {
+    test('v19 : clôtures et date de mise en service', () async {
+      final db = await LocalDatabaseService.openAt(dir.path);
+      final tables = (await db.rawQuery("SELECT name FROM sqlite_master WHERE type = 'table'")).map((r) => r['name']);
+      expect(tables, containsAll(['cashier_closures', 'app_settings']));
+      final start = await db.query('app_settings', where: 'key = ?', whereArgs: [LocalDatabaseService.closureServiceStartKey]);
+      expect(start, hasLength(1));
+      expect(DateTime.tryParse(start.single['value']! as String), isNotNull);
+      await db.close();
+    });
+
+    test('v19 : une base v2 migrée reçoit aussi la date de mise en service', () async {
+      await createV2Database(p.join(dir.path, LocalDatabaseService.fileName));
+      final db = await LocalDatabaseService.openAt(dir.path);
+      final start = await db.query('app_settings', where: 'key = ?', whereArgs: [LocalDatabaseService.closureServiceStartKey]);
+      expect(start, hasLength(1));
+      expect(await db.query('cashier_closures'), isEmpty);
+      await db.close();
+    });
+
+    test('une base v2 (version client 108bfbd) conserve ses données métier en v19', () async {
       await createV2Database(p.join(dir.path, LocalDatabaseService.fileName));
 
       final db = await LocalDatabaseService.openAt(dir.path);
 
-      expect(await db.getVersion(), 18);
+      expect(await db.getVersion(), 19);
       // v14 : suppressions logiques, toutes les lignes existantes restent actives.
       for (final table in ['products', 'expenses', 'clients']) {
         expect((await db.query(table)).single['deleted_at'], isNull, reason: table);
@@ -216,7 +235,7 @@ void main() {
 
       final db = await LocalDatabaseService.openAt(dir.path);
 
-      expect(await db.getVersion(), 18);
+      expect(await db.getVersion(), 19);
       expect((await db.query('products')).single['name'], 'Riz 5 kg');
       await db.close();
     });
