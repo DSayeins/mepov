@@ -66,6 +66,12 @@ class SaleDetailPanel extends StatelessWidget {
                     SaleStatusBadge(status: sale.status),
                   ],
                 ),
+                if (sale.discount > 0)
+                  Text(
+                    '${AppTexts.saleSubtotal} ${Convert.numberToDisplay(sale.subtotal)} · '
+                    '${AppTexts.saleGlobalDiscount} -${Convert.numberToDisplay(sale.discount)}',
+                    style: AppTextStyles.bodySm,
+                  ),
                 if (sale.client != null) ...[
                   const SizedBox(height: AppSpacing.xs),
                   Text(sale.client!.name, style: AppTextStyles.bodyMedium),

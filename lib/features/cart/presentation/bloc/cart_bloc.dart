@@ -34,8 +34,11 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     on<RemoveFromCartRequested>(_onRemove);
     on<CartQuantityUpdated>(_onQuantityUpdated);
     on<CartReductionUpdated>(_onReductionUpdated);
+    on<CartDiscountUpdated>(_onDiscountUpdated);
     on<CartCleared>(_onClear);
   }
+
+  int _discount = 0;
 
   final GetCartItems _getCartItems;
   final AddToCart _addToCart;
@@ -48,7 +51,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   Future<void> _onLoad(CartLoaded event, Emitter<CartState> emit) async {
     emit(CartLoading());
     final result = await _getCartItems();
-    result.fold((failure) => emit(CartFailure(failure.message)), (items) => emit(CartReady(items)));
+    result.fold((failure) => emit(CartFailure(failure.message)), (items) => emit(CartReady(items, discount: _discount)));
   }
 
   Future<void> _onAdd(AddToCartRequested event, Emitter<CartState> emit) async {
@@ -82,7 +85,14 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     result.fold((failure) => emit(CartFailure(failure.message)), (_) => add(const CartLoaded()));
   }
 
+  void _onDiscountUpdated(CartDiscountUpdated event, Emitter<CartState> emit) {
+    _discount = event.discount < 0 ? 0 : event.discount;
+    final current = state;
+    if (current is CartReady) emit(CartReady(current.items, discount: _discount));
+  }
+
   Future<void> _onClear(CartCleared event, Emitter<CartState> emit) async {
+    _discount = 0;
     final result = await _clearCart();
     result.fold((failure) => emit(CartFailure(failure.message)), (_) => emit(CartReady(const [])));
   }

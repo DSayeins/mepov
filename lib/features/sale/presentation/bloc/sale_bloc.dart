@@ -85,8 +85,12 @@ class SaleBloc extends Bloc<SaleEvent, SaleState> {
         } else {
           _activityLogService.log(
             ActivityAction.saleCreated,
-            details: [AppTexts.saleTicketNumber(sale.id), Convert.numberToDisplay(sale.total), ..._paymentDetails(sale)]
-                .join(' · '),
+            details: [
+              AppTexts.saleTicketNumber(sale.id),
+              Convert.numberToDisplay(sale.total),
+              if (sale.discount > 0) AppTexts.saleGlobalDiscountLog(Convert.numberToDisplay(sale.discount)),
+              ..._paymentDetails(sale),
+            ].join(' · '),
           );
         }
         emit(SaleCreated(sale.type));

@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mepov/cores/di/service_locator.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
+import 'package:mepov/cores/helpers/convert.dart';
 import 'package:mepov/cores/models/payment_method.dart';
 import 'package:mepov/cores/models/sale_item.dart';
 import 'package:mepov/features/cart/presentation/bloc/cart_bloc.dart';
@@ -11,6 +12,7 @@ import 'package:mepov/features/product/presentation/bloc/product_bloc.dart';
 import 'package:mepov/features/sale/data/service/sale_ticket_settings.dart';
 import 'package:mepov/features/sale/presentation/bloc/sale_bloc.dart';
 import 'package:mepov/features/sale/presentation/views/sale_cart_panel.dart';
+import 'package:mepov/features/sale/presentation/views/sale_discount_dialog.dart';
 import 'package:mepov/features/sale/presentation/views/sale_payment_parts.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -117,5 +119,34 @@ void main() {
       [(PaymentMethod.cash, 3000), (PaymentMethod.card, 1500)],
     );
     expect(event.sale.paymentMethod, isNull);
+  });
+
+  testWidgets('remise globale : sous-total, remise et total ; la vente porte la remise', (tester) async {
+    when(() => cartBloc.state).thenReturn(const CartReady([rice], discount: 500));
+    await pumpPanel(tester);
+
+    expect(find.text(AppTexts.saleSubtotal), findsOneWidget);
+    expect(find.text('-${Convert.numberToDisplay(500)}'), findsOneWidget);
+    expect(find.text(Convert.numberToDisplay(4000)), findsOneWidget);
+
+    await tester.tap(find.text(AppTexts.saleCash));
+    await tester.pump();
+    await tester.tap(find.text(AppTexts.saleConfirm));
+    await tester.pump();
+
+    final event = verify(() => saleBloc.add(captureAny())).captured.single as CreateSaleRequested;
+    expect((event.sale.total, event.sale.discount), (4000, 500));
+  });
+
+  testWidgets('le bouton Remise met à jour la remise du panier', (tester) async {
+    await pumpPanel(tester);
+
+    await tester.tap(find.widgetWithText(TextButton, AppTexts.saleGlobalDiscount));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.descendant(of: find.byType(SaleDiscountDialog), matching: find.byType(TextField)), '300');
+    await tester.tap(find.text(AppTexts.confirm));
+    await tester.pumpAndSettle();
+
+    verify(() => cartBloc.add(const CartDiscountUpdated(300))).called(1);
   });
 }

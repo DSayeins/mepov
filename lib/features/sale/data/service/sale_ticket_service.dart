@@ -70,6 +70,10 @@ class SaleTicketService {
                 pw.SizedBox(height: 3),
               ],
               pw.Divider(thickness: 0.5),
+              if (sale.discount > 0) ...[
+                line(AppTexts.saleSubtotal, Convert.numberToDisplay(sale.subtotal)),
+                line(AppTexts.saleGlobalDiscount, '-${Convert.numberToDisplay(sale.discount)}'),
+              ],
               line(
                 AppTexts.saleTotal.toUpperCase(),
                 '${Convert.numberToDisplay(sale.total)} ${AppTexts.currency}',

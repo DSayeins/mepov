@@ -67,6 +67,7 @@ class Sale extends Equatable {
     this.expenses,
     this.userId,
     this.userName,
+    this.discount = 0,
   });
 
   final String id;
@@ -100,6 +101,12 @@ class Sale extends Equatable {
   final String? userId;
   final String? userName;
 
+  /// Remise globale (montant), déjà déduite de [total].
+  final int discount;
+
+  /// Montant avant la remise globale.
+  int get subtotal => total + discount;
+
   bool get isCredit => type == SaleType.credit;
   bool get isDeferred => status == SaleStatus.deferred;
   bool get isSolde => type == SaleType.credit && status == SaleStatus.completed;
@@ -119,6 +126,7 @@ class Sale extends Equatable {
     if (clientId != null) 'client_id': clientId,
     if (userId != null) 'user_id': userId,
     if (userName != null) 'user_name': userName,
+    'discount': discount,
   };
 
   factory Sale.fromMap(Map<String, dynamic> map) => Sale(
@@ -131,6 +139,7 @@ class Sale extends Equatable {
     clientId: map['client_id'] as String?,
     userId: map['user_id'] as String?,
     userName: map['user_name'] as String?,
+    discount: map['discount'] as int? ?? 0,
     client: map['client'] != null ? Client.fromMap(map['client'] as Map<String, dynamic>) : null,
     payments: map['payments'] != null
         ? (map['payments'] as List<dynamic>).map((e) => Payment.fromMap(e as Map<String, dynamic>)).toList()
@@ -157,6 +166,7 @@ class Sale extends Equatable {
     List<Expense>? expenses,
     String? userId,
     String? userName,
+    int? discount,
   }) => Sale(
     id: id ?? this.id,
     type: type ?? this.type,
@@ -171,6 +181,7 @@ class Sale extends Equatable {
     expenses: expenses ?? this.expenses,
     userId: userId ?? this.userId,
     userName: userName ?? this.userName,
+    discount: discount ?? this.discount,
   );
 
   @override
@@ -188,5 +199,6 @@ class Sale extends Equatable {
     expenses,
     userId,
     userName,
+    discount,
   ];
 }

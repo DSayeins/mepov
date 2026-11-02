@@ -49,6 +49,16 @@ final class CartReductionUpdated extends CartEvent {
   List<Object> get props => [productId, reduction];
 }
 
+/// Remise globale de la vente (montant), remise à zéro quand le panier est vidé.
+final class CartDiscountUpdated extends CartEvent {
+  const CartDiscountUpdated(this.discount);
+
+  final int discount;
+
+  @override
+  List<Object> get props => [discount];
+}
+
 final class CartCleared extends CartEvent {
   const CartCleared();
 }

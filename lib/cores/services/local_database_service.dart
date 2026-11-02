@@ -10,7 +10,7 @@ class LocalDatabaseService {
   LocalDatabaseService._();
 
   /// Version courante du schéma.
-  static const int currentVersion = 16;
+  static const int currentVersion = 17;
 
   /// Tables à suppression logique (`deleted_at`), voir docs/backend/2026-10-13-confirmation-deleted-at.md.
   static const List<String> softDeletedTables = ['products', 'expenses', 'clients'];
@@ -187,6 +187,10 @@ class LocalDatabaseService {
       await db.execute('ALTER TABLE sales ADD COLUMN user_id TEXT');
       await db.execute('ALTER TABLE sales ADD COLUMN user_name TEXT');
     }
+    if (oldVersion < 17) {
+      // Remise globale de la vente (montant) ; le total enregistré est déjà remise déduite.
+      await db.execute('ALTER TABLE sales ADD COLUMN discount INTEGER NOT NULL DEFAULT 0');
+    }
   }
 
   /// Déduit la source des mouvements existants (migration v13) : motif des ventes et remboursements,
@@ -288,7 +292,8 @@ class LocalDatabaseService {
         client_id      TEXT,
         created_at     TEXT    NOT NULL,
         user_id        TEXT,
-        user_name      TEXT
+        user_name      TEXT,
+        discount       INTEGER NOT NULL DEFAULT 0
       )
     ''');
   }

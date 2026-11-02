@@ -304,6 +304,11 @@ class AppTexts {
   static const String saleRemainingDue = 'Reste dû';
   static const String saleAmount = 'Montant';
   static String saleDownPaymentLog(String parts) => 'Acompte $parts';
+  static const String saleSubtotal = 'Sous-total';
+  static const String percent = '%';
+  static const String saleGlobalDiscount = 'Remise';
+  static String saleGlobalDiscountLog(String amount) => 'Remise $amount';
+  static String saleDiscountPercentOf(String percent, String amount) => '$percent % = $amount';
   static String saleBy(String name) => 'Par $name';
   static const String salePaymentMethod = 'Moyen de paiement';
   static const String salePayments = 'Paiements';

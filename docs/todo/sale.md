@@ -77,7 +77,14 @@ changent le plus le quotidien du caissier, puis le reste.
   comme paiement à la date de la vente. Ticket : une ligne par paiement, « Reste dû » pour un crédit.
   Journal : « Espèces 15 000 + Wave 5 000 », « Crédit · Acompte Espèces 10 000 ». Le remboursement
   garde un seul mode (choix utilisateur). Tests : datasource, journal, composants, panier.
-- [ ] **10. Remise** : montant par ligne seulement ; pas de pourcentage ni de remise globale.
+- [x] **10. Remise** : montant par ligne seulement ; pas de pourcentage ni de remise globale.
+  → Fait : fenêtre de remise commune F / % (`sale_discount_dialog.dart`, montant calculé affiché, plafonné
+  à la base), pour une ligne et pour la vente. Remise globale portée par la vente (pas répartie sur
+  les lignes, choix utilisateur) : migration v17 (`sales.discount`, 0 par défaut), `CartDiscountUpdated`
+  / `CartReady.discount` (remise à zéro quand le panier est vidé), pied du panier « Sous-total /
+  Remise / Total », total enregistré remise déduite. Ticket, détail, export (colonne « Remise ») et
+  journal la mentionnent. Limite connue : le récapitulatif par article ignore la remise globale.
+  Migrations décalées : synchronisation incrémentale en v18, clôture de caisse en v18 ou v19.
 - [ ] **11. Créer un client pendant une vente à crédit** (aujourd'hui, il faut quitter l'écran).
 - [x] **20. Auteur de chaque vente et remboursement** : la table `sales` n'enregistre pas l'utilisateur ;
   seul le journal d'activité le nomme, sans identifiant de la vente (rapprochement à la main par

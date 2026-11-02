@@ -69,6 +69,7 @@ class SaleLocalDatasource {
         expenses: expensesBySale[sid] ?? [],
         userId: row['user_id'] as String?,
         userName: row['user_name'] as String?,
+        discount: row['discount'] as int? ?? 0,
       );
     }).toList();
   }
@@ -91,6 +92,7 @@ class SaleLocalDatasource {
         'created_at': sale.createdAt.toIso8601String(),
         'user_id': sale.userId,
         'user_name': sale.userName,
+        'discount': sale.discount,
       });
 
       // 2. Insérer les lignes, décrémenter le stock et enregistrer le mouvement

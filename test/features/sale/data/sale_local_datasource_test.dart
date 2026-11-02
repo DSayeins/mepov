@@ -150,4 +150,11 @@ void main() {
 
     expect(await paymentsOf('c2'), isEmpty);
   });
+
+  test('la vente conserve sa remise globale', () async {
+    await datasource.create(refund('r6').copyWith(discount: 500));
+
+    final sale = (await datasource.getAll()).single;
+    expect((sale.discount, sale.subtotal), (500, 2000));
+  });
 }

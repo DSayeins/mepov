@@ -22,6 +22,7 @@ import 'package:mepov/features/product/presentation/bloc/product_bloc.dart';
 import 'package:mepov/features/sale/data/service/sale_ticket_settings.dart';
 import 'package:mepov/features/sale/presentation/bloc/sale_bloc.dart';
 import 'package:mepov/features/sale/presentation/views/sale_cash_change.dart';
+import 'package:mepov/features/sale/presentation/views/sale_discount_dialog.dart';
 import 'package:mepov/features/sale/presentation/views/sale_payment_parts.dart';
 
 double _s(BuildContext context) =>
@@ -122,6 +123,8 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
           builder: (context, cartState) {
             final items = cartState is CartReady ? cartState.items : <SaleItem>[];
             final total = cartState is CartReady ? cartState.total : 0;
+            final subtotal = cartState is CartReady ? cartState.subtotal : 0;
+            final discount = cartState is CartReady ? cartState.effectiveDiscount : 0;
             final isEmpty = items.isEmpty;
 
             return Column(
@@ -130,7 +133,7 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
                 const Divider(height: 1),
                 Expanded(child: isEmpty ? const _CartEmptyState() : _buildItemsList(context, items)),
                 const Divider(height: 1),
-                _buildTotalBand(context, total),
+                _buildTotalBand(context, total: total, subtotal: subtotal, discount: discount),
                 const Divider(height: 1),
                 _buildFooter(context, isEmpty, total),
               ],
@@ -208,24 +211,56 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
     );
   }
 
-  Widget _buildTotalBand(BuildContext context, int total) {
+  Widget _buildTotalBand(BuildContext context, {required int total, required int subtotal, required int discount}) {
     final scale = _s(context);
+    Widget detail(String label, String amount) => Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(label, style: AppTextStyles.bodySm),
+        Text(amount, style: AppTextStyles.amountXs),
+      ],
+    );
     return Container(
       color: AppColors.bgElevated,
       padding: EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: 10 * scale),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: Column(
         children: [
-          Text(AppTexts.saleTotal.toUpperCase(), style: AppTextStyles.overline),
-          Text(
-            Convert.numberToDisplay(total),
-            style: TextStyle(
-              fontFamily: 'JetBrainsMono',
-              fontSize: 20 * scale,
-              fontWeight: FontWeight.w700,
-              color: total > 0 ? AppColors.textPrimary : AppColors.textMuted,
-              letterSpacing: -0.5,
-            ),
+          if (discount > 0) ...[
+            detail(AppTexts.saleSubtotal, Convert.numberToDisplay(subtotal)),
+            detail(AppTexts.saleGlobalDiscount, '-${Convert.numberToDisplay(discount)}'),
+            const SizedBox(height: AppSpacing.xs),
+          ],
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(AppTexts.saleTotal.toUpperCase(), style: AppTextStyles.overline),
+              const Spacer(),
+              // Remise globale de la vente : en montant ou en pourcentage du sous-total.
+              if (subtotal > 0)
+                TextButton.icon(
+                  onPressed: () => showSaleDiscountDialog(
+                    context: context,
+                    title: AppTexts.saleGlobalDiscount,
+                    base: subtotal,
+                    current: discount,
+                    onConfirm: (amount) => context.read<CartBloc>().add(CartDiscountUpdated(amount)),
+                  ),
+                  icon: const Icon(Icons.local_offer_outlined, size: 14),
+                  label: const Text(AppTexts.saleGlobalDiscount),
+                  style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+                ),
+              const SizedBox(width: AppSpacing.sm),
+              Text(
+                Convert.numberToDisplay(total),
+                style: TextStyle(
+                  fontFamily: 'JetBrainsMono',
+                  fontSize: 20 * scale,
+                  fontWeight: FontWeight.w700,
+                  color: total > 0 ? AppColors.textPrimary : AppColors.textMuted,
+                  letterSpacing: -0.5,
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -417,6 +452,7 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
       type: _mode == _SaleMode.credit ? SaleType.credit : SaleType.sale,
       status: _mode == _SaleMode.credit ? SaleStatus.deferred : SaleStatus.completed,
       total: cartState.total,
+      discount: cartState.effectiveDiscount,
       createdAt: now,
       paymentMethod: method,
       payments: payments,
@@ -579,14 +615,12 @@ class _ReductionButton extends StatefulWidget {
 
 class _ReductionButtonState extends State<_ReductionButton> {
   void _openDialog(BuildContext context) {
-    final controller = TextEditingController(text: widget.reduction > 0 ? '${widget.reduction}' : '');
-    showDialog<void>(
+    showSaleDiscountDialog(
       context: context,
-      builder: (dialogCtx) => _ReductionDialog(
-        controller: controller,
-        maxReduction: widget.maxReduction,
-        onConfirm: (val) => widget.onChanged!(val),
-      ),
+      title: AppTexts.saleDiscount,
+      base: widget.maxReduction,
+      current: widget.reduction,
+      onConfirm: widget.onChanged!,
     );
   }
 
@@ -622,95 +656,6 @@ class _ReductionButtonState extends State<_ReductionButton> {
         ),
       ),
     );
-  }
-}
-
-// ─────────────────────────────────────────────
-//  REDUCTION DIALOG
-// ─────────────────────────────────────────────
-
-class _MaxValueFormatter extends TextInputFormatter {
-  const _MaxValueFormatter(this.max);
-
-  final int max;
-
-  @override
-  TextEditingValue formatEditUpdate(TextEditingValue old, TextEditingValue next) {
-    if (next.text.isEmpty) return next;
-    final val = int.tryParse(next.text);
-    if (val == null || val > max) return old;
-    return next;
-  }
-}
-
-class _ReductionDialog extends StatefulWidget {
-  const _ReductionDialog({required this.controller, required this.maxReduction, required this.onConfirm});
-
-  final TextEditingController controller;
-  final int maxReduction;
-  final ValueChanged<int> onConfirm;
-
-  @override
-  State<_ReductionDialog> createState() => _ReductionDialogState();
-}
-
-class _ReductionDialogState extends State<_ReductionDialog> {
-  late final FocusNode _focusNode;
-
-  @override
-  void initState() {
-    super.initState();
-    _focusNode = FocusNode();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _focusNode.requestFocus());
-  }
-
-  void _confirm() {
-    final val = int.tryParse(widget.controller.text.trim()) ?? 0;
-    widget.onConfirm(val < 0 ? 0 : val);
-    Navigator.of(context).pop();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
-      title: Text(AppTexts.saleDiscount, style: AppTextStyles.h2),
-      content: SizedBox(
-        width: 260,
-        child: TextField(
-          controller: widget.controller,
-          focusNode: _focusNode,
-          keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly, _MaxValueFormatter(widget.maxReduction)],
-          style: AppTextStyles.amount,
-          onSubmitted: (_) => _confirm(),
-          decoration: InputDecoration(
-            hintText: '0',
-            hintStyle: AppTextStyles.amount.copyWith(color: AppColors.textMuted),
-            suffixText: AppTexts.currency,
-            suffixStyle: AppTextStyles.bodySm,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-              borderSide: const BorderSide(color: AppColors.border),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-              borderSide: const BorderSide(color: AppColors.accent, width: 1.5),
-            ),
-          ),
-        ),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text(AppTexts.cancel)),
-        FilledButton(onPressed: _confirm, child: const Text(AppTexts.confirm)),
-      ],
-    );
-  }
-
-  @override
-  void dispose() {
-    _focusNode.dispose();
-    super.dispose();
   }
 }
 
