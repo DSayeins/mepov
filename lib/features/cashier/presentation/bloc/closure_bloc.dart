@@ -51,14 +51,11 @@ class ClosureBloc extends Bloc<ClosureEvent, ClosureState> {
         ActivityAction.cashierClosed,
         details: closure.gap == 0
             ? AppTexts.closureLogJust(closure.number)
-            : AppTexts.closureLogGap(closure.number, _signed(closure.gap)),
+            : AppTexts.closureLogGap(closure.number, Convert.signedNumberToDisplay(closure.gap)),
       );
       emit(ClosureDone(closure));
     });
   }
-
-  /// Écart signé : `-1 500` ou `+1 500`.
-  String _signed(int gap) => '${gap > 0 ? '+' : ''}${Convert.numberToDisplay(gap)}';
 
   Future<void> _onPrint(TicketZPrintRequested event, Emitter<ClosureState> emit) async {
     final result = await _printTicketZ(event.closure);

@@ -58,6 +58,9 @@ class Convert {
     return buffer.toString();
   }
 
+  /// Formate un nombre signé avec séparateur de milliers : `+1 500`, `-1 500`, `0`.
+  static String signedNumberToDisplay(num value) => '${value.round() > 0 ? '+' : ''}${numberToDisplay(value)}';
+
   /// Formate un montant avec décimales et séparateur : `1 234 567,00`.
   static String amountToDisplay(num value, {int decimals = 2}) {
     final fixed = value.toStringAsFixed(decimals);

@@ -21,4 +21,10 @@ void main() {
       expect(Convert.numberToDisplay(-500000), '-500 000');
     });
   });
+
+  group('signedNumberToDisplay', () {
+    test('positif : signe +', () => expect(Convert.signedNumberToDisplay(1500), '+1 500'));
+    test('négatif : signe -', () => expect(Convert.signedNumberToDisplay(-1500), '-1 500'));
+    test('zéro : sans signe', () => expect(Convert.signedNumberToDisplay(0), '0'));
+  });
 }

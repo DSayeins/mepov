@@ -38,7 +38,7 @@ class TicketZService {
     );
 
     String amount(int value) => '${Convert.numberToDisplay(value)} ${AppTexts.currency}';
-    String signed(int value) => value > 0 ? '+${amount(value)}' : amount(value);
+    String signed(int value) => '${Convert.signedNumberToDisplay(value)} ${AppTexts.currency}';
 
     final doc = pw.Document()
       ..addPage(

@@ -171,7 +171,7 @@ class _GapRow extends StatelessWidget {
             ),
             Text(
               key: const Key('closure-gap'),
-              '${gap > 0 ? '+' : ''}${Convert.numberToDisplay(gap)}',
+              Convert.signedNumberToDisplay(gap),
               style: AppTextStyles.amount.copyWith(color: color),
             ),
           ],
