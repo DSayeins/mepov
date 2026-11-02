@@ -20,8 +20,13 @@ règle 4 à 6, puis le clavier (12, 13), puis le reste.
   fin s'il apparaissait). CLAUDE.md décrit un flux `→ /shop-select → AppShell` qui n'existe plus.
   — Corrigé : route, état, résultat de lancement et les 5 textes de la section « Boutique » (aucun
   utilisé) retirés ; flux de CLAUDE.md réécrit d'après le routeur.
-- [ ] **3. Pas de garde « session requise » dans le routeur** : `redirect` ne contrôle que les routes
-  d'administration ; toute route du shell est atteignable sans session.
+- [x] **3. Pas de garde « session requise » dans le routeur** : `redirect` ne contrôle que les routes
+  d'administration ; toute route du shell est atteignable sans session. — Corrigé : `appRedirect`
+  renvoie au lancement toute route hors `/`, `/auth`, `/first-setup` quand `UserService` est vide,
+  puis applique la garde administrateur (testé). Bug latent trouvé au passage : une session dont
+  l'utilisateur est introuvable était acceptée (`UserService` vide) ; avec la garde, cela aurait bouclé
+  entre le lancement et `/home`. Le lancement la traite désormais comme une absence de session
+  (premier test du dépôt de lancement).
 - [ ] **4. Fil d'Ariane faux sur 7 écrans sur 13** : `_segmentsFor` ne connaît que 7 routes ;
   Clients, Transferts, Promotions, Journal, Sauvegarde et Serveurs affichent « Mepov / Mepov ».
 - [ ] **5. Fil d'Ariane des mouvements jamais reconnu** : l'expression attend un identifiant numérique

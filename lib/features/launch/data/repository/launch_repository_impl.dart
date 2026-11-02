@@ -42,9 +42,12 @@ class LaunchRepositoryImpl implements LaunchRepository {
       final session = await _datasource.getActiveSession();
       if (session == null) return const Right(LaunchUnauthenticatedResult());
 
-      // 3. Peupler UserService depuis la session
+      // 3. Peupler UserService depuis la session. Utilisateur introuvable (supprimé) : session
+      // inutilisable ; sans ce retour, la garde du routeur (UserService vide) renverrait au lancement
+      // en boucle.
       final user = await _datasource.getActiveUser(session.userId);
-      if (user != null) _userService.set(user.name, user.role, id: user.id);
+      if (user == null) return const Right(LaunchUnauthenticatedResult());
+      _userService.set(user.name, user.role, id: user.id);
 
       // 4. Peupler ShopService depuis la boutique active
       final shop = await _datasource.getActiveShop();

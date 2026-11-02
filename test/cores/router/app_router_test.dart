@@ -37,4 +37,30 @@ void main() {
       expect(adminOnlyRedirect(route), isNull, reason: route);
     }
   });
+
+  group('session', () {
+    test('sans session : toute route du shell renvoie au lancement', () {
+      for (final route in [AppRoutes.home, AppRoutes.sales, AppRoutes.serverConfig, '/products/p1/movements']) {
+        expect(appRedirect(route), AppRoutes.launch, reason: route);
+      }
+    });
+
+    test('sans session : lancement, connexion et première configuration restent accessibles', () {
+      for (final route in [AppRoutes.launch, AppRoutes.auth, AppRoutes.firstSetup]) {
+        expect(appRedirect(route), isNull, reason: route);
+      }
+    });
+
+    test('avec session : la garde administrateur s\'applique toujours', () {
+      userService.set('Caissier', UserRole.cashier);
+      expect(appRedirect(AppRoutes.sales), isNull);
+      expect(appRedirect(AppRoutes.users), AppRoutes.home);
+    });
+
+    test('après déconnexion : de nouveau renvoyé au lancement', () {
+      userService.set('Admin', UserRole.admin);
+      userService.clear();
+      expect(appRedirect(AppRoutes.home), AppRoutes.launch);
+    });
+  });
 }

@@ -26,13 +26,24 @@ import 'package:mepov/features/user/presentation/views/user_screen.dart';
 /// Routes réservées aux administrateurs ; la barre latérale les masque, le routeur les protège.
 const adminRoutes = {AppRoutes.cashier, AppRoutes.users, AppRoutes.logs, AppRoutes.backup};
 
+/// Routes accessibles sans session : le lancement décide ensuite (première configuration ou connexion).
+const publicRoutes = {AppRoutes.launch, AppRoutes.auth, AppRoutes.firstSetup};
+
 /// Renvoie un non-admin qui demande une route d'administration au tableau de bord.
 String? adminOnlyRedirect(String location) =>
     adminRoutes.contains(location) && !sl<UserService>().isAdmin ? AppRoutes.home : null;
 
+/// Sans session (UserService vide : jamais connecté, ou déconnecté), toute route du shell renvoie au
+/// lancement ; avec session, seule la garde administrateur s'applique.
+String? appRedirect(String location) {
+  if (publicRoutes.contains(location)) return null;
+  if (sl<UserService>().role == null) return AppRoutes.launch;
+  return adminOnlyRedirect(location);
+}
+
 final appRouter = GoRouter(
   initialLocation: AppRoutes.launch,
-  redirect: (_, state) => adminOnlyRedirect(state.matchedLocation),
+  redirect: (_, state) => appRedirect(state.matchedLocation),
   routes: [
     GoRoute(path: AppRoutes.launch, builder: (context, state) => const LaunchScreen()),
     GoRoute(path: AppRoutes.auth, builder: (_, _) => const AuthScreen()),
