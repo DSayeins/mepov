@@ -143,9 +143,16 @@ changent le plus le quotidien du caissier, puis le reste.
   l'export (« Tél. client », « Réduction »), catégorie de dépense et motifs des mouvements d'un
   remboursement ou d'une vente (valeurs inchangées : la migration v13 reconnaît leurs préfixes) dans
   `AppTexts` ; `AppTextStyles.fontFamilyMono` remplace `'JetBrainsMono'` dans le panier.
-- [ ] **18. Tests** : aucun test du panier, du BLoC des ventes ni de l'écran (seul le datasource est
+- [x] **18. Tests** : aucun test du panier, du BLoC des ventes ni de l'écran (seul le datasource est
   couvert). Le détail d'une vente recharge ses lignes (`LoadSaleItemsRequested`) alors qu'elles sont
   déjà chargées avec l'historique.
+  → Fait : tests ajoutés au fil des points — BLoC des ventes (`sale_bloc_test.dart`), panier
+  (`cart_bloc_test.dart`, `cart_local_datasource_test.dart`), écrans (`sale_cart_panel_test.dart`,
+  `sale_product_panel_test.dart`, `sale_history_view_test.dart`, composants de règlement, remise,
+  monnaie), ticket et repository. Le détail n'envoie plus `LoadSaleItemsRequested`.
+- [ ] **21. Code mort après le point 18** : plus personne n'envoie `LoadSaleItemsRequested` ni n'écoute
+  `SaleItemsLoading` / `SaleItemsLoaded` ; `GetSaleItems`, `SaleRepository.getItems` et
+  `SaleLocalDatasource.getItems` ne servent plus. À supprimer.
 - [x] **19. Plantage si un client a un nom vide** : `widget.client.name[0]` (`_ClientTile`).
   → Corrigé : `Client.initial` (première lettre du nom sans espaces, « ? » si vide), utilisé par
   `_ClientTile` et par la liste des clients (`client_table.dart`, même plantage). Test : `client_test.dart`.

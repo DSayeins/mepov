@@ -1,10 +1,19 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:mepov/cores/models/client.dart';
 import 'package:mepov/cores/models/sale.dart';
 import 'package:mepov/cores/models/sale_item.dart';
+import 'package:mepov/features/sale/presentation/bloc/sale_bloc.dart';
+import 'package:mepov/features/sale/presentation/views/sale_detail_panel.dart';
 import 'package:mepov/features/sale/presentation/views/sale_history_view.dart';
+import 'package:mocktail/mocktail.dart';
 
 void main() {
+  setUpAll(() => registerFallbackValue(const LoadSalesRequested()));
+
   final sale = Sale(
     id: 's1',
     type: SaleType.credit,
@@ -32,4 +41,27 @@ void main() {
   });
 
   test('aucune correspondance', () => expect(matchesSaleQuery(sale, 'huile'), isFalse));
+
+  testWidgets('ouvrir le détail ne recharge pas les lignes de la vente', (tester) async {
+    await initializeDateFormatting('fr_FR');
+    tester.view.physicalSize = const Size(1600, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final bloc = _MockSaleBloc();
+    whenListen(bloc, Stream<SaleState>.fromIterable([SaleLoaded([sale])]), initialState: SaleInitial());
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: BlocProvider<SaleBloc>.value(value: bloc, child: const SaleHistoryView())),
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.text('Awa Diop'));
+    await tester.pump();
+
+    expect(find.byType(SaleDetailPanel), findsOneWidget);
+    verifyNever(() => bloc.add(any(that: isA<LoadSaleItemsRequested>())));
+  });
 }
+
+class _MockSaleBloc extends MockBloc<SaleEvent, SaleState> implements SaleBloc {}

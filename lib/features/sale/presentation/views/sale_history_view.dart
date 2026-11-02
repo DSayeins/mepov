@@ -66,10 +66,8 @@ class _SaleHistoryViewState extends State<SaleHistoryView> {
     _load();
   }
 
-  void _selectSale(Sale sale) {
-    setState(() => _selectedSale = sale);
-    context.read<SaleBloc>().add(LoadSaleItemsRequested(sale.id));
-  }
+  // Les lignes de la vente sont déjà chargées avec l'historique.
+  void _selectSale(Sale sale) => setState(() => _selectedSale = sale);
 
   void _closePanel() => setState(() => _selectedSale = null);
 
