@@ -283,6 +283,9 @@ class AppTexts {
   static const String saleSearchHint = 'Rechercher un article ou scanner un code-barres';
   static const String saleScanNotFound = 'Aucun article ne correspond à ce code';
   static const String saleOutOfStock = 'Stock insuffisant';
+  static const String saleCashReceived = 'Montant reçu';
+  static const String saleChangeDue = 'À rendre';
+  static const String saleAmountMissing = 'Reste à payer';
   static const String salePaymentMethod = 'Moyen de paiement';
   static const String salePayments = 'Paiements';
   static const String saleConfirm = 'Confirmer la vente';

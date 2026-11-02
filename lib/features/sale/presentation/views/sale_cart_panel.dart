@@ -18,6 +18,7 @@ import 'package:mepov/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:mepov/features/client/presentation/bloc/client_bloc.dart';
 import 'package:mepov/features/product/presentation/bloc/product_bloc.dart';
 import 'package:mepov/features/sale/presentation/bloc/sale_bloc.dart';
+import 'package:mepov/features/sale/presentation/views/sale_cash_change.dart';
 
 double _s(BuildContext context) =>
     (MediaQuery.of(context).size.height / 720).clamp(0.8, 1.2);
@@ -92,7 +93,7 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
                 const Divider(height: 1),
                 _buildTotalBand(context, total),
                 const Divider(height: 1),
-                _buildFooter(context, isEmpty),
+                _buildFooter(context, isEmpty, total),
               ],
             );
           },
@@ -192,7 +193,7 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
     );
   }
 
-  Widget _buildFooter(BuildContext context, bool isEmpty) {
+  Widget _buildFooter(BuildContext context, bool isEmpty, int total) {
     final scale = _s(context);
     return Padding(
       padding: EdgeInsets.all(12 * scale),
@@ -205,6 +206,11 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
             Text(AppTexts.salePaymentMethod, style: AppTextStyles.inputLabel),
             const SizedBox(height: AppSpacing.xs),
             _PaymentGrid(selected: _method, onChanged: (m) => setState(() => _method = m)),
+            // Vente en espèces : retiré à la vente suivante (panier vidé), donc remis à zéro.
+            if (_mode == _SaleMode.caisse && _method == PaymentMethod.cash && !isEmpty) ...[
+              const SizedBox(height: AppSpacing.sm),
+              SaleCashChange(total: total),
+            ],
           ] else if (_mode == _SaleMode.credit) ...[
             _ClientPicker(selected: _selectedClient, onSelected: (c) => setState(() => _selectedClient = c)),
           ],

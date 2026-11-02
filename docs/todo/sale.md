@@ -47,7 +47,11 @@ changent le plus le quotidien du caissier, puis le reste.
   l'unique résultat, puis vide la recherche en gardant le focus (champ en `autofocus`). Un article déjà
   au panier voit sa quantité augmenter ; hors remboursement, « Stock insuffisant » au-delà du stock ;
   code inconnu : « Aucun article ne correspond à ce code ». Tests : `sale_product_panel_test.dart`.
-- [ ] **6. Montant reçu et monnaie à rendre** pour une vente en espèces.
+- [x] **6. Montant reçu et monnaie à rendre** pour une vente en espèces.
+  → Fait : `SaleCashChange` (`sale_cash_change.dart`) sous les modes de paiement, en vente « Espèces »
+  avec un panier non vide : « À rendre » ou « Reste à payer », recalculé quand le total change.
+  Indicatif (non enregistré, ne bloque pas la validation) ; remis à zéro à chaque vente.
+  Test : `sale_cash_change_test.dart`.
 - [ ] **7. Ticket de vente** : aucune impression, ni à la vente ni depuis l'historique (`pdf` et
   `printing` déjà dans le projet).
 - [ ] **8. Remboursement rattaché à une vente / annulation** : le remboursement est libre (n'importe
