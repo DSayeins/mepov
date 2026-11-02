@@ -123,6 +123,13 @@ const appDestinations = [
   ),
 ];
 
+/// Destinations affichées pour ce rôle, dans l'ordre de la barre latérale (raccourcis Ctrl+1 à Ctrl+9).
+List<AppDestination> visibleDestinations({required bool isAdmin}) => [
+  for (final section in NavSection.values)
+    for (final d in appDestinations)
+      if (d.section == section && (!d.adminOnly || isAdmin)) d,
+];
+
 /// Destination d'un chemin : la route elle-même ou l'un de ses sous-écrans (`/products/…`).
 AppDestination? destinationOf(String location) {
   for (final d in appDestinations) {

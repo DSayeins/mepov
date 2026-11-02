@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
@@ -45,21 +46,55 @@ class _AppShellState extends State<AppShell> {
     return BlocListener<AuthBloc, AuthState>(
       listenWhen: (_, curr) => curr is AuthLoggedOut,
       listener: (context, _) => context.go(AppRoutes.auth),
-      child: Scaffold(
-        backgroundColor: AppColors.bgBase,
-        body: Row(
-          children: [
-            const AppSidebar(key: Key('sidebar')),
-            Expanded(
-              child: Column(
-                children: [
-                  const AppTopBar(),
-                  Expanded(child: widget.child),
-                ],
-              ),
+      child: CallbackShortcuts(
+        bindings: _sectionShortcuts(context),
+        // Focus par défaut : sans lui, les raccourcis ne sont pas captés tant que rien n'a le focus.
+        child: Focus(autofocus: true, child: _buildScaffold()),
+      ),
+    );
+  }
+
+  /// Ctrl+1 à Ctrl+9 : entrées de la barre latérale, dans l'ordre affiché pour ce rôle.
+  static Map<ShortcutActivator, VoidCallback> _sectionShortcuts(
+    BuildContext context,
+  ) {
+    final destinations = visibleDestinations(
+      isAdmin: sl<UserService>().isAdmin,
+    );
+    return {
+      for (var i = 0; i < destinations.length && i < _digits.length; i++)
+        SingleActivator(_digits[i], control: true): () =>
+            context.go(destinations[i].route),
+    };
+  }
+
+  static const _digits = [
+    LogicalKeyboardKey.digit1,
+    LogicalKeyboardKey.digit2,
+    LogicalKeyboardKey.digit3,
+    LogicalKeyboardKey.digit4,
+    LogicalKeyboardKey.digit5,
+    LogicalKeyboardKey.digit6,
+    LogicalKeyboardKey.digit7,
+    LogicalKeyboardKey.digit8,
+    LogicalKeyboardKey.digit9,
+  ];
+
+  Widget _buildScaffold() {
+    return Scaffold(
+      backgroundColor: AppColors.bgBase,
+      body: Row(
+        children: [
+          const AppSidebar(key: Key('sidebar')),
+          Expanded(
+            child: Column(
+              children: [
+                const AppTopBar(),
+                Expanded(child: widget.child),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

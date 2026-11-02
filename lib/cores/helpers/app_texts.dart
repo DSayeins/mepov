@@ -130,6 +130,7 @@ class AppTexts {
   static const String navLogs = 'Journal';
   static const String navBackup = 'Sauvegarde';
 
+  static String navShortcut(int number) => 'Ctrl+$number';
   static const String navSectionPrincipal = 'Principal';
   static const String navSectionFinances = 'Finances';
   static const String navSectionAdmin = 'Admin';

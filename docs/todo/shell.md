@@ -53,8 +53,10 @@ règle 4 à 6, puis le clavier (12, 13), puis le reste.
   `GestureDetector` sans focus. Reprendre le modèle de `_TopBarAction`. — Corrigé :
   `FocusableActionDetector` (Tab, Entrée ou Espace, bordure accent au focus, survol inchangé) ; la
   déconnexion au clavier demande la même confirmation (testés).
-- [ ] **13. Pas de raccourcis de section** (ex. Ctrl+1 à Ctrl+9, F2 pour Ventes) : utile sur un poste
-  de caisse.
+- [x] **13. Pas de raccourcis de section** (ex. Ctrl+1 à Ctrl+9, F2 pour Ventes) : utile sur un poste
+  de caisse. — Fait : Ctrl+1 à Ctrl+9 ouvrent les entrées de la barre latérale dans l'ordre affiché
+  pour le rôle connecté (`visibleDestinations`, choix proposé par Claude, l'utilisateur n'ayant pas de
+  préférence) ; raccourci rappelé en info-bulle de chaque entrée (testés).
 - [ ] **14. Même icône pour Clients et Utilisateurs** (`people_outline_rounded`).
 
 ## 🧹 Code

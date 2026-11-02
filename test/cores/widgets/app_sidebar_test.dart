@@ -105,6 +105,17 @@ void main() {
     expect(find.text(AppTexts.authLogoutConfirm), findsOneWidget);
   });
 
+  testWidgets('info-bulle : raccourci Ctrl+N selon l\'ordre affiché', (tester) async {
+    userService.set('Awa', UserRole.cashier);
+    await pumpSidebar(tester, '/products/p1/movements');
+
+    String? shortcutOf(String label) =>
+        tester.widget<Tooltip>(find.ancestor(of: find.text(label), matching: find.byType(Tooltip))).message;
+
+    expect(shortcutOf(AppTexts.navDashboard), AppTexts.navShortcut(1));
+    expect(shortcutOf(AppTexts.navSales), AppTexts.navShortcut(3));
+  });
+
   testWidgets('administrateur : toutes les entrées', (tester) async {
     userService.set('Admin', UserRole.admin);
     await pumpSidebar(tester, '/products/p1/movements');

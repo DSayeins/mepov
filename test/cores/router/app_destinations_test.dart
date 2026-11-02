@@ -41,6 +41,15 @@ void main() {
     expect(destinationOf('/salesx'), isNull);
   });
 
+  test('destinations visibles : ordre de la barre latérale, administration masquée pour un caissier', () {
+    final cashier = visibleDestinations(isAdmin: false).map((d) => d.route).toList();
+    expect(cashier.take(3), [AppRoutes.home, AppRoutes.products, AppRoutes.sales]);
+    expect(cashier, isNot(contains(AppRoutes.users)));
+    expect(cashier.last, AppRoutes.serverConfig);
+
+    expect(visibleDestinations(isAdmin: true).length, appDestinations.length);
+  });
+
   test('routes d\'administration : caisse, utilisateurs, journal, sauvegarde', () {
     expect(
       appDestinations.where((d) => d.adminOnly).map((d) => d.route).toSet(),

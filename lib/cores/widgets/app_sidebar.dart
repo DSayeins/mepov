@@ -13,8 +13,19 @@ class AppSidebar extends StatelessWidget {
     final isAdmin = sl<UserService>().isAdmin;
     final creditCount = context.watch<CreditCountCubit>().state;
 
-    _NavItem itemOf(AppDestination d) =>
-        _NavItem(d.icon, d.label, d.route, badge: d.route == AppRoutes.credits ? creditCount : null);
+    // Numéro du raccourci Ctrl+N (voir AppShell), d'après l'ordre affiché pour ce rôle.
+    final shortcutIndex = visibleDestinations(isAdmin: isAdmin).map((d) => d.route).toList();
+
+    _NavItem itemOf(AppDestination d) {
+      final n = shortcutIndex.indexOf(d.route) + 1;
+      return _NavItem(
+        d.icon,
+        d.label,
+        d.route,
+        badge: d.route == AppRoutes.credits ? creditCount : null,
+        shortcut: n >= 1 && n <= 9 ? AppTexts.navShortcut(n) : null,
+      );
+    }
 
     List<_NavItem> itemsOf(NavSection section) => [
       for (final d in appDestinations)
@@ -155,7 +166,7 @@ class _NavTileState extends State<_NavTile> {
     }
 
     // Au clavier : Tab pour le focus, Entrée ou Espace pour ouvrir ; bordure accent au focus.
-    return Padding(
+    final tile = Padding(
       padding: const EdgeInsets.only(bottom: 2),
       child: FocusableActionDetector(
         mouseCursor: SystemMouseCursors.click,
@@ -217,6 +228,9 @@ class _NavTileState extends State<_NavTile> {
         ),
       ),
     );
+
+    final shortcut = widget.item.shortcut;
+    return shortcut == null ? tile : Tooltip(message: shortcut, waitDuration: const Duration(milliseconds: 600), child: tile);
   }
 }
 
@@ -309,10 +323,13 @@ class _SidebarDotPainter extends CustomPainter {
 }
 
 class _NavItem {
-  const _NavItem(this.icon, this.label, this.route, {this.badge});
+  const _NavItem(this.icon, this.label, this.route, {this.badge, this.shortcut});
 
   final IconData icon;
   final String label;
   final String route;
   final int? badge;
+
+  /// Raccourci clavier affiché en info-bulle (« Ctrl+3 »).
+  final String? shortcut;
 }
