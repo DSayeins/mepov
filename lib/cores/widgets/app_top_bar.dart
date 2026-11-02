@@ -1,30 +1,7 @@
 part of 'app_shell.dart';
 
-class AppTopBar extends StatefulWidget {
+class AppTopBar extends StatelessWidget {
   const AppTopBar({super.key});
-
-  @override
-  State<AppTopBar> createState() => _AppTopBarState();
-}
-
-class _AppTopBarState extends State<AppTopBar> {
-  late DateTime _now;
-  Timer? _timer;
-
-  @override
-  void initState() {
-    super.initState();
-    _now = DateTime.now();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      setState(() => _now = DateTime.now());
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +30,7 @@ class _AppTopBarState extends State<AppTopBar> {
                   const SizedBox(width: AppSpacing.lg),
                   const _SyncButton(),
                   const SizedBox(width: AppSpacing.lg),
-                  _ClockSection(now: _now),
+                  const _ClockSection(),
                 ],
               ),
             ),
@@ -272,10 +249,29 @@ class _TopBarActionState extends State<_TopBarAction> {
   }
 }
 
-class _ClockSection extends StatelessWidget {
-  const _ClockSection({required this.now});
+/// Horloge : seul widget redessiné chaque seconde (le reste de la barre ne dépend que de la route).
+class _ClockSection extends StatefulWidget {
+  const _ClockSection();
 
-  final DateTime now;
+  @override
+  State<_ClockSection> createState() => _ClockSectionState();
+}
+
+class _ClockSectionState extends State<_ClockSection> {
+  DateTime now = DateTime.now();
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) => setState(() => now = DateTime.now()));
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
 
   static const _weekdays = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
   static const _months = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'];

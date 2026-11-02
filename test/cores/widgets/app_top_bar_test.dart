@@ -78,6 +78,16 @@ void main() {
     expect(find.text('serveurs'), findsOneWidget);
   });
 
+  testWidgets('horloge : le tic de chaque seconde ne reconstruit pas le reste de la barre', (tester) async {
+    await pumpBar(tester);
+    // Texte du fil d'Ariane : une reconstruction de la barre en créerait une nouvelle instance.
+    final before = tester.widget<Text>(find.text(AppTexts.navDashboard));
+
+    await tester.pump(const Duration(seconds: 3));
+
+    expect(identical(tester.widget<Text>(find.text(AppTexts.navDashboard)), before), isTrue);
+  });
+
   testWidgets('bouton de synchronisation : accessible au clavier', (tester) async {
     await pumpBar(tester);
 

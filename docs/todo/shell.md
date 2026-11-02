@@ -71,9 +71,11 @@ règle 4 à 6, puis le clavier (12, 13), puis le reste.
   `destinationOf`, `breadcrumbFor`, `NavSection`) ; barre latérale construite depuis la table,
   `adminRoutes` remplacé par `adminOnly` (sous-écrans compris), fil d'Ariane sans table propre.
   Une route inconnue n'affiche plus que « Mepov » (au lieu de « Mepov / Mepov »).
-- [ ] **11. L'horloge reconstruit toute la barre du haut chaque seconde** : l'isoler dans son propre
+- [x] **11. L'horloge reconstruit toute la barre du haut chaque seconde** : l'isoler dans son propre
   widget. Les badges boutique et utilisateur ne se mettent à jour que grâce à cet effet de bord : les
-  brancher sur leurs services.
+  brancher sur leurs services. — Corrigé : `_ClockSection` porte son propre minuteur, `AppTopBar`
+  devient sans état (testé : le tic ne reconstruit pas le fil d'Ariane). Badges laissés tels quels :
+  boutique et utilisateur ne changent qu'au lancement ou à la connexion, qui reconstruisent le shell.
 - [ ] **15. Textes en dur** : jours et mois abrégés de l'horloge, logo `'M'`, police `'Sora'` écrite
   dans `_LogoutTile`.
 - [ ] **17. Écran Serveurs (vu au point 8)** : textes en dur (« Actif », `'$count serveur…'`) ;
