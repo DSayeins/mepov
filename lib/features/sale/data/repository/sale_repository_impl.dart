@@ -15,9 +15,12 @@ class SaleRepositoryImpl implements SaleRepository {
   final SaleExportService _export;
 
   @override
-  Future<Either<Failure, List<Sale>>> getSales() async {
-    final sales = await _local.getAll();
-    return Right(sales);
+  Future<Either<Failure, List<Sale>>> getSales({DateTime? from, DateTime? to}) async {
+    try {
+      return Right(await _local.getAll(from: from, to: to));
+    } catch (_) {
+      return Left(DatabaseFailure());
+    }
   }
 
   @override

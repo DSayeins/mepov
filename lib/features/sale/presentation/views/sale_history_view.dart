@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:mepov/cores/enums/date_preset.dart';
 import 'package:mepov/cores/models/date_filter.dart';
 import 'package:mepov/cores/widgets/app_date_filter_bar.dart';
 import 'package:mepov/cores/widgets/app_filter_chip.dart';
@@ -35,19 +36,32 @@ class _SaleHistoryViewState extends State<SaleHistoryView> {
   Sale? _selectedSale;
   SaleType?    _typeFilter;
   SaleStatus?  _statusFilter;
-  DateFilter _dateFilter = const DateFilter.none();
+  DateFilter _dateFilter = const DateFilter.preset(DatePreset.thisMonth);
 
   List<Sale> get _filtered => _sales.where((s) {
     if (_typeFilter   != null && s.type   != _typeFilter)   return false;
     if (_statusFilter != null && s.status != _statusFilter) return false;
-    if (!_dateFilter.contains(s.createdAt)) return false;
     return true;
   }).toList();
 
   @override
   void initState() {
     super.initState();
-    context.read<SaleBloc>().add(const LoadSalesRequested());
+    _load();
+  }
+
+  /// Charge les ventes de la période filtrée ; la période est appliquée par la base.
+  void _load() {
+    final bounds = _dateFilter.bounds();
+    context.read<SaleBloc>().add(LoadSalesRequested(from: bounds?.$1, to: bounds?.$2));
+  }
+
+  void _changeDateFilter(DateFilter filter) {
+    setState(() {
+      _dateFilter = filter;
+      _selectedSale = null;
+    });
+    _load();
   }
 
   void _selectSale(Sale sale) {
@@ -149,7 +163,7 @@ class _SaleHistoryViewState extends State<SaleHistoryView> {
         AppRefreshButton(
           onTap: () {
             _closePanel();
-            context.read<SaleBloc>().add(const LoadSalesRequested());
+            _load();
           },
         ),
       ],
@@ -253,7 +267,7 @@ class _SaleHistoryViewState extends State<SaleHistoryView> {
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
-        AppDateFilterBar(value: _dateFilter, onChanged: (f) => setState(() => _dateFilter = f)),
+        AppDateFilterBar(value: _dateFilter, onChanged: _changeDateFilter),
       ],
     );
   }

@@ -13,21 +13,24 @@ class SaleLocalDatasource {
 
   final Database _db;
 
-  Future<List<Sale>> getAll() async {
-    final saleRows = await _db.query('sales', orderBy: 'created_at DESC');
+  /// Ventes de la période [from] (inclus) – [to] (exclu), les plus récentes d'abord ; sans borne, toutes.
+  /// Lignes, paiements, dépenses et clients sont lus par sous-requête sur la même période : aucune liste
+  /// d'identifiants n'est passée en paramètre (plafond de variables de SQLite).
+  Future<List<Sale>> getAll({DateTime? from, DateTime? to}) async {
+    final where = [if (from != null) 'created_at >= ?', if (to != null) 'created_at < ?'].join(' AND ');
+    final args = [?from?.toIso8601String(), ?to?.toIso8601String()];
+    final whereClause = where.isEmpty ? '' : 'WHERE $where';
+
+    final saleRows = await _db.rawQuery('SELECT * FROM sales $whereClause ORDER BY created_at DESC', args);
     if (saleRows.isEmpty) return [];
 
-    final saleIds = saleRows.map((r) => r['id'] as String).toList();
-    final clientIds = saleRows.map((r) => r['client_id'] as String?).whereType<String>().toSet().toList();
+    Future<List<Map<String, Object?>>> linked(String table, String column, String selected) =>
+        _db.rawQuery('SELECT * FROM $table WHERE $column IN (SELECT $selected FROM sales $whereClause)', args);
 
-    String ph(List<String> ids) => ids.map((_) => '?').join(', ');
-
-    final itemRows = await _db.rawQuery('SELECT * FROM sale_items WHERE sale_id IN (${ph(saleIds)})', saleIds);
-    final paymentRows = await _db.rawQuery('SELECT * FROM payments WHERE sale_id IN (${ph(saleIds)})', saleIds);
-    final expenseRows = await _db.rawQuery('SELECT * FROM expenses WHERE sale_id IN (${ph(saleIds)})', saleIds);
-    final clientRows = clientIds.isEmpty
-        ? <Map<String, Object?>>[]
-        : await _db.rawQuery('SELECT * FROM clients WHERE id IN (${ph(clientIds)})', clientIds);
+    final itemRows = await linked('sale_items', 'sale_id', 'id');
+    final paymentRows = await linked('payments', 'sale_id', 'id');
+    final expenseRows = await linked('expenses', 'sale_id', 'id');
+    final clientRows = await linked('clients', 'id', 'client_id');
 
     final itemsBySale = <String, List<SaleItem>>{};
     for (final row in itemRows) {

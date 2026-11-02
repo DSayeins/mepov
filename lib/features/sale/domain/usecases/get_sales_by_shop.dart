@@ -8,5 +8,6 @@ class GetSalesByShop {
 
   final SaleRepository _repository;
 
-  Future<Either<Failure, List<Sale>>> call() => _repository.getSales();
+  Future<Either<Failure, List<Sale>>> call({DateTime? from, DateTime? to}) =>
+      _repository.getSales(from: from, to: to);
 }

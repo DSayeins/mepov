@@ -24,10 +24,16 @@ changent le plus le quotidien du caissier, puis le reste.
   `SaleProductPanel.refund`) ; en remboursement, l'ajout d'un article sans stock est possible et la
   quantité du panier n'est plus plafonnée. Test : `sale_product_panel_test.dart`.
   Reste : en repassant en vente, un panier déjà rempli au-delà du stock n'est pas ramené au stock.
-- [ ] **3. Historique : tout est chargé, plantage au-delà d'environ 30 000 ventes** :
+- [x] **3. Historique : tout est chargé, plantage au-delà d'environ 30 000 ventes** :
   `SaleLocalDatasource.getAll` charge toutes les ventes et place tous leurs identifiants dans une
   seule clause `IN (…)` (plafond de variables de SQLite). Pas de période par défaut (même défaut que
   la caisse avant son point 5).
+  → Fait : `getAll({from, to})` filtre en base ; lignes, paiements, dépenses et clients sont lus par
+  sous-requête (plus de liste d'identifiants en paramètre). Période transmise par `LoadSalesRequested`
+  → `GetSalesByShop` → repository (qui renvoie désormais `DatabaseFailure` en cas d'erreur).
+  L'historique s'ouvre sur « Ce mois-ci » et recharge à chaque changement de période. Le BLoC ne relit
+  plus tout l'historique après chaque vente (il est rechargé à son affichage). Tests : 40 000 ventes et
+  filtre de période (`sale_local_datasource_test.dart`), période transmise (`sale_bloc_test.dart`).
 - [ ] **4. Vider le panier sans confirmation** : l'icône corbeille de l'en-tête efface tout le panier
   d'un clic.
 

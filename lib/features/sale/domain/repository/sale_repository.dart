@@ -4,8 +4,9 @@ import 'package:mepov/cores/models/sale.dart';
 import 'package:mepov/cores/models/sale_item.dart';
 
 abstract class SaleRepository {
-  /// Retourne toutes les ventes, triées par date décroissante.
-  Future<Either<Failure, List<Sale>>> getSales();
+  /// Retourne les ventes de la période [from] (inclus) – [to] (exclu), triées par date décroissante ;
+  /// sans borne, toutes les ventes.
+  Future<Either<Failure, List<Sale>>> getSales({DateTime? from, DateTime? to});
 
   /// Retourne les lignes d'une vente.
   Future<Either<Failure, List<SaleItem>>> getItems(String saleId);

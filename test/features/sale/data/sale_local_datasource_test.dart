@@ -68,4 +68,33 @@ void main() {
     await datasource.create(refund('r3', method: PaymentMethod.card));
     expect((await datasource.getAll()).single.paymentMethod, PaymentMethod.card);
   });
+
+  test('getAll ne retourne que les ventes de la période, avec leurs lignes', () async {
+    SaleItem item(String saleId) => SaleItem(
+      id: '$saleId-i', saleId: saleId, productId: 'p1', productName: 'Riz', quantity: 1, unitPrice: 4500,
+    );
+    Sale sale(String id, DateTime at) => Sale(id: id, type: SaleType.sale, status: SaleStatus.completed,
+        total: 4500, createdAt: at, paymentMethod: PaymentMethod.cash, items: [item(id)]);
+    await datasource.create(sale('octobre', DateTime(2026, 10, 31, 23)));
+    await datasource.create(sale('novembre', DateTime(2026, 11, 1, 8)));
+
+    final sales = await datasource.getAll(from: DateTime(2026, 11), to: DateTime(2026, 12));
+
+    expect(sales.map((s) => s.id), ['novembre']);
+    expect(sales.single.items!.single.productName, 'Riz');
+    expect(sales.single.payments!.single.amount, 4500);
+  });
+
+  test('getAll supporte plus de ventes que le plafond de variables de SQLite', () async {
+    final batch = db.batch();
+    for (var i = 0; i < 40000; i++) {
+      batch.insert('sales', {
+        'id': 's$i', 'type': 'sale', 'status': 'completed', 'total': 100,
+        'created_at': DateTime(2026, 11, 1).toIso8601String(),
+      });
+    }
+    await batch.commit(noResult: true);
+
+    expect((await datasource.getAll()).length, 40000);
+  });
 }

@@ -46,7 +46,7 @@ class SaleBloc extends Bloc<SaleEvent, SaleState> {
 
   Future<void> _onLoad(LoadSalesRequested event, Emitter<SaleState> emit) async {
     emit(SaleLoading());
-    final result = await _getSalesByShop();
+    final result = await _getSalesByShop(from: event.from, to: event.to);
     result.fold(
       (failure) => emit(SaleFailure(failure.message)),
       (sales) => emit(SaleLoaded(sales)),
@@ -82,7 +82,6 @@ class SaleBloc extends Bloc<SaleEvent, SaleState> {
           );
         }
         emit(SaleCreated(sale.type));
-        add(const LoadSalesRequested());
       },
     );
   }

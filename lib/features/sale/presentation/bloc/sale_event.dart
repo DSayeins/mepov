@@ -7,8 +7,15 @@ sealed class SaleEvent extends Equatable {
   List<Object?> get props => [];
 }
 
+/// Charge les ventes de la période [from] (inclus) – [to] (exclu) ; sans borne, tout l'historique.
 final class LoadSalesRequested extends SaleEvent {
-  const LoadSalesRequested();
+  const LoadSalesRequested({this.from, this.to});
+
+  final DateTime? from;
+  final DateTime? to;
+
+  @override
+  List<Object?> get props => [from, to];
 }
 
 final class LoadSaleItemsRequested extends SaleEvent {

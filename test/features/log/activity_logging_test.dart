@@ -127,7 +127,7 @@ void main() {
 
     SaleBloc build() {
       final getSales = _MockGetSales();
-      when(() => getSales()).thenAnswer((_) async => const Right([]));
+      when(() => getSales(from: any(named: 'from'), to: any(named: 'to'))).thenAnswer((_) async => const Right([]));
       return SaleBloc(
         getSalesByShop: getSales,
         getSaleItems: _MockGetSaleItems(),

@@ -49,7 +49,7 @@ void main() {
     getSales = _MockGetSales();
     create = _MockCreate();
     log = _MockLog();
-    when(() => getSales()).thenAnswer((_) async => const Right([]));
+    when(() => getSales(from: any(named: 'from'), to: any(named: 'to'))).thenAnswer((_) async => const Right([]));
     when(() => log.log(any(), details: any(named: 'details'))).thenAnswer((_) async {});
   });
 
@@ -67,7 +67,7 @@ void main() {
     setUp: () => when(() => create(any())).thenAnswer((_) async => const Right(unit)),
     build: buildBloc,
     act: (bloc) => bloc.add(CreateSaleRequested(refund)),
-    expect: () => [SaleProcessing(), const SaleCreated(SaleType.refund), SaleLoading(), const SaleLoaded([])],
+    expect: () => [SaleProcessing(), const SaleCreated(SaleType.refund)],
   );
 
   blocTest<SaleBloc, SaleState>(
@@ -76,5 +76,13 @@ void main() {
     build: buildBloc,
     act: (bloc) => bloc.add(CreateSaleRequested(refund)),
     expect: () => [SaleProcessing(), isA<SaleFailure>()],
+  );
+
+  blocTest<SaleBloc, SaleState>(
+    'le chargement transmet la période au use case',
+    build: buildBloc,
+    act: (bloc) => bloc.add(LoadSalesRequested(from: DateTime(2026, 11), to: DateTime(2026, 12))),
+    expect: () => [SaleLoading(), const SaleLoaded([])],
+    verify: (_) => verify(() => getSales(from: DateTime(2026, 11), to: DateTime(2026, 12))).called(1),
   );
 }
