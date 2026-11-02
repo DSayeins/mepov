@@ -280,6 +280,9 @@ class AppTexts {
   static const String saleCartEmptySubtitle = 'Ajoutez des produits pour commencer';
   static const String saleCartClear = 'Vider le panier';
   static const String saleCartClearConfirm = 'Retirer tous les articles du panier ?';
+  static const String saleSearchHint = 'Rechercher un article ou scanner un code-barres';
+  static const String saleScanNotFound = 'Aucun article ne correspond à ce code';
+  static const String saleOutOfStock = 'Stock insuffisant';
   static const String salePaymentMethod = 'Moyen de paiement';
   static const String salePayments = 'Paiements';
   static const String saleConfirm = 'Confirmer la vente';

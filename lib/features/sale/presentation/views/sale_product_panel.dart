@@ -9,6 +9,7 @@ import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
 import 'package:mepov/cores/widgets/app_refresh_button.dart';
+import 'package:mepov/cores/widgets/app_snack_bar.dart';
 import 'package:mepov/cores/widgets/app_table.dart';
 import 'package:mepov/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:mepov/features/product/presentation/bloc/product_bloc.dart';
@@ -78,7 +79,59 @@ class _SaleProductPanelState extends State<SaleProductPanel> {
   }
 
   Widget _buildSearch() {
-    return _SaleSearchField(query: _query, onChanged: (q) => setState(() => _query = q));
+    return _SaleSearchField(
+      query: _query,
+      onChanged: (q) => setState(() => _query = q),
+      onSubmitted: _onSubmitted,
+    );
+  }
+
+  /// Recherche par nom ou par code-barres.
+  static bool _matches(Product p, String query) {
+    final q = query.trim().toLowerCase();
+    return p.name.toLowerCase().contains(q) || (p.barcode?.toLowerCase().contains(q) ?? false);
+  }
+
+  /// Entrée dans la recherche (ou douchette : code puis Entrée) : ajoute l'article dont le code-barres
+  /// correspond exactement, sinon l'unique résultat. Retourne vrai si la recherche doit être vidée.
+  bool _onSubmitted(String query) {
+    final q = query.trim();
+    final productState = context.read<ProductBloc>().state;
+    if (q.isEmpty || productState is! ProductLoaded) return false;
+
+    final all = productState.products;
+    final byBarcode = all.where((p) => p.barcode == q).toList();
+    final results = byBarcode.isNotEmpty ? byBarcode : all.where((p) => _matches(p, q)).toList();
+    if (results.length != 1) {
+      if (results.isEmpty) context.showSnackBar(AppTexts.saleScanNotFound, type: SnackBarType.error);
+      return false;
+    }
+    return _addProduct(results.single);
+  }
+
+  /// Ajoute [p] au panier, ou augmente sa quantité s'il y est déjà ; hors remboursement, dans la
+  /// limite du stock. Retourne vrai si l'article a été ajouté.
+  bool _addProduct(Product p) {
+    final cartBloc = context.read<CartBloc>();
+    final cartState = cartBloc.state;
+    final inCart = cartState is CartReady
+        ? cartState.items.where((i) => i.productId == p.id).firstOrNull
+        : null;
+    final quantity = (inCart?.quantity ?? 0) + 1;
+    if (!widget.refund && quantity > p.quantity) {
+      context.showSnackBar(AppTexts.saleOutOfStock, type: SnackBarType.error);
+      return false;
+    }
+    if (inCart != null) {
+      cartBloc.add(CartQuantityUpdated(productId: p.id, quantity: quantity));
+    } else {
+      cartBloc.add(
+        AddToCartRequested(
+          SaleItem(productId: p.id, productName: p.name, quantity: 1, unitPrice: p.price, id: '', saleId: ''),
+        ),
+      );
+    }
+    return true;
   }
 
   Widget _buildTable(BuildContext context) {
@@ -88,7 +141,7 @@ class _SaleProductPanelState extends State<SaleProductPanel> {
         final all = productState is ProductLoaded ? productState.products : <Product>[];
         final products = _query.isEmpty
             ? all
-            : all.where((p) => p.name.toLowerCase().contains(_query.toLowerCase())).toList();
+            : all.where((p) => _matches(p, _query)).toList();
 
         return BlocBuilder<CartBloc, CartState>(
           builder: (context, cartState) {
@@ -125,22 +178,7 @@ class _SaleProductPanelState extends State<SaleProductPanel> {
                 if (p.isOutOfStock && !widget.refund) return [];
                 final inCart = cartState is CartReady && cartState.contains(p.id);
                 if (inCart) return [const _InCartIndicator()];
-                return [
-                  _AddProductButton(
-                    onTap: () => context.read<CartBloc>().add(
-                      AddToCartRequested(
-                        SaleItem(
-                          productId: p.id,
-                          productName: p.name,
-                          quantity: 1,
-                          unitPrice: p.price,
-                          id: '',
-                          saleId: '',
-                        ),
-                      ),
-                    ),
-                  ),
-                ];
+                return [_AddProductButton(onTap: () => _addProduct(p))];
               },
             );
           },
@@ -155,10 +193,13 @@ class _SaleProductPanelState extends State<SaleProductPanel> {
 // ─────────────────────────────────────────────
 
 class _SaleSearchField extends StatefulWidget {
-  const _SaleSearchField({required this.query, required this.onChanged});
+  const _SaleSearchField({required this.query, required this.onChanged, required this.onSubmitted});
 
   final String query;
   final ValueChanged<String> onChanged;
+
+  /// Retourne vrai si la recherche doit être vidée (article ajouté).
+  final bool Function(String) onSubmitted;
 
   @override
   State<_SaleSearchField> createState() => _SaleSearchFieldState();
@@ -185,10 +226,19 @@ class _SaleSearchFieldState extends State<_SaleSearchField> {
       height: 38,
       child: TextField(
         controller: _ctrl,
+        autofocus: true,
         onChanged: widget.onChanged,
+        onSubmitted: (q) {
+          if (widget.onSubmitted(q)) {
+            _ctrl.clear();
+            widget.onChanged('');
+          }
+        },
+        // Garde le focus après Entrée : la douchette enchaîne les codes.
+        onEditingComplete: () {},
         style: AppTextStyles.body.copyWith(fontSize: 13),
         decoration: InputDecoration(
-          hintText: AppTexts.search,
+          hintText: AppTexts.saleSearchHint,
           hintStyle: AppTextStyles.inputHint.copyWith(fontSize: 13),
           prefixIcon: const Icon(Icons.search_rounded, size: 16, color: AppColors.textMuted),
           suffixIcon: widget.query.isNotEmpty

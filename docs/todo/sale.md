@@ -41,8 +41,12 @@ changent le plus le quotidien du caissier, puis le reste.
 
 ## 🟠 Fonctionnel
 
-- [ ] **5. Lecture de code-barres** : la recherche ne porte que sur le nom ; une douchette (code puis
+- [x] **5. Lecture de code-barres** : la recherche ne porte que sur le nom ; une douchette (code puis
   Entrée) ne fait rien. Rechercher aussi par code-barres, et Entrée ajoute l'article trouvé.
+  → Fait : recherche sur le nom ou le code-barres ; Entrée ajoute l'article au code-barres exact, sinon
+  l'unique résultat, puis vide la recherche en gardant le focus (champ en `autofocus`). Un article déjà
+  au panier voit sa quantité augmenter ; hors remboursement, « Stock insuffisant » au-delà du stock ;
+  code inconnu : « Aucun article ne correspond à ce code ». Tests : `sale_product_panel_test.dart`.
 - [ ] **6. Montant reçu et monnaie à rendre** pour une vente en espèces.
 - [ ] **7. Ticket de vente** : aucune impression, ni à la vente ni depuis l'historique (`pdf` et
   `printing` déjà dans le projet).

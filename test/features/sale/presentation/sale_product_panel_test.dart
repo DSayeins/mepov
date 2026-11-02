@@ -2,7 +2,9 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/models/product.dart';
+import 'package:mepov/cores/models/sale_item.dart';
 import 'package:mepov/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:mepov/features/product/presentation/bloc/product_bloc.dart';
 import 'package:mepov/features/sale/presentation/views/sale_product_panel.dart';
@@ -13,13 +15,26 @@ class _MockProductBloc extends MockBloc<ProductEvent, ProductState> implements P
 class _MockCartBloc extends MockBloc<CartEvent, CartState> implements CartBloc {}
 
 void main() {
-  final outOfStock = Product(id: 'p1', name: 'Riz 5 kg', price: 4500, quantity: 0, createdAt: DateTime(2026, 10));
+  setUpAll(() => registerFallbackValue(const CartLoaded()));
 
-  Future<void> pumpPanel(WidgetTester tester, {required bool refund}) async {
+  final outOfStock = Product(id: 'p1', name: 'Riz 5 kg', price: 4500, quantity: 0, createdAt: DateTime(2026, 10));
+  final oil = Product(
+    id: 'p2', name: 'Huile 1 L', price: 1200, quantity: 10, barcode: '3017620422003', createdAt: DateTime(2026, 10),
+  );
+  const oilInCart = SaleItem(id: '', saleId: '', productId: 'p2', productName: 'Huile 1 L', quantity: 1, unitPrice: 1200);
+
+  late _MockCartBloc cartBloc;
+
+  Future<void> pumpPanel(
+    WidgetTester tester, {
+    required bool refund,
+    List<Product>? products,
+    List<SaleItem> cart = const [],
+  }) async {
     final productBloc = _MockProductBloc();
-    final cartBloc = _MockCartBloc();
-    when(() => productBloc.state).thenReturn(ProductLoaded([outOfStock]));
-    when(() => cartBloc.state).thenReturn(const CartReady([]));
+    cartBloc = _MockCartBloc();
+    when(() => productBloc.state).thenReturn(ProductLoaded(products ?? [outOfStock]));
+    when(() => cartBloc.state).thenReturn(CartReady(cart));
 
     await tester.pumpWidget(
       MaterialApp(
@@ -44,5 +59,57 @@ void main() {
   testWidgets('remboursement : un article sans stock peut être ajouté', (tester) async {
     await pumpPanel(tester, refund: true);
     expect(find.byIcon(Icons.add_rounded), findsOneWidget);
+  });
+
+  Future<void> scan(WidgetTester tester, String code) async {
+    await tester.enterText(find.byType(TextField), code);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+  }
+
+  testWidgets('la recherche porte aussi sur le code-barres', (tester) async {
+    await pumpPanel(tester, refund: false, products: [outOfStock, oil]);
+
+    await tester.enterText(find.byType(TextField), '30176');
+    await tester.pump();
+
+    expect(find.text('Huile 1 L'), findsOneWidget);
+    expect(find.text('Riz 5 kg'), findsNothing);
+  });
+
+  testWidgets("Entrée sur un code-barres ajoute l'article et vide la recherche", (tester) async {
+    await pumpPanel(tester, refund: false, products: [outOfStock, oil]);
+
+    await scan(tester, '3017620422003');
+
+    final added = verify(() => cartBloc.add(captureAny())).captured.single as AddToCartRequested;
+    expect(added.dto.productId, 'p2');
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, isEmpty);
+  });
+
+  testWidgets('un article déjà au panier voit sa quantité augmenter', (tester) async {
+    await pumpPanel(tester, refund: false, products: [oil], cart: [oilInCart]);
+
+    await scan(tester, '3017620422003');
+
+    verify(() => cartBloc.add(const CartQuantityUpdated(productId: 'p2', quantity: 2))).called(1);
+  });
+
+  testWidgets("code inconnu : message, rien n'est ajouté", (tester) async {
+    await pumpPanel(tester, refund: false, products: [oil]);
+
+    await scan(tester, '999');
+
+    expect(find.text(AppTexts.saleScanNotFound), findsOneWidget);
+    verifyNever(() => cartBloc.add(any()));
+  });
+
+  testWidgets("vente : un article sans stock scanné n'est pas ajouté", (tester) async {
+    await pumpPanel(tester, refund: false, products: [outOfStock.copyWith(barcode: '111')]);
+
+    await scan(tester, '111');
+
+    expect(find.text(AppTexts.saleOutOfStock), findsOneWidget);
+    verifyNever(() => cartBloc.add(any()));
   });
 }
