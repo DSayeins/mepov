@@ -41,8 +41,11 @@ règle 4 à 6, puis le clavier (12, 13), puis le reste.
 
 ## 🟠 Fonctionnel
 
-- [ ] **8. « Serveurs » accessible à tous les rôles** : un caissier peut ouvrir et modifier la
+- [x] **8. « Serveurs » accessible à tous les rôles** : un caissier peut ouvrir et modifier la
   configuration du serveur. À décider : la réserver aux administrateurs (sauf connexion expirée ?).
+  — Décision : ajouter, activer, modifier et supprimer un serveur sont réservés aux administrateurs ;
+  tout le monde garde l'écran et « Se connecter » (coller un nouveau jeton), sinon un caissier serait
+  bloqué après une connexion expirée. Liste vide : « Demandez à un administrateur… » (testés).
 - [ ] **9. État des sections perdu** : `ShellRoute` recrée l'écran à chaque changement de section
   (filtres, défilement, onglets). Piste : `StatefulShellRoute.indexedStack`, avec rechargement à
   l'affichage pour les écrans qui doivent rester à jour (tableau de bord).

@@ -480,6 +480,7 @@ class AppTexts {
   static const String serverContinue = 'Continuer';
   static const String serverEmpty = 'Aucun serveur configuré';
   static const String serverEmptySubtitle = 'Ajoutez un serveur pour démarrer';
+  static const String serverEmptyNotAdmin = 'Demandez à un administrateur d\'ajouter un serveur';
   static const String serverActivate = 'Activer';
   static const String serverDelete = 'Supprimer';
   static const String serverNameLabel = 'Nom';

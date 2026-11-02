@@ -8,6 +8,7 @@ import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
 import 'package:mepov/cores/services/token_storage_service.dart';
+import 'package:mepov/cores/services/user_service.dart';
 import 'package:mepov/cores/widgets/app_confirm_dialog.dart';
 import 'package:mepov/cores/widgets/app_refresh_button.dart';
 import 'package:mepov/cores/sync/sync_status_service.dart';
@@ -78,16 +79,22 @@ class _ServerView extends StatelessWidget {
         ),
         const Spacer(),
         AppRefreshButton(onTap: () => context.read<ServerBloc>().add(const LoadServersRequested())),
-        const SizedBox(width: AppSpacing.sm),
-        FilledButton.icon(
-          onPressed: () => _ServerDialog.show(context),
-          icon: const Icon(Icons.add_rounded, size: 18),
-          label: const Text(AppTexts.serverAdd),
-        ),
+        if (_canManageServers) ...[
+          const SizedBox(width: AppSpacing.sm),
+          FilledButton.icon(
+            onPressed: () => _ServerDialog.show(context),
+            icon: const Icon(Icons.add_rounded, size: 18),
+            label: const Text(AppTexts.serverAdd),
+          ),
+        ],
       ],
     );
   }
 }
+
+/// Ajouter, activer, modifier ou supprimer un serveur : administrateurs seulement. Tout le monde garde
+/// « Se connecter » sur le serveur actif, pour coller un nouveau jeton après une connexion expirée.
+bool get _canManageServers => sl<UserService>().isAdmin;
 
 // ─────────────────────────────────────────────
 //  LIST
@@ -125,13 +132,18 @@ class _ServerList extends StatelessWidget {
                 const SizedBox(height: AppSpacing.lg),
                 Text(AppTexts.serverEmpty, style: AppTextStyles.h3),
                 const SizedBox(height: AppSpacing.sm),
-                Text(AppTexts.serverEmptySubtitle, style: AppTextStyles.bodySm),
-                const SizedBox(height: AppSpacing.xl),
-                FilledButton.icon(
-                  onPressed: () => _ServerDialog.show(context),
-                  icon: const Icon(Icons.add_rounded, size: 18),
-                  label: const Text(AppTexts.serverAdd),
+                Text(
+                  _canManageServers ? AppTexts.serverEmptySubtitle : AppTexts.serverEmptyNotAdmin,
+                  style: AppTextStyles.bodySm,
                 ),
+                if (_canManageServers) ...[
+                  const SizedBox(height: AppSpacing.xl),
+                  FilledButton.icon(
+                    onPressed: () => _ServerDialog.show(context),
+                    icon: const Icon(Icons.add_rounded, size: 18),
+                    label: const Text(AppTexts.serverAdd),
+                  ),
+                ],
               ],
             ),
           );
@@ -263,30 +275,32 @@ class _ServerCardState extends State<_ServerCard> {
                 ),
           const SizedBox(width: AppSpacing.xs),
         ],
-        if (!s.isActive)
-          TextButton(
-            onPressed: () => context.read<ServerBloc>().add(ActivateServerRequested(s.id)),
-            child: const Text(AppTexts.serverActivate),
+        if (_canManageServers) ...[
+          if (!s.isActive)
+            TextButton(
+              onPressed: () => context.read<ServerBloc>().add(ActivateServerRequested(s.id)),
+              child: const Text(AppTexts.serverActivate),
+            ),
+          if (!s.isActive) const SizedBox(width: AppSpacing.xs),
+          IconButton(
+            onPressed: () => _ServerDialog.show(context, server: s),
+            icon: const Icon(Icons.edit_outlined, size: 16),
+            color: AppColors.textSecondary,
+            tooltip: AppTexts.edit,
           ),
-        if (!s.isActive) const SizedBox(width: AppSpacing.xs),
-        IconButton(
-          onPressed: () => _ServerDialog.show(context, server: s),
-          icon: const Icon(Icons.edit_outlined, size: 16),
-          color: AppColors.textSecondary,
-          tooltip: AppTexts.edit,
-        ),
-        IconButton(
-          onPressed: () => showConfirmDialog(
-            context: context,
-            title: AppTexts.delete,
-            message: AppTexts.serverDeleteConfirm,
-            isDanger: true,
-            onConfirm: () => context.read<ServerBloc>().add(DeleteServerRequested(s.id)),
+          IconButton(
+            onPressed: () => showConfirmDialog(
+              context: context,
+              title: AppTexts.delete,
+              message: AppTexts.serverDeleteConfirm,
+              isDanger: true,
+              onConfirm: () => context.read<ServerBloc>().add(DeleteServerRequested(s.id)),
+            ),
+            icon: const Icon(Icons.delete_outline_rounded, size: 16),
+            color: AppColors.danger,
+            tooltip: AppTexts.delete,
           ),
-          icon: const Icon(Icons.delete_outline_rounded, size: 16),
-          color: AppColors.danger,
-          tooltip: AppTexts.delete,
-        ),
+        ],
       ],
     );
   }
