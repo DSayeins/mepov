@@ -76,5 +76,8 @@ règle 4 à 6, puis le clavier (12, 13), puis le reste.
   brancher sur leurs services.
 - [ ] **15. Textes en dur** : jours et mois abrégés de l'horloge, logo `'M'`, police `'Sora'` écrite
   dans `_LogoutTile`.
+- [ ] **17. Écran Serveurs (vu au point 8)** : textes en dur (« Actif », `'$count serveur…'`) ;
+  `_connecting` est une constante toujours fausse (indicateur de connexion jamais affiché) ; police
+  `'JetBrainsMono'` écrite dans `_TokenDialog` ; `server_list_item.dart` est un fichier vide.
 - [ ] **16. Couleurs hors thème dans la barre latérale** : `Color(0xFF080C12)`, `Colors.white` avec
   opacité, tailles de police en dur, au lieu de `AppColors` et `AppTextStyles`.
