@@ -1,0 +1,63 @@
+# Ventes — reste à faire
+
+État au 2026-11-02, après audit de la feature (onglet Caisse, panier, historique, détail d'une vente :
+`lib/features/sale/`, `lib/features/cart/`).
+
+Ordre conseillé : d'abord les bugs (1 à 4), puis le code-barres (5) et la monnaie à rendre (6), qui
+changent le plus le quotidien du caissier, puis le reste.
+
+## 🔴 Bug
+
+- [ ] **1. Remboursement annoncé avant d'être enregistré** : `_onConfirm` (`sale_cart_panel.dart`) vide
+  le panier et affiche « Remboursement » sans attendre `SaleCreated` ; sur échec, l'utilisateur voit
+  un succès puis une erreur, et son panier est perdu. Sur succès, `SaleScreen` affiche en plus
+  « Vente confirmée » (mauvais texte pour un remboursement).
+- [ ] **2. Remboursement impossible au-delà du stock actuel** : le bouton d'ajout est masqué pour un
+  article à stock nul (`sale_product_panel.dart`, `actionsBuilder`) et la quantité du panier est
+  plafonnée au stock (`_stockFor`), quel que soit le mode. Un remboursement fait remonter le stock :
+  ni l'un ni l'autre ne devrait s'appliquer.
+- [ ] **3. Historique : tout est chargé, plantage au-delà d'environ 30 000 ventes** :
+  `SaleLocalDatasource.getAll` charge toutes les ventes et place tous leurs identifiants dans une
+  seule clause `IN (…)` (plafond de variables de SQLite). Pas de période par défaut (même défaut que
+  la caisse avant son point 5).
+- [ ] **4. Vider le panier sans confirmation** : l'icône corbeille de l'en-tête efface tout le panier
+  d'un clic.
+
+## 🟠 Fonctionnel
+
+- [ ] **5. Lecture de code-barres** : la recherche ne porte que sur le nom ; une douchette (code puis
+  Entrée) ne fait rien. Rechercher aussi par code-barres, et Entrée ajoute l'article trouvé.
+- [ ] **6. Montant reçu et monnaie à rendre** pour une vente en espèces.
+- [ ] **7. Ticket de vente** : aucune impression, ni à la vente ni depuis l'historique (`pdf` et
+  `printing` déjà dans le projet).
+- [ ] **8. Remboursement rattaché à une vente / annulation** : le remboursement est libre (n'importe
+  quel article, prix du jour, quantité quelconque) ; le détail d'une vente est en lecture seule, sans
+  annulation.
+- [ ] **9. Paiement fractionné et acompte** : un seul mode de paiement par vente ; pas d'acompte à la
+  création d'un crédit.
+- [ ] **10. Remise** : montant par ligne seulement ; pas de pourcentage ni de remise globale.
+- [ ] **11. Créer un client pendant une vente à crédit** (aujourd'hui, il faut quitter l'écran).
+- [ ] **12. Historique** : réservé aux administrateurs (un caissier ne voit pas ses ventes du jour) ;
+  pas de filtre « Remboursement », pas de recherche (client, article, montant), pas de total sur la
+  période filtrée.
+
+## 🟡 Confort
+
+- [ ] **13. Clics en trop** : mode de paiement remis à zéro après chaque vente ; un article déjà au
+  panier ne peut plus être ajouté depuis la liste (coche) ; cliquer sur la ligne d'un article ne
+  l'ajoute pas.
+- [ ] **14. Clavier** : pas de raccourci pour valider ; Entrée dans la recherche n'ajoute rien ; boutons
+  de quantité, modes de paiement, mode de vente, choix du client et remise en `GestureDetector`
+  (inaccessibles au clavier).
+- [ ] **15. Panier perdu à la fermeture** : `CartRepositoryImpl` le garde en mémoire seulement.
+
+## 🧹 Code
+
+- [ ] **16. `sale_cart_panel.dart` : 1 213 lignes**, dix widgets dans un fichier ; facteur d'échelle
+  maison `_s` calculé sur la hauteur de la fenêtre.
+- [ ] **17. Textes en dur** : `'/ unité'`, `'Rechercher…'`, `'0'`, `'$count article…'`,
+  `'$count vente…'` ; police `'JetBrainsMono'` écrite plusieurs fois au lieu d'`AppTextStyles`.
+- [ ] **18. Tests** : aucun test du panier, du BLoC des ventes ni de l'écran (seul le datasource est
+  couvert). Le détail d'une vente recharge ses lignes (`LoadSaleItemsRequested`) alors qu'elles sont
+  déjà chargées avec l'historique.
+- [ ] **19. Plantage si un client a un nom vide** : `widget.client.name[0]` (`_ClientTile`).
