@@ -157,6 +157,7 @@ IconData _actionIcon(ActivityAction action) => switch (action) {
   ActivityAction.serverActivated        => Icons.check_circle_outline_rounded,
   ActivityAction.serverDeleted          => Icons.delete_outline_rounded,
   ActivityAction.firstSetupCompleted    => Icons.rocket_launch_outlined,
+  ActivityAction.cashierClosed          => Icons.lock_outline_rounded,
   ActivityAction.unknown          => Icons.help_outline_rounded,
 };
 
@@ -195,5 +196,6 @@ Color _actionColor(ActivityAction action) => switch (action) {
   ActivityAction.serverActivated        => AppColors.success,
   ActivityAction.serverDeleted          => AppColors.danger,
   ActivityAction.firstSetupCompleted    => AppColors.success,
+  ActivityAction.cashierClosed          => AppColors.accent,
   ActivityAction.unknown          => AppColors.textMuted,
 };

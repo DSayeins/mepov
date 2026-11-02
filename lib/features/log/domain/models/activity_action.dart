@@ -35,6 +35,7 @@ enum ActivityAction {
   serverActivated,
   serverDeleted,
   firstSetupCompleted,
+  cashierClosed,
 
   /// Valeur lue en base mais inconnue de cette version (ex. base restaurée depuis une version plus
   /// récente). Jamais écrite.
@@ -75,6 +76,7 @@ enum ActivityAction {
     ActivityAction.serverActivated        => AppTexts.logActionServerActivated,
     ActivityAction.serverDeleted          => AppTexts.logActionServerDeleted,
     ActivityAction.firstSetupCompleted    => AppTexts.logActionFirstSetupCompleted,
+    ActivityAction.cashierClosed          => AppTexts.logActionCashierClosed,
     ActivityAction.unknown          => AppTexts.logActionUnknown,
   };
 

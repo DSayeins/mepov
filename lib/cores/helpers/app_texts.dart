@@ -359,6 +359,14 @@ class AppTexts {
   static const String ticketZSalesCount = 'Nombre de ventes';
   static const String ticketZExpensesCount = 'Nombre de dépenses';
   static String ticketZClosedBy(String name) => 'Clôturé par $name';
+
+  // ───────────────────────────────────────────
+  //  CLÔTURE DE CAISSE
+  // ───────────────────────────────────────────
+
+  static String closureLogJust(int number) => 'Z n°$number · Juste';
+  static String closureLogGap(int number, String gap) => 'Z n°$number · Écart $gap';
+
   static const String saleTotal = 'Total';
   static const String saleItemsCount = 'Articles';
   static const String saleItemProduct = 'Produit';
@@ -693,6 +701,7 @@ class AppTexts {
   static const String logActionServerActivated        = 'Serveur activé';
   static const String logActionServerDeleted          = 'Serveur supprimé';
   static const String logActionFirstSetupCompleted    = 'Configuration initiale terminée';
+  static const String logActionCashierClosed          = 'Caisse clôturée';
   static const String logActionUnknown        = 'Action inconnue';
 
   // ───────────────────────────────────────────
