@@ -6,6 +6,7 @@ import 'package:mepov/cores/di/service_locator.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/helpers/convert.dart';
 import 'package:mepov/cores/models/client.dart';
+import 'package:mepov/cores/models/payment.dart';
 import 'package:mepov/cores/models/payment_method.dart';
 import 'package:mepov/cores/models/sale.dart';
 import 'package:mepov/cores/models/sale_item.dart';
@@ -21,6 +22,7 @@ import 'package:mepov/features/product/presentation/bloc/product_bloc.dart';
 import 'package:mepov/features/sale/data/service/sale_ticket_settings.dart';
 import 'package:mepov/features/sale/presentation/bloc/sale_bloc.dart';
 import 'package:mepov/features/sale/presentation/views/sale_cash_change.dart';
+import 'package:mepov/features/sale/presentation/views/sale_payment_parts.dart';
 
 double _s(BuildContext context) =>
     (MediaQuery.of(context).size.height / 720).clamp(0.8, 1.2);
@@ -51,6 +53,24 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
   Client? _selectedClient;
   bool _printTicket = false;
 
+  // Vente en plusieurs modes : parts saisies ; crédit : acompte facultatif.
+  bool _split = false;
+  List<SalePaymentPart> _parts = const [];
+  SalePaymentPart? _downPayment;
+
+  // Change à chaque vente enregistrée : les champs de règlement repartent de zéro.
+  int _formKey = 0;
+
+  void _resetSettlement() {
+    _split = false;
+    _parts = const [];
+    _downPayment = null;
+  }
+
+  int get _splitTotal => _parts.fold<int>(0, (sum, p) => sum + p.amount);
+
+  int get _cashPart => _parts.where((p) => p.method == PaymentMethod.cash).fold<int>(0, (sum, p) => sum + p.amount);
+
   @override
   void initState() {
     super.initState();
@@ -76,6 +96,7 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
       // Un remboursement se fait en espèces par défaut ; une vente demande un choix explicite.
       _method = m == _SaleMode.remboursement ? PaymentMethod.cash : null;
       _selectedClient = null;
+      _resetSettlement();
     });
     widget.onRefundChanged?.call(m == _SaleMode.remboursement);
   }
@@ -89,6 +110,8 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
             _mode = _SaleMode.caisse;
             _method = null;
             _selectedClient = null;
+            _resetSettlement();
+            _formKey++;
           });
           widget.onRefundChanged?.call(false);
         }
@@ -219,27 +242,55 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
           _SaleModeToggle(mode: _mode, onChanged: _onModeChanged),
           const SizedBox(height: AppSpacing.sm),
           if (_mode == _SaleMode.caisse || _mode == _SaleMode.remboursement) ...[
-            Text(AppTexts.salePaymentMethod, style: AppTextStyles.inputLabel),
+            Row(
+              children: [
+                Text(AppTexts.salePaymentMethod, style: AppTextStyles.inputLabel),
+                const Spacer(),
+                if (_mode == _SaleMode.caisse)
+                  TextButton(
+                    onPressed: () => setState(() {
+                      _split = !_split;
+                      _parts = const [];
+                      _method = null;
+                    }),
+                    style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+                    child: Text(_split ? AppTexts.saleSinglePayment : AppTexts.saleSplitPayment),
+                  ),
+              ],
+            ),
             const SizedBox(height: AppSpacing.xs),
-            _PaymentGrid(selected: _method, onChanged: (m) => setState(() => _method = m)),
-            // Vente en espèces : retiré à la vente suivante (panier vidé), donc remis à zéro.
-            if (_mode == _SaleMode.caisse && _method == PaymentMethod.cash && !isEmpty) ...[
+            if (_split)
+              SaleSplitPayment(
+                key: ValueKey('split-$_formKey'),
+                total: total,
+                onChanged: (parts) => setState(() => _parts = parts),
+              )
+            else
+              _PaymentGrid(selected: _method, onChanged: (m) => setState(() => _method = m)),
+            // Vente en espèces (ou part en espèces) : retiré à la vente suivante (panier vidé), donc remis à zéro.
+            if (_mode == _SaleMode.caisse && !isEmpty && (_split ? _cashPart > 0 : _method == PaymentMethod.cash)) ...[
               const SizedBox(height: AppSpacing.sm),
-              SaleCashChange(total: total),
+              SaleCashChange(total: _split ? _cashPart : total),
             ],
           ] else if (_mode == _SaleMode.credit) ...[
             _ClientPicker(selected: _selectedClient, onSelected: (c) => setState(() => _selectedClient = c)),
+            const SizedBox(height: AppSpacing.sm),
+            SaleDownPayment(
+              key: ValueKey('down-$_formKey'),
+              total: total,
+              onChanged: (part) => setState(() => _downPayment = part),
+            ),
           ],
           const SizedBox(height: AppSpacing.xs),
           _PrintTicketToggle(value: _printTicket, onChanged: _onPrintTicketChanged),
           const SizedBox(height: AppSpacing.xs),
-          _buildConfirmButton(context, isEmpty),
+          _buildConfirmButton(context, isEmpty, total),
         ],
       ),
     );
   }
 
-  Widget _buildConfirmButton(BuildContext context, bool isEmpty) {
+  Widget _buildConfirmButton(BuildContext context, bool isEmpty, int total) {
     return BlocBuilder<SaleBloc, SaleState>(
       builder: (context, saleState) {
         final isProcessing = saleState is SaleProcessing;
@@ -247,8 +298,9 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
             !isEmpty &&
             !isProcessing &&
             switch (_mode) {
+              _SaleMode.caisse when _split => _splitTotal == total && _parts.every((p) => p.amount > 0),
               _SaleMode.caisse => _method != null,
-              _SaleMode.credit => _selectedClient != null,
+              _SaleMode.credit => _selectedClient != null && (_downPayment?.amount ?? 0) < total,
               _SaleMode.remboursement => _method != null,
             };
 
@@ -342,13 +394,32 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
         )
         .toList();
 
+    final now = DateTime.now();
+    Payment toPayment(SalePaymentPart part) =>
+        Payment(id: '', saleId: saleId, amount: part.amount, paymentMethod: part.method, createdAt: now);
+
+    // Plusieurs modes : un paiement par part ; le mode de la vente n'est renseigné que s'il est unique.
+    // Crédit : l'acompte éventuel. Un seul mode : le datasource crée le paiement.
+    final payments = switch (_mode) {
+      _SaleMode.credit => [?_downPayment].map(toPayment).toList(),
+      _ when _split => _parts.map(toPayment).toList(),
+      _ => null,
+    };
+    final splitMethods = _parts.map((p) => p.method).toSet();
+    final method = switch (_mode) {
+      _SaleMode.credit => null,
+      _ when _split => splitMethods.length == 1 ? splitMethods.single : null,
+      _ => _method,
+    };
+
     final sale = Sale(
       id: saleId,
       type: _mode == _SaleMode.credit ? SaleType.credit : SaleType.sale,
       status: _mode == _SaleMode.credit ? SaleStatus.deferred : SaleStatus.completed,
       total: cartState.total,
-      createdAt: DateTime.now(),
-      paymentMethod: _mode == _SaleMode.credit ? null : _method,
+      createdAt: now,
+      paymentMethod: method,
+      payments: payments,
       clientId: _selectedClient?.id,
       client: _selectedClient,
       items: items,

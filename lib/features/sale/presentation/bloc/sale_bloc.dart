@@ -2,6 +2,7 @@ import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/helpers/convert.dart';
+import 'package:mepov/cores/models/payment.dart';
 import 'package:mepov/cores/models/sale.dart';
 import 'package:mepov/cores/models/sale_item.dart';
 import 'package:mepov/features/log/domain/models/activity_action.dart';
@@ -82,16 +83,28 @@ class SaleBloc extends Bloc<SaleEvent, SaleState> {
                 .join(' · '),
           );
         } else {
-          final payment = sale.type == SaleType.credit ? AppTexts.saleCredit : sale.paymentMethod?.label;
           _activityLogService.log(
             ActivityAction.saleCreated,
-            details: [AppTexts.saleTicketNumber(sale.id), Convert.numberToDisplay(sale.total), ?payment].join(' · '),
+            details: [AppTexts.saleTicketNumber(sale.id), Convert.numberToDisplay(sale.total), ..._paymentDetails(sale)]
+                .join(' · '),
           );
         }
         emit(SaleCreated(sale.type));
       },
     );
     if (created && event.printTicket) await _printTicket(event.sale, emit);
+  }
+
+  /// Règlement d'une vente pour le journal : le mode, chaque mode et son montant s'il y en a plusieurs,
+  /// ou la mention du crédit suivie de l'éventuel acompte.
+  static List<String> _paymentDetails(Sale sale) {
+    final payments = sale.payments ?? const <Payment>[];
+    String describe(Payment p) => '${p.paymentMethod.label} ${Convert.numberToDisplay(p.amount)}';
+    if (sale.type == SaleType.credit) {
+      return [AppTexts.saleCredit, if (payments.isNotEmpty) AppTexts.saleDownPaymentLog(payments.map(describe).join(' + '))];
+    }
+    if (payments.length > 1) return [payments.map(describe).join(' + ')];
+    return [?(payments.firstOrNull?.paymentMethod ?? sale.paymentMethod)?.label];
   }
 
   Future<void> _onPrintTicket(PrintSaleTicketRequested event, Emitter<SaleState> emit) =>

@@ -294,6 +294,16 @@ class AppTexts {
   static String saleTicketNumber(String saleId) =>
       'Ticket n° ${saleId.substring(0, saleId.length < 8 ? saleId.length : 8).toUpperCase()}';
   static const String saleUser = 'Utilisateur';
+  static const String saleSplitPayment = 'Plusieurs modes';
+  static const String saleSinglePayment = 'Un seul mode';
+  static const String saleSplitAdd = 'Ajouter un mode';
+  static const String saleSplitRemaining = 'Reste à répartir';
+  static const String saleSplitExcess = 'Excédent';
+  static const String saleDownPayment = 'Acompte (facultatif)';
+  static const String saleDownPaymentTooHigh = "L'acompte doit être inférieur au total";
+  static const String saleRemainingDue = 'Reste dû';
+  static const String saleAmount = 'Montant';
+  static String saleDownPaymentLog(String parts) => 'Acompte $parts';
   static String saleBy(String name) => 'Par $name';
   static const String salePaymentMethod = 'Moyen de paiement';
   static const String salePayments = 'Paiements';

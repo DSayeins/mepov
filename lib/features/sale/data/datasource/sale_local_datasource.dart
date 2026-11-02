@@ -157,17 +157,23 @@ class SaleLocalDatasource {
         });
       }
 
-      // 4. Vente comptant → créer le paiement immédiatement
-      //    Vente à crédit → le paiement sera créé lors du règlement
-      if (sale.type == SaleType.sale && sale.paymentMethod != null) {
-        final paymentId = const Uuid().v4();
-        await txn.insert('payments', {
-          'id': paymentId,
-          'sale_id': sale.id,
-          'amount': sale.total,
-          'payment_method': sale.paymentMethod!.toDb(),
-          'created_at': sale.createdAt.toIso8601String(),
-        });
+      // 4. Paiements : ceux fournis (plusieurs modes, acompte d'un crédit) ; à défaut, une vente comptant
+      //    est réglée en une fois dans son mode. Le reste d'un crédit est réglé plus tard.
+      if (sale.type != SaleType.refund) {
+        final payments = sale.payments ??
+            [
+              if (sale.type == SaleType.sale && sale.paymentMethod != null)
+                Payment(id: '', saleId: sale.id, amount: sale.total, paymentMethod: sale.paymentMethod!, createdAt: sale.createdAt),
+            ];
+        for (final payment in payments) {
+          await txn.insert('payments', {
+            'id': const Uuid().v4(),
+            'sale_id': sale.id,
+            'amount': payment.amount,
+            'payment_method': payment.paymentMethod.toDb(),
+            'created_at': sale.createdAt.toIso8601String(),
+          });
+        }
       }
     });
   }

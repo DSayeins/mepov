@@ -67,8 +67,16 @@ changent le plus le quotidien du caissier, puis le reste.
   le gérant peut être absent ; trace dans le journal d'activité). Limites connues et acceptées :
   montant au prix du jour (pas au prix payé, ni promotion ni remise d'origine), remboursement possible
   d'un article vendu à crédit non réglé, pas d'annulation (une vente saisie par erreur se rembourse).
-- [ ] **9. Paiement fractionné et acompte** : un seul mode de paiement par vente ; pas d'acompte à la
+- [x] **9. Paiement fractionné et acompte** : un seul mode de paiement par vente ; pas d'acompte à la
   création d'un crédit.
+  → Fait (sans migration : `payments` accepte déjà plusieurs lignes par vente) : lien « Plusieurs modes »
+  en vente au comptant (`SaleSplitPayment`, `sale_payment_parts.dart`) : lignes mode + montant, la
+  première propose le total, chaque ligne ajoutée le reste ; validation si la somme égale le total ;
+  monnaie à rendre sur la part en espèces ; `sales.payment_method` vide si plusieurs modes. Crédit :
+  « Acompte (facultatif) » et son mode (`SaleDownPayment`), strictement inférieur au total, enregistré
+  comme paiement à la date de la vente. Ticket : une ligne par paiement, « Reste dû » pour un crédit.
+  Journal : « Espèces 15 000 + Wave 5 000 », « Crédit · Acompte Espèces 10 000 ». Le remboursement
+  garde un seul mode (choix utilisateur). Tests : datasource, journal, composants, panier.
 - [ ] **10. Remise** : montant par ligne seulement ; pas de pourcentage ni de remise globale.
 - [ ] **11. Créer un client pendant une vente à crédit** (aujourd'hui, il faut quitter l'écran).
 - [x] **20. Auteur de chaque vente et remboursement** : la table `sales` n'enregistre pas l'utilisateur ;

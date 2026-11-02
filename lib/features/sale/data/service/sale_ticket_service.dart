@@ -41,6 +41,7 @@ class SaleTicketService {
     );
 
     final items = sale.items ?? [];
+    final payments = sale.payments ?? [];
     final doc = pw.Document()
       ..addPage(
         pw.Page(
@@ -75,7 +76,12 @@ class SaleTicketService {
                 style: pw.TextStyle(font: bold, fontSize: 11),
               ),
               pw.SizedBox(height: 4),
-              if (sale.paymentMethod case final method?) line(AppTexts.salePaymentMethod, method.label),
+              // Un paiement par mode (plusieurs modes, acompte) ; sinon le mode de la vente.
+              for (final payment in payments) line(payment.paymentMethod.label, Convert.numberToDisplay(payment.amount)),
+              if (payments.isEmpty)
+                if (sale.paymentMethod case final method?) line(AppTexts.salePaymentMethod, method.label),
+              if (sale.type == SaleType.credit)
+                line(AppTexts.saleRemainingDue, Convert.numberToDisplay(sale.remainingAmount), style: strong),
               if (sale.client case final client?) line(AppTexts.saleClient, client.name),
               pw.SizedBox(height: 10),
               pw.Text(AppTexts.saleTicketThanks, style: small, textAlign: pw.TextAlign.center),

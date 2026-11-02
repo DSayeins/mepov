@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mepov/cores/models/expense.dart';
+import 'package:mepov/cores/models/payment.dart';
 import 'package:mepov/cores/models/payment_method.dart';
 import 'package:mepov/cores/models/sale.dart';
 import 'package:mepov/features/expense/domain/usecases/create_expense.dart';
@@ -182,6 +183,33 @@ void main() {
       build: build,
       act: (bloc) => bloc.add(CreateSaleRequested(sale(SaleType.credit))),
       verify: (_) => verify(() => log.log(ActivityAction.saleCreated, details: 'Ticket n° S1 · 12 500 · Crédit')).called(1),
+    );
+
+    Payment part(PaymentMethod method, int amount) =>
+        Payment(id: '', saleId: 's1', amount: amount, paymentMethod: method, createdAt: DateTime(2026, 10, 12));
+
+    blocTest<SaleBloc, SaleState>(
+      'vente en plusieurs modes : le montant de chaque mode',
+      build: build,
+      act: (bloc) => bloc.add(
+        CreateSaleRequested(
+          sale(SaleType.sale).copyWith(payments: [part(PaymentMethod.cash, 10000), part(PaymentMethod.wave, 2500)]),
+        ),
+      ),
+      verify: (_) => verify(
+        () => log.log(ActivityAction.saleCreated, details: 'Ticket n° S1 · 12 500 · Espèces 10 000 + Wave 2 500'),
+      ).called(1),
+    );
+
+    blocTest<SaleBloc, SaleState>(
+      'vente à crédit avec acompte : l\'acompte et son mode',
+      build: build,
+      act: (bloc) => bloc.add(
+        CreateSaleRequested(sale(SaleType.credit).copyWith(payments: [part(PaymentMethod.cash, 5000)])),
+      ),
+      verify: (_) => verify(
+        () => log.log(ActivityAction.saleCreated, details: 'Ticket n° S1 · 12 500 · Crédit · Acompte Espèces 5 000'),
+      ).called(1),
     );
   });
 

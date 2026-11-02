@@ -4,12 +4,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mepov/cores/di/service_locator.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
+import 'package:mepov/cores/models/payment_method.dart';
 import 'package:mepov/cores/models/sale_item.dart';
 import 'package:mepov/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:mepov/features/product/presentation/bloc/product_bloc.dart';
 import 'package:mepov/features/sale/data/service/sale_ticket_settings.dart';
 import 'package:mepov/features/sale/presentation/bloc/sale_bloc.dart';
 import 'package:mepov/features/sale/presentation/views/sale_cart_panel.dart';
+import 'package:mepov/features/sale/presentation/views/sale_payment_parts.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockCartBloc extends MockBloc<CartEvent, CartState> implements CartBloc {}
@@ -93,5 +95,27 @@ void main() {
 
     expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
     verify(() => ticketSettings.setPrintAfterSale(true)).called(1);
+  });
+
+  testWidgets('plusieurs modes : la vente part avec un paiement par mode', (tester) async {
+    registerFallbackValue(const LoadSalesRequested());
+    await pumpPanel(tester);
+
+    await tester.tap(find.text(AppTexts.saleSplitPayment));
+    await tester.pump();
+    await tester.pump();
+    await tester.enterText(find.descendant(of: find.byType(SalePaymentLine), matching: find.byType(TextField)), '3000');
+    await tester.pump();
+    await tester.tap(find.text(AppTexts.saleSplitAdd));
+    await tester.pump();
+    await tester.tap(find.text(AppTexts.saleConfirm));
+    await tester.pump();
+
+    final event = verify(() => saleBloc.add(captureAny())).captured.single as CreateSaleRequested;
+    expect(
+      event.sale.payments!.map((p) => (p.paymentMethod, p.amount)),
+      [(PaymentMethod.cash, 3000), (PaymentMethod.card, 1500)],
+    );
+    expect(event.sale.paymentMethod, isNull);
   });
 }

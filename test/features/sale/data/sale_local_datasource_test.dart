@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mepov/cores/models/payment.dart';
 import 'package:mepov/cores/models/payment_method.dart';
 import 'package:mepov/cores/models/sale.dart';
 import 'package:mepov/cores/models/sale_item.dart';
@@ -103,5 +104,50 @@ void main() {
 
     final sale = (await datasource.getAll()).single;
     expect((sale.userId, sale.userName), ('7', 'Awa'));
+  });
+
+  Payment part(PaymentMethod method, int amount) =>
+      Payment(id: '', saleId: '', amount: amount, paymentMethod: method, createdAt: DateTime(2026, 11, 2));
+
+  Future<Map<String, int>> paymentsOf(String saleId) async => {
+    for (final r in await db.query('payments', where: 'sale_id = ?', whereArgs: [saleId]))
+      r['payment_method'] as String: r['amount'] as int,
+  };
+
+  test('vente en plusieurs modes : un paiement par mode', () async {
+    await datasource.create(
+      Sale(id: 'v2', type: SaleType.sale, status: SaleStatus.completed, total: 20000,
+          createdAt: DateTime(2026, 11, 2), payments: [part(PaymentMethod.cash, 15000), part(PaymentMethod.wave, 5000)]),
+    );
+
+    expect(await paymentsOf('v2'), {'cash': 15000, 'wave': 5000});
+  });
+
+  test('vente sans paiements fournis : réglée en une fois dans son mode', () async {
+    await datasource.create(
+      Sale(id: 'v3', type: SaleType.sale, status: SaleStatus.completed, total: 4500,
+          createdAt: DateTime(2026, 11, 2), paymentMethod: PaymentMethod.card),
+    );
+
+    expect(await paymentsOf('v3'), {'card': 4500});
+  });
+
+  test('crédit avec acompte : le paiement est enregistré, le crédit reste en attente', () async {
+    await datasource.create(
+      Sale(id: 'c1', type: SaleType.credit, status: SaleStatus.deferred, total: 50000,
+          createdAt: DateTime(2026, 11, 2), payments: [part(PaymentMethod.cash, 10000)]),
+    );
+
+    expect(await paymentsOf('c1'), {'cash': 10000});
+    final credit = (await datasource.getAll()).single;
+    expect((credit.status, credit.remainingAmount), (SaleStatus.deferred, 40000));
+  });
+
+  test('crédit sans acompte : aucun paiement', () async {
+    await datasource.create(
+      Sale(id: 'c2', type: SaleType.credit, status: SaleStatus.deferred, total: 50000, createdAt: DateTime(2026, 11, 2)),
+    );
+
+    expect(await paymentsOf('c2'), isEmpty);
   });
 }
