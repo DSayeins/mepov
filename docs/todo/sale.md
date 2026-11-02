@@ -135,8 +135,14 @@ changent le plus le quotidien du caissier, puis le reste.
 
 ## 🧹 Code
 
-- [ ] **16. `sale_cart_panel.dart` : 1 213 lignes**, dix widgets dans un fichier ; facteur d'échelle
+- [x] **16. `sale_cart_panel.dart` : 1 213 lignes**, dix widgets dans un fichier ; facteur d'échelle
   maison `_s` calculé sur la hauteur de la fenêtre.
+  → Fait (le fichier était monté à 1 398 lignes) : découpé en `part` (widgets toujours privés, code
+  déplacé sans changement) : `sale_cart_panel.dart` (panneau, état, validation, 514 lignes),
+  `sale_cart_item_row.dart` (ligne, quantités, remise), `sale_client_picker.dart` (choix du client),
+  `sale_cart_controls.dart` (mode de vente, modes de paiement, case ticket, `_Pressable`, panier vide) ;
+  les quatre fichiers formatés. Les nouveaux composants des points 6, 9 et 10 sont déjà dans leurs
+  propres fichiers. Le facteur d'échelle `_s` est conservé (le remplacer change l'affichage).
 - [x] **17. Textes en dur** : `'/ unité'`, `'Rechercher…'`, `'0'`, `'$count article…'`,
   `'$count vente…'` ; police `'JetBrainsMono'` écrite plusieurs fois au lieu d'`AppTextStyles`.
   → Fait : « / unité », « Rechercher… », nombre d'articles (« n vente(s) » au point 12), en-têtes de
