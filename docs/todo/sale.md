@@ -60,9 +60,13 @@ changent le plus le quotidien du caissier, puis le reste.
   fenêtre d'impression s'ouvre après la vente. Réimpression depuis le détail d'une vente (icône
   imprimante). Échec : « Impossible d'imprimer le ticket ». `PrintSaleTicket` → repository.
   Tests : `sale_ticket_service_test.dart`, `sale_bloc_test.dart`, `sale_cart_panel_test.dart`.
-- [ ] **8. Remboursement rattaché à une vente / annulation** : le remboursement est libre (n'importe
+- [x] **8. Remboursement rattaché à une vente / annulation** : le remboursement est libre (n'importe
   quel article, prix du jour, quantité quelconque) ; le détail d'une vente est en lecture seule, sans
   annulation.
+  → Écarté (2026-11-02) : le remboursement libre est conservé, ouvert à tous les utilisateurs (voulu :
+  le gérant peut être absent ; trace dans le journal d'activité). Limites connues et acceptées :
+  montant au prix du jour (pas au prix payé, ni promotion ni remise d'origine), remboursement possible
+  d'un article vendu à crédit non réglé, pas d'annulation (une vente saisie par erreur se rembourse).
 - [ ] **9. Paiement fractionné et acompte** : un seul mode de paiement par vente ; pas d'acompte à la
   création d'un crédit.
 - [ ] **10. Remise** : montant par ligne seulement ; pas de pourcentage ni de remise globale.
