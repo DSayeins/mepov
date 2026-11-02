@@ -19,6 +19,7 @@ import 'package:mepov/features/expense/presentation/views/expense_screen.dart';
 import 'package:mepov/features/sale/presentation/views/sale_screen.dart';
 import 'package:mepov/features/cashier/presentation/views/cashier_screen.dart';
 import 'package:mepov/features/cashier/presentation/views/closure_screen.dart';
+import 'package:mepov/features/cashier/services/closure_guard.dart';
 import 'package:mepov/features/server/presentation/views/server_screen.dart';
 import 'package:mepov/features/transfer/presentation/views/transfer_screen.dart';
 import 'package:mepov/features/log/presentation/views/log_screen.dart';
@@ -34,15 +35,19 @@ String? adminOnlyRedirect(String location) =>
     (destinationOf(location)?.adminOnly ?? false) && !sl<UserService>().isAdmin ? AppRoutes.home : null;
 
 /// Sans session (UserService vide : jamais connecté, ou déconnecté), toute route du shell renvoie au
-/// lancement ; avec session, seule la garde administrateur s'applique.
+/// lancement ; avec session, une caisse de la veille non clôturée renvoie à la clôture, quel que soit le
+/// rôle, puis la garde administrateur s'applique.
 String? appRedirect(String location) {
   if (publicRoutes.contains(location)) return null;
   if (sl<UserService>().role == null) return AppRoutes.launch;
+  if (sl<ClosureGuard>().pending && location != AppRoutes.closure) return AppRoutes.closure;
   return adminOnlyRedirect(location);
 }
 
 final appRouter = GoRouter(
   initialLocation: AppRoutes.launch,
+  // Réévalue la redirection quand l'état de la clôture change (validation, passage de minuit).
+  refreshListenable: sl<ClosureGuard>(),
   redirect: (_, state) => appRedirect(state.matchedLocation),
   routes: [
     GoRoute(path: AppRoutes.launch, builder: (context, state) => const LaunchScreen()),

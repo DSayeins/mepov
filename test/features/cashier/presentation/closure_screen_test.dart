@@ -11,12 +11,16 @@ import 'package:mepov/cores/themes/app_colors.dart';
 import 'package:mepov/features/cashier/domain/models/current_register.dart';
 import 'package:mepov/features/cashier/presentation/bloc/closure_bloc.dart';
 import 'package:mepov/features/cashier/presentation/views/closure_screen.dart';
+import 'package:mepov/features/cashier/services/closure_guard.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockClosureBloc extends MockBloc<ClosureEvent, ClosureState> implements ClosureBloc {}
 
+class _MockClosureGuard extends Mock implements ClosureGuard {}
+
 void main() {
   late _MockClosureBloc bloc;
+  late _MockClosureGuard closureGuard;
 
   // Espèces attendues : 10 000 encaissés en espèces − 2 000 de dépense en espèces = 8 000.
   final register = CurrentRegister(
@@ -57,7 +61,14 @@ void main() {
 
   setUpAll(() => registerFallbackValue(const ClosureLoadRequested()));
 
-  setUp(() => bloc = _MockClosureBloc());
+  setUp(() {
+    bloc = _MockClosureBloc();
+    closureGuard = _MockClosureGuard();
+    when(() => closureGuard.refresh()).thenAnswer((_) async {});
+    sl.registerSingleton<ClosureGuard>(closureGuard);
+  });
+
+  tearDown(() => sl.reset());
 
   Future<void> pumpView(WidgetTester tester, ClosureState initial, [List<ClosureState> next = const []]) async {
     tester.view.physicalSize = const Size(1366, 1000);
@@ -167,6 +178,8 @@ void main() {
     await pumpView(tester, ClosureSubmitting(register), [ClosureDone(closure)]);
 
     expect(find.text(AppTexts.closureDone(7)), findsOneWidget);
+    // Clôture validée : la garde est rafraîchie pour lever le blocage.
+    verify(() => closureGuard.refresh()).called(1);
 
     await tester.tap(find.text(AppTexts.closurePrint));
     await tester.pump();

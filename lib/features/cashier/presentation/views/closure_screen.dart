@@ -13,6 +13,7 @@ import 'package:mepov/cores/widgets/app_snack_bar.dart';
 import 'package:mepov/features/cashier/domain/models/current_register.dart';
 import 'package:mepov/features/cashier/presentation/bloc/closure_bloc.dart';
 import 'package:mepov/features/cashier/presentation/views/closure_form.dart';
+import 'package:mepov/features/cashier/services/closure_guard.dart';
 
 // ─────────────────────────────────────────────
 //  CLOSURE SCREEN
@@ -98,6 +99,8 @@ class _ClosureViewState extends State<ClosureView> {
   void _onState(BuildContext context, ClosureState state) {
     final submitFailed = _apply(state);
     setState(() {});
+    // Clôture validée : la garde est relue pour lever le blocage s'il n'y a plus de caisse en attente.
+    if (state is ClosureDone) sl<ClosureGuard>().refresh();
     if (state is ClosureFailure) {
       context.showSnackBar(state.message, type: SnackBarType.error);
       // Échec de validation : la caisse est rechargée pour pouvoir réessayer. Un échec d'impression

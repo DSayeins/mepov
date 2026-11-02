@@ -19,6 +19,7 @@ import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
 import 'package:mepov/cores/di/service_locator.dart';
 import 'package:mepov/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:mepov/features/cashier/services/closure_guard.dart';
 import 'package:mepov/features/credit/presentation/bloc/credit_count_cubit.dart';
 import 'package:mepov/features/sync/presentation/bloc/sync_bloc.dart';
 
@@ -39,6 +40,14 @@ class _AppShellState extends State<AppShell> {
   void initState() {
     super.initState();
     context.read<CreditCountCubit>().load();
+    // Surveillance de la clôture de la veille tant qu'une session est ouverte.
+    sl<ClosureGuard>().start();
+  }
+
+  @override
+  void dispose() {
+    sl<ClosureGuard>().stop();
+    super.dispose();
   }
 
   @override

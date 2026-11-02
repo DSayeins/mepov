@@ -12,6 +12,7 @@ import 'package:mepov/cores/services/user_service.dart';
 import 'package:mepov/cores/sync/sync_status_service.dart';
 import 'package:mepov/cores/widgets/app_shell.dart';
 import 'package:mepov/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:mepov/features/cashier/services/closure_guard.dart';
 import 'package:mepov/features/credit/presentation/bloc/credit_count_cubit.dart';
 import 'package:mepov/features/sync/presentation/bloc/sync_bloc.dart';
 import 'package:mocktail/mocktail.dart';
@@ -22,11 +23,16 @@ class _MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {
 
 class _MockSyncBloc extends MockBloc<SyncEvent, SyncState> implements SyncBloc {}
 
+class _MockClosureGuard extends Mock implements ClosureGuard {}
+
 void main() {
   late UserService userService;
+  late _MockClosureGuard closureGuard;
 
   setUp(() {
     userService = UserService();
+    closureGuard = _MockClosureGuard();
+    sl.registerSingleton<ClosureGuard>(closureGuard);
     sl.registerSingleton<UserService>(userService);
     sl.registerSingleton<ShopService>(ShopService());
     sl.registerSingleton<SyncStatusService>(SyncStatusService());
@@ -98,5 +104,15 @@ void main() {
     await pressCtrl(tester, LogicalKeyboardKey.digit1);
 
     expect(find.text('page accueil'), findsOneWidget);
+  });
+
+  testWidgets('la garde de clôture démarre avec le shell et s\'arrête à sa fermeture', (tester) async {
+    userService.set('Awa', UserRole.cashier);
+    await pumpShell(tester);
+    verify(() => closureGuard.start()).called(1);
+    verifyNever(() => closureGuard.stop());
+
+    await tester.pumpWidget(const SizedBox());
+    verify(() => closureGuard.stop()).called(1);
   });
 }

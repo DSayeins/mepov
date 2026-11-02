@@ -4,13 +4,21 @@ import 'package:mepov/cores/models/user.dart';
 import 'package:mepov/cores/router/app_router.dart';
 import 'package:mepov/cores/router/app_routes.dart';
 import 'package:mepov/cores/services/user_service.dart';
+import 'package:mepov/features/cashier/services/closure_guard.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _MockClosureGuard extends Mock implements ClosureGuard {}
 
 void main() {
   late UserService userService;
+  late _MockClosureGuard closureGuard;
 
   setUp(() {
     userService = UserService();
+    closureGuard = _MockClosureGuard();
+    when(() => closureGuard.pending).thenReturn(false);
     sl.registerSingleton<UserService>(userService);
+    sl.registerSingleton<ClosureGuard>(closureGuard);
   });
 
   tearDown(() => sl.reset());
@@ -62,5 +70,42 @@ void main() {
       userService.clear();
       expect(appRedirect(AppRoutes.home), AppRoutes.launch);
     });
+  });
+
+  group('clôture en attente', () {
+    setUp(() => when(() => closureGuard.pending).thenReturn(true));
+
+    test('caissier comme administrateur : renvoyés à la clôture', () {
+      for (final role in [UserRole.cashier, UserRole.admin]) {
+        userService.set('Awa', role);
+        expect(appRedirect(AppRoutes.sales), AppRoutes.closure, reason: role.name);
+        expect(appRedirect(AppRoutes.users), AppRoutes.closure, reason: role.name);
+      }
+    });
+
+    test('l\'écran de clôture n\'est pas redirigé', () {
+      for (final role in [UserRole.cashier, UserRole.admin]) {
+        userService.set('Awa', role);
+        expect(appRedirect(AppRoutes.closure), isNull, reason: role.name);
+      }
+    });
+
+    test('routes publiques jamais redirigées', () {
+      userService.set('Awa', UserRole.cashier);
+      for (final route in publicRoutes) {
+        expect(appRedirect(route), isNull, reason: route);
+      }
+    });
+
+    test('sans session : renvoyé au lancement, pas à la clôture', () {
+      expect(appRedirect(AppRoutes.sales), AppRoutes.launch);
+    });
+  });
+
+  test('pas de clôture en attente : comportement inchangé', () {
+    userService.set('Awa', UserRole.cashier);
+    expect(appRedirect(AppRoutes.sales), isNull);
+    expect(appRedirect(AppRoutes.closure), isNull);
+    expect(appRedirect(AppRoutes.users), AppRoutes.home);
   });
 }

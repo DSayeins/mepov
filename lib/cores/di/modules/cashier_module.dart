@@ -15,6 +15,7 @@ import 'package:mepov/features/cashier/domain/usecases/get_pending_closure.dart'
 import 'package:mepov/features/cashier/domain/usecases/print_ticket_z.dart';
 import 'package:mepov/features/cashier/presentation/bloc/cashier_bloc.dart';
 import 'package:mepov/features/cashier/presentation/bloc/closure_bloc.dart';
+import 'package:mepov/features/cashier/services/closure_guard.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void registerCashier(GetIt sl, Database db) {
@@ -32,6 +33,7 @@ void registerCashier(GetIt sl, Database db) {
   sl.registerLazySingleton(() => CloseCashRegister(sl()));
   sl.registerLazySingleton(() => GetPendingClosure(sl()));
   sl.registerLazySingleton(() => PrintTicketZ(sl()));
+  sl.registerLazySingleton(() => ClosureGuard(sl()));
   sl.registerFactory(() => CashierBloc(getCashier: sl(), exportCashier: sl()));
   sl.registerFactory(
     () => ClosureBloc(
