@@ -1,25 +1,37 @@
-part of 'client_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mepov/cores/helpers/app_texts.dart';
+import 'package:mepov/cores/helpers/input_formatters.dart';
+import 'package:mepov/cores/models/client.dart';
+import 'package:mepov/cores/themes/app_radius.dart';
+import 'package:mepov/cores/themes/app_spacing.dart';
+import 'package:mepov/cores/themes/app_text_styles.dart';
+import 'package:mepov/cores/widgets/app_form_field.dart';
+import 'package:mepov/features/client/presentation/bloc/client_bloc.dart';
+import 'package:uuid/uuid.dart';
 
-class _ClientFormDialog extends StatefulWidget {
-  const _ClientFormDialog({this.client});
+/// Création ou modification d'un client. Retourne le client envoyé au [ClientBloc] (null si annulé) ;
+/// son enregistrement est confirmé par `ClientOperationSuccess`.
+class ClientFormDialog extends StatefulWidget {
+  const ClientFormDialog({super.key, this.client});
 
   final Client? client;
 
-  static void show(BuildContext context, {Client? client}) {
-    showDialog(
+  static Future<Client?> show(BuildContext context, {Client? client}) {
+    return showDialog<Client>(
       context: context,
       builder: (_) => BlocProvider.value(
         value: context.read<ClientBloc>(),
-        child: _ClientFormDialog(client: client),
+        child: ClientFormDialog(client: client),
       ),
     );
   }
 
   @override
-  State<_ClientFormDialog> createState() => _ClientFormDialogState();
+  State<ClientFormDialog> createState() => _ClientFormDialogState();
 }
 
-class _ClientFormDialogState extends State<_ClientFormDialog> {
+class _ClientFormDialogState extends State<ClientFormDialog> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _name;
   late final TextEditingController _phone;
@@ -50,15 +62,10 @@ class _ClientFormDialogState extends State<_ClientFormDialog> {
       createdAt: DateTime.now(),
     );
 
-    if (_isEdit) {
-      context.read<ClientBloc>().add(
-        UpdateClientRequested(widget.client!.copyWith(name: client.name, phone: client.phone)),
-      );
-    } else {
-      context.read<ClientBloc>().add(CreateClientRequested(client));
-    }
+    final saved = _isEdit ? widget.client!.copyWith(name: client.name, phone: client.phone) : client;
+    context.read<ClientBloc>().add(_isEdit ? UpdateClientRequested(saved) : CreateClientRequested(saved));
 
-    Navigator.of(context).pop();
+    Navigator.of(context).pop(saved);
   }
 
   @override

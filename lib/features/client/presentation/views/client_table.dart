@@ -43,7 +43,7 @@ class _ClientContent extends StatelessWidget {
                 subtitle: AppTexts.clientEmptySubtitle,
                 action:
                     FilledButton.icon(
-                          onPressed: () => _ClientFormDialog.show(context),
+                          onPressed: () => ClientFormDialog.show(context),
                           icon: const Icon(Icons.add_rounded, size: 18),
                           label: const Text(AppTexts.add),
                         )
@@ -64,7 +64,7 @@ class _ClientContent extends StatelessWidget {
               icon: Icons.edit_outlined,
               hoverColor: AppColors.accent,
               tooltip: AppTexts.edit,
-              onTap: () => _ClientFormDialog.show(context, client: c),
+              onTap: () => ClientFormDialog.show(context, client: c),
             ),
             const SizedBox(width: AppSpacing.xs),
             AppTableAction(

@@ -85,7 +85,11 @@ changent le plus le quotidien du caissier, puis le reste.
   Remise / Total », total enregistré remise déduite. Ticket, détail, export (colonne « Remise ») et
   journal la mentionnent. Limite connue : le récapitulatif par article ignore la remise globale.
   Migrations décalées : synchronisation incrémentale en v18, clôture de caisse en v18 ou v19.
-- [ ] **11. Créer un client pendant une vente à crédit** (aujourd'hui, il faut quitter l'écran).
+- [x] **11. Créer un client pendant une vente à crédit** (aujourd'hui, il faut quitter l'écran).
+  → Fait : bouton « Nouveau client » dans la fenêtre de choix du client ; le formulaire de l'écran
+  Clients devient public (`ClientFormDialog`, retourne le client saisi). Le client est sélectionné une
+  fois son enregistrement confirmé (`ClientOperationSuccess`, liste rechargée) ; en cas d'échec,
+  message d'erreur et aucune sélection. Tests : `sale_cart_panel_test.dart`.
 - [x] **20. Auteur de chaque vente et remboursement** : la table `sales` n'enregistre pas l'utilisateur ;
   seul le journal d'activité le nomme, sans identifiant de la vente (rapprochement à la main par
   l'heure et le montant). Enregistrer l'utilisateur (identifiant et nom) sur la vente (migration),

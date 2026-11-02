@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -8,6 +10,7 @@ import 'package:mepov/cores/helpers/convert.dart';
 import 'package:mepov/cores/models/payment_method.dart';
 import 'package:mepov/cores/models/sale_item.dart';
 import 'package:mepov/features/cart/presentation/bloc/cart_bloc.dart';
+import 'package:mepov/features/client/presentation/bloc/client_bloc.dart';
 import 'package:mepov/features/product/presentation/bloc/product_bloc.dart';
 import 'package:mepov/features/sale/data/service/sale_ticket_settings.dart';
 import 'package:mepov/features/sale/presentation/bloc/sale_bloc.dart';
@@ -24,11 +27,17 @@ class _MockProductBloc extends MockBloc<ProductEvent, ProductState> implements P
 
 class _MockTicketSettings extends Mock implements SaleTicketSettings {}
 
+class _MockClientBloc extends MockBloc<ClientEvent, ClientState> implements ClientBloc {}
+
 void main() {
+  setUpAll(() => registerFallbackValue(const LoadClientsRequested()));
+
   late _MockCartBloc cartBloc;
   late _MockSaleBloc saleBloc;
   late _MockProductBloc productBloc;
   late _MockTicketSettings ticketSettings;
+  late _MockClientBloc clientBloc;
+  late StreamController<ClientState> clientStates;
 
   const rice = SaleItem(id: '', saleId: '', productId: 'p1', productName: 'Riz 5 kg', quantity: 1, unitPrice: 4500);
 
@@ -39,6 +48,10 @@ void main() {
     when(() => cartBloc.state).thenReturn(const CartReady([rice]));
     when(() => saleBloc.state).thenReturn(SaleInitial());
     when(() => productBloc.state).thenReturn(ProductInitial());
+    clientBloc = _MockClientBloc();
+    clientStates = StreamController<ClientState>.broadcast();
+    whenListen(clientBloc, clientStates.stream, initialState: const ClientLoaded([]));
+    addTearDown(clientStates.close);
     ticketSettings = _MockTicketSettings();
     when(() => ticketSettings.printAfterSale()).thenAnswer((_) async => false);
     when(() => ticketSettings.setPrintAfterSale(any())).thenAnswer((_) async {});
@@ -50,18 +63,16 @@ void main() {
     tester.view.physicalSize = const Size(1400, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    // Comme dans main.dart : les blocs globaux sont au-dessus de MaterialApp, visibles des fenêtres.
     await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: MultiBlocProvider(
-            providers: [
-              BlocProvider<CartBloc>.value(value: cartBloc),
-              BlocProvider<SaleBloc>.value(value: saleBloc),
-              BlocProvider<ProductBloc>.value(value: productBloc),
-            ],
-            child: const SaleCartPanel(),
-          ),
-        ),
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<CartBloc>.value(value: cartBloc),
+          BlocProvider<SaleBloc>.value(value: saleBloc),
+          BlocProvider<ProductBloc>.value(value: productBloc),
+          BlocProvider<ClientBloc>.value(value: clientBloc),
+        ],
+        child: const MaterialApp(home: Scaffold(body: SaleCartPanel())),
       ),
     );
   }
@@ -148,5 +159,43 @@ void main() {
     await tester.pumpAndSettle();
 
     verify(() => cartBloc.add(const CartDiscountUpdated(300))).called(1);
+  });
+
+  Future<void> createClientFromPicker(WidgetTester tester) async {
+    await tester.tap(find.text(AppTexts.saleCredit).first);
+    await tester.pump();
+    await tester.tap(find.text(AppTexts.clientSelect));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppTexts.clientNew));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).first, 'Awa Diop');
+    await tester.tap(find.text(AppTexts.add));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('crédit : un client créé depuis la vente est sélectionné une fois enregistré', (tester) async {
+    await pumpPanel(tester);
+    await createClientFromPicker(tester);
+
+    final created = verify(() => clientBloc.add(captureAny())).captured.single as CreateClientRequested;
+    expect(created.client.name, 'Awa Diop');
+
+    clientStates.add(ClientOperationSuccess());
+    await tester.pumpAndSettle();
+
+    verify(() => clientBloc.add(const LoadClientsRequested())).called(1);
+    expect(find.text(AppTexts.clientSelect), findsNothing);
+    expect(find.text('Awa Diop'), findsOneWidget);
+  });
+
+  testWidgets('crédit : échec de la création, aucun client sélectionné', (tester) async {
+    await pumpPanel(tester);
+    await createClientFromPicker(tester);
+
+    clientStates.add(const ClientFailure('Erreur'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Erreur'), findsOneWidget);
+    expect(find.text('Awa Diop'), findsNothing);
   });
 }

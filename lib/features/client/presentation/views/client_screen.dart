@@ -3,20 +3,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/models/client.dart';
 import 'package:mepov/cores/themes/app_colors.dart';
-import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
 import 'package:mepov/cores/widgets/app_confirm_dialog.dart';
-import 'package:mepov/cores/helpers/input_formatters.dart';
-import 'package:mepov/cores/widgets/app_form_field.dart';
 import 'package:mepov/cores/widgets/app_refresh_button.dart';
 import 'package:mepov/cores/widgets/app_search_field.dart';
 import 'package:mepov/cores/widgets/app_snack_bar.dart';
 import 'package:mepov/cores/widgets/app_table.dart';
 import 'package:mepov/features/client/presentation/bloc/client_bloc.dart';
-import 'package:uuid/uuid.dart';
+import 'package:mepov/features/client/presentation/views/client_form_dialog.dart';
 
-part 'client_form_dialog.dart';
 part 'client_table.dart';
 
 // ─────────────────────────────────────────────
@@ -130,7 +126,7 @@ class _ClientHeader extends StatelessWidget {
         AppRefreshButton(onTap: () => context.read<ClientBloc>().add(const LoadClientsRequested())),
         const SizedBox(width: AppSpacing.lg),
         FilledButton.icon(
-          onPressed: () => _ClientFormDialog.show(context),
+          onPressed: () => ClientFormDialog.show(context),
           icon: const Icon(Icons.add_rounded, size: 18),
           label: const Text(AppTexts.add),
         ),

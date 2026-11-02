@@ -15,9 +15,11 @@ import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
 import 'package:mepov/cores/widgets/app_confirm_dialog.dart';
+import 'package:mepov/cores/widgets/app_snack_bar.dart';
 import 'package:mepov/cores/widgets/app_table.dart';
 import 'package:mepov/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:mepov/features/client/presentation/bloc/client_bloc.dart';
+import 'package:mepov/features/client/presentation/views/client_form_dialog.dart';
 import 'package:mepov/features/product/presentation/bloc/product_bloc.dart';
 import 'package:mepov/features/sale/data/service/sale_ticket_settings.dart';
 import 'package:mepov/features/sale/presentation/bloc/sale_bloc.dart';
@@ -1009,8 +1011,35 @@ class _ClientPickerDialog extends StatefulWidget {
 class _ClientPickerDialogState extends State<_ClientPickerDialog> {
   String _search = '';
 
+  // Client créé depuis cette fenêtre, sélectionné une fois son enregistrement confirmé.
+  Client? _created;
+
+  Future<void> _createClient() async {
+    final client = await ClientFormDialog.show(context);
+    if (client != null) setState(() => _created = client);
+  }
+
+  void _onClientState(BuildContext context, ClientState state) {
+    final created = _created;
+    if (created == null) return;
+    if (state is ClientOperationSuccess) {
+      context.read<ClientBloc>().add(const LoadClientsRequested());
+      Navigator.of(context).pop(created);
+    } else if (state is ClientFailure) {
+      setState(() => _created = null);
+      context.showSnackBar(state.message, type: SnackBarType.error);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    return BlocListener<ClientBloc, ClientState>(
+      listener: _onClientState,
+      child: _buildDialog(context),
+    );
+  }
+
+  Widget _buildDialog(BuildContext context) {
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
       child: SizedBox(
@@ -1021,7 +1050,16 @@ class _ClientPickerDialogState extends State<_ClientPickerDialog> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.xl, AppSpacing.xl, AppSpacing.md),
-              child: Text(AppTexts.clientSelect, style: AppTextStyles.h2),
+              child: Row(
+                children: [
+                  Expanded(child: Text(AppTexts.clientSelect, style: AppTextStyles.h2)),
+                  TextButton.icon(
+                    onPressed: _created == null ? _createClient : null,
+                    icon: const Icon(Icons.person_add_alt_1_outlined, size: 16),
+                    label: const Text(AppTexts.clientNew),
+                  ),
+                ],
+              ),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
