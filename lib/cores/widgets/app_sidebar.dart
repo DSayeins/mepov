@@ -1,7 +1,5 @@
 part of 'app_shell.dart';
 
-const _kSidebarBg = Color(0xFF080C12);
-
 class AppSidebar extends StatelessWidget {
   const AppSidebar({super.key});
 
@@ -34,7 +32,7 @@ class AppSidebar extends StatelessWidget {
 
     return Container(
       width: 224,
-      color: _kSidebarBg,
+      color: AppColors.sidebarBg,
       child: Stack(
         children: [
           Positioned.fill(child: CustomPaint(painter: _SidebarDotPainter())),
@@ -63,8 +61,8 @@ class AppSidebar extends StatelessWidget {
     return Container(
       height: 54,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.06))),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppColors.sidebarDivider)),
       ),
       child: Row(
         children: [
@@ -80,16 +78,10 @@ class AppSidebar extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
             alignment: Alignment.center,
-            child: const Text(
-              AppTexts.appInitial,
-              style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w800, letterSpacing: -0.5),
-            ),
+            child: const Text(AppTexts.appInitial, style: AppTextStyles.navLogo),
           ),
           const SizedBox(width: AppSpacing.sm),
-          Text(
-            AppTexts.appName.toUpperCase(),
-            style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 3),
-          ),
+          Text(AppTexts.appName.toUpperCase(), style: AppTextStyles.navBrand),
         ],
       ),
     );
@@ -101,15 +93,7 @@ class AppSidebar extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.lg, AppSpacing.sm, AppSpacing.xs),
-          child: Text(
-            title.toUpperCase(),
-            style: TextStyle(
-              fontSize: 9,
-              fontWeight: FontWeight.w700,
-              color: Colors.white.withValues(alpha: 0.25),
-              letterSpacing: 1.5,
-            ),
-          ),
+          child: Text(title.toUpperCase(), style: AppTextStyles.navSection),
         ),
         ...items.map((item) => _NavTile(item: item, isActive: activeRoute == item.route)),
       ],
@@ -120,8 +104,8 @@ class AppSidebar extends StatelessWidget {
   Widget _buildFooter(List<_NavItem> items, String? activeRoute) {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.06))),
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: AppColors.sidebarDivider)),
       ),
       child: Column(
         children: [
@@ -160,7 +144,7 @@ class _NavTileState extends State<_NavTile> {
     if (isActive) {
       bg = AppColors.accent.withValues(alpha: 0.15);
     } else if (_hovered) {
-      bg = Colors.white.withValues(alpha: 0.07);
+      bg = AppColors.sidebarHover;
     } else {
       bg = Colors.transparent;
     }
@@ -190,16 +174,15 @@ class _NavTileState extends State<_NavTile> {
                 Icon(
                   widget.item.icon,
                   size: 16,
-                  color: isActive ? AppColors.accent : Colors.white.withValues(alpha: 0.45),
+                  color: isActive ? AppColors.accent : AppColors.sidebarIcon,
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
                     widget.item.label,
-                    style: TextStyle(
-                      fontSize: 13,
+                    style: AppTextStyles.navItem.copyWith(
                       fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
-                      color: isActive ? Colors.white : Colors.white.withValues(alpha: 0.55),
+                      color: isActive ? AppColors.sidebarTextActive : AppColors.sidebarText,
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -213,7 +196,7 @@ class _NavTileState extends State<_NavTile> {
                     ),
                     child: Text(
                       '${widget.item.badge}',
-                      style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Colors.white),
+                      style: AppTextStyles.navBadge,
                     ),
                   )
                 else if (isActive)
@@ -284,14 +267,13 @@ class _LogoutTileState extends State<_LogoutTile> {
               Icon(
                 Icons.logout_rounded,
                 size: 16,
-                color: _hovered ? AppColors.danger : Colors.white.withValues(alpha: 0.35),
+                color: _hovered ? AppColors.danger : AppColors.sidebarLogout,
               ),
               const SizedBox(width: AppSpacing.sm),
               AnimatedDefaultTextStyle(
                 duration: const Duration(milliseconds: 140),
-                style: TextStyle(
-                  fontSize: 13,
-                  color: _hovered ? AppColors.danger : Colors.white.withValues(alpha: 0.35),
+                style: AppTextStyles.navItem.copyWith(
+                  color: _hovered ? AppColors.danger : AppColors.sidebarLogout,
                 ),
                 child: const Text(AppTexts.navLogout),
               ),
@@ -308,7 +290,7 @@ class _LogoutTileState extends State<_LogoutTile> {
 class _SidebarDotPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = Colors.white.withValues(alpha: 0.03);
+    final paint = Paint()..color = AppColors.sidebarDots;
     const spacing = 28.0;
     for (double x = spacing; x < size.width; x += spacing) {
       for (double y = spacing; y < size.height; y += spacing) {

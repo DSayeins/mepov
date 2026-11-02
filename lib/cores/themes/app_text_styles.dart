@@ -179,4 +179,38 @@ class AppTextStyles {
     color: AppColors.textPrimary,
     letterSpacing: 0.3,
   );
+
+  // ─────────────────────────────────────────────
+  //  BARRE LATÉRALE (fond sombre)
+  // ─────────────────────────────────────────────
+
+  static const TextStyle navLogo = TextStyle(
+    fontSize: 14,
+    fontWeight: FontWeight.w800,
+    color: AppColors.sidebarTextActive,
+    letterSpacing: -0.5,
+  );
+
+  static const TextStyle navBrand = TextStyle(
+    fontSize: 11,
+    fontWeight: FontWeight.w600,
+    color: AppColors.sidebarTextActive,
+    letterSpacing: 3,
+  );
+
+  static const TextStyle navSection = TextStyle(
+    fontSize: 9,
+    fontWeight: FontWeight.w700,
+    color: AppColors.sidebarSectionTitle,
+    letterSpacing: 1.5,
+  );
+
+  /// Entrée de navigation ; couleur et graisse selon l'état (active, survol).
+  static const TextStyle navItem = TextStyle(fontSize: 13, color: AppColors.sidebarText);
+
+  static const TextStyle navBadge = TextStyle(
+    fontSize: 10,
+    fontWeight: FontWeight.w700,
+    color: AppColors.sidebarTextActive,
+  );
 }

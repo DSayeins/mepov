@@ -42,6 +42,17 @@ class AppColors {
   static const Color borderStrong = Color(0xFFCBD5E1);
   static const Color divider = Color(0xFFF1F5F9);
 
+  // Barre latérale (fond sombre ; blancs transparents nommés par usage)
+  static const Color sidebarBg = Color(0xFF080C12);
+  static const Color sidebarDots = Color(0x08FFFFFF); // 3 %
+  static const Color sidebarDivider = Color(0x0FFFFFFF); // 6 %
+  static const Color sidebarHover = Color(0x12FFFFFF); // 7 %
+  static const Color sidebarSectionTitle = Color(0x40FFFFFF); // 25 %
+  static const Color sidebarLogout = Color(0x59FFFFFF); // 35 %
+  static const Color sidebarIcon = Color(0x73FFFFFF); // 45 %
+  static const Color sidebarText = Color(0x8CFFFFFF); // 55 %
+  static const Color sidebarTextActive = Colors.white;
+
   // Ombres
   static const Color shadow = Color(0xFF000000);
 
