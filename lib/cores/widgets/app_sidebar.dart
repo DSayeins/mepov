@@ -8,8 +8,18 @@ class AppSidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final location = GoRouterState.of(context).uri.path;
-
+    // Section active par préfixe : /products/…/movements allume « Articles ».
+    final activeRoute = destinationOf(location)?.route;
     final isAdmin = sl<UserService>().isAdmin;
+    final creditCount = context.watch<CreditCountCubit>().state;
+
+    _NavItem itemOf(AppDestination d) =>
+        _NavItem(d.icon, d.label, d.route, badge: d.route == AppRoutes.credits ? creditCount : null);
+
+    List<_NavItem> itemsOf(NavSection section) => [
+      for (final d in appDestinations)
+        if (d.section == section && (!d.adminOnly || isAdmin)) itemOf(d),
+    ];
 
     return Container(
       width: 224,
@@ -24,31 +34,13 @@ class AppSidebar extends StatelessWidget {
                 child: ListView(
                   padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
                   children: [
-                    _buildSection(context, AppTexts.navSectionPrincipal, [
-                      _NavItem(Icons.dashboard_outlined, AppTexts.navDashboard, AppRoutes.home),
-                      _NavItem(Icons.inventory_2_outlined, AppTexts.navProducts, AppRoutes.products),
-                      _NavItem(Icons.point_of_sale_outlined, AppTexts.navSales, AppRoutes.sales),
-                      _NavItem(Icons.people_outline_rounded, AppTexts.navClients, AppRoutes.clients),
-                      _NavItem(Icons.swap_horiz_rounded, AppTexts.navTransfers, AppRoutes.transfers),
-                    ], location),
-                    _buildSection(context, AppTexts.navSectionFinances, [
-                      _NavItem(Icons.local_offer_outlined, AppTexts.navPromotions, AppRoutes.promotions),
-                      _NavItem(Icons.credit_card_outlined, AppTexts.navCredits, AppRoutes.credits,
-                          badge: context.watch<CreditCountCubit>().state),
-                      _NavItem(Icons.receipt_long_outlined, AppTexts.navExpenses, AppRoutes.expenses),
-                      if (isAdmin)
-                        _NavItem(Icons.account_balance_wallet_outlined, AppTexts.navCashierHistory, AppRoutes.cashier),
-                    ], location),
-                    if (isAdmin)
-                      _buildSection(context, AppTexts.navSectionAdmin, [
-                        _NavItem(Icons.people_outline_rounded, AppTexts.navUsers, AppRoutes.users),
-                        _NavItem(Icons.history_rounded, AppTexts.navLogs, AppRoutes.logs),
-                        _NavItem(Icons.backup_outlined, AppTexts.navBackup, AppRoutes.backup),
-                      ], location),
+                    for (final section in NavSection.values)
+                      if (section.title != null && itemsOf(section).isNotEmpty)
+                        _buildSection(section.title!, itemsOf(section), activeRoute),
                   ],
                 ),
               ),
-              _buildLogout(context),
+              _buildFooter(itemsOf(NavSection.footer), activeRoute),
             ],
           ),
         ],
@@ -92,7 +84,7 @@ class AppSidebar extends StatelessWidget {
     );
   }
 
-  Widget _buildSection(BuildContext context, String title, List<_NavItem> items, String location) {
+  Widget _buildSection(String title, List<_NavItem> items, String? activeRoute) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -108,13 +100,13 @@ class AppSidebar extends StatelessWidget {
             ),
           ),
         ),
-        ...items.map((item) => _NavTile(item: item, isActive: location == item.route)),
+        ...items.map((item) => _NavTile(item: item, isActive: activeRoute == item.route)),
       ],
     );
   }
 
-  Widget _buildLogout(BuildContext context) {
-    final location = GoRouterState.of(context).uri.path;
+  /// Bas de la barre : destinations sans titre (Serveur), puis déconnexion.
+  Widget _buildFooter(List<_NavItem> items, String? activeRoute) {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
@@ -122,10 +114,7 @@ class AppSidebar extends StatelessWidget {
       ),
       child: Column(
         children: [
-          _NavTile(
-            item: const _NavItem(Icons.dns_outlined, AppTexts.navServer, AppRoutes.serverConfig),
-            isActive: location == AppRoutes.serverConfig,
-          ),
+          for (final item in items) _NavTile(item: item, isActive: activeRoute == item.route),
           const SizedBox(height: 2),
           _LogoutTile(),
         ],

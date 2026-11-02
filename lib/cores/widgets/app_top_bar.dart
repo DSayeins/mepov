@@ -26,31 +26,9 @@ class _AppTopBarState extends State<AppTopBar> {
     super.dispose();
   }
 
-  static List<String> _segmentsFor(String location) {
-    // Routes statiques
-    const exact = <String, List<String>>{
-      AppRoutes.home: [AppTexts.navDashboard],
-      AppRoutes.products: [AppTexts.navProducts],
-      AppRoutes.sales: [AppTexts.navSales],
-      AppRoutes.credits: [AppTexts.navCredits],
-      AppRoutes.expenses: [AppTexts.navExpenses],
-      AppRoutes.cashier: [AppTexts.navCashierHistory],
-      AppRoutes.users: [AppTexts.navUsers],
-    };
-    if (exact.containsKey(location)) return exact[location]!;
-
-    // Routes dynamiques
-    if (RegExp(r'^/products/\d+/movements$').hasMatch(location)) {
-      return [AppTexts.navProducts, AppTexts.movementTitle];
-    }
-
-    return [AppTexts.appName];
-  }
-
   @override
   Widget build(BuildContext context) {
-    final location = GoRouterState.of(context).uri.path;
-    final segments = _segmentsFor(location);
+    final segments = breadcrumbFor(GoRouterState.of(context).uri.path);
 
     return DecoratedBox(
       decoration: BoxDecoration(

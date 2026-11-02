@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mepov/cores/di/service_locator.dart';
+import 'package:mepov/cores/router/app_destinations.dart';
 import 'package:mepov/cores/router/app_routes.dart';
 import 'package:mepov/cores/services/user_service.dart';
 import 'package:mepov/cores/widgets/app_shell.dart';
@@ -23,15 +24,13 @@ import 'package:mepov/features/log/presentation/views/log_screen.dart';
 import 'package:mepov/features/promotion/presentation/views/promotion_screen.dart';
 import 'package:mepov/features/user/presentation/views/user_screen.dart';
 
-/// Routes réservées aux administrateurs ; la barre latérale les masque, le routeur les protège.
-const adminRoutes = {AppRoutes.cashier, AppRoutes.users, AppRoutes.logs, AppRoutes.backup};
-
 /// Routes accessibles sans session : le lancement décide ensuite (première configuration ou connexion).
 const publicRoutes = {AppRoutes.launch, AppRoutes.auth, AppRoutes.firstSetup};
 
-/// Renvoie un non-admin qui demande une route d'administration au tableau de bord.
+/// Renvoie un non-admin qui demande une route d'administration (`appDestinations`, sous-écrans compris)
+/// au tableau de bord ; la barre latérale masque ces routes, le routeur les protège.
 String? adminOnlyRedirect(String location) =>
-    adminRoutes.contains(location) && !sl<UserService>().isAdmin ? AppRoutes.home : null;
+    (destinationOf(location)?.adminOnly ?? false) && !sl<UserService>().isAdmin ? AppRoutes.home : null;
 
 /// Sans session (UserService vide : jamais connecté, ou déconnecté), toute route du shell renvoie au
 /// lancement ; avec session, seule la garde administrateur s'applique.

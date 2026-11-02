@@ -27,12 +27,14 @@ règle 4 à 6, puis le clavier (12, 13), puis le reste.
   l'utilisateur est introuvable était acceptée (`UserService` vide) ; avec la garde, cela aurait bouclé
   entre le lancement et `/home`. Le lancement la traite désormais comme une absence de session
   (premier test du dépôt de lancement).
-- [ ] **4. Fil d'Ariane faux sur 7 écrans sur 13** : `_segmentsFor` ne connaît que 7 routes ;
+- [x] **4. Fil d'Ariane faux sur 7 écrans sur 13** : `_segmentsFor` ne connaît que 7 routes ;
   Clients, Transferts, Promotions, Journal, Sauvegarde et Serveurs affichent « Mepov / Mepov ».
-- [ ] **5. Fil d'Ariane des mouvements jamais reconnu** : l'expression attend un identifiant numérique
-  (`\d+`), les produits ont des UUID.
-- [ ] **6. Aucune section active sur l'écran des mouvements** : comparaison exacte
+  — Corrigé par le point 10 (testé sur les 13 routes).
+- [x] **5. Fil d'Ariane des mouvements jamais reconnu** : l'expression attend un identifiant numérique
+  (`\d+`), les produits ont des UUID. — Corrigé par le point 10 (`[^/]+`, testé avec un UUID).
+- [x] **6. Aucune section active sur l'écran des mouvements** : comparaison exacte
   (`location == item.route`), « Produits » n'est pas mis en évidence sur `/products/:id/movements`.
+  — Corrigé par le point 10 (section active par préfixe, test de la barre latérale).
 - [ ] **7. Retour des mouvements fragile** : `context.pop()` suppose une arrivée par `push` ; depuis
   un `go()`, il n'y a rien à dépiler. Prévoir `go(AppRoutes.products)` si `canPop()` est faux.
 
@@ -54,10 +56,13 @@ règle 4 à 6, puis le clavier (12, 13), puis le reste.
 
 ## 🧹 Code
 
-- [ ] **10. Navigation décrite à trois endroits** : barre latérale (icône, libellé, `if (isAdmin)`),
+- [x] **10. Navigation décrite à trois endroits** : barre latérale (icône, libellé, `if (isAdmin)`),
   fil d'Ariane (table à part) et routeur (`adminRoutes`) divergent (cause de 4 à 6). Une seule table
   de destinations (route, libellé, icône, section, réservé admin, routes enfants), lue par les trois ;
-  section active par préfixe.
+  section active par préfixe. — Corrigé : `cores/router/app_destinations.dart` (`appDestinations`,
+  `destinationOf`, `breadcrumbFor`, `NavSection`) ; barre latérale construite depuis la table,
+  `adminRoutes` remplacé par `adminOnly` (sous-écrans compris), fil d'Ariane sans table propre.
+  Une route inconnue n'affiche plus que « Mepov » (au lieu de « Mepov / Mepov »).
 - [ ] **11. L'horloge reconstruit toute la barre du haut chaque seconde** : l'isoler dans son propre
   widget. Les badges boutique et utilisateur ne se mettent à jour que grâce à cet effet de bord : les
   brancher sur leurs services.
