@@ -66,6 +66,7 @@ class AppTexts {
   static const String passwordLabel = 'Mot de passe';
   static const String passwordHint = 'Entrez votre mot de passe';
   static const String passwordError = 'Veuillez entrer votre mot de passe';
+  static const String passwordPlaceholder = '••••••••';
   static const String passwordShow = 'Afficher le mot de passe';
   static const String passwordHide = 'Masquer le mot de passe';
   static const String passwordConfirmLabel = 'Confirmer le mot de passe';

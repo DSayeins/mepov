@@ -49,24 +49,24 @@ class _UserFormState extends State<_UserForm> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _SetupField(
+                AppFormField(
                   controller: _nameCtrl,
                   label: AppTexts.userSetupNameLabel,
                   hint: AppTexts.userSetupNameHint,
                   validator: (v) => (v == null || v.trim().isEmpty) ? AppTexts.emptyField : null,
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                _SetupField(
+                AppFormField(
                   controller: _usernameCtrl,
                   label: AppTexts.usernameLabel,
                   hint: AppTexts.usernameHint,
                   validator: (v) => (v == null || v.trim().isEmpty) ? AppTexts.usernameError : null,
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                _SetupField(
+                AppFormField(
                   controller: _passwordCtrl,
                   label: AppTexts.passwordLabel,
-                  hint: '••••••••',
+                  hint: AppTexts.passwordPlaceholder,
                   obscureText: true,
                   validator: (v) {
                     if (v == null || v.isEmpty) return AppTexts.passwordError;
@@ -75,10 +75,10 @@ class _UserFormState extends State<_UserForm> {
                   },
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                _SetupField(
+                AppFormField(
                   controller: _passwordConfirmCtrl,
                   label: AppTexts.passwordConfirmLabel,
-                  hint: '••••••••',
+                  hint: AppTexts.passwordPlaceholder,
                   obscureText: true,
                   validator: (v) {
                     if (v == null || v.isEmpty) return AppTexts.passwordError;

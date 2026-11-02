@@ -45,14 +45,14 @@ class _ServerFormState extends State<_ServerForm> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _SetupField(
+                AppFormField(
                   controller: _nameCtrl,
                   label: AppTexts.serverNameLabel,
                   hint: AppTexts.serverNameHint,
                   validator: (v) => (v == null || v.trim().isEmpty) ? AppTexts.emptyField : null,
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                _SetupField(
+                AppFormField(
                   controller: _addressCtrl,
                   label: AppTexts.serverAddressLabel,
                   hint: AppTexts.serverAddressHint,

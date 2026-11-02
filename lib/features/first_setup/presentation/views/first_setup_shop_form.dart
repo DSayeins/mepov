@@ -38,7 +38,7 @@ class _ShopFormState extends State<_ShopForm> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _SetupField(
+                AppFormField(
                   controller: _nameCtrl,
                   label: AppTexts.firstSetupShopNameLabel,
                   hint: AppTexts.firstSetupShopNameHint,

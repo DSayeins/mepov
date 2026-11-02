@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mepov/cores/di/service_locator.dart';
@@ -12,6 +11,7 @@ import 'package:mepov/cores/themes/app_colors.dart';
 import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
+import 'package:mepov/cores/widgets/app_form_field.dart';
 import 'package:mepov/cores/widgets/app_snack_bar.dart';
 import 'package:mepov/features/backup/presentation/views/backup_restore_link.dart';
 import 'package:mepov/features/first_setup/presentation/bloc/first_setup_bloc.dart';
@@ -255,50 +255,6 @@ class _RightPanel extends StatelessWidget {
           _ => const _ShopForm(key: ValueKey('shop')),
         },
       ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────
-//  CHAMP DE FORMULAIRE PARTAGÉ
-// ─────────────────────────────────────────────
-
-class _SetupField extends StatelessWidget {
-  const _SetupField({
-    required this.controller,
-    required this.label,
-    required this.hint,
-    this.obscureText = false,
-    this.validator,
-  }) : keyboardType = TextInputType.text, maxLength = null, inputFormatters = null;
-
-  final TextEditingController controller;
-  final String label;
-  final String hint;
-  final bool obscureText;
-  final TextInputType keyboardType;
-  final int? maxLength;
-  final List<TextInputFormatter>? inputFormatters;
-  final String? Function(String?)? validator;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: AppTextStyles.label),
-        const SizedBox(height: AppSpacing.sm),
-        TextFormField(
-          controller: controller,
-          obscureText: obscureText,
-          keyboardType: keyboardType,
-          maxLength: maxLength,
-          inputFormatters: inputFormatters,
-          style: AppTextStyles.input,
-          decoration: InputDecoration(hintText: hint, hintStyle: AppTextStyles.inputHint, counterText: ''),
-          validator: validator,
-        ),
-      ],
     );
   }
 }
