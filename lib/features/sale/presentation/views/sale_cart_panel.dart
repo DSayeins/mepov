@@ -12,6 +12,7 @@ import 'package:mepov/cores/themes/app_colors.dart';
 import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
+import 'package:mepov/cores/widgets/app_confirm_dialog.dart';
 import 'package:mepov/cores/widgets/app_table.dart';
 import 'package:mepov/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:mepov/features/client/presentation/bloc/client_bloc.dart';
@@ -130,8 +131,15 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
             AppTableAction(
               icon: Icons.delete_sweep_outlined,
               hoverColor: AppColors.danger,
-              tooltip: AppTexts.delete,
-              onTap: () => context.read<CartBloc>().add(const CartCleared()),
+              tooltip: AppTexts.saleCartClear,
+              onTap: () => showConfirmDialog(
+                context: context,
+                title: AppTexts.saleCartClear,
+                message: AppTexts.saleCartClearConfirm,
+                confirmLabel: AppTexts.saleCartClear,
+                isDanger: true,
+                onConfirm: () => context.read<CartBloc>().add(const CartCleared()),
+              ),
             ),
         ],
       ),

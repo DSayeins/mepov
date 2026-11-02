@@ -34,8 +34,10 @@ changent le plus le quotidien du caissier, puis le reste.
   L'historique s'ouvre sur « Ce mois-ci » et recharge à chaque changement de période. Le BLoC ne relit
   plus tout l'historique après chaque vente (il est rechargé à son affichage). Tests : 40 000 ventes et
   filtre de période (`sale_local_datasource_test.dart`), période transmise (`sale_bloc_test.dart`).
-- [ ] **4. Vider le panier sans confirmation** : l'icône corbeille de l'en-tête efface tout le panier
+- [x] **4. Vider le panier sans confirmation** : l'icône corbeille de l'en-tête efface tout le panier
   d'un clic.
+  → Fait : `showConfirmDialog` (« Retirer tous les articles du panier ? »), info-bulle « Vider le
+  panier » au lieu de « Supprimer ». Test : `sale_cart_panel_test.dart`.
 
 ## 🟠 Fonctionnel
 

@@ -1,0 +1,77 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mepov/cores/helpers/app_texts.dart';
+import 'package:mepov/cores/models/sale_item.dart';
+import 'package:mepov/features/cart/presentation/bloc/cart_bloc.dart';
+import 'package:mepov/features/product/presentation/bloc/product_bloc.dart';
+import 'package:mepov/features/sale/presentation/bloc/sale_bloc.dart';
+import 'package:mepov/features/sale/presentation/views/sale_cart_panel.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _MockCartBloc extends MockBloc<CartEvent, CartState> implements CartBloc {}
+
+class _MockSaleBloc extends MockBloc<SaleEvent, SaleState> implements SaleBloc {}
+
+class _MockProductBloc extends MockBloc<ProductEvent, ProductState> implements ProductBloc {}
+
+void main() {
+  late _MockCartBloc cartBloc;
+  late _MockSaleBloc saleBloc;
+  late _MockProductBloc productBloc;
+
+  const rice = SaleItem(id: '', saleId: '', productId: 'p1', productName: 'Riz 5 kg', quantity: 1, unitPrice: 4500);
+
+  setUp(() {
+    cartBloc = _MockCartBloc();
+    saleBloc = _MockSaleBloc();
+    productBloc = _MockProductBloc();
+    when(() => cartBloc.state).thenReturn(const CartReady([rice]));
+    when(() => saleBloc.state).thenReturn(SaleInitial());
+    when(() => productBloc.state).thenReturn(ProductInitial());
+  });
+
+  Future<void> pumpPanel(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: MultiBlocProvider(
+            providers: [
+              BlocProvider<CartBloc>.value(value: cartBloc),
+              BlocProvider<SaleBloc>.value(value: saleBloc),
+              BlocProvider<ProductBloc>.value(value: productBloc),
+            ],
+            child: const SaleCartPanel(),
+          ),
+        ),
+      ),
+    );
+  }
+
+  testWidgets('vider le panier demande confirmation ; annuler ne vide rien', (tester) async {
+    await pumpPanel(tester);
+
+    await tester.tap(find.byTooltip(AppTexts.saleCartClear));
+    await tester.pumpAndSettle();
+    expect(find.text(AppTexts.saleCartClearConfirm), findsOneWidget);
+
+    await tester.tap(find.text(AppTexts.cancel));
+    await tester.pumpAndSettle();
+    verifyNever(() => cartBloc.add(const CartCleared()));
+  });
+
+  testWidgets('vider le panier après confirmation', (tester) async {
+    await pumpPanel(tester);
+
+    await tester.tap(find.byTooltip(AppTexts.saleCartClear));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppTexts.saleCartClear).last);
+    await tester.pumpAndSettle();
+
+    verify(() => cartBloc.add(const CartCleared())).called(1);
+  });
+}

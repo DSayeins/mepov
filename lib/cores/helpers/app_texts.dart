@@ -278,6 +278,8 @@ class AppTexts {
   static const String saleType = 'Type';
   static const String saleCartEmpty = 'Panier vide';
   static const String saleCartEmptySubtitle = 'Ajoutez des produits pour commencer';
+  static const String saleCartClear = 'Vider le panier';
+  static const String saleCartClearConfirm = 'Retirer tous les articles du panier ?';
   static const String salePaymentMethod = 'Moyen de paiement';
   static const String salePayments = 'Paiements';
   static const String saleConfirm = 'Confirmer la vente';
