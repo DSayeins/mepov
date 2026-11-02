@@ -1,0 +1,57 @@
+# Shell et navigation — reste à faire
+
+État au 2026-11-02, après analyse du shell (`app_shell.dart`, `app_sidebar.dart`, `app_top_bar.dart`)
+et du flux de navigation (`app_router.dart`, `app_routes.dart`, `launch_screen.dart`).
+
+Ordre conseillé : d'abord le flux de lancement (1 à 3), puis la table unique des destinations (10), qui
+règle 4 à 6, puis le clavier (12, 13), puis le reste.
+
+## 🔴 Bug
+
+- [ ] **1. Écoute morte de `LaunchBloc` dans le shell, vers une route inexistante** : `LaunchScreen`
+  crée sa propre instance (`registerFactory`) ; le `BlocListener<LaunchBloc>` d'`AppShell` écoute
+  celle de `main.dart`, qui ne reçoit aucun événement. S'il se déclenchait, il enverrait vers
+  `/login`, qui n'est déclarée dans aucune route (page d'erreur de GoRouter).
+- [ ] **2. Route et état sans suite** : `AppRoutes.shopSelect` n'a pas de route ;
+  `LaunchAuthenticatedWithShop` n'est jamais produit et `LaunchScreen` ne le gère pas (lancement sans
+  fin s'il apparaissait). CLAUDE.md décrit un flux `→ /shop-select → AppShell` qui n'existe plus.
+- [ ] **3. Pas de garde « session requise » dans le routeur** : `redirect` ne contrôle que les routes
+  d'administration ; toute route du shell est atteignable sans session.
+- [ ] **4. Fil d'Ariane faux sur 7 écrans sur 13** : `_segmentsFor` ne connaît que 7 routes ;
+  Clients, Transferts, Promotions, Journal, Sauvegarde et Serveurs affichent « Mepov / Mepov ».
+- [ ] **5. Fil d'Ariane des mouvements jamais reconnu** : l'expression attend un identifiant numérique
+  (`\d+`), les produits ont des UUID.
+- [ ] **6. Aucune section active sur l'écran des mouvements** : comparaison exacte
+  (`location == item.route`), « Produits » n'est pas mis en évidence sur `/products/:id/movements`.
+- [ ] **7. Retour des mouvements fragile** : `context.pop()` suppose une arrivée par `push` ; depuis
+  un `go()`, il n'y a rien à dépiler. Prévoir `go(AppRoutes.products)` si `canPop()` est faux.
+
+## 🟠 Fonctionnel
+
+- [ ] **8. « Serveurs » accessible à tous les rôles** : un caissier peut ouvrir et modifier la
+  configuration du serveur. À décider : la réserver aux administrateurs (sauf connexion expirée ?).
+- [ ] **9. État des sections perdu** : `ShellRoute` recrée l'écran à chaque changement de section
+  (filtres, défilement, onglets). Piste : `StatefulShellRoute.indexedStack`, avec rechargement à
+  l'affichage pour les écrans qui doivent rester à jour (tableau de bord).
+
+## 🟡 Confort
+
+- [ ] **12. Barre latérale inaccessible au clavier** : `_NavTile` et `_LogoutTile` utilisent
+  `GestureDetector` sans focus. Reprendre le modèle de `_TopBarAction`.
+- [ ] **13. Pas de raccourcis de section** (ex. Ctrl+1 à Ctrl+9, F2 pour Ventes) : utile sur un poste
+  de caisse.
+- [ ] **14. Même icône pour Clients et Utilisateurs** (`people_outline_rounded`).
+
+## 🧹 Code
+
+- [ ] **10. Navigation décrite à trois endroits** : barre latérale (icône, libellé, `if (isAdmin)`),
+  fil d'Ariane (table à part) et routeur (`adminRoutes`) divergent (cause de 4 à 6). Une seule table
+  de destinations (route, libellé, icône, section, réservé admin, routes enfants), lue par les trois ;
+  section active par préfixe.
+- [ ] **11. L'horloge reconstruit toute la barre du haut chaque seconde** : l'isoler dans son propre
+  widget. Les badges boutique et utilisateur ne se mettent à jour que grâce à cet effet de bord : les
+  brancher sur leurs services.
+- [ ] **15. Textes en dur** : jours et mois abrégés de l'horloge, logo `'M'`, police `'Sora'` écrite
+  dans `_LogoutTile`.
+- [ ] **16. Couleurs hors thème dans la barre latérale** : `Color(0xFF080C12)`, `Colors.white` avec
+  opacité, tailles de police en dur, au lieu de `AppColors` et `AppTextStyles`.
