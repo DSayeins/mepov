@@ -9,7 +9,6 @@ import 'package:mepov/features/sale/domain/repository/sale_repository.dart';
 import 'package:mepov/features/sale/domain/usecases/create_sale.dart';
 import 'package:mepov/features/sale/domain/usecases/export_sale_product_summary.dart';
 import 'package:mepov/features/sale/domain/usecases/export_sales.dart';
-import 'package:mepov/features/sale/domain/usecases/get_sale_items.dart';
 import 'package:mepov/features/sale/domain/usecases/get_sales_by_shop.dart';
 import 'package:mepov/features/sale/domain/usecases/print_sale_ticket.dart';
 import 'package:mepov/features/sale/presentation/bloc/sale_bloc.dart';
@@ -26,7 +25,6 @@ void registerSale(GetIt sl, Database db) {
   );
 
   sl.registerLazySingleton(() => GetSalesByShop(sl()));
-  sl.registerLazySingleton(() => GetSaleItems(sl()));
   sl.registerLazySingleton(() => CreateSale(sl()));
   sl.registerLazySingleton(() => ExportSales(sl()));
   sl.registerLazySingleton(() => ExportSaleProductSummary(sl()));
@@ -35,7 +33,6 @@ void registerSale(GetIt sl, Database db) {
   sl.registerFactory(
     () => SaleBloc(
       getSalesByShop: sl(),
-      getSaleItems: sl(),
       createSale: sl(),
       exportSales: sl(),
       exportSaleProductSummary: sl(),

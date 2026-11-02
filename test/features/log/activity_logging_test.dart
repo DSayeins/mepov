@@ -17,7 +17,6 @@ import 'package:mepov/features/log/services/activity_log_service.dart';
 import 'package:mepov/features/sale/domain/usecases/create_sale.dart';
 import 'package:mepov/features/sale/domain/usecases/export_sale_product_summary.dart';
 import 'package:mepov/features/sale/domain/usecases/export_sales.dart';
-import 'package:mepov/features/sale/domain/usecases/get_sale_items.dart';
 import 'package:mepov/features/sale/domain/usecases/get_sales_by_shop.dart';
 import 'package:mepov/features/sale/domain/usecases/print_sale_ticket.dart';
 import 'package:mepov/features/sale/presentation/bloc/sale_bloc.dart';
@@ -132,7 +131,6 @@ void main() {
       when(() => getSales(from: any(named: 'from'), to: any(named: 'to'))).thenAnswer((_) async => const Right([]));
       return SaleBloc(
         getSalesByShop: getSales,
-        getSaleItems: _MockGetSaleItems(),
         createSale: createSale,
         exportSales: _MockExportSales(),
         exportSaleProductSummary: _MockExportSaleSummary(),
@@ -289,7 +287,6 @@ class _MockExportExpenses extends Mock implements ExportExpenses {}
 
 class _MockExportSummary extends Mock implements ExportExpenseCategorySummary {}
 
-class _MockGetSaleItems extends Mock implements GetSaleItems {}
 
 class _MockExportSales extends Mock implements ExportSales {}
 

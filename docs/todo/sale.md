@@ -156,9 +156,11 @@ changent le plus le quotidien du caissier, puis le reste.
   (`cart_bloc_test.dart`, `cart_local_datasource_test.dart`), écrans (`sale_cart_panel_test.dart`,
   `sale_product_panel_test.dart`, `sale_history_view_test.dart`, composants de règlement, remise,
   monnaie), ticket et repository. Le détail n'envoie plus `LoadSaleItemsRequested`.
-- [ ] **21. Code mort après le point 18** : plus personne n'envoie `LoadSaleItemsRequested` ni n'écoute
+- [x] **21. Code mort après le point 18** : plus personne n'envoie `LoadSaleItemsRequested` ni n'écoute
   `SaleItemsLoading` / `SaleItemsLoaded` ; `GetSaleItems`, `SaleRepository.getItems` et
   `SaleLocalDatasource.getItems` ne servent plus. À supprimer.
+  → Supprimés : événement, états, use case (`get_sale_items.dart`), méthodes du repository et du
+  datasource, enregistrement DI et mocks des tests.
 - [x] **19. Plantage si un client a un nom vide** : `widget.client.name[0]` (`_ClientTile`).
   → Corrigé : `Client.initial` (première lettre du nom sans espaces, « ? » si vide), utilisé par
   `_ClientTile` et par la liste des clients (`client_table.dart`, même plantage). Test : `client_test.dart`.

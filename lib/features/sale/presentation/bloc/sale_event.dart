@@ -18,15 +18,6 @@ final class LoadSalesRequested extends SaleEvent {
   List<Object?> get props => [from, to];
 }
 
-final class LoadSaleItemsRequested extends SaleEvent {
-  const LoadSaleItemsRequested(this.saleId);
-
-  final String saleId;
-
-  @override
-  List<Object?> get props => [saleId];
-}
-
 final class CreateSaleRequested extends SaleEvent {
   const CreateSaleRequested(this.sale, {this.printTicket = false});
 

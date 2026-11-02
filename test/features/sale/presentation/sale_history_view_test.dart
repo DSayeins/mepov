@@ -42,7 +42,7 @@ void main() {
 
   test('aucune correspondance', () => expect(matchesSaleQuery(sale, 'huile'), isFalse));
 
-  testWidgets('ouvrir le détail ne recharge pas les lignes de la vente', (tester) async {
+  testWidgets('un clic sur une vente ouvre son détail', (tester) async {
     await initializeDateFormatting('fr_FR');
     tester.view.physicalSize = const Size(1600, 900);
     tester.view.devicePixelRatio = 1;
@@ -60,7 +60,6 @@ void main() {
     await tester.pump();
 
     expect(find.byType(SaleDetailPanel), findsOneWidget);
-    verifyNever(() => bloc.add(any(that: isA<LoadSaleItemsRequested>())));
   });
 }
 

@@ -1,15 +1,11 @@
 import 'package:dartz/dartz.dart';
 import 'package:mepov/cores/error/failure.dart';
 import 'package:mepov/cores/models/sale.dart';
-import 'package:mepov/cores/models/sale_item.dart';
 
 abstract class SaleRepository {
   /// Retourne les ventes de la période [from] (inclus) – [to] (exclu), triées par date décroissante ;
   /// sans borne, toutes les ventes.
   Future<Either<Failure, List<Sale>>> getSales({DateTime? from, DateTime? to});
-
-  /// Retourne les lignes d'une vente.
-  Future<Either<Failure, List<SaleItem>>> getItems(String saleId);
 
   /// Enregistre une nouvelle vente avec ses lignes et mouvements de stock.
   Future<Either<Failure, Unit>> create(Sale sale);

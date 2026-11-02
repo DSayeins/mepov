@@ -2,7 +2,6 @@ import 'package:dartz/dartz.dart';
 import 'package:mepov/cores/error/failure.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/models/sale.dart';
-import 'package:mepov/cores/models/sale_item.dart';
 import 'package:mepov/cores/services/user_service.dart';
 import 'package:mepov/features/sale/data/datasource/sale_local_datasource.dart';
 import 'package:mepov/features/sale/data/service/sale_export_service.dart';
@@ -42,12 +41,6 @@ class SaleRepositoryImpl implements SaleRepository {
     } catch (_) {
       return Left(DatabaseFailure());
     }
-  }
-
-  @override
-  Future<Either<Failure, List<SaleItem>>> getItems(String saleId) async {
-    final items = await _local.getItems(saleId);
-    return Right(items);
   }
 
   @override

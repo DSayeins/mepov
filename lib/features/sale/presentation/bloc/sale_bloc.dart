@@ -4,13 +4,11 @@ import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/helpers/convert.dart';
 import 'package:mepov/cores/models/payment.dart';
 import 'package:mepov/cores/models/sale.dart';
-import 'package:mepov/cores/models/sale_item.dart';
 import 'package:mepov/features/log/domain/models/activity_action.dart';
 import 'package:mepov/features/log/services/activity_log_service.dart';
 import 'package:mepov/features/sale/domain/usecases/create_sale.dart';
 import 'package:mepov/features/sale/domain/usecases/export_sale_product_summary.dart';
 import 'package:mepov/features/sale/domain/usecases/export_sales.dart';
-import 'package:mepov/features/sale/domain/usecases/get_sale_items.dart';
 import 'package:mepov/features/sale/domain/usecases/get_sales_by_shop.dart';
 import 'package:mepov/features/sale/domain/usecases/print_sale_ticket.dart';
 
@@ -20,14 +18,12 @@ part 'sale_state.dart';
 class SaleBloc extends Bloc<SaleEvent, SaleState> {
   SaleBloc({
     required GetSalesByShop getSalesByShop,
-    required GetSaleItems getSaleItems,
     required CreateSale createSale,
     required ExportSales exportSales,
     required ExportSaleProductSummary exportSaleProductSummary,
     required PrintSaleTicket printSaleTicket,
     required ActivityLogService activityLogService,
   }) : _getSalesByShop = getSalesByShop,
-       _getSaleItems = getSaleItems,
        _createSale = createSale,
        _exportSales = exportSales,
        _exportSaleProductSummary = exportSaleProductSummary,
@@ -35,7 +31,6 @@ class SaleBloc extends Bloc<SaleEvent, SaleState> {
        _activityLogService = activityLogService,
        super(SaleInitial()) {
     on<LoadSalesRequested>(_onLoad);
-    on<LoadSaleItemsRequested>(_onLoadItems);
     on<CreateSaleRequested>(_onCreate);
     on<ExportSalesRequested>(_onExport);
     on<ExportSaleProductSummaryRequested>(_onExportProductSummary);
@@ -43,7 +38,6 @@ class SaleBloc extends Bloc<SaleEvent, SaleState> {
   }
 
   final GetSalesByShop _getSalesByShop;
-  final GetSaleItems _getSaleItems;
   final CreateSale _createSale;
   final ExportSales _exportSales;
   final ExportSaleProductSummary _exportSaleProductSummary;
@@ -56,15 +50,6 @@ class SaleBloc extends Bloc<SaleEvent, SaleState> {
     result.fold(
       (failure) => emit(SaleFailure(failure.message)),
       (sales) => emit(SaleLoaded(sales)),
-    );
-  }
-
-  Future<void> _onLoadItems(LoadSaleItemsRequested event, Emitter<SaleState> emit) async {
-    emit(SaleItemsLoading());
-    final result = await _getSaleItems(event.saleId);
-    result.fold(
-      (failure) => emit(SaleFailure(failure.message)),
-      (items) => emit(SaleItemsLoaded(items)),
     );
   }
 

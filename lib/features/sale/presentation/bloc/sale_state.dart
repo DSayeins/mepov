@@ -32,17 +32,6 @@ final class SaleCreated extends SaleState {
   List<Object?> get props => [type];
 }
 
-final class SaleItemsLoading extends SaleState {}
-
-final class SaleItemsLoaded extends SaleState {
-  const SaleItemsLoaded(this.items);
-
-  final List<SaleItem> items;
-
-  @override
-  List<Object?> get props => [items];
-}
-
 final class SaleFailure extends SaleState {
   const SaleFailure(this.message);
 

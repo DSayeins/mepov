@@ -75,11 +75,6 @@ class SaleLocalDatasource {
     }).toList();
   }
 
-  Future<List<SaleItem>> getItems(String saleId) async {
-    final rows = await _db.query('sale_items', where: 'sale_id = ?', whereArgs: [saleId]);
-    return rows.map(SaleItem.fromMap).toList();
-  }
-
   Future<void> create(Sale sale) async {
     await _db.transaction((txn) async {
       // 1. Insérer la vente
