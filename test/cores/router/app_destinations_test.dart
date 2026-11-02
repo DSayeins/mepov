@@ -14,6 +14,7 @@ void main() {
       AppRoutes.promotions: AppTexts.navPromotions,
       AppRoutes.credits: AppTexts.navCredits,
       AppRoutes.expenses: AppTexts.navExpenses,
+      AppRoutes.closure: AppTexts.navClosure,
       AppRoutes.cashier: AppTexts.navCashierHistory,
       AppRoutes.users: AppTexts.navUsers,
       AppRoutes.logs: AppTexts.navLogs,

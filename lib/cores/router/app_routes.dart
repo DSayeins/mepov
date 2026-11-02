@@ -13,6 +13,7 @@ abstract class AppRoutes {
   static const clients = '/clients';
   static const credits = '/credits';
   static const expenses = '/expenses';
+  static const closure = '/closure';
   static const cashier = '/cashier';
   static const transfers = '/transfers';
   static const users = '/users';

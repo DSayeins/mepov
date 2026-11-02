@@ -75,6 +75,7 @@ void main() {
     expect(find.text(AppTexts.navSectionAdmin.toUpperCase()), findsNothing);
     expect(find.text(AppTexts.navUsers), findsNothing);
     expect(find.text(AppTexts.navCashierHistory), findsNothing);
+    expect(find.text(AppTexts.navClosure), findsOneWidget);
     expect(find.text(AppTexts.navServer), findsOneWidget);
   });
 
@@ -94,8 +95,8 @@ void main() {
     userService.set('Awa', UserRole.cashier);
     await pumpSidebar(tester, '/products/p1/movements');
 
-    // Caissier : 5 entrées principales, 3 finances, Serveur, puis Déconnexion.
-    for (var i = 0; i < 10; i++) {
+    // Caissier : 5 entrées principales, 4 finances (dont la clôture), Serveur, puis Déconnexion.
+    for (var i = 0; i < 11; i++) {
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pump();
     }

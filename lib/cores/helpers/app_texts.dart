@@ -132,6 +132,7 @@ class AppTexts {
   static const String navSales = 'Vente';
   static const String navCredits = 'Crédit';
   static const String navExpenses = 'Dépense';
+  static const String navClosure = 'Clôture de caisse';
   static const String navCashierHistory = 'Historique de caisse';
   static const String navClients = 'Clients';
   static const String navUsers = 'Utilisateurs';
@@ -366,6 +367,30 @@ class AppTexts {
 
   static String closureLogJust(int number) => 'Z n°$number · Juste';
   static String closureLogGap(int number, String gap) => 'Z n°$number · Écart $gap';
+  static const String closureTitle = 'Clôture de caisse';
+  static String closureSince(String dateTime) => 'Caisse en cours depuis $dateTime';
+  static const String closurePaymentsByMethod = 'Encaissements par mode';
+  static const String closurePaymentsTotal = 'Total encaissé';
+  static const String closureExpenses = 'Dépenses';
+  static const String closureRefunds = 'Remboursements';
+  static const String closureCashPart = 'dont espèces';
+  static const String closureSalesCount = 'Nombre de ventes';
+  static const String closureExpensesCount = 'Nombre de dépenses';
+  static const String closureExpected = 'Espèces attendues';
+  static const String closureCounted = 'Espèces comptées';
+  static const String closureCountedHint = 'Montant compté dans le tiroir';
+  static const String closureGap = 'Écart';
+  static const String closureReason = 'Motif';
+  static const String closureReasonHint = 'Aucun motif';
+  static const String closureComment = 'Commentaire';
+  static const String closureCommentHint = 'Facultatif';
+  static const String closureSubmit = 'Valider la clôture';
+  static const String closureConfirmMessage =
+      'La clôture est définitive : elle ne pourra plus être modifiée. Valider la clôture ?';
+  static const String closureEmpty = 'Aucune opération depuis la dernière clôture';
+  static String closureDone(int number) => 'Clôture Z n°$number enregistrée';
+  static const String closurePrint = 'Imprimer le ticket Z';
+  static const String closureNext = 'Voir la nouvelle caisse';
 
   static const String saleTotal = 'Total';
   static const String saleItemsCount = 'Articles';

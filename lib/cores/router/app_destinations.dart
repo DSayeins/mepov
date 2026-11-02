@@ -88,6 +88,12 @@ const appDestinations = [
     section: NavSection.finances,
   ),
   AppDestination(
+    route: AppRoutes.closure,
+    label: AppTexts.navClosure,
+    icon: Icons.lock_clock_outlined,
+    section: NavSection.finances,
+  ),
+  AppDestination(
     route: AppRoutes.cashier,
     label: AppTexts.navCashierHistory,
     icon: Icons.account_balance_wallet_outlined,
