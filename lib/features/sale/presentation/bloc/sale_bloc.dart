@@ -81,7 +81,7 @@ class SaleBloc extends Bloc<SaleEvent, SaleState> {
             details: [Convert.numberToDisplay(sale.total), ?payment].join(' · '),
           );
         }
-        emit(SaleCreated());
+        emit(SaleCreated(sale.type));
         add(const LoadSalesRequested());
       },
     );

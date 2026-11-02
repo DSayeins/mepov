@@ -8,10 +8,14 @@ changent le plus le quotidien du caissier, puis le reste.
 
 ## 🔴 Bug
 
-- [ ] **1. Remboursement annoncé avant d'être enregistré** : `_onConfirm` (`sale_cart_panel.dart`) vide
+- [x] **1. Remboursement annoncé avant d'être enregistré** : `_onConfirm` (`sale_cart_panel.dart`) vide
   le panier et affiche « Remboursement » sans attendre `SaleCreated` ; sur échec, l'utilisateur voit
   un succès puis une erreur, et son panier est perdu. Sur succès, `SaleScreen` affiche en plus
   « Vente confirmée » (mauvais texte pour un remboursement).
+  → Fait : `SaleCreated` porte le type de la vente ; le panier n'est vidé et le message affiché qu'à
+  sa réception (`SaleScreen`), avec « Remboursement enregistré » (`AppTexts.saleRefundDone`) pour un
+  remboursement. Sur échec, panier et mode sont conservés ; le bouton affiche aussi le chargement en
+  remboursement. Test : `sale_bloc_test.dart`.
 - [ ] **2. Remboursement impossible au-delà du stock actuel** : le bouton d'ajout est masqué pour un
   article à stock nul (`sale_product_panel.dart`, `actionsBuilder`) et la quantité du panier est
   plafonnée au stock (`_stockFor`), quel que soit le mode. Un remboursement fait remonter le stock :

@@ -12,7 +12,6 @@ import 'package:mepov/cores/themes/app_colors.dart';
 import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
-import 'package:mepov/cores/widgets/app_snack_bar.dart';
 import 'package:mepov/cores/widgets/app_table.dart';
 import 'package:mepov/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:mepov/features/client/presentation/bloc/client_bloc.dart';
@@ -231,7 +230,7 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
               backgroundColor: canConfirm ? _accentColor : null,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.sm)),
             ),
-            child: isProcessing && _mode != _SaleMode.remboursement
+            child: isProcessing
                 ? const SizedBox(
                     width: 18,
                     height: 18,
@@ -286,13 +285,7 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
           ),
         ),
       );
-
-      context.read<CartBloc>().add(const CartCleared());
-      context.showSnackBar(AppTexts.saleRefund, type: SnackBarType.success);
-      setState(() {
-        _mode = _SaleMode.caisse;
-        _method = null;
-      });
+      // Panier vidé et message affichés à la réception de SaleCreated (SaleScreen).
       return;
     }
 

@@ -22,7 +22,15 @@ final class SaleLoaded extends SaleState {
   List<Object?> get props => [sales];
 }
 
-final class SaleCreated extends SaleState {}
+final class SaleCreated extends SaleState {
+  const SaleCreated(this.type);
+
+  /// Distingue une vente d'un remboursement pour le message de confirmation.
+  final SaleType type;
+
+  @override
+  List<Object?> get props => [type];
+}
 
 final class SaleItemsLoading extends SaleState {}
 

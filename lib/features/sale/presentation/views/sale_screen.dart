@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mepov/cores/di/service_locator.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
+import 'package:mepov/cores/models/sale.dart';
 import 'package:mepov/cores/services/user_service.dart';
 import 'package:mepov/cores/themes/app_colors.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
@@ -46,7 +47,10 @@ class _SaleScreenState extends State<SaleScreen> {
               if (state is SaleCreated) {
                 context.read<CartBloc>().add(const CartCleared());
                 context.read<ProductBloc>().add(const LoadProductsRequested());
-                context.showSnackBar(AppTexts.saleConfirm, type: SnackBarType.success);
+                context.showSnackBar(
+                  state.type == SaleType.refund ? AppTexts.saleRefundDone : AppTexts.saleConfirm,
+                  type: SnackBarType.success,
+                );
               } else if (state is SaleFailure) {
                 context.showSnackBar(state.message, type: SnackBarType.error);
               }

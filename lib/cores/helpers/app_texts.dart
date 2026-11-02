@@ -304,6 +304,7 @@ class AppTexts {
   static const String saleDeferred         = 'En cours';
   static const String saleRefund           = 'Remboursement';
   static const String saleConfirmRefund    = 'Rembourser';
+  static const String saleRefundDone       = 'Remboursement enregistré';
   static const String saleSelectRefund     = 'Vente d\'origine (optionnel)';
 
   // ───────────────────────────────────────────
