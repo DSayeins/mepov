@@ -1,3 +1,4 @@
+import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/models/client.dart';
 import 'package:mepov/cores/models/expense.dart';
 import 'package:mepov/cores/models/movement.dart';
@@ -124,7 +125,7 @@ class SaleLocalDatasource {
             'quantity': item.quantity,
             'origin': null,
             'destination': null,
-            'reason': 'remboursement #${sale.id}',
+            'reason': AppTexts.refundMovementReason(sale.id),
             'created_at': now,
             'source': MovementSource.refund.toDb(),
           });
@@ -140,7 +141,7 @@ class SaleLocalDatasource {
             'quantity': item.quantity,
             'origin': null,
             'destination': null,
-            'reason': 'vente #${sale.id}',
+            'reason': AppTexts.saleMovementReason(sale.id),
             'created_at': now,
             'source': MovementSource.sale.toDb(),
           });
@@ -152,7 +153,7 @@ class SaleLocalDatasource {
         await txn.insert('expenses', {
           'id': const Uuid().v4(),
           'amount': sale.total,
-          'category': 'Remboursement',
+          'category': AppTexts.saleRefundExpenseCategory,
           'created_at': now,
           'sale_id': sale.id,
           'payment_method': (sale.paymentMethod ?? PaymentMethod.cash).toDb(),

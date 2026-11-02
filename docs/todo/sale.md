@@ -137,8 +137,12 @@ changent le plus le quotidien du caissier, puis le reste.
 
 - [ ] **16. `sale_cart_panel.dart` : 1 213 lignes**, dix widgets dans un fichier ; facteur d'échelle
   maison `_s` calculé sur la hauteur de la fenêtre.
-- [ ] **17. Textes en dur** : `'/ unité'`, `'Rechercher…'`, `'0'`, `'$count article…'`,
+- [x] **17. Textes en dur** : `'/ unité'`, `'Rechercher…'`, `'0'`, `'$count article…'`,
   `'$count vente…'` ; police `'JetBrainsMono'` écrite plusieurs fois au lieu d'`AppTextStyles`.
+  → Fait : « / unité », « Rechercher… », nombre d'articles (« n vente(s) » au point 12), en-têtes de
+  l'export (« Tél. client », « Réduction »), catégorie de dépense et motifs des mouvements d'un
+  remboursement ou d'une vente (valeurs inchangées : la migration v13 reconnaît leurs préfixes) dans
+  `AppTexts` ; `AppTextStyles.fontFamilyMono` remplace `'JetBrainsMono'` dans le panier.
 - [ ] **18. Tests** : aucun test du panier, du BLoC des ventes ni de l'écran (seul le datasource est
   couvert). Le détail d'une vente recharge ses lignes (`LoadSaleItemsRequested`) alors qu'elles sont
   déjà chargées avec l'historique.

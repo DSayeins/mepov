@@ -291,7 +291,7 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
               Text(
                 Convert.numberToDisplay(total),
                 style: TextStyle(
-                  fontFamily: 'JetBrainsMono',
+                  fontFamily: AppTextStyles.fontFamilyMono,
                   fontSize: 20 * scale,
                   fontWeight: FontWeight.w700,
                   color: total > 0 ? AppColors.textPrimary : AppColors.textMuted,
@@ -582,7 +582,7 @@ class _CartItemRowState extends State<_CartItemRow> {
                     style: TextStyle(fontSize: 13 * scale, fontWeight: FontWeight.w500, color: AppColors.textPrimary),
                     overflow: TextOverflow.ellipsis),
                 SizedBox(height: scale),
-                Text('${Convert.numberToDisplay(widget.item.unitPrice)} / unité',
+                Text(AppTexts.saleUnitPrice(Convert.numberToDisplay(widget.item.unitPrice)),
                     style: TextStyle(fontSize: 11 * scale, color: AppColors.textMuted)),
               ],
             ),
@@ -609,7 +609,7 @@ class _CartItemRowState extends State<_CartItemRow> {
             child: Text(
               Convert.numberToDisplay(widget.item.subtotal),
               style: TextStyle(
-                fontFamily: 'JetBrainsMono',
+                fontFamily: AppTextStyles.fontFamilyMono,
                 fontSize: 14 * scale,
                 fontWeight: FontWeight.w700,
                 color: AppColors.accent,
@@ -779,7 +779,7 @@ class _QuantityControlsState extends State<_QuantityControls> {
                 textAlign: TextAlign.center,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                style: TextStyle(fontFamily: 'JetBrainsMono', fontSize: 12 * scale, fontWeight: FontWeight.w600),
+                style: TextStyle(fontFamily: AppTextStyles.fontFamilyMono, fontSize: 12 * scale, fontWeight: FontWeight.w600),
                 decoration: const InputDecoration(
                   border: InputBorder.none,
                   isDense: true,
@@ -797,7 +797,7 @@ class _QuantityControlsState extends State<_QuantityControls> {
                 color: focused ? AppColors.bgHover : null,
                 child: Text(
                   '${widget.quantity}',
-                  style: TextStyle(fontFamily: 'JetBrainsMono', fontSize: 12 * scale, fontWeight: FontWeight.w600),
+                  style: TextStyle(fontFamily: AppTextStyles.fontFamilyMono, fontSize: 12 * scale, fontWeight: FontWeight.w600),
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -1096,7 +1096,7 @@ class _ClientPickerDialogState extends State<_ClientPickerDialog> {
               child: TextField(
                 autofocus: true,
                 decoration: InputDecoration(
-                  hintText: 'Rechercher…',
+                  hintText: AppTexts.search,
                   prefixIcon: const Icon(Icons.search_rounded, size: 18),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(AppRadius.sm),

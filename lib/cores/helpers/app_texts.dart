@@ -295,6 +295,13 @@ class AppTexts {
       'Ticket n° ${saleId.substring(0, saleId.length < 8 ? saleId.length : 8).toUpperCase()}';
   static const String saleUser = 'Utilisateur';
   static const String unknownInitial = '?';
+  static const String saleExportClientPhone = 'Tél. client';
+  static const String saleRefundExpenseCategory = 'Remboursement';
+  static String saleUnitPrice(String price) => '$price / unité';
+  static String saleProductCount(int count) => '$count article${count > 1 ? 's' : ''}';
+  // Motifs des mouvements de stock : la migration v13 reconnaît ces préfixes (« vente # », « remboursement # »).
+  static String saleMovementReason(String saleId) => 'vente #$saleId';
+  static String refundMovementReason(String saleId) => 'remboursement #$saleId';
   static const String saleConfirmShortcut = 'Valider (F12)';
   static const String saleHistorySearchHint = 'Client, article ou montant';
   static String saleHistoryCount(int count) => '$count vente${count > 1 ? 's' : ''}';

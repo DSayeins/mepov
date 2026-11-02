@@ -6,6 +6,7 @@ class AppTextStyles {
 
   /// Police principale, appliquée par `AppTheme.light` : les styles ci-dessous en héritent.
   static const String fontFamily = 'Sora';
+  static const String fontFamilyMono = 'JetBrainsMono';
 
   // ─────────────────────────────────────────────
   //  DISPLAY

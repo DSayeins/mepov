@@ -67,7 +67,7 @@ class _SaleProductPanelState extends State<SaleProductPanel> {
               buildWhen: (_, curr) => curr is ProductLoaded || curr is ProductLoading,
               builder: (context, state) {
                 final count = state is ProductLoaded ? state.products.length : 0;
-                return Text('$count article${count != 1 ? 's' : ''}', style: AppTextStyles.bodySm);
+                return Text(AppTexts.saleProductCount(count), style: AppTextStyles.bodySm);
               },
             ),
           ],
