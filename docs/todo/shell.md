@@ -49,8 +49,10 @@ règle 4 à 6, puis le clavier (12, 13), puis le reste.
 
 ## 🟡 Confort
 
-- [ ] **12. Barre latérale inaccessible au clavier** : `_NavTile` et `_LogoutTile` utilisent
-  `GestureDetector` sans focus. Reprendre le modèle de `_TopBarAction`.
+- [x] **12. Barre latérale inaccessible au clavier** : `_NavTile` et `_LogoutTile` utilisent
+  `GestureDetector` sans focus. Reprendre le modèle de `_TopBarAction`. — Corrigé :
+  `FocusableActionDetector` (Tab, Entrée ou Espace, bordure accent au focus, survol inchangé) ; la
+  déconnexion au clavier demande la même confirmation (testés).
 - [ ] **13. Pas de raccourcis de section** (ex. Ctrl+1 à Ctrl+9, F2 pour Ventes) : utile sur un poste
   de caisse.
 - [ ] **14. Même icône pour Clients et Utilisateurs** (`people_outline_rounded`).

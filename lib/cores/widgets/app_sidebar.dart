@@ -137,6 +137,9 @@ class _NavTile extends StatefulWidget {
 
 class _NavTileState extends State<_NavTile> {
   bool _hovered = false;
+  bool _focused = false;
+
+  void _open() => context.go(widget.item.route);
 
   @override
   Widget build(BuildContext context) {
@@ -151,18 +154,25 @@ class _NavTileState extends State<_NavTile> {
       bg = Colors.transparent;
     }
 
+    // Au clavier : Tab pour le focus, Entrée ou Espace pour ouvrir ; bordure accent au focus.
     return Padding(
       padding: const EdgeInsets.only(bottom: 2),
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _hovered = true),
-        onExit: (_) => setState(() => _hovered = false),
+      child: FocusableActionDetector(
+        mouseCursor: SystemMouseCursors.click,
+        onShowHoverHighlight: (v) => setState(() => _hovered = v),
+        onShowFocusHighlight: (v) => setState(() => _focused = v),
+        actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => _open())},
         child: GestureDetector(
-          onTap: () => context.go(widget.item.route),
+          onTap: _open,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 140),
             height: 36,
-            decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.md)),
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              // Bordure transparente hors focus : la taille ne change pas.
+              border: Border.all(color: _focused ? AppColors.accent : Colors.transparent),
+            ),
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
             child: Row(
               children: [
@@ -221,33 +231,38 @@ class _LogoutTile extends StatefulWidget {
 
 class _LogoutTileState extends State<_LogoutTile> {
   bool _hovered = false;
+  bool _focused = false;
+
+  void _confirmLogout() {
+    final authBloc = context.read<AuthBloc>();
+    showConfirmDialog(
+      context: context,
+      title: AppTexts.authLogout,
+      message: AppTexts.authLogoutConfirm,
+      isDanger: true,
+      onConfirm: () {
+        sl<UserService>().clear();
+        authBloc.add(const AuthLogoutRequested());
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
+    return FocusableActionDetector(
+      mouseCursor: SystemMouseCursors.click,
+      onShowHoverHighlight: (v) => setState(() => _hovered = v),
+      onShowFocusHighlight: (v) => setState(() => _focused = v),
+      actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => _confirmLogout())},
       child: GestureDetector(
-        onTap: () {
-          final authBloc = context.read<AuthBloc>();
-          showConfirmDialog(
-            context: context,
-            title: AppTexts.authLogout,
-            message: AppTexts.authLogoutConfirm,
-            isDanger: true,
-            onConfirm: () {
-              sl<UserService>().clear();
-              authBloc.add(const AuthLogoutRequested());
-            },
-          );
-        },
+        onTap: _confirmLogout,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 140),
           height: 36,
           decoration: BoxDecoration(
             color: _hovered ? AppColors.danger.withValues(alpha: 0.12) : Colors.transparent,
             borderRadius: BorderRadius.circular(AppRadius.md),
+            border: Border.all(color: _focused ? AppColors.accent : Colors.transparent),
           ),
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
           child: Row(

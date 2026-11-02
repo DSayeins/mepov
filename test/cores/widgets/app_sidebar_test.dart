@@ -1,5 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -8,20 +9,27 @@ import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/models/user.dart';
 import 'package:mepov/cores/services/user_service.dart';
 import 'package:mepov/cores/widgets/app_shell.dart';
+import 'package:mepov/cores/router/app_routes.dart';
+import 'package:mepov/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:mepov/features/credit/presentation/bloc/credit_count_cubit.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockCreditCount extends MockCubit<int> implements CreditCountCubit {}
 
+class _MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
+
 void main() {
   late UserService userService;
   late _MockCreditCount creditCount;
+  late _MockAuthBloc authBloc;
 
   setUp(() {
     userService = UserService();
     sl.registerSingleton<UserService>(userService);
     creditCount = _MockCreditCount();
     when(() => creditCount.state).thenReturn(0);
+    authBloc = _MockAuthBloc();
+    when(() => authBloc.state).thenReturn(AuthInitial());
   });
 
   tearDown(() => sl.reset());
@@ -33,10 +41,19 @@ void main() {
 
     final router = GoRouter(
       initialLocation: location,
-      routes: [GoRoute(path: '/:a/:b/:c', builder: (_, _) => const Scaffold(body: AppSidebar()))],
+      routes: [
+        GoRoute(path: AppRoutes.home, builder: (_, _) => const Scaffold(body: Text('accueil'))),
+        GoRoute(path: '/:a/:b/:c', builder: (_, _) => const Scaffold(body: AppSidebar())),
+      ],
     );
     await tester.pumpWidget(
-      BlocProvider<CreditCountCubit>.value(value: creditCount, child: MaterialApp.router(routerConfig: router)),
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<CreditCountCubit>.value(value: creditCount),
+          BlocProvider<AuthBloc>.value(value: authBloc),
+        ],
+        child: MaterialApp.router(routerConfig: router),
+      ),
     );
     await tester.pump();
   }
@@ -59,6 +76,33 @@ void main() {
     expect(find.text(AppTexts.navUsers), findsNothing);
     expect(find.text(AppTexts.navCashierHistory), findsNothing);
     expect(find.text(AppTexts.navServer), findsOneWidget);
+  });
+
+  testWidgets('clavier : Tab puis Entrée ouvre la première section', (tester) async {
+    userService.set('Awa', UserRole.cashier);
+    await pumpSidebar(tester, '/products/p1/movements');
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+
+    expect(find.text('accueil'), findsOneWidget);
+  });
+
+  testWidgets('clavier : la déconnexion est atteignable et demande confirmation', (tester) async {
+    userService.set('Awa', UserRole.cashier);
+    await pumpSidebar(tester, '/products/p1/movements');
+
+    // Caissier : 5 entrées principales, 3 finances, Serveur, puis Déconnexion.
+    for (var i = 0; i < 10; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+    }
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppTexts.authLogoutConfirm), findsOneWidget);
   });
 
   testWidgets('administrateur : toutes les entrées', (tester) async {
