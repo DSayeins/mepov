@@ -71,6 +71,10 @@ changent le plus le quotidien du caissier, puis le reste.
   création d'un crédit.
 - [ ] **10. Remise** : montant par ligne seulement ; pas de pourcentage ni de remise globale.
 - [ ] **11. Créer un client pendant une vente à crédit** (aujourd'hui, il faut quitter l'écran).
+- [ ] **20. Auteur de chaque vente et remboursement** : la table `sales` n'enregistre pas l'utilisateur ;
+  seul le journal d'activité le nomme, sans identifiant de la vente (rapprochement à la main par
+  l'heure et le montant). Enregistrer l'utilisateur (identifiant et nom) sur la vente (migration),
+  l'afficher dans le détail, l'historique et l'export ; ajouter l'identifiant de la vente au journal.
 - [ ] **12. Historique** : réservé aux administrateurs (un caissier ne voit pas ses ventes du jour) ;
   pas de filtre « Remboursement », pas de recherche (client, article, montant), pas de total sur la
   période filtrée.
