@@ -270,10 +270,11 @@ class _LogoutTileState extends State<_LogoutTile> {
                 color: _hovered ? AppColors.danger : AppColors.sidebarLogout,
               ),
               const SizedBox(width: AppSpacing.sm),
+              // Remplace le style ambiant en entier : on part de lui pour garder la police du thème.
               AnimatedDefaultTextStyle(
                 duration: const Duration(milliseconds: 140),
-                style: AppTextStyles.navItem.copyWith(
-                  color: _hovered ? AppColors.danger : AppColors.sidebarLogout,
+                style: DefaultTextStyle.of(context).style.merge(
+                  AppTextStyles.navItem.copyWith(color: _hovered ? AppColors.danger : AppColors.sidebarLogout),
                 ),
                 child: const Text(AppTexts.navLogout),
               ),

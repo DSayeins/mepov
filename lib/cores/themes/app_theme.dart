@@ -9,6 +9,8 @@ class AppTheme {
   static ThemeData get light => ThemeData(
     useMaterial3: true,
     brightness: Brightness.light,
+    // Appliquée aussi au textTheme ci-dessous ; tout texte sans police explicite l'hérite.
+    fontFamily: AppTextStyles.fontFamily,
     scaffoldBackgroundColor: AppColors.bgBase,
     colorScheme: const ColorScheme.light(
       primary: AppColors.accent,

@@ -4,6 +4,9 @@ import 'package:mepov/cores/themes/app_colors.dart';
 class AppTextStyles {
   AppTextStyles._();
 
+  /// Police principale, appliquée par `AppTheme.light` : les styles ci-dessous en héritent.
+  static const String fontFamily = 'Sora';
+
   // ─────────────────────────────────────────────
   //  DISPLAY
   // ─────────────────────────────────────────────
