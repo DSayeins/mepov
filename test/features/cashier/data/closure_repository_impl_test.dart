@@ -1,3 +1,4 @@
+import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mepov/cores/error/failure.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
@@ -9,26 +10,32 @@ import 'package:mepov/cores/services/shop_service.dart';
 import 'package:mepov/cores/services/user_service.dart';
 import 'package:mepov/features/cashier/data/datasource/closure_local_datasource.dart';
 import 'package:mepov/features/cashier/data/repository/closure_repository_impl.dart';
+import 'package:mepov/features/cashier/data/service/ticket_z_service.dart';
 import 'package:mepov/features/cashier/domain/models/current_register.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockDatasource extends Mock implements ClosureLocalDatasource {}
 
+class _MockTicketZ extends Mock implements TicketZService {}
+
 void main() {
   final now = DateTime(2026, 11, 2, 18);
   late _MockDatasource datasource;
+  late _MockTicketZ ticketZ;
   late ShopService shop;
   late UserService user;
   late ClosureRepositoryImpl repository;
 
   setUp(() {
     datasource = _MockDatasource();
+    ticketZ = _MockTicketZ();
     shop = ShopService();
     user = UserService();
     repository = ClosureRepositoryImpl(
       localDatasource: datasource,
       shopService: shop,
       userService: user,
+      ticketZService: ticketZ,
       clock: () => now,
     );
   });
@@ -152,6 +159,38 @@ void main() {
       ),
     ).thenThrow(StateError('x'));
     expect((await repository.getClosures()).fold((f) => f, (_) => null), isA<DatabaseFailure>());
+  });
+
+  test('printTicketZ imprime la clôture ; échec → UnknownFailure avec le message du ticket Z', () async {
+    final closure = CashierClosure(
+      id: 'c',
+      number: 1,
+      shopId: 's1',
+      shopName: 'Boutique',
+      periodStart: DateTime(2026, 11),
+      periodEnd: now,
+      paymentsByMethod: const {},
+      expense: 0,
+      refund: 0,
+      cashExpense: 0,
+      cashRefund: 0,
+      salesCount: 0,
+      expensesCount: 0,
+      expected: 0,
+      counted: 0,
+      gap: 0,
+      userId: '7',
+      userName: 'Awa',
+      createdAt: now,
+    );
+    when(() => ticketZ.print(closure)).thenAnswer((_) async {});
+    expect(await repository.printTicketZ(closure), const Right<Failure, Unit>(unit));
+    verify(() => ticketZ.print(closure)).called(1);
+
+    when(() => ticketZ.print(closure)).thenThrow(StateError('imprimante'));
+    final failure = (await repository.printTicketZ(closure)).fold((f) => f, (_) => null);
+    expect(failure, isA<UnknownFailure>());
+    expect(failure!.message, AppTexts.ticketZError);
   });
 
   test('CurrentRegister.isEmpty : vide sans opération, non vide avec un paiement', () {

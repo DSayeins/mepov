@@ -11,4 +11,6 @@ abstract class ClosureRepository {
   Future<Either<Failure, bool>> hasPending();
 
   Future<Either<Failure, List<CashierClosure>>> getClosures({DateTime? from, DateTime? to});
+
+  Future<Either<Failure, Unit>> printTicketZ(CashierClosure closure);
 }

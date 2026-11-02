@@ -5,6 +5,7 @@ import 'package:mepov/cores/models/cashier_closure.dart';
 import 'package:mepov/cores/services/shop_service.dart';
 import 'package:mepov/cores/services/user_service.dart';
 import 'package:mepov/features/cashier/data/datasource/closure_local_datasource.dart';
+import 'package:mepov/features/cashier/data/service/ticket_z_service.dart';
 import 'package:mepov/features/cashier/domain/models/current_register.dart';
 import 'package:mepov/features/cashier/domain/repository/closure_repository.dart';
 
@@ -13,13 +14,16 @@ class ClosureRepositoryImpl implements ClosureRepository {
     required ClosureLocalDatasource localDatasource,
     required ShopService shopService,
     required UserService userService,
+    required TicketZService ticketZService,
     DateTime Function() clock = DateTime.now,
   }) : _local = localDatasource,
        _shop = shopService,
        _user = userService,
+       _ticketZ = ticketZService,
        _clock = clock;
 
   final ClosureLocalDatasource _local;
+  final TicketZService _ticketZ;
   final ShopService _shop;
   final UserService _user;
   final DateTime Function() _clock;
@@ -72,6 +76,16 @@ class ClosureRepositoryImpl implements ClosureRepository {
       return Right(await _local.getClosures(_shopId, from: from, to: to));
     } catch (_) {
       return const Left(DatabaseFailure());
+    }
+  }
+
+  @override
+  Future<Either<Failure, Unit>> printTicketZ(CashierClosure closure) async {
+    try {
+      await _ticketZ.print(closure);
+      return const Right(unit);
+    } catch (_) {
+      return const Left(UnknownFailure(message: AppTexts.ticketZError));
     }
   }
 }
