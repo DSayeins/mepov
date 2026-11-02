@@ -59,12 +59,13 @@ feature/
 
 ```
 LaunchScreen (/)
-  ├─ pas de serveur configuré → /server-config
-  ├─ non authentifié         → /login
-  └─ authentifié             → /shop-select → AppShell (/home, /products, …)
+  ├─ première utilisation (pas de configuration) → /first-setup → /
+  ├─ pas de session                              → /auth → /
+  └─ session valide                              → AppShell (/home, /products, …)
 ```
 
 `AppShell` est un `ShellRoute` qui enveloppe les routes authentifiées avec `AppSidebar` + `AppTopBar`.
+La déconnexion (`AuthLoggedOut`) renvoie vers `/auth`. `/server-config` est une route du shell.
 
 ### Injection de dépendances
 

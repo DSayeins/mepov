@@ -3,7 +3,6 @@ abstract class AppRoutes {
   static const serverConfig = '/server-config';
   static const auth = '/auth';
   static const firstSetup = '/first-setup';
-  static const shopSelect = '/shop-select';
 
   // ── Shell routes ──────────────────────
   static const home = '/home';

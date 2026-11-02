@@ -11,10 +11,6 @@ final class LaunchAuthenticatedResult extends LaunchResult {
   const LaunchAuthenticatedResult();
 }
 
-final class LaunchAuthenticatedWithShopResult extends LaunchResult {
-  const LaunchAuthenticatedWithShopResult();
-}
-
 final class LaunchUnauthenticatedResult extends LaunchResult {
   const LaunchUnauthenticatedResult();
 }

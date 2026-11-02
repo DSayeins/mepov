@@ -23,7 +23,6 @@ class LaunchBloc extends Bloc<LaunchEvent, LaunchState> {
       (launchResult) => switch (launchResult) {
         LaunchFirstConfigResult()           => emit(LaunchFirstConfig()),
         LaunchAuthenticatedResult()         => emit(LaunchAuthenticated()),
-        LaunchAuthenticatedWithShopResult() => emit(LaunchAuthenticatedWithShop()),
         LaunchUnauthenticatedResult()       => emit(LaunchUnauthenticated()),
       },
     );

@@ -15,9 +15,11 @@ règle 4 à 6, puis le clavier (12, 13), puis le reste.
   fournisseur global de `LaunchBloc` (utilisé par aucun autre écran) et `AppRoutes.login` retirés.
   La perte de session reste gérée par la déconnexion (`AuthLoggedOut` → `/auth`) et, au point 3, par
   le routeur.
-- [ ] **2. Route et état sans suite** : `AppRoutes.shopSelect` n'a pas de route ;
+- [x] **2. Route et état sans suite** : `AppRoutes.shopSelect` n'a pas de route ;
   `LaunchAuthenticatedWithShop` n'est jamais produit et `LaunchScreen` ne le gère pas (lancement sans
   fin s'il apparaissait). CLAUDE.md décrit un flux `→ /shop-select → AppShell` qui n'existe plus.
+  — Corrigé : route, état, résultat de lancement et les 5 textes de la section « Boutique » (aucun
+  utilisé) retirés ; flux de CLAUDE.md réécrit d'après le routeur.
 - [ ] **3. Pas de garde « session requise » dans le routeur** : `redirect` ne contrôle que les routes
   d'administration ; toute route du shell est atteignable sans session.
 - [ ] **4. Fil d'Ariane faux sur 7 écrans sur 13** : `_segmentsFor` ne connaît que 7 routes ;

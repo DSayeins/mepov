@@ -444,16 +444,6 @@ class AppTexts {
   static const String invalidAmount = 'Montant invalide';
 
   // ───────────────────────────────────────────
-  //  BOUTIQUE
-  // ───────────────────────────────────────────
-
-  static const String navShopSwitch   = 'Changer de boutique';
-  static const String shopSelectTitle = 'Choisissez votre boutique';
-  static const String shopSelectSubtitle = 'Sélectionnez la boutique sur laquelle vous souhaitez travailler';
-  static const String shopEmpty = 'Aucune boutique disponible';
-  static const String shopEmptySubtitle = 'Contactez votre administrateur';
-
-  // ───────────────────────────────────────────
   //  DATES
   // ───────────────────────────────────────────
 
