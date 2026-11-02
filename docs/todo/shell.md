@@ -81,10 +81,13 @@ règle 4 à 6, puis le clavier (12, 13), puis le reste.
   dans `_LogoutTile`. — Corrigé : `AppTexts.clockWeekdays`, `clockMonths`, `appInitial` (logo de la
   barre latérale, de l'écran de lancement et `AppLogo`) ; police forcée retirée de la déconnexion,
   alignée sur le reste de l'application (voir point 18).
-- [ ] **18. Police Sora jamais appliquée** (vue au point 15) : CLAUDE.md la donne comme police
+- [x] **18. Police Sora jamais appliquée** (vue au point 15) : CLAUDE.md la donne comme police
   principale et `pubspec.yaml` la déclare, mais ni `AppTheme.light` ni `AppTextStyles` ne la
   désignent : toute l'application s'affiche dans la police par défaut de Windows. Ajouter
   `fontFamily: 'Sora'` au thème changerait l'apparence de tous les écrans : à valider visuellement.
+  — Fait (validé par l'utilisateur) : `AppTheme.light` déclare `AppTextStyles.fontFamily` ; graisse
+  800 (`Sora-ExtraBold.ttf`) déclarée dans `pubspec.yaml` ; la déconnexion part du style ambiant au
+  lieu de le remplacer (testé). Apparence des écrans à vérifier après relance complète.
 - [x] **17. Écran Serveurs (vu au point 8)** : textes en dur (« Actif », `'$count serveur…'`) ;
   `_connecting` est une constante toujours fausse (indicateur de connexion jamais affiché) ; police
   `'JetBrainsMono'` écrite dans `_TokenDialog` ; `server_list_item.dart` est un fichier vide.
