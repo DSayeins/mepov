@@ -150,7 +150,8 @@ bool Win32Window::Create(const std::wstring& title,
 }
 
 bool Win32Window::Show() {
-  return ShowWindow(window_handle_, SW_SHOWNORMAL);
+  // Maximisée dès la première image (au lieu d'un agrandissement côté Dart après coup).
+  return ShowWindow(window_handle_, SW_SHOWMAXIMIZED);
 }
 
 // static

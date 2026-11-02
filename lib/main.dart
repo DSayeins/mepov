@@ -67,7 +67,7 @@ Future<void> main() async {
 
   await windowManager.waitUntilReadyToShow(options, () async {
     await windowManager.setTitle('Mepov');
-    await windowManager.maximize();
+    // Fenêtre maximisée côté natif : windows/runner/win32_window.cpp (Win32Window::Show).
     await windowManager.show();
     await windowManager.focus();
   });
