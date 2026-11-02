@@ -66,6 +66,8 @@ class AppTexts {
   static const String passwordLabel = 'Mot de passe';
   static const String passwordHint = 'Entrez votre mot de passe';
   static const String passwordError = 'Veuillez entrer votre mot de passe';
+  static const String passwordShow = 'Afficher le mot de passe';
+  static const String passwordHide = 'Masquer le mot de passe';
   static const String passwordConfirmLabel = 'Confirmer le mot de passe';
   static const String passwordMismatch = 'Les mots de passe ne correspondent pas';
   static const String passwordMinLength = 'Le mot de passe doit contenir au moins 6 caractères';

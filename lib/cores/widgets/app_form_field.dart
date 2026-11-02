@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/themes/app_colors.dart';
 import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
 
-class AppFormField extends StatelessWidget {
+/// Champ de formulaire du design system. Avec [obscureText] (mot de passe), un bouton permet
+/// d'afficher ou de masquer la saisie.
+class AppFormField extends StatefulWidget {
   const AppFormField({
     super.key,
     required this.controller,
@@ -34,29 +37,48 @@ class AppFormField extends StatelessWidget {
   final ValueChanged<String>? onSubmitted;
 
   @override
+  State<AppFormField> createState() => _AppFormFieldState();
+}
+
+class _AppFormFieldState extends State<AppFormField> {
+  late bool _obscured = widget.obscureText;
+
+  @override
   Widget build(BuildContext context) {
+    final w = widget;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: AppTextStyles.inputLabel),
+        Text(w.label, style: AppTextStyles.inputLabel),
         const SizedBox(height: AppSpacing.xs),
         TextFormField(
-          controller: controller,
-          keyboardType: keyboardType,
-          inputFormatters: inputFormatters,
-          validator: validator,
-          enabled: enabled,
-          autofocus: autofocus,
-          maxLines: maxLines,
-          obscureText: obscureText,
-          onFieldSubmitted: onSubmitted,
-          textAlignVertical: maxLines > 1 ? TextAlignVertical.top : TextAlignVertical.center,
+          controller: w.controller,
+          keyboardType: w.keyboardType,
+          inputFormatters: w.inputFormatters,
+          validator: w.validator,
+          enabled: w.enabled,
+          autofocus: w.autofocus,
+          maxLines: w.maxLines,
+          obscureText: _obscured,
+          onFieldSubmitted: w.onSubmitted,
+          textAlignVertical: w.maxLines > 1 ? TextAlignVertical.top : TextAlignVertical.center,
           style: AppTextStyles.input.copyWith(
-            color: enabled ? AppColors.textPrimary : AppColors.textMuted,
+            color: w.enabled ? AppColors.textPrimary : AppColors.textMuted,
           ),
           decoration: InputDecoration(
-            hintText: hint,
+            hintText: w.hint,
             hintStyle: AppTextStyles.inputHint,
+            suffixIcon: w.obscureText
+                ? IconButton(
+                    onPressed: () => setState(() => _obscured = !_obscured),
+                    tooltip: _obscured ? AppTexts.passwordShow : AppTexts.passwordHide,
+                    icon: Icon(
+                      _obscured ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                      size: 18,
+                      color: AppColors.textMuted,
+                    ),
+                  )
+                : null,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.md,
               vertical: AppSpacing.sm,
@@ -86,7 +108,7 @@ class AppFormField extends StatelessWidget {
               borderSide: const BorderSide(color: AppColors.danger, width: 1.5),
             ),
             filled: true,
-            fillColor: enabled ? AppColors.bgSurface : AppColors.bgElevated,
+            fillColor: w.enabled ? AppColors.bgSurface : AppColors.bgElevated,
           ),
         ),
       ],
