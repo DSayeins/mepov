@@ -109,9 +109,13 @@ changent le plus le quotidien du caissier, puis le reste.
 
 ## 🟡 Confort
 
-- [ ] **13. Clics en trop** : mode de paiement remis à zéro après chaque vente ; un article déjà au
+- [x] **13. Clics en trop** : mode de paiement remis à zéro après chaque vente ; un article déjà au
   panier ne peut plus être ajouté depuis la liste (coche) ; cliquer sur la ligne d'un article ne
   l'ajoute pas.
+  → Fait : le dernier mode d'une vente au comptant (un seul mode) est reproposé à la vente suivante et
+  en revenant au mode Caisse (mémoire de la session) ; un article déjà au panier garde son bouton
+  d'ajout (quantité + 1, dans la limite du stock) à côté de la coche ; un clic sur la ligne ajoute
+  l'article. Tests : `sale_product_panel_test.dart`, `sale_cart_panel_test.dart`.
 - [ ] **14. Clavier** : pas de raccourci pour valider ; Entrée dans la recherche n'ajoute rien ; boutons
   de quantité, modes de paiement, mode de vente, choix du client et remise en `GestureDetector`
   (inaccessibles au clavier).

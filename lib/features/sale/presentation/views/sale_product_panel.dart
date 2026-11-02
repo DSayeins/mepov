@@ -151,6 +151,7 @@ class _SaleProductPanelState extends State<SaleProductPanel> {
               emptyIcon: Icons.inventory_2_outlined,
               emptyTitle: AppTexts.noData,
               rowHeight: 52,
+              onRowTap: (p) => _addProduct(p),
               columns: [
                 AppTableColumn(
                   label: AppTexts.productName,
@@ -176,9 +177,9 @@ class _SaleProductPanelState extends State<SaleProductPanel> {
               ],
               actionsBuilder: (p) {
                 if (p.isOutOfStock && !widget.refund) return [];
+                // Déjà au panier : la coche le signale, le bouton augmente la quantité.
                 final inCart = cartState is CartReady && cartState.contains(p.id);
-                if (inCart) return [const _InCartIndicator()];
-                return [_AddProductButton(onTap: () => _addProduct(p))];
+                return [if (inCart) const _InCartIndicator(), _AddProductButton(onTap: () => _addProduct(p))];
               },
             );
           },

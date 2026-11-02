@@ -54,6 +54,9 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
   _SaleMode _mode = _SaleMode.caisse;
   PaymentMethod? _method;
   Client? _selectedClient;
+
+  // Dernier mode d'une vente au comptant : reproposé à la vente suivante (souvent Espèces).
+  PaymentMethod? _lastMethod;
   bool _printTicket = false;
 
   // Vente en plusieurs modes : parts saisies ; crédit : acompte facultatif.
@@ -96,8 +99,12 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
   void _onModeChanged(_SaleMode m) {
     setState(() {
       _mode = m;
-      // Un remboursement se fait en espèces par défaut ; une vente demande un choix explicite.
-      _method = m == _SaleMode.remboursement ? PaymentMethod.cash : null;
+      // Un remboursement se fait en espèces par défaut ; une vente reprend le dernier mode utilisé.
+      _method = switch (m) {
+        _SaleMode.remboursement => PaymentMethod.cash,
+        _SaleMode.caisse => _lastMethod,
+        _SaleMode.credit => null,
+      };
       _selectedClient = null;
       _resetSettlement();
     });
@@ -111,7 +118,7 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
         if (state is SaleCreated) {
           setState(() {
             _mode = _SaleMode.caisse;
-            _method = null;
+            _method = _lastMethod;
             _selectedClient = null;
             _resetSettlement();
             _formKey++;
@@ -463,6 +470,7 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
       items: items,
     );
 
+    if (_mode == _SaleMode.caisse && !_split) _lastMethod = _method;
     context.read<SaleBloc>().add(CreateSaleRequested(sale, printTicket: _printTicket));
   }
 

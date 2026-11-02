@@ -112,4 +112,21 @@ void main() {
     expect(find.text(AppTexts.saleOutOfStock), findsOneWidget);
     verifyNever(() => cartBloc.add(any()));
   });
+
+  testWidgets('article déjà au panier : le bouton reste et augmente la quantité', (tester) async {
+    await pumpPanel(tester, refund: false, products: [oil], cart: [oilInCart]);
+
+    await tester.tap(find.byIcon(Icons.add_rounded));
+
+    verify(() => cartBloc.add(const CartQuantityUpdated(productId: 'p2', quantity: 2))).called(1);
+  });
+
+  testWidgets("un clic sur la ligne ajoute l'article", (tester) async {
+    await pumpPanel(tester, refund: false, products: [oil]);
+
+    await tester.tap(find.text('Huile 1 L'));
+
+    final added = verify(() => cartBloc.add(captureAny())).captured.single as AddToCartRequested;
+    expect(added.dto.productId, 'p2');
+  });
 }

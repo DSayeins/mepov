@@ -8,6 +8,7 @@ import 'package:mepov/cores/di/service_locator.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/helpers/convert.dart';
 import 'package:mepov/cores/models/payment_method.dart';
+import 'package:mepov/cores/models/sale.dart';
 import 'package:mepov/cores/models/sale_item.dart';
 import 'package:mepov/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:mepov/features/client/presentation/bloc/client_bloc.dart';
@@ -197,5 +198,21 @@ void main() {
 
     expect(find.text('Erreur'), findsOneWidget);
     expect(find.text('Awa Diop'), findsNothing);
+  });
+
+  testWidgets('le dernier mode de paiement est conservé pour la vente suivante', (tester) async {
+    final saleStates = StreamController<SaleState>.broadcast();
+    addTearDown(saleStates.close);
+    whenListen(saleBloc, saleStates.stream, initialState: SaleInitial());
+    await pumpPanel(tester);
+
+    await tester.tap(find.text(AppTexts.saleCash));
+    await tester.pump();
+    await tester.tap(find.text(AppTexts.saleConfirm));
+    saleStates.add(const SaleCreated(SaleType.sale));
+    await tester.pump();
+
+    final confirm = tester.widget<FilledButton>(find.widgetWithText(FilledButton, AppTexts.saleConfirm));
+    expect(confirm.onPressed, isNotNull);
   });
 }
