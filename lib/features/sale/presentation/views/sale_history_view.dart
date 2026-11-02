@@ -13,6 +13,7 @@ import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
 import 'package:mepov/cores/widgets/app_refresh_button.dart';
+import 'package:mepov/cores/widgets/app_search_field.dart';
 import 'package:mepov/cores/widgets/app_snack_bar.dart';
 import 'package:mepov/cores/widgets/app_table.dart';
 import 'package:mepov/features/sale/presentation/bloc/sale_bloc.dart';
@@ -37,11 +38,12 @@ class _SaleHistoryViewState extends State<SaleHistoryView> {
   SaleType?    _typeFilter;
   SaleStatus?  _statusFilter;
   DateFilter _dateFilter = const DateFilter.preset(DatePreset.thisMonth);
+  String _query = '';
 
   List<Sale> get _filtered => _sales.where((s) {
     if (_typeFilter   != null && s.type   != _typeFilter)   return false;
     if (_statusFilter != null && s.status != _statusFilter) return false;
-    return true;
+    return matchesSaleQuery(s, _query);
   }).toList();
 
   @override
@@ -124,8 +126,20 @@ class _SaleHistoryViewState extends State<SaleHistoryView> {
     );
   }
 
+  /// Nombre de ventes filtrées, montant vendu (ventes et crédits) et montant remboursé.
+  String _summary() {
+    final sales = _filtered;
+    int sum(bool refund) =>
+        sales.where((s) => (s.type == SaleType.refund) == refund).fold<int>(0, (total, s) => total + s.total);
+    final refunded = sum(true);
+    return [
+      AppTexts.saleHistoryCount(sales.length),
+      AppTexts.saleHistorySold(Convert.numberToDisplay(sum(false))),
+      if (refunded > 0) AppTexts.saleHistoryRefunded(Convert.numberToDisplay(refunded)),
+    ].join(' · ');
+  }
+
   Widget _buildHeader(BuildContext context) {
-    final count = _filtered.length;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -134,7 +148,7 @@ class _SaleHistoryViewState extends State<SaleHistoryView> {
           children: [
             Text(AppTexts.saleHistory, style: AppTextStyles.h1),
             const SizedBox(height: AppSpacing.xs),
-            Text(_salesLoading ? '' : '$count vente${count > 1 ? "s" : ""}', style: AppTextStyles.bodySm),
+            Text(_salesLoading ? '' : _summary(), style: AppTextStyles.bodySm),
           ],
         ),
         const Spacer(),
@@ -254,6 +268,14 @@ class _SaleHistoryViewState extends State<SaleHistoryView> {
                   _typeFilter = _typeFilter == SaleType.credit ? null : SaleType.credit),
             ),
             AppFilterChip(
+              label: AppTexts.saleRefund,
+              active: _typeFilter == SaleType.refund,
+              color: AppColors.danger,
+              bg: AppColors.dangerSoft,
+              onTap: () => setState(() =>
+                  _typeFilter = _typeFilter == SaleType.refund ? null : SaleType.refund),
+            ),
+            AppFilterChip(
               label: AppTexts.saleCompleted,
               active: _statusFilter == SaleStatus.completed,
               color: AppColors.success,
@@ -272,12 +294,31 @@ class _SaleHistoryViewState extends State<SaleHistoryView> {
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
-        AppDateFilterBar(value: _dateFilter, onChanged: _changeDateFilter),
+        Row(
+          children: [
+            Expanded(child: AppDateFilterBar(value: _dateFilter, onChanged: _changeDateFilter)),
+            const SizedBox(width: AppSpacing.md),
+            AppSearchField(query: _query, onChanged: (q) => setState(() => _query = q)),
+          ],
+        ),
       ],
     );
   }
 
   static String _formatDate(DateTime dt) => DateFormat('dd/MM/yyyy HH:mm', 'fr_FR').format(dt);
+}
+
+/// Recherche dans l'historique : nom ou téléphone du client, nom d'un article, ou montant (chiffres
+/// contenus dans le total, espaces ignorés).
+@visibleForTesting
+bool matchesSaleQuery(Sale sale, String query) {
+  final q = query.trim().toLowerCase();
+  if (q.isEmpty) return true;
+  final digits = q.replaceAll(RegExp(r'\s'), '');
+  if (RegExp(r'^\d+$').hasMatch(digits) && sale.total.toString().contains(digits)) return true;
+  final client = sale.client;
+  if (client != null && (client.name.toLowerCase().contains(q) || (client.phone?.contains(q) ?? false))) return true;
+  return sale.items?.any((i) => i.productName.toLowerCase().contains(q)) ?? false;
 }
 
 // ─────────────────────────────────────────────

@@ -99,9 +99,13 @@ changent le plus le quotidien du caissier, puis le reste.
   « Utilisateur » dans l'historique et l'export ; le journal commence par le numéro de ticket
   (« Ticket n° … · montant · paiement »). Numéros de migration décalés : synchronisation incrémentale
   en v17, clôture de caisse en v17 ou v18. Non envoyé au serveur : le backend ignore ces colonnes.
-- [ ] **12. Historique** : réservé aux administrateurs (un caissier ne voit pas ses ventes du jour) ;
+- [x] **12. Historique** : réservé aux administrateurs (un caissier ne voit pas ses ventes du jour) ;
   pas de filtre « Remboursement », pas de recherche (client, article, montant), pas de total sur la
   période filtrée.
+  → Fait : historique laissé aux administrateurs (choix utilisateur : le caissier ne le voit pas). Filtre
+  « Remboursement » ; recherche par client (nom, téléphone), article ou montant (`matchesSaleQuery`) ;
+  en-tête « n ventes · Vendu … · Remboursé … » sur les ventes filtrées. Tests :
+  `sale_history_view_test.dart`.
 
 ## 🟡 Confort
 

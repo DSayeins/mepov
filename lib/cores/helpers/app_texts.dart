@@ -294,6 +294,10 @@ class AppTexts {
   static String saleTicketNumber(String saleId) =>
       'Ticket n° ${saleId.substring(0, saleId.length < 8 ? saleId.length : 8).toUpperCase()}';
   static const String saleUser = 'Utilisateur';
+  static const String saleHistorySearchHint = 'Client, article ou montant';
+  static String saleHistoryCount(int count) => '$count vente${count > 1 ? 's' : ''}';
+  static String saleHistorySold(String amount) => 'Vendu $amount';
+  static String saleHistoryRefunded(String amount) => 'Remboursé $amount';
   static const String saleSplitPayment = 'Plusieurs modes';
   static const String saleSinglePayment = 'Un seul mode';
   static const String saleSplitAdd = 'Ajouter un mode';
