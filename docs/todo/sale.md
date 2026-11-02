@@ -124,7 +124,14 @@ changent le plus le quotidien du caissier, puis le reste.
   Quantités (+, −, saisie), remise de ligne, modes de paiement, mode de vente, choix du client et
   clients de la liste passent par `_Pressable` (Tab, Entrée ou Espace, bordure ou fond au focus).
   Tests : F12 dans `sale_cart_panel_test.dart`.
-- [ ] **15. Panier perdu à la fermeture** : `CartRepositoryImpl` le garde en mémoire seulement.
+- [x] **15. Panier perdu à la fermeture** : `CartRepositoryImpl` le garde en mémoire seulement.
+  → Fait (en base, choix utilisateur) : migration v18, tables `cart_items` (articles dans l'ordre
+  d'ajout, quantité, remise de ligne, promotion) et `cart` (ligne unique : remise globale), non
+  synchronisées. `CartLocalDatasource` ; `CartRepositoryImpl` en base (erreurs → `DatabaseFailure`) ;
+  remise globale via `GetCartDiscount` / `UpdateCartDiscount`. Le panier est rechargé au démarrage
+  (`CartLoaded`), vidé après la vente. Mode de paiement et client ne sont pas conservés.
+  Migrations décalées : synchronisation incrémentale en v19, clôture de caisse en v19 ou v20.
+  Tests : `cart_local_datasource_test.dart`, `cart_bloc_test.dart`, migration.
 
 ## 🧹 Code
 

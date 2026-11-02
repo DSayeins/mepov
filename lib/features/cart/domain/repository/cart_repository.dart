@@ -18,6 +18,12 @@ abstract class CartRepository {
   /// Met à jour la réduction d'un article.
   Future<Either<Failure, Unit>> updateReduction(String productId, int reduction);
 
-  /// Vide le panier.
+  /// Remise globale de la vente en cours (montant).
+  Future<Either<Failure, int>> getDiscount();
+
+  /// Enregistre la remise globale de la vente en cours.
+  Future<Either<Failure, Unit>> updateDiscount(int discount);
+
+  /// Vide le panier et remet la remise globale à zéro.
   Future<Either<Failure, Unit>> clear();
 }

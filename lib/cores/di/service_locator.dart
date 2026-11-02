@@ -34,7 +34,7 @@ Future<void> setupLocator() async {
   registerServer(sl, db);
   registerProduct(sl, db);
   registerMovement(sl, db);
-  registerCart(sl);
+  registerCart(sl, db);
   registerSale(sl, db);
   registerClient(sl, db);
   registerCredit(sl, db);

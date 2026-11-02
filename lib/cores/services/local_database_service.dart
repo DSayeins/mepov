@@ -10,7 +10,7 @@ class LocalDatabaseService {
   LocalDatabaseService._();
 
   /// Version courante du schéma.
-  static const int currentVersion = 17;
+  static const int currentVersion = 18;
 
   /// Tables à suppression logique (`deleted_at`), voir docs/backend/2026-10-13-confirmation-deleted-at.md.
   static const List<String> softDeletedTables = ['products', 'expenses', 'clients'];
@@ -121,6 +121,7 @@ class LocalDatabaseService {
     await _createShopDestinationsTable(db);
     await _createPromotionsTable(db);
     await _createPromotionProductsTable(db);
+    await _createCartTables(db);
   }
 
   static Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
@@ -190,6 +191,10 @@ class LocalDatabaseService {
     if (oldVersion < 17) {
       // Remise globale de la vente (montant) ; le total enregistré est déjà remise déduite.
       await db.execute('ALTER TABLE sales ADD COLUMN discount INTEGER NOT NULL DEFAULT 0');
+    }
+    if (oldVersion < 18) {
+      // Panier en cours : conservé si l'application se ferme pendant une vente.
+      await _createCartTables(db);
     }
   }
 
@@ -294,6 +299,27 @@ class LocalDatabaseService {
         user_id        TEXT,
         user_name      TEXT,
         discount       INTEGER NOT NULL DEFAULT 0
+      )
+    ''');
+  }
+
+  /// Panier en cours (non synchronisé) : ses articles, et une ligne unique pour la remise globale.
+  static Future<void> _createCartTables(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS cart_items (
+        product_id    TEXT    PRIMARY KEY,
+        product_name  TEXT    NOT NULL,
+        quantity      INTEGER NOT NULL,
+        unit_price    INTEGER NOT NULL,
+        reduction     INTEGER NOT NULL DEFAULT 0,
+        has_promotion INTEGER NOT NULL DEFAULT 0,
+        position      INTEGER NOT NULL
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS cart (
+        id       INTEGER PRIMARY KEY CHECK (id = 1),
+        discount INTEGER NOT NULL DEFAULT 0
       )
     ''');
   }

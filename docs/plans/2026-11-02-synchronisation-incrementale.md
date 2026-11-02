@@ -138,7 +138,7 @@ une ligne de la boutique, dans l'une des 7 tables, a un `updated_at` postérieur
 
 ## Volet app (`mepov`)
 
-### Tâche A1 : migration v18 (suivi des changements)
+### Tâche A1 : migration v19 (suivi des changements)
 
 **Fichiers :**
 - Modifier : `lib/cores/services/local_database_service.dart`
@@ -146,7 +146,7 @@ une ligne de la boutique, dans l'une des 7 tables, a un `updated_at` postérieur
 
 **Interfaces :**
 - Produit :
-  - `static const int currentVersion = 18;`
+  - `static const int currentVersion = 19;`
   - `static const List<String> syncedTables` (ordre des contraintes globales) ;
   - `static Future<void> installSyncTracking(DatabaseExecutor db)` : sur chaque table synchronisée,
     colonnes `sync_rev INTEGER NOT NULL DEFAULT 1`, `synced_rev INTEGER NOT NULL DEFAULT 0`,
@@ -168,23 +168,23 @@ une ligne de la boutique, dans l'une des 7 tables, a un `updated_at` postérieur
   Une insertion (y compris `INSERT OR REPLACE`) part avec `sync_rev = 1, synced_rev = 0` : à envoyer.
 
 - [ ] **Étape 1 : écrire les tests** (SQLite réel, `openAt` sur un dossier temporaire)
-  - `v18 : une ligne créée est à envoyer` : insertion d'une vente → `sync_rev 1, synced_rev 0`.
-  - `v18 : une modification augmente sync_rev et efface sync_error` : `sync_error = 'x'`, puis
+  - `v19 : une ligne créée est à envoyer` : insertion d'une vente → `sync_rev 1, synced_rev 0`.
+  - `v19 : une modification augmente sync_rev et efface sync_error` : `sync_error = 'x'`, puis
     `UPDATE sales SET total = 10` → `sync_rev 2`, `sync_error` null.
-  - `v18 : écrire synced_rev ou sync_error ne déclenche rien` : `UPDATE sales SET synced_rev = 1` →
+  - `v19 : écrire synced_rev ou sync_error ne déclenche rien` : `UPDATE sales SET synced_rev = 1` →
     `sync_rev` reste 1.
-  - `v18 : une suppression logique est à envoyer` : `UPDATE products SET deleted_at = …` →
+  - `v19 : une suppression logique est à envoyer` : `UPDATE products SET deleted_at = …` →
     `sync_rev` augmente.
-  - `v18 : migration depuis v17` : base v17 avec une vente existante → après ouverture, colonnes
+  - `v19 : migration depuis v18` : base v18 avec une vente existante → après ouverture, colonnes
     présentes, vente à envoyer (`synced_rev 0`), table `sync_state` présente.
   - `restauration : tout est renvoyé` : base avec `synced_rev = sync_rev` partout, fichier
     `restore_pending.db` de même contenu → après `openAt`, `synced_rev = 0` partout.
-  - Mettre à jour les assertions de version existantes (17 → 18).
+  - Mettre à jour les assertions de version existantes (18 → 19).
 - [ ] **Étape 2 :** `flutter test test/cores/services/local_database_service_test.dart` → échec.
 - [ ] **Étape 3 :** implémenter.
 - [ ] **Étape 4 :** relancer → succès ; `flutter test` → tout passe (aucun datasource ne doit
   changer de comportement).
-- [ ] **Étape 5 :** commit `feat: suivi des lignes à synchroniser (migration v18)`.
+- [ ] **Étape 5 :** commit `feat: suivi des lignes à synchroniser (migration v19)`.
 
 ### Tâche A2 : `SyncOutbox`
 

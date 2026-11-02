@@ -1,48 +1,61 @@
 import 'package:dartz/dartz.dart';
 import 'package:mepov/cores/error/failure.dart';
 import 'package:mepov/cores/models/sale_item.dart';
+import 'package:mepov/features/cart/data/datasource/cart_local_datasource.dart';
 import 'package:mepov/features/cart/domain/repository/cart_repository.dart';
 
 class CartRepositoryImpl implements CartRepository {
-  final List<SaleItem> _items = [];
+  const CartRepositoryImpl(this._local);
 
-  @override
-  Future<Either<Failure, List<SaleItem>>> getItems() async => Right(List.unmodifiable(_items));
+  final CartLocalDatasource _local;
 
-  @override
-  Future<Either<Failure, Unit>> addItem(SaleItem item) async {
-    if (_items.any((i) => i.productId == item.productId)) return const Right(unit);
-    _items.add(item);
-    return const Right(unit);
+  Future<Either<Failure, T>> _guard<T>(Future<T> Function() action) async {
+    try {
+      return Right(await action());
+    } catch (_) {
+      return const Left(DatabaseFailure());
+    }
   }
 
   @override
-  Future<Either<Failure, Unit>> removeItem(String productId) async {
-    _items.removeWhere((i) => i.productId == productId);
-    return const Right(unit);
-  }
+  Future<Either<Failure, List<SaleItem>>> getItems() => _guard(_local.getItems);
 
   @override
-  Future<Either<Failure, Unit>> updateQuantity(String productId, int quantity) async {
-    final index = _items.indexWhere((i) => i.productId == productId);
-    if (index == -1) return const Right(unit);
-    final item = _items[index];
-    _items[index] = item.copyWith(quantity: quantity, id: '', saleId: '');
-    return const Right(unit);
-  }
+  Future<Either<Failure, Unit>> addItem(SaleItem item) => _guard(() async {
+    await _local.add(item);
+    return unit;
+  });
 
   @override
-  Future<Either<Failure, Unit>> updateReduction(String productId, int reduction) async {
-    final index = _items.indexWhere((i) => i.productId == productId);
-    if (index == -1) return const Right(unit);
-    final item = _items[index];
-    _items[index] = item.copyWith(reduction: reduction, id: '', saleId: '');
-    return const Right(unit);
-  }
+  Future<Either<Failure, Unit>> removeItem(String productId) => _guard(() async {
+    await _local.remove(productId);
+    return unit;
+  });
 
   @override
-  Future<Either<Failure, Unit>> clear() async {
-    _items.clear();
-    return const Right(unit);
-  }
+  Future<Either<Failure, Unit>> updateQuantity(String productId, int quantity) => _guard(() async {
+    await _local.updateQuantity(productId, quantity);
+    return unit;
+  });
+
+  @override
+  Future<Either<Failure, Unit>> updateReduction(String productId, int reduction) => _guard(() async {
+    await _local.updateReduction(productId, reduction);
+    return unit;
+  });
+
+  @override
+  Future<Either<Failure, int>> getDiscount() => _guard(_local.getDiscount);
+
+  @override
+  Future<Either<Failure, Unit>> updateDiscount(int discount) => _guard(() async {
+    await _local.setDiscount(discount);
+    return unit;
+  });
+
+  @override
+  Future<Either<Failure, Unit>> clear() => _guard(() async {
+    await _local.clear();
+    return unit;
+  });
 }

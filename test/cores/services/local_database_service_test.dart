@@ -73,12 +73,19 @@ void main() {
       await db.close();
     });
 
-    test('une base v2 (version client 108bfbd) conserve ses données métier en v17', () async {
+    test('v18 : tables du panier en cours', () async {
+      final db = await LocalDatabaseService.openAt(dir.path);
+      final tables = (await db.rawQuery("SELECT name FROM sqlite_master WHERE type = 'table'")).map((r) => r['name']);
+      expect(tables, containsAll(['cart_items', 'cart']));
+      await db.close();
+    });
+
+    test('une base v2 (version client 108bfbd) conserve ses données métier en v18', () async {
       await createV2Database(p.join(dir.path, LocalDatabaseService.fileName));
 
       final db = await LocalDatabaseService.openAt(dir.path);
 
-      expect(await db.getVersion(), 17);
+      expect(await db.getVersion(), 18);
       // v14 : suppressions logiques, toutes les lignes existantes restent actives.
       for (final table in ['products', 'expenses', 'clients']) {
         expect((await db.query(table)).single['deleted_at'], isNull, reason: table);
@@ -209,7 +216,7 @@ void main() {
 
       final db = await LocalDatabaseService.openAt(dir.path);
 
-      expect(await db.getVersion(), 17);
+      expect(await db.getVersion(), 18);
       expect((await db.query('products')).single['name'], 'Riz 5 kg');
       await db.close();
     });
