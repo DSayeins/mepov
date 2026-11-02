@@ -3,7 +3,9 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:mepov/cores/router/app_routes.dart';
 import 'package:mepov/cores/di/service_locator.dart';
 import 'package:mepov/cores/error/failure.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
@@ -217,6 +219,32 @@ void main() {
     expect(updated.origin, isNull);
     expect(updated.reason, isNull);
     expect(updated.quantity, 7);
+  });
+
+  testWidgets('retour sans page précédente (arrivée directe) : liste des articles', (tester) async {
+    when(() => getMovements(any())).thenAnswer((_) async => Right([entry]));
+    tester.view.physicalSize = const Size(1366, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final router = GoRouter(
+      initialLocation: AppRoutes.productMovementsOf('p1'),
+      routes: [
+        GoRoute(path: AppRoutes.products, builder: (_, _) => const Scaffold(body: Text('articles'))),
+        GoRoute(
+          path: AppRoutes.productMovements,
+          builder: (_, state) => Scaffold(body: MovementScreen(productId: state.pathParameters['id']!)),
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      BlocProvider<ProductBloc>.value(value: productBloc, child: MaterialApp.router(routerConfig: router)),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.pumpAndSettle();
+
+    expect(find.text('articles'), findsOneWidget);
   });
 
   testWidgets('premier chargement en échec : message affiché une seule fois (pas de notification)', (tester) async {

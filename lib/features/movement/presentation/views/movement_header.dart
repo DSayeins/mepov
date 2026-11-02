@@ -154,14 +154,18 @@ class _BackButton extends StatefulWidget {
 class _BackButtonState extends State<_BackButton> {
   bool _focused = false;
 
+  /// Page précédente si on y est arrivé par `push` (liste des articles) ; sinon (arrivée directe par
+  /// `go`), rien à dépiler : retour à la liste des articles.
+  void _back() => context.canPop() ? context.pop() : context.go(AppRoutes.products);
+
   @override
   Widget build(BuildContext context) {
     return FocusableActionDetector(
       mouseCursor: SystemMouseCursors.click,
       onShowFocusHighlight: (v) => setState(() => _focused = v),
-      actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => context.pop())},
+      actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => _back())},
       child: GestureDetector(
-        onTap: () => context.pop(),
+        onTap: _back,
         child: Container(
           width: 32,
           height: 32,

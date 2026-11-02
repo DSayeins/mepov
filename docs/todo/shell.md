@@ -35,8 +35,9 @@ règle 4 à 6, puis le clavier (12, 13), puis le reste.
 - [x] **6. Aucune section active sur l'écran des mouvements** : comparaison exacte
   (`location == item.route`), « Produits » n'est pas mis en évidence sur `/products/:id/movements`.
   — Corrigé par le point 10 (section active par préfixe, test de la barre latérale).
-- [ ] **7. Retour des mouvements fragile** : `context.pop()` suppose une arrivée par `push` ; depuis
+- [x] **7. Retour des mouvements fragile** : `context.pop()` suppose une arrivée par `push` ; depuis
   un `go()`, il n'y a rien à dépiler. Prévoir `go(AppRoutes.products)` si `canPop()` est faux.
+  — Corrigé : `pop()` si possible, sinon liste des articles (testé avec une arrivée directe).
 
 ## 🟠 Fonctionnel
 
