@@ -23,7 +23,9 @@ void registerCashier(GetIt sl, Database db) {
   sl.registerLazySingleton<ClosureLocalDatasource>(() => ClosureLocalDatasource(db, sl()));
   sl.registerLazySingleton<CashierExportService>(() => const CashierExportService());
   sl.registerLazySingleton<TicketZService>(() => const TicketZService());
-  sl.registerLazySingleton<CashierRepository>(() => CashierRepositoryImpl(localDatasource: sl(), exportService: sl()));
+  sl.registerLazySingleton<CashierRepository>(
+    () => CashierRepositoryImpl(localDatasource: sl(), closureDatasource: sl(), shopService: sl(), exportService: sl()),
+  );
   sl.registerLazySingleton<ClosureRepository>(
     () => ClosureRepositoryImpl(localDatasource: sl(), shopService: sl(), userService: sl(), ticketZService: sl()),
   );
@@ -34,7 +36,7 @@ void registerCashier(GetIt sl, Database db) {
   sl.registerLazySingleton(() => GetPendingClosure(sl()));
   sl.registerLazySingleton(() => PrintTicketZ(sl()));
   sl.registerLazySingleton(() => ClosureGuard(sl()));
-  sl.registerFactory(() => CashierBloc(getCashier: sl(), exportCashier: sl()));
+  sl.registerFactory(() => CashierBloc(getCashier: sl(), exportCashier: sl(), printTicketZ: sl()));
   sl.registerFactory(
     () => ClosureBloc(
       getCurrentRegister: sl(),

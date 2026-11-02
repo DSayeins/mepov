@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/helpers/convert.dart';
+import 'package:mepov/cores/models/cashier_closure.dart';
 import 'package:mepov/cores/models/cashier_entry.dart';
 import 'package:mepov/cores/models/expense.dart';
 import 'package:mepov/cores/models/payment_method.dart';
@@ -12,6 +14,8 @@ import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
 import 'package:mepov/cores/widgets/app_table.dart';
+import 'package:mepov/features/cashier/presentation/bloc/cashier_bloc.dart';
+import 'package:mepov/features/cashier/presentation/views/closure_snapshot.dart';
 import 'package:mepov/features/sale/presentation/views/sale_detail_panel.dart';
 
 // ─────────────────────────────────────────────
@@ -19,10 +23,13 @@ import 'package:mepov/features/sale/presentation/views/sale_detail_panel.dart';
 // ─────────────────────────────────────────────
 
 class CashierDetailPanel extends StatelessWidget {
-  const CashierDetailPanel({super.key, required this.entry, required this.onClose});
+  const CashierDetailPanel({super.key, required this.entry, required this.onClose, this.closure});
 
   final CashierEntry entry;
   final VoidCallback onClose;
+
+  /// Clôture de la caisse affichée : instantané et réimpression du ticket Z.
+  final CashierClosure? closure;
 
   static final _timeFmt = DateFormat('HH:mm', 'fr_FR');
 
@@ -42,7 +49,7 @@ class CashierDetailPanel extends StatelessWidget {
             const Divider(height: 1),
             _buildSummary(),
             const Divider(height: 1),
-            Expanded(child: _buildContent()),
+            Expanded(child: _buildContent(context)),
           ],
         ),
       ),
@@ -54,7 +61,15 @@ class CashierDetailPanel extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.lg, AppSpacing.md, AppSpacing.lg),
       child: Row(
         children: [
-          Expanded(child: Text(Convert.dayToDisplay(entry.createdAt), style: AppTextStyles.h3)),
+          Expanded(
+            child: Text(
+              switch (closure) {
+                final closure? => AppTexts.ticketZName(closure.number),
+                null => Convert.dayToDisplay(entry.createdAt),
+              },
+              style: AppTextStyles.h3,
+            ),
+          ),
           AppTableAction(icon: Icons.close_rounded, hoverColor: AppColors.textMuted, onTap: onClose),
         ],
       ),
@@ -98,9 +113,21 @@ class CashierDetailPanel extends StatelessWidget {
     );
   }
 
-  Widget _buildContent() {
+  Widget _buildContent(BuildContext context) {
     return ListView(
       children: [
+        if (closure case final closure?) ...[
+          ClosureSnapshot(closure: closure),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.xl, 0, AppSpacing.xl, AppSpacing.md),
+            child: OutlinedButton.icon(
+              onPressed: () => context.read<CashierBloc>().add(TicketZReprintRequested(closure)),
+              icon: const Icon(Icons.print_rounded, size: 16),
+              label: const Text(AppTexts.closurePrint),
+            ),
+          ),
+          const Divider(height: 1, color: AppColors.divider),
+        ],
         if (entry.paymentsByMethod.isNotEmpty) ...[
           _SectionHeader(title: AppTexts.cashierByMethod, count: entry.paymentsByMethod.length),
           for (final method in PaymentMethod.values)

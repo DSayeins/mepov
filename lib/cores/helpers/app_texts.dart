@@ -391,6 +391,12 @@ class AppTexts {
   static String closureDone(int number) => 'Clôture Z n°$number enregistrée';
   static const String closurePrint = 'Imprimer le ticket Z';
   static const String closureNext = 'Voir la nouvelle caisse';
+  static const String cashierHistoryOpen = 'Ouverte';
+  static const String cashierHistoryJust = 'Juste';
+  static String cashierHistoryGap(String gap) => 'Écart $gap';
+  static String cashierHistoryPeriod(String from, String to) => '$from → $to';
+  static const String cashierHistoryLegacy = 'Avant la mise en service';
+  static const String cashierHistorySnapshot = 'Clôture';
 
   static const String saleTotal = 'Total';
   static const String saleItemsCount = 'Articles';

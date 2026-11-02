@@ -26,3 +26,13 @@ final class ExportCashierRequested extends CashierEvent {
   @override
   List<Object?> get props => [entries];
 }
+
+/// Réimprime le ticket Z d'une caisse clôturée.
+final class TicketZReprintRequested extends CashierEvent {
+  const TicketZReprintRequested(this.closure);
+
+  final CashierClosure closure;
+
+  @override
+  List<Object?> get props => [closure];
+}

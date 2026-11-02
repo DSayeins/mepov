@@ -4,6 +4,7 @@ import 'package:mepov/cores/di/service_locator.dart';
 import 'package:mepov/cores/enums/date_preset.dart';
 import 'package:mepov/cores/services/user_service.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
+import 'package:mepov/cores/models/cashier_closure.dart';
 import 'package:mepov/cores/models/cashier_entry.dart';
 import 'package:mepov/cores/models/cashier_summary.dart';
 import 'package:mepov/cores/models/date_filter.dart';
@@ -11,6 +12,7 @@ import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
 import 'package:mepov/cores/widgets/app_date_filter_bar.dart';
 import 'package:mepov/cores/widgets/app_snack_bar.dart';
+import 'package:mepov/features/cashier/domain/models/cashier_history.dart';
 import 'package:mepov/features/cashier/presentation/bloc/cashier_bloc.dart';
 import 'package:mepov/features/cashier/presentation/views/cashier_card.dart';
 import 'package:mepov/features/cashier/presentation/views/cashier_detail_panel.dart';
@@ -54,8 +56,14 @@ class _CashierViewState extends State<_CashierView> {
   DateFilter _dateFilter = const DateFilter.preset(DatePreset.thisMonth);
   CashierEntry? _selected;
 
-  /// Dernière liste chargée ; null avant le premier chargement et après un échec.
-  List<CashierEntry>? _lastEntries;
+  /// Dernier historique chargé ; null avant le premier chargement et après un échec.
+  CashierHistory? _lastHistory;
+
+  /// Clôture de la caisse sélectionnée ; null pour la caisse en cours ou une journée.
+  CashierClosure? get _selectedClosure {
+    final id = _selected?.id;
+    return _lastHistory?.closed.where((r) => r.entry.id == id).firstOrNull?.closure;
+  }
 
   @override
   void initState() {
@@ -78,11 +86,11 @@ class _CashierViewState extends State<_CashierView> {
 
   void _closePanel() => setState(() => _selected = null);
 
-  /// Remplace la journée affichée dans le panneau par sa version rechargée.
-  void _refreshSelection(List<CashierEntry> entries) {
+  /// Remplace la caisse affichée dans le panneau par sa version rechargée.
+  void _refreshSelection(CashierHistory history) {
     final id = _selected?.id;
     if (id == null) return;
-    setState(() => _selected = entries.where((e) => e.id == id).firstOrNull);
+    setState(() => _selected = history.entries.where((e) => e.id == id).firstOrNull);
   }
 
   @override
@@ -92,10 +100,12 @@ class _CashierViewState extends State<_CashierView> {
       listener: (context, state) {
         if (state is CashierExportFailure) {
           context.showSnackBar(state.message, type: SnackBarType.error);
+        } else if (state is CashierPrintFailure) {
+          context.showSnackBar(state.message, type: SnackBarType.error);
         } else if (state is CashierExported) {
           context.showSnackBar(AppTexts.cashierExportSuccess);
         } else if (state is CashierLoaded) {
-          _refreshSelection(state.entries);
+          _refreshSelection(state.history);
         }
       },
       child: Padding(
@@ -120,14 +130,15 @@ class _CashierViewState extends State<_CashierView> {
           curr is CashierLoading || curr is CashierInitial || curr is CashierLoaded || curr is CashierFailure,
       builder: (context, state) {
         if (state is CashierFailure) {
-          _lastEntries = null;
+          _lastHistory = null;
           return _buildFailure(state.message);
         }
-        if (state is CashierLoaded) _lastEntries = state.entries;
+        if (state is CashierLoaded) _lastHistory = state.history;
 
         // Pendant un rafraîchissement, la dernière liste reste affichée sous une barre de progression.
-        final entries = _lastEntries;
-        if (entries == null) return const Center(child: CircularProgressIndicator());
+        final history = _lastHistory;
+        if (history == null) return const Center(child: CircularProgressIndicator());
+        final entries = history.entries;
         final refreshing = state is! CashierLoaded;
 
         return Column(
@@ -143,7 +154,7 @@ class _CashierViewState extends State<_CashierView> {
                       children: [
                         CashierSummaryBar(summary: CashierSummary.fromEntries(entries)),
                         const SizedBox(height: AppSpacing.lg),
-                        Expanded(child: _buildList(entries)),
+                        Expanded(child: _buildList(history)),
                       ],
                     ),
             ),
@@ -153,19 +164,35 @@ class _CashierViewState extends State<_CashierView> {
     );
   }
 
-  Widget _buildList(List<CashierEntry> entries) {
+  /// Caisse en cours, caisses clôturées, puis jours d'avant la mise en service sous leur intertitre.
+  Widget _buildList(CashierHistory history) {
+    Widget card(CashierEntry entry, {CashierClosure? closure, bool isCurrent = false}) => CashierCard(
+      entry: entry,
+      closure: closure,
+      isCurrent: isCurrent,
+      selected: _selected?.id == entry.id,
+      onTap: () => _selectEntry(entry),
+    );
+
+    final items = [
+      if (history.current case final current?) card(current.entry, isCurrent: true),
+      for (final register in history.closed) card(register.entry, closure: register.closure),
+      if (history.legacyDays.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.sm),
+          child: Text(AppTexts.cashierHistoryLegacy, style: AppTextStyles.h3),
+        ),
+      for (final day in history.legacyDays) card(day),
+    ];
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
           child: ListView.separated(
-            itemCount: entries.length,
+            itemCount: items.length,
             separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-            itemBuilder: (_, i) => CashierCard(
-              entry: entries[i],
-              selected: _selected?.id == entries[i].id,
-              onTap: () => _selectEntry(entries[i]),
-            ),
+            itemBuilder: (_, i) => items[i],
           ),
         ),
         AnimatedSize(
@@ -178,7 +205,7 @@ class _CashierViewState extends State<_CashierView> {
           curve: Curves.easeOut,
           child: _selected == null
               ? const SizedBox.shrink()
-              : CashierDetailPanel(entry: _selected!, onClose: _closePanel),
+              : CashierDetailPanel(entry: _selected!, closure: _selectedClosure, onClose: _closePanel),
         ),
       ],
     );

@@ -43,7 +43,7 @@ class _DayCount extends StatelessWidget {
       buildWhen: (_, curr) => curr is CashierLoaded || curr is CashierFailure,
       builder: (context, state) {
         if (state is! CashierLoaded) return const SizedBox.shrink();
-        final count = state.entries.length;
+        final count = state.history.entries.length;
         return Text(
           '$count ${count > 1 ? AppTexts.cashierDayMany : AppTexts.cashierDayOne}',
           style: AppTextStyles.bodySm,
@@ -64,13 +64,15 @@ class _ExportButton extends StatelessWidget {
           curr is CashierExporting ||
           curr is CashierExported ||
           curr is CashierExportFailure ||
+          curr is CashierPrintFailure ||
           curr is CashierFailure,
       builder: (context, state) {
         final entries = switch (state) {
-          CashierLoaded(:final entries) => entries,
+          CashierLoaded(:final history) => history.entries,
           CashierExporting(:final entries) => entries,
           CashierExported(:final entries) => entries,
           CashierExportFailure(:final entries) => entries,
+          CashierPrintFailure(:final entries) => entries,
           _ => null,
         };
         final isExporting = state is CashierExporting;

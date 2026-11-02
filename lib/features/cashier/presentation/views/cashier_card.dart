@@ -1,19 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/helpers/convert.dart';
+import 'package:mepov/cores/models/cashier_closure.dart';
 import 'package:mepov/cores/models/cashier_entry.dart';
 import 'package:mepov/cores/themes/app_colors.dart';
 import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
 
-/// Résumé d'une journée de caisse : encaissements, dépenses, remboursements, net et espèces attendues.
+/// Résumé d'une caisse (ou d'une journée d'avant la mise en service) : encaissements, dépenses,
+/// remboursements, net et espèces attendues.
 class CashierCard extends StatefulWidget {
-  const CashierCard({super.key, required this.entry, required this.selected, required this.onTap});
+  const CashierCard({
+    super.key,
+    required this.entry,
+    required this.selected,
+    required this.onTap,
+    this.closure,
+    this.isCurrent = false,
+  });
 
   final CashierEntry entry;
   final bool selected;
   final VoidCallback onTap;
+
+  /// Clôture de la caisse : titre « Z n°… », période et badge d'écart.
+  final CashierClosure? closure;
+
+  /// Caisse en cours : titre « Caisse en cours depuis … » et badge « Ouverte ».
+  final bool isCurrent;
 
   @override
   State<CashierCard> createState() => _CashierCardState();
@@ -53,7 +68,7 @@ class _CashierCardState extends State<CashierCard> {
           ),
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final date = Text(Convert.dayToDisplay(e.createdAt), style: AppTextStyles.bodyMedium);
+              final date = _buildTitle();
               final amounts = [
                 _Amount(label: AppTexts.cashierPayment, value: e.payment, color: AppColors.success),
                 _Amount(label: AppTexts.cashierExpense, value: e.expense, color: AppColors.danger),
@@ -103,6 +118,80 @@ class _CashierCardState extends State<CashierCard> {
           ),
         ),
       ),
+    );
+  }
+
+  /// Titre de la carte : caisse en cours, caisse clôturée ou journée d'avant la mise en service.
+  Widget _buildTitle() {
+    final closure = widget.closure;
+    if (closure != null) {
+      final (String badge, Color color, Color bg) = closure.gap == 0
+          ? (AppTexts.cashierHistoryJust, AppColors.success, AppColors.successSoft)
+          : (
+              AppTexts.cashierHistoryGap(Convert.signedNumberToDisplay(closure.gap)),
+              AppColors.danger,
+              AppColors.dangerSoft,
+            );
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _TitleRow(title: AppTexts.ticketZName(closure.number), badge: _Badge(label: badge, color: color, bg: bg)),
+          const SizedBox(height: 2),
+          Text(
+            AppTexts.cashierHistoryPeriod(
+              Convert.dateTimeToDisplay(closure.periodStart),
+              Convert.dateTimeToDisplay(closure.periodEnd),
+            ),
+            style: AppTextStyles.caption.copyWith(color: AppColors.textMuted),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      );
+    }
+    if (widget.isCurrent) {
+      return _TitleRow(
+        title: AppTexts.closureSince(Convert.dateTimeToDisplay(widget.entry.createdAt)),
+        badge: const _Badge(label: AppTexts.cashierHistoryOpen, color: AppColors.accent, bg: AppColors.accentSoft),
+      );
+    }
+    return Text(Convert.dayToDisplay(widget.entry.createdAt), style: AppTextStyles.bodyMedium);
+  }
+}
+
+class _TitleRow extends StatelessWidget {
+  const _TitleRow({required this.title, required this.badge});
+
+  final String title;
+  final Widget badge;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Flexible(
+          child: Text(title, style: AppTextStyles.bodyMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        badge,
+      ],
+    );
+  }
+}
+
+class _Badge extends StatelessWidget {
+  const _Badge({required this.label, required this.color, required this.bg});
+
+  final String label;
+  final Color color;
+  final Color bg;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 2),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.sm)),
+      child: Text(label, style: AppTextStyles.captionMedium.copyWith(color: color)),
     );
   }
 }
