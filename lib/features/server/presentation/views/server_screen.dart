@@ -15,7 +15,6 @@ import 'package:mepov/cores/sync/sync_status_service.dart';
 import 'package:mepov/cores/widgets/app_snack_bar.dart';
 import 'package:mepov/features/server/presentation/bloc/server_bloc.dart';
 
-part 'server_list_item.dart';
 part 'server_dialog.dart';
 
 // ─────────────────────────────────────────────
@@ -72,7 +71,7 @@ class _ServerView extends StatelessWidget {
               builder: (context, state) {
                 if (state is! ServerLoaded) return const SizedBox.shrink();
                 final count = state.servers.length;
-                return Text('$count serveur${count > 1 ? "s" : ""}', style: AppTextStyles.bodySm);
+                return Text(AppTexts.serverCount(count), style: AppTextStyles.bodySm);
               },
             ),
           ],
@@ -174,7 +173,6 @@ class _ServerCard extends StatefulWidget {
 
 class _ServerCardState extends State<_ServerCard> {
   bool _hovered = false;
-  final bool _connecting = false;
 
   @override
   Widget build(BuildContext context) {
@@ -239,7 +237,7 @@ class _ServerCardState extends State<_ServerCard> {
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 child: const Text(
-                  'Actif',
+                  AppTexts.serverActive,
                   style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.success),
                 ),
               ),
@@ -266,13 +264,11 @@ class _ServerCardState extends State<_ServerCard> {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (s.isActive) ...[
-          _connecting
-              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-              : TextButton.icon(
-                  onPressed: () => _connect(context),
-                  icon: const Icon(Icons.login_rounded, size: 14),
-                  label: const Text(AppTexts.authLoginButton),
-                ),
+          TextButton.icon(
+            onPressed: () => _connect(context),
+            icon: const Icon(Icons.login_rounded, size: 14),
+            label: const Text(AppTexts.authLoginButton),
+          ),
           const SizedBox(width: AppSpacing.xs),
         ],
         if (_canManageServers) ...[
@@ -346,7 +342,7 @@ class _TokenDialogState extends State<_TokenDialog> {
               controller: _ctrl,
               autofocus: true,
               maxLines: 4,
-              style: AppTextStyles.input.copyWith(fontFamily: 'JetBrainsMono', fontSize: 12),
+              style: AppTextStyles.inputMono,
               decoration: InputDecoration(
                 hintText: AppTexts.serverTokenHint,
                 hintStyle: AppTextStyles.inputHint,

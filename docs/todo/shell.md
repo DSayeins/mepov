@@ -85,9 +85,12 @@ règle 4 à 6, puis le clavier (12, 13), puis le reste.
   principale et `pubspec.yaml` la déclare, mais ni `AppTheme.light` ni `AppTextStyles` ne la
   désignent : toute l'application s'affiche dans la police par défaut de Windows. Ajouter
   `fontFamily: 'Sora'` au thème changerait l'apparence de tous les écrans : à valider visuellement.
-- [ ] **17. Écran Serveurs (vu au point 8)** : textes en dur (« Actif », `'$count serveur…'`) ;
+- [x] **17. Écran Serveurs (vu au point 8)** : textes en dur (« Actif », `'$count serveur…'`) ;
   `_connecting` est une constante toujours fausse (indicateur de connexion jamais affiché) ; police
   `'JetBrainsMono'` écrite dans `_TokenDialog` ; `server_list_item.dart` est un fichier vide.
+  — Corrigé : `AppTexts.serverActive`, `serverCount` ; `_connecting` et sa branche morte retirés (la
+  connexion par jeton est instantanée, rien à attendre) ; style `AppTextStyles.inputMono` ; fichier
+  vide supprimé.
 - [x] **16. Couleurs hors thème dans la barre latérale** : `Color(0xFF080C12)`, `Colors.white` avec
   opacité, tailles de police en dur, au lieu de `AppColors` et `AppTextStyles`. — Corrigé : groupe
   `AppColors.sidebar*` (fond, points, séparateur, survol, titres, icônes, textes, déconnexion ; même

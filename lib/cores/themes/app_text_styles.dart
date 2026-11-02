@@ -135,6 +135,15 @@ class AppTextStyles {
     height: 1.5,
   );
 
+  /// Saisie d'une valeur technique (jeton d'API) : chasse fixe.
+  static const TextStyle inputMono = TextStyle(
+    fontFamily: 'JetBrainsMono',
+    fontSize: 12,
+    fontWeight: FontWeight.w400,
+    color: AppColors.textPrimary,
+    height: 1.5,
+  );
+
   static const TextStyle inputLabel = TextStyle(
     fontSize: 13,
     fontWeight: FontWeight.w500,

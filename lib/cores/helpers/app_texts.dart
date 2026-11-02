@@ -489,6 +489,8 @@ class AppTexts {
   static const String serverEmptySubtitle = 'Ajoutez un serveur pour démarrer';
   static const String serverEmptyNotAdmin = 'Demandez à un administrateur d\'ajouter un serveur';
   static const String serverActivate = 'Activer';
+  static const String serverActive = 'Actif';
+  static String serverCount(int count) => '$count serveur${count > 1 ? 's' : ''}';
   static const String serverDelete = 'Supprimer';
   static const String serverNameLabel = 'Nom';
   static const String serverNameHint = 'Ex : Serveur local';
