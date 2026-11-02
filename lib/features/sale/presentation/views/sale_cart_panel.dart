@@ -83,7 +83,36 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
     sl<SaleTicketSettings>().printAfterSale().then((value) {
       if (mounted) setState(() => _printTicket = value);
     });
+    HardwareKeyboard.instance.addHandler(_onKey);
   }
+
+  @override
+  void dispose() {
+    HardwareKeyboard.instance.removeHandler(_onKey);
+    super.dispose();
+  }
+
+  /// F12 valide la vente, où que soit le focus dans l'écran de vente ; ignorée si une fenêtre est ouverte.
+  bool _onKey(KeyEvent event) {
+    if (event is! KeyDownEvent || event.logicalKey != LogicalKeyboardKey.f12) return false;
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return false;
+    final cartState = context.read<CartBloc>().state;
+    if (cartState is! CartReady) return false;
+    final processing = context.read<SaleBloc>().state is SaleProcessing;
+    if (!_canConfirm(isEmpty: cartState.isEmpty, total: cartState.total, isProcessing: processing)) return false;
+    _onConfirm(context);
+    return true;
+  }
+
+  bool _canConfirm({required bool isEmpty, required int total, required bool isProcessing}) =>
+      !isEmpty &&
+      !isProcessing &&
+      switch (_mode) {
+        _SaleMode.caisse when _split => _splitTotal == total && _parts.every((p) => p.amount > 0),
+        _SaleMode.caisse => _method != null,
+        _SaleMode.credit => _selectedClient != null && (_downPayment?.amount ?? 0) < total,
+        _SaleMode.remboursement => _method != null,
+      };
 
   void _onPrintTicketChanged(bool value) {
     setState(() => _printTicket = value);
@@ -338,15 +367,7 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
     return BlocBuilder<SaleBloc, SaleState>(
       builder: (context, saleState) {
         final isProcessing = saleState is SaleProcessing;
-        final canConfirm =
-            !isEmpty &&
-            !isProcessing &&
-            switch (_mode) {
-              _SaleMode.caisse when _split => _splitTotal == total && _parts.every((p) => p.amount > 0),
-              _SaleMode.caisse => _method != null,
-              _SaleMode.credit => _selectedClient != null && (_downPayment?.amount ?? 0) < total,
-              _SaleMode.remboursement => _method != null,
-            };
+        final canConfirm = _canConfirm(isEmpty: isEmpty, total: total, isProcessing: isProcessing);
 
         final label = switch (_mode) {
           _SaleMode.caisse => AppTexts.saleConfirm,
@@ -357,26 +378,29 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
         final scale = _s(context);
         return SizedBox(
           height: 40 * scale,
-          child: FilledButton(
-            onPressed: canConfirm ? () => _onConfirm(context) : null,
-            style: FilledButton.styleFrom(
-              backgroundColor: canConfirm ? _accentColor : null,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.sm)),
+          child: Tooltip(
+            message: AppTexts.saleConfirmShortcut,
+            child: FilledButton(
+              onPressed: canConfirm ? () => _onConfirm(context) : null,
+              style: FilledButton.styleFrom(
+                backgroundColor: canConfirm ? _accentColor : null,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.sm)),
+              ),
+              child: isProcessing
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                    )
+                  : Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(_mode == _SaleMode.remboursement ? Icons.undo_rounded : Icons.check_rounded, size: 16),
+                        const SizedBox(width: AppSpacing.xs),
+                        Text(label, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                      ],
+                    ),
             ),
-            child: isProcessing
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                  )
-                : Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(_mode == _SaleMode.remboursement ? Icons.undo_rounded : Icons.check_rounded, size: 16),
-                      const SizedBox(width: AppSpacing.xs),
-                      Text(label, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                    ],
-                  ),
           ),
         );
       },
@@ -639,30 +663,28 @@ class _ReductionButtonState extends State<_ReductionButton> {
     final hasReduction = widget.reduction > 0;
     final canEdit = !widget.locked;
 
-    return MouseRegion(
-      cursor: canEdit ? SystemMouseCursors.click : MouseCursor.defer,
-      child: GestureDetector(
-        onTap: canEdit ? () => _openDialog(context) : null,
-        child: SizedBox(
-          width: 68,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (widget.locked)
-                Padding(
-                  padding: const EdgeInsets.only(right: 2),
-                  child: Icon(Icons.lock_outline_rounded, size: 10, color: AppColors.accent.withValues(alpha: 0.6)),
-                ),
-              Text(
-                hasReduction ? '-${Convert.numberToDisplay(widget.reduction)}' : '—',
-                style: hasReduction
-                    ? AppTextStyles.amountXs.copyWith(color: widget.locked ? AppColors.accent : AppColors.warning)
-                    : AppTextStyles.amountXs.copyWith(color: AppColors.textMuted),
-                textAlign: TextAlign.right,
+    return _Pressable(
+      onTap: canEdit ? () => _openDialog(context) : null,
+      builder: (focused) => Container(
+        width: 68,
+        color: focused ? AppColors.bgHover : null,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (widget.locked)
+              Padding(
+                padding: const EdgeInsets.only(right: 2),
+                child: Icon(Icons.lock_outline_rounded, size: 10, color: AppColors.accent.withValues(alpha: 0.6)),
               ),
-            ],
-          ),
+            Text(
+              hasReduction ? '-${Convert.numberToDisplay(widget.reduction)}' : '—',
+              style: hasReduction
+                  ? AppTextStyles.amountXs.copyWith(color: widget.locked ? AppColors.accent : AppColors.warning)
+                  : AppTextStyles.amountXs.copyWith(color: AppColors.textMuted),
+              textAlign: TextAlign.right,
+            ),
+          ],
         ),
       ),
     );
@@ -767,17 +789,16 @@ class _QuantityControlsState extends State<_QuantityControls> {
               ),
             )
           else
-            MouseRegion(
+            _Pressable(
+              onTap: _startEditing,
               cursor: SystemMouseCursors.text,
-              child: GestureDetector(
-                onTap: _startEditing,
-                child: SizedBox(
-                  width: 28 * scale,
-                  child: Text(
-                    '${widget.quantity}',
-                    style: TextStyle(fontFamily: 'JetBrainsMono', fontSize: 12 * scale, fontWeight: FontWeight.w600),
-                    textAlign: TextAlign.center,
-                  ),
+              builder: (focused) => Container(
+                width: 28 * scale,
+                color: focused ? AppColors.bgHover : null,
+                child: Text(
+                  '${widget.quantity}',
+                  style: TextStyle(fontFamily: 'JetBrainsMono', fontSize: 12 * scale, fontWeight: FontWeight.w600),
+                  textAlign: TextAlign.center,
                 ),
               ),
             ),
@@ -798,15 +819,13 @@ class _QtyButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final scale = _s(context);
     final enabled = onTap != null;
-    return MouseRegion(
-      cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
-      child: GestureDetector(
-        onTap: onTap,
-        child: SizedBox(
-          width: 26 * scale,
-          height: 26 * scale,
-          child: Icon(icon, size: 13 * scale, color: enabled ? AppColors.textSecondary : AppColors.textMuted),
-        ),
+    return _Pressable(
+      onTap: onTap,
+      builder: (focused) => Container(
+        width: 26 * scale,
+        height: 26 * scale,
+        color: focused ? AppColors.bgHover : null,
+        child: Icon(icon, size: 13 * scale, color: enabled ? AppColors.textSecondary : AppColors.textMuted),
       ),
     );
   }
@@ -896,17 +915,17 @@ class _ToggleBtnState extends State<_ToggleBtn> {
         cursor: SystemMouseCursors.click,
         onEnter: (_) => setState(() => _hovered = true),
         onExit: (_) => setState(() => _hovered = false),
-        child: GestureDetector(
+        child: _Pressable(
           onTap: widget.onTap,
-          child: AnimatedContainer(
+          builder: (focused) => AnimatedContainer(
             duration: const Duration(milliseconds: 130),
             height: 32 * scale,
             decoration: BoxDecoration(
               color: bgColor,
               borderRadius: BorderRadius.circular(AppRadius.sm),
               border: Border.all(
-                color: widget.active ? widget.activeColor : AppColors.border,
-                width: widget.active ? 1.5 : 1,
+                color: focused ? AppColors.accent : (widget.active ? widget.activeColor : AppColors.border),
+                width: widget.active || focused ? 1.5 : 1,
               ),
             ),
             child: Row(
@@ -962,16 +981,19 @@ class _ClientPickerState extends State<_ClientPicker> {
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
-      child: GestureDetector(
+      child: _Pressable(
         onTap: _open,
-        child: AnimatedContainer(
+        builder: (focused) => AnimatedContainer(
           duration: const Duration(milliseconds: 120),
           height: 36 * _s(context),
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
           decoration: BoxDecoration(
             color: _hovered ? AppColors.bgHover : AppColors.bgElevated,
             borderRadius: BorderRadius.circular(AppRadius.sm),
-            border: Border.all(color: hasClient ? AppColors.warning : AppColors.border, width: hasClient ? 1.5 : 1),
+            border: Border.all(
+              color: focused ? AppColors.accent : (hasClient ? AppColors.warning : AppColors.border),
+              width: hasClient || focused ? 1.5 : 1,
+            ),
           ),
           child: Row(
             children: [
@@ -1146,11 +1168,11 @@ class _ClientTileState extends State<_ClientTile> {
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
-      child: GestureDetector(
+      child: _Pressable(
         onTap: widget.onTap,
-        child: AnimatedContainer(
+        builder: (focused) => AnimatedContainer(
           duration: const Duration(milliseconds: 120),
-          color: _hovered ? AppColors.bgElevated : AppColors.bgSurface,
+          color: _hovered || focused ? AppColors.bgElevated : AppColors.bgSurface,
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: AppSpacing.md),
           child: Row(
             children: [
@@ -1274,15 +1296,18 @@ class _PaymentButtonState extends State<_PaymentButton> {
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
-      child: GestureDetector(
+      child: _Pressable(
         onTap: widget.onTap,
-        child: AnimatedContainer(
+        builder: (focused) => AnimatedContainer(
           duration: const Duration(milliseconds: 130),
           height: 36 * scale,
           decoration: BoxDecoration(
             color: bgColor,
             borderRadius: BorderRadius.circular(AppRadius.sm),
-            border: Border.all(color: widget.selected ? color : AppColors.border, width: widget.selected ? 1.5 : 1),
+            border: Border.all(
+              color: widget.selected || focused ? color : AppColors.border,
+              width: widget.selected || focused ? 1.5 : 1,
+            ),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -1301,6 +1326,39 @@ class _PaymentButtonState extends State<_PaymentButton> {
           ),
         ),
       ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+//  PRESSABLE
+// ─────────────────────────────────────────────
+
+/// Zone cliquable accessible au clavier : Tab pour le focus, Entrée ou Espace pour activer.
+/// [builder] reçoit l'état de focus pour le mettre en évidence. Désactivée si [onTap] est null.
+class _Pressable extends StatefulWidget {
+  const _Pressable({required this.onTap, required this.builder, this.cursor = SystemMouseCursors.click});
+
+  final VoidCallback? onTap;
+  final Widget Function(bool focused) builder;
+  final MouseCursor cursor;
+
+  @override
+  State<_Pressable> createState() => _PressableState();
+}
+
+class _PressableState extends State<_Pressable> {
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final onTap = widget.onTap;
+    return FocusableActionDetector(
+      enabled: onTap != null,
+      mouseCursor: onTap != null ? widget.cursor : MouseCursor.defer,
+      onShowFocusHighlight: (v) => setState(() => _focused = v),
+      actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => onTap?.call())},
+      child: GestureDetector(onTap: onTap, child: widget.builder(_focused)),
     );
   }
 }

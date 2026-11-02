@@ -294,6 +294,7 @@ class AppTexts {
   static String saleTicketNumber(String saleId) =>
       'Ticket n° ${saleId.substring(0, saleId.length < 8 ? saleId.length : 8).toUpperCase()}';
   static const String saleUser = 'Utilisateur';
+  static const String saleConfirmShortcut = 'Valider (F12)';
   static const String saleHistorySearchHint = 'Client, article ou montant';
   static String saleHistoryCount(int count) => '$count vente${count > 1 ? 's' : ''}';
   static String saleHistorySold(String amount) => 'Vendu $amount';

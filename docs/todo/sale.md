@@ -116,9 +116,14 @@ changent le plus le quotidien du caissier, puis le reste.
   en revenant au mode Caisse (mémoire de la session) ; un article déjà au panier garde son bouton
   d'ajout (quantité + 1, dans la limite du stock) à côté de la coche ; un clic sur la ligne ajoute
   l'article. Tests : `sale_product_panel_test.dart`, `sale_cart_panel_test.dart`.
-- [ ] **14. Clavier** : pas de raccourci pour valider ; Entrée dans la recherche n'ajoute rien ; boutons
+- [x] **14. Clavier** : pas de raccourci pour valider ; Entrée dans la recherche n'ajoute rien ; boutons
   de quantité, modes de paiement, mode de vente, choix du client et remise en `GestureDetector`
   (inaccessibles au clavier).
+  → Fait : F12 valide la vente (où que soit le focus dans l'écran de vente, ignorée si une fenêtre est
+  ouverte ; info-bulle « Valider (F12) ») ; Entrée dans la recherche ajoute l'article (point 5).
+  Quantités (+, −, saisie), remise de ligne, modes de paiement, mode de vente, choix du client et
+  clients de la liste passent par `_Pressable` (Tab, Entrée ou Espace, bordure ou fond au focus).
+  Tests : F12 dans `sale_cart_panel_test.dart`.
 - [ ] **15. Panier perdu à la fermeture** : `CartRepositoryImpl` le garde en mémoire seulement.
 
 ## 🧹 Code

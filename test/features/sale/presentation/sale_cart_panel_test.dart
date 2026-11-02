@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mepov/cores/di/service_locator.dart';
@@ -214,5 +215,25 @@ void main() {
 
     final confirm = tester.widget<FilledButton>(find.widgetWithText(FilledButton, AppTexts.saleConfirm));
     expect(confirm.onPressed, isNotNull);
+  });
+
+  testWidgets('F12 valide la vente quand elle est prête', (tester) async {
+    await pumpPanel(tester);
+    await tester.tap(find.text(AppTexts.saleCash));
+    await tester.pump();
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.f12);
+    await tester.pump();
+
+    verify(() => saleBloc.add(any(that: isA<CreateSaleRequested>()))).called(1);
+  });
+
+  testWidgets('F12 sans mode de paiement : rien ne se passe', (tester) async {
+    await pumpPanel(tester);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.f12);
+    await tester.pump();
+
+    verifyNever(() => saleBloc.add(any(that: isA<CreateSaleRequested>())));
   });
 }
