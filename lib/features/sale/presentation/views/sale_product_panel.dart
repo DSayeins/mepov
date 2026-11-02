@@ -18,7 +18,10 @@ import 'package:mepov/features/product/presentation/bloc/product_bloc.dart';
 // ─────────────────────────────────────────────
 
 class SaleProductPanel extends StatefulWidget {
-  const SaleProductPanel({super.key});
+  const SaleProductPanel({super.key, this.refund = false});
+
+  /// Mode remboursement : un article sans stock peut être ajouté.
+  final bool refund;
 
   @override
   State<SaleProductPanel> createState() => _SaleProductPanelState();
@@ -119,7 +122,7 @@ class _SaleProductPanelState extends State<SaleProductPanel> {
                 ),
               ],
               actionsBuilder: (p) {
-                if (p.isOutOfStock) return [];
+                if (p.isOutOfStock && !widget.refund) return [];
                 final inCart = cartState is CartReady && cartState.contains(p.id);
                 if (inCart) return [const _InCartIndicator()];
                 return [

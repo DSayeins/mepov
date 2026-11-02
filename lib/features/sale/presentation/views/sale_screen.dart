@@ -99,16 +99,27 @@ class _SaleScreenState extends State<SaleScreen> {
 //  VIEW CAISSE
 // ─────────────────────────────────────────────
 
-class _SaleView extends StatelessWidget {
+class _SaleView extends StatefulWidget {
   const _SaleView();
+
+  @override
+  State<_SaleView> createState() => _SaleViewState();
+}
+
+class _SaleViewState extends State<_SaleView> {
+  // En remboursement, le stock ne limite ni l'ajout ni la quantité (il va remonter).
+  bool _refund = false;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const Expanded(flex: 11, child: SaleProductPanel()),
+        Expanded(flex: 11, child: SaleProductPanel(refund: _refund)),
         Container(width: 1, color: AppColors.border),
-        const Expanded(flex: 9, child: SaleCartPanel()),
+        Expanded(
+          flex: 9,
+          child: SaleCartPanel(onRefundChanged: (refund) => setState(() => _refund = refund)),
+        ),
       ],
     );
   }

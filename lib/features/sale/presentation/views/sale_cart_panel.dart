@@ -32,7 +32,10 @@ enum _SaleMode { caisse, credit, remboursement }
 // ─────────────────────────────────────────────
 
 class SaleCartPanel extends StatefulWidget {
-  const SaleCartPanel({super.key});
+  const SaleCartPanel({super.key, this.onRefundChanged});
+
+  /// Signale l'entrée en mode remboursement ou sa sortie.
+  final ValueChanged<bool>? onRefundChanged;
 
   @override
   State<SaleCartPanel> createState() => _SaleCartPanelState();
@@ -56,6 +59,7 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
       _method = m == _SaleMode.remboursement ? PaymentMethod.cash : null;
       _selectedClient = null;
     });
+    widget.onRefundChanged?.call(m == _SaleMode.remboursement);
   }
 
   @override
@@ -68,6 +72,7 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
             _method = null;
             _selectedClient = null;
           });
+          widget.onRefundChanged?.call(false);
         }
       },
       child: Container(
@@ -142,7 +147,7 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
           separatorBuilder: (_, _) => const Divider(height: 1, color: AppColors.divider),
           itemBuilder: (_, i) => _CartItemRow(
             item: items[i],
-            maxQuantity: _stockFor(items[i].productId, productState),
+            maxQuantity: _mode == _SaleMode.remboursement ? null : _stockFor(items[i].productId, productState),
             onRemove: () => context.read<CartBloc>().add(RemoveFromCartRequested(items[i].productId)),
             onQuantityChanged: (q) =>
                 context.read<CartBloc>().add(CartQuantityUpdated(productId: items[i].productId, quantity: q)),

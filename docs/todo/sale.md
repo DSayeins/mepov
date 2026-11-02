@@ -16,10 +16,14 @@ changent le plus le quotidien du caissier, puis le reste.
   sa réception (`SaleScreen`), avec « Remboursement enregistré » (`AppTexts.saleRefundDone`) pour un
   remboursement. Sur échec, panier et mode sont conservés ; le bouton affiche aussi le chargement en
   remboursement. Test : `sale_bloc_test.dart`.
-- [ ] **2. Remboursement impossible au-delà du stock actuel** : le bouton d'ajout est masqué pour un
+- [x] **2. Remboursement impossible au-delà du stock actuel** : le bouton d'ajout est masqué pour un
   article à stock nul (`sale_product_panel.dart`, `actionsBuilder`) et la quantité du panier est
   plafonnée au stock (`_stockFor`), quel que soit le mode. Un remboursement fait remonter le stock :
   ni l'un ni l'autre ne devrait s'appliquer.
+  → Fait : le mode remboursement est remonté dans `_SaleView` (`SaleCartPanel.onRefundChanged` →
+  `SaleProductPanel.refund`) ; en remboursement, l'ajout d'un article sans stock est possible et la
+  quantité du panier n'est plus plafonnée. Test : `sale_product_panel_test.dart`.
+  Reste : en repassant en vente, un panier déjà rempli au-delà du stock n'est pas ramené au stock.
 - [ ] **3. Historique : tout est chargé, plantage au-delà d'environ 30 000 ventes** :
   `SaleLocalDatasource.getAll` charge toutes les ventes et place tous leurs identifiants dans une
   seule clause `IN (…)` (plafond de variables de SQLite). Pas de période par défaut (même défaut que
