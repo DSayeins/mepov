@@ -52,8 +52,14 @@ changent le plus le quotidien du caissier, puis le reste.
   avec un panier non vide : « À rendre » ou « Reste à payer », recalculé quand le total change.
   Indicatif (non enregistré, ne bloque pas la validation) ; remis à zéro à chaque vente.
   Test : `sale_cash_change_test.dart`.
-- [ ] **7. Ticket de vente** : aucune impression, ni à la vente ni depuis l'historique (`pdf` et
+- [x] **7. Ticket de vente** : aucune impression, ni à la vente ni depuis l'historique (`pdf` et
   `printing` déjà dans le projet).
+  → Fait : ticket 80 mm (`SaleTicketService`, police Sora) : boutique, type, n° (8 premiers caractères
+  de l'identifiant), date, lignes avec remise, total, mode de paiement ou client. Case « Imprimer le
+  ticket » dans le panier, mémorisée (`SaleTicketSettings`, stockage sécurisé déjà en place) : la
+  fenêtre d'impression s'ouvre après la vente. Réimpression depuis le détail d'une vente (icône
+  imprimante). Échec : « Impossible d'imprimer le ticket ». `PrintSaleTicket` → repository.
+  Tests : `sale_ticket_service_test.dart`, `sale_bloc_test.dart`, `sale_cart_panel_test.dart`.
 - [ ] **8. Remboursement rattaché à une vente / annulation** : le remboursement est libre (n'importe
   quel article, prix du jour, quantité quelconque) ; le détail d'une vente est en lecture seule, sans
   annulation.

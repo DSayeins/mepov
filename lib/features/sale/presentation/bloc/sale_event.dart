@@ -28,7 +28,19 @@ final class LoadSaleItemsRequested extends SaleEvent {
 }
 
 final class CreateSaleRequested extends SaleEvent {
-  const CreateSaleRequested(this.sale);
+  const CreateSaleRequested(this.sale, {this.printTicket = false});
+
+  final Sale sale;
+
+  /// Imprime le ticket une fois la vente enregistrée.
+  final bool printTicket;
+
+  @override
+  List<Object?> get props => [sale, printTicket];
+}
+
+final class PrintSaleTicketRequested extends SaleEvent {
+  const PrintSaleTicketRequested(this.sale);
 
   final Sale sale;
 

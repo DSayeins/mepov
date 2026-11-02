@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/helpers/convert.dart';
@@ -11,6 +12,7 @@ import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
 import 'package:mepov/cores/widgets/app_table.dart';
+import 'package:mepov/features/sale/presentation/bloc/sale_bloc.dart';
 
 // ─────────────────────────────────────────────
 //  SALE DETAIL PANEL
@@ -70,6 +72,12 @@ class SaleDetailPanel extends StatelessWidget {
                 ],
               ],
             ),
+          ),
+          AppTableAction(
+            icon: Icons.print_outlined,
+            hoverColor: AppColors.accent,
+            tooltip: AppTexts.saleTicketPrint,
+            onTap: () => context.read<SaleBloc>().add(PrintSaleTicketRequested(sale)),
           ),
           AppTableAction(icon: Icons.close_rounded, hoverColor: AppColors.textMuted, onTap: onClose),
         ],

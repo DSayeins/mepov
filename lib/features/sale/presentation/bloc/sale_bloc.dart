@@ -11,6 +11,7 @@ import 'package:mepov/features/sale/domain/usecases/export_sale_product_summary.
 import 'package:mepov/features/sale/domain/usecases/export_sales.dart';
 import 'package:mepov/features/sale/domain/usecases/get_sale_items.dart';
 import 'package:mepov/features/sale/domain/usecases/get_sales_by_shop.dart';
+import 'package:mepov/features/sale/domain/usecases/print_sale_ticket.dart';
 
 part 'sale_event.dart';
 part 'sale_state.dart';
@@ -22,12 +23,14 @@ class SaleBloc extends Bloc<SaleEvent, SaleState> {
     required CreateSale createSale,
     required ExportSales exportSales,
     required ExportSaleProductSummary exportSaleProductSummary,
+    required PrintSaleTicket printSaleTicket,
     required ActivityLogService activityLogService,
   }) : _getSalesByShop = getSalesByShop,
        _getSaleItems = getSaleItems,
        _createSale = createSale,
        _exportSales = exportSales,
        _exportSaleProductSummary = exportSaleProductSummary,
+       _printSaleTicket = printSaleTicket,
        _activityLogService = activityLogService,
        super(SaleInitial()) {
     on<LoadSalesRequested>(_onLoad);
@@ -35,6 +38,7 @@ class SaleBloc extends Bloc<SaleEvent, SaleState> {
     on<CreateSaleRequested>(_onCreate);
     on<ExportSalesRequested>(_onExport);
     on<ExportSaleProductSummaryRequested>(_onExportProductSummary);
+    on<PrintSaleTicketRequested>(_onPrintTicket);
   }
 
   final GetSalesByShop _getSalesByShop;
@@ -42,6 +46,7 @@ class SaleBloc extends Bloc<SaleEvent, SaleState> {
   final CreateSale _createSale;
   final ExportSales _exportSales;
   final ExportSaleProductSummary _exportSaleProductSummary;
+  final PrintSaleTicket _printSaleTicket;
   final ActivityLogService _activityLogService;
 
   Future<void> _onLoad(LoadSalesRequested event, Emitter<SaleState> emit) async {
@@ -65,6 +70,7 @@ class SaleBloc extends Bloc<SaleEvent, SaleState> {
   Future<void> _onCreate(CreateSaleRequested event, Emitter<SaleState> emit) async {
     emit(SaleProcessing());
     final result = await _createSale(event.sale);
+    final created = result.isRight();
     result.fold(
       (failure) => emit(SaleFailure(failure.message)),
       (_) {
@@ -84,6 +90,15 @@ class SaleBloc extends Bloc<SaleEvent, SaleState> {
         emit(SaleCreated(sale.type));
       },
     );
+    if (created && event.printTicket) await _printTicket(event.sale, emit);
+  }
+
+  Future<void> _onPrintTicket(PrintSaleTicketRequested event, Emitter<SaleState> emit) =>
+      _printTicket(event.sale, emit);
+
+  Future<void> _printTicket(Sale sale, Emitter<SaleState> emit) async {
+    final result = await _printSaleTicket(sale);
+    result.fold((failure) => emit(SaleFailure(failure.message)), (_) {});
   }
 
   Future<void> _onExport(ExportSalesRequested event, Emitter<SaleState> emit) async {

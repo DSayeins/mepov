@@ -2,10 +2,12 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mepov/cores/di/service_locator.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/models/sale_item.dart';
 import 'package:mepov/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:mepov/features/product/presentation/bloc/product_bloc.dart';
+import 'package:mepov/features/sale/data/service/sale_ticket_settings.dart';
 import 'package:mepov/features/sale/presentation/bloc/sale_bloc.dart';
 import 'package:mepov/features/sale/presentation/views/sale_cart_panel.dart';
 import 'package:mocktail/mocktail.dart';
@@ -16,10 +18,13 @@ class _MockSaleBloc extends MockBloc<SaleEvent, SaleState> implements SaleBloc {
 
 class _MockProductBloc extends MockBloc<ProductEvent, ProductState> implements ProductBloc {}
 
+class _MockTicketSettings extends Mock implements SaleTicketSettings {}
+
 void main() {
   late _MockCartBloc cartBloc;
   late _MockSaleBloc saleBloc;
   late _MockProductBloc productBloc;
+  late _MockTicketSettings ticketSettings;
 
   const rice = SaleItem(id: '', saleId: '', productId: 'p1', productName: 'Riz 5 kg', quantity: 1, unitPrice: 4500);
 
@@ -30,6 +35,11 @@ void main() {
     when(() => cartBloc.state).thenReturn(const CartReady([rice]));
     when(() => saleBloc.state).thenReturn(SaleInitial());
     when(() => productBloc.state).thenReturn(ProductInitial());
+    ticketSettings = _MockTicketSettings();
+    when(() => ticketSettings.printAfterSale()).thenAnswer((_) async => false);
+    when(() => ticketSettings.setPrintAfterSale(any())).thenAnswer((_) async {});
+    sl.registerSingleton<SaleTicketSettings>(ticketSettings);
+    addTearDown(() => sl.unregister<SaleTicketSettings>());
   });
 
   Future<void> pumpPanel(WidgetTester tester) async {
@@ -73,5 +83,15 @@ void main() {
     await tester.pumpAndSettle();
 
     verify(() => cartBloc.add(const CartCleared())).called(1);
+  });
+
+  testWidgets('la case « Imprimer le ticket » est mémorisée', (tester) async {
+    await pumpPanel(tester);
+
+    await tester.tap(find.text(AppTexts.saleTicketPrint));
+    await tester.pump();
+
+    expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
+    verify(() => ticketSettings.setPrintAfterSale(true)).called(1);
   });
 }

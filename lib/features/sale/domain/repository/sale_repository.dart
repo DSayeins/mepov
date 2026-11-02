@@ -17,6 +17,9 @@ abstract class SaleRepository {
   /// Exporte [sales] vers un fichier Excel dans le dossier documents.
   Future<Either<Failure, String>> export(List<Sale> sales);
 
+  /// Imprime le ticket de [sale] (fenêtre d'impression du système).
+  Future<Either<Failure, Unit>> printTicket(Sale sale);
+
   /// Exporte un récapitulatif des produits vendus agrégés par article.
   Future<Either<Failure, String>> exportProductSummary(List<Sale> sales);
 }

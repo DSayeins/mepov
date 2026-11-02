@@ -18,6 +18,7 @@ import 'package:mepov/features/sale/domain/usecases/export_sale_product_summary.
 import 'package:mepov/features/sale/domain/usecases/export_sales.dart';
 import 'package:mepov/features/sale/domain/usecases/get_sale_items.dart';
 import 'package:mepov/features/sale/domain/usecases/get_sales_by_shop.dart';
+import 'package:mepov/features/sale/domain/usecases/print_sale_ticket.dart';
 import 'package:mepov/features/sale/presentation/bloc/sale_bloc.dart';
 import 'package:dio/dio.dart';
 import 'package:mepov/cores/models/server.dart';
@@ -134,6 +135,7 @@ void main() {
         createSale: createSale,
         exportSales: _MockExportSales(),
         exportSaleProductSummary: _MockExportSaleSummary(),
+        printSaleTicket: _MockPrintSaleTicket(),
         activityLogService: log,
       );
     }
@@ -264,6 +266,8 @@ class _MockGetSaleItems extends Mock implements GetSaleItems {}
 class _MockExportSales extends Mock implements ExportSales {}
 
 class _MockExportSaleSummary extends Mock implements ExportSaleProductSummary {}
+
+class _MockPrintSaleTicket extends Mock implements PrintSaleTicket {}
 
 class _MockGetUsers extends Mock implements GetUsers {}
 

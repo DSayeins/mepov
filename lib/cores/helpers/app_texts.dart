@@ -286,6 +286,12 @@ class AppTexts {
   static const String saleCashReceived = 'Montant reçu';
   static const String saleChangeDue = 'À rendre';
   static const String saleAmountMissing = 'Reste à payer';
+  static const String saleTicketPrint = 'Imprimer le ticket';
+  static const String saleTicketSale = 'Vente';
+  static const String saleTicketError = "Impossible d'imprimer le ticket";
+  static const String saleTicketReduction = 'Remise';
+  static const String saleTicketThanks = 'Merci de votre visite';
+  static String saleTicketNumber(String saleId) => 'Ticket n° ${saleId.substring(0, 8).toUpperCase()}';
   static const String salePaymentMethod = 'Moyen de paiement';
   static const String salePayments = 'Paiements';
   static const String saleConfirm = 'Confirmer la vente';

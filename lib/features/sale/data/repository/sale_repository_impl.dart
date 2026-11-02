@@ -1,18 +1,35 @@
 import 'package:dartz/dartz.dart';
 import 'package:mepov/cores/error/failure.dart';
+import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/models/sale.dart';
 import 'package:mepov/cores/models/sale_item.dart';
 import 'package:mepov/features/sale/data/datasource/sale_local_datasource.dart';
 import 'package:mepov/features/sale/data/service/sale_export_service.dart';
+import 'package:mepov/features/sale/data/service/sale_ticket_service.dart';
 import 'package:mepov/features/sale/domain/repository/sale_repository.dart';
 
 class SaleRepositoryImpl implements SaleRepository {
-  SaleRepositoryImpl({required SaleLocalDatasource localDatasource, required SaleExportService exportService})
-    : _local = localDatasource,
-      _export = exportService;
+  SaleRepositoryImpl({
+    required SaleLocalDatasource localDatasource,
+    required SaleExportService exportService,
+    required SaleTicketService ticketService,
+  }) : _local = localDatasource,
+       _export = exportService,
+       _ticket = ticketService;
 
   final SaleLocalDatasource _local;
   final SaleExportService _export;
+  final SaleTicketService _ticket;
+
+  @override
+  Future<Either<Failure, Unit>> printTicket(Sale sale) async {
+    try {
+      await _ticket.print(sale);
+      return const Right(unit);
+    } catch (_) {
+      return const Left(UnknownFailure(message: AppTexts.saleTicketError));
+    }
+  }
 
   @override
   Future<Either<Failure, List<Sale>>> getSales({DateTime? from, DateTime? to}) async {

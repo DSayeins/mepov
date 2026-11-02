@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
+import 'package:mepov/cores/di/service_locator.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/helpers/convert.dart';
 import 'package:mepov/cores/models/client.dart';
@@ -17,6 +18,7 @@ import 'package:mepov/cores/widgets/app_table.dart';
 import 'package:mepov/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:mepov/features/client/presentation/bloc/client_bloc.dart';
 import 'package:mepov/features/product/presentation/bloc/product_bloc.dart';
+import 'package:mepov/features/sale/data/service/sale_ticket_settings.dart';
 import 'package:mepov/features/sale/presentation/bloc/sale_bloc.dart';
 import 'package:mepov/features/sale/presentation/views/sale_cash_change.dart';
 
@@ -47,6 +49,20 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
   _SaleMode _mode = _SaleMode.caisse;
   PaymentMethod? _method;
   Client? _selectedClient;
+  bool _printTicket = false;
+
+  @override
+  void initState() {
+    super.initState();
+    sl<SaleTicketSettings>().printAfterSale().then((value) {
+      if (mounted) setState(() => _printTicket = value);
+    });
+  }
+
+  void _onPrintTicketChanged(bool value) {
+    setState(() => _printTicket = value);
+    sl<SaleTicketSettings>().setPrintAfterSale(value);
+  }
   Color get _accentColor => switch (_mode) {
     _SaleMode.caisse when _method == PaymentMethod.cash => AppColors.success,
     _SaleMode.caisse => AppColors.accent,
@@ -214,7 +230,9 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
           ] else if (_mode == _SaleMode.credit) ...[
             _ClientPicker(selected: _selectedClient, onSelected: (c) => setState(() => _selectedClient = c)),
           ],
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.xs),
+          _PrintTicketToggle(value: _printTicket, onChanged: _onPrintTicketChanged),
+          const SizedBox(height: AppSpacing.xs),
           _buildConfirmButton(context, isEmpty),
         ],
       ),
@@ -302,6 +320,7 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
             paymentMethod: _method,
             items: refundItems,
           ),
+          printTicket: _printTicket,
         ),
       );
       // Panier vidé et message affichés à la réception de SaleCreated (SaleScreen).
@@ -331,10 +350,11 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
       createdAt: DateTime.now(),
       paymentMethod: _mode == _SaleMode.credit ? null : _method,
       clientId: _selectedClient?.id,
+      client: _selectedClient,
       items: items,
     );
 
-    context.read<SaleBloc>().add(CreateSaleRequested(sale));
+    context.read<SaleBloc>().add(CreateSaleRequested(sale, printTicket: _printTicket));
   }
 
   static int? _stockFor(String productId, ProductState state) {
@@ -344,6 +364,39 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
     } catch (_) {
       return null;
     }
+  }
+}
+
+// ─────────────────────────────────────────────
+//  PRINT TICKET TOGGLE
+// ─────────────────────────────────────────────
+
+/// Case « Imprimer le ticket » : la fenêtre d'impression s'ouvre après chaque vente.
+class _PrintTicketToggle extends StatelessWidget {
+  const _PrintTicketToggle({required this.value, required this.onChanged});
+
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () => onChanged(!value),
+      borderRadius: AppRadius.small,
+      child: Row(
+        children: [
+          Checkbox(
+            value: value,
+            onChanged: (v) => onChanged(v ?? false),
+            visualDensity: VisualDensity.compact,
+            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+          const Icon(Icons.print_outlined, size: 16, color: AppColors.textMuted),
+          const SizedBox(width: AppSpacing.xs),
+          Text(AppTexts.saleTicketPrint, style: AppTextStyles.bodySm),
+        ],
+      ),
+    );
   }
 }
 
