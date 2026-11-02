@@ -60,7 +60,8 @@ règle 4 à 6, puis le clavier (12, 13), puis le reste.
   de caisse. — Fait : Ctrl+1 à Ctrl+9 ouvrent les entrées de la barre latérale dans l'ordre affiché
   pour le rôle connecté (`visibleDestinations`, choix proposé par Claude, l'utilisateur n'ayant pas de
   préférence) ; raccourci rappelé en info-bulle de chaque entrée (testés).
-- [ ] **14. Même icône pour Clients et Utilisateurs** (`people_outline_rounded`).
+- [x] **14. Même icône pour Clients et Utilisateurs** (`people_outline_rounded`). — Corrigé :
+  `manage_accounts_outlined` pour Utilisateurs ; test d'unicité des icônes de la table.
 
 ## 🧹 Code
 

@@ -97,7 +97,7 @@ const appDestinations = [
   AppDestination(
     route: AppRoutes.users,
     label: AppTexts.navUsers,
-    icon: Icons.people_outline_rounded,
+    icon: Icons.manage_accounts_outlined,
     section: NavSection.admin,
     adminOnly: true,
   ),

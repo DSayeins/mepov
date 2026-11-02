@@ -50,6 +50,11 @@ void main() {
     expect(visibleDestinations(isAdmin: true).length, appDestinations.length);
   });
 
+  test('chaque entrée a sa propre icône', () {
+    final icons = appDestinations.map((d) => d.icon).toList();
+    expect(icons.toSet().length, icons.length);
+  });
+
   test('routes d\'administration : caisse, utilisateurs, journal, sauvegarde', () {
     expect(
       appDestinations.where((d) => d.adminOnly).map((d) => d.route).toSet(),
