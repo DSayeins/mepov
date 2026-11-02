@@ -12,6 +12,13 @@ class AppTexts {
   // ───────────────────────────────────────────
 
   static const String appName = 'Mepov';
+
+  /// Lettre du logo (écran de lancement, barre latérale).
+  static const String appInitial = 'M';
+
+  /// Horloge de la barre du haut : « Lun 2 Nov 2026 ».
+  static const List<String> clockWeekdays = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+  static const List<String> clockMonths = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'];
   static const String appSubtitle = 'Point de vente intelligent';
   static const String copyright = '© 2026 Mepov. Tous droits réservés.';
 

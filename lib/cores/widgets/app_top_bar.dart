@@ -273,15 +273,14 @@ class _ClockSectionState extends State<_ClockSection> {
     super.dispose();
   }
 
-  static const _weekdays = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
-  static const _months = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'];
 
   String get _time =>
       '${now.hour.toString().padLeft(2, '0')}:'
       '${now.minute.toString().padLeft(2, '0')}:'
       '${now.second.toString().padLeft(2, '0')}';
 
-  String get _date => '${_weekdays[now.weekday - 1]} ${now.day} ${_months[now.month - 1]} ${now.year}';
+  String get _date =>
+      '${AppTexts.clockWeekdays[now.weekday - 1]} ${now.day} ${AppTexts.clockMonths[now.month - 1]} ${now.year}';
 
   @override
   Widget build(BuildContext context) {

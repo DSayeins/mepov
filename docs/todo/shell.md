@@ -77,8 +77,14 @@ règle 4 à 6, puis le clavier (12, 13), puis le reste.
   brancher sur leurs services. — Corrigé : `_ClockSection` porte son propre minuteur, `AppTopBar`
   devient sans état (testé : le tic ne reconstruit pas le fil d'Ariane). Badges laissés tels quels :
   boutique et utilisateur ne changent qu'au lancement ou à la connexion, qui reconstruisent le shell.
-- [ ] **15. Textes en dur** : jours et mois abrégés de l'horloge, logo `'M'`, police `'Sora'` écrite
-  dans `_LogoutTile`.
+- [x] **15. Textes en dur** : jours et mois abrégés de l'horloge, logo `'M'`, police `'Sora'` écrite
+  dans `_LogoutTile`. — Corrigé : `AppTexts.clockWeekdays`, `clockMonths`, `appInitial` (logo de la
+  barre latérale, de l'écran de lancement et `AppLogo`) ; police forcée retirée de la déconnexion,
+  alignée sur le reste de l'application (voir point 18).
+- [ ] **18. Police Sora jamais appliquée** (vue au point 15) : CLAUDE.md la donne comme police
+  principale et `pubspec.yaml` la déclare, mais ni `AppTheme.light` ni `AppTextStyles` ne la
+  désignent : toute l'application s'affiche dans la police par défaut de Windows. Ajouter
+  `fontFamily: 'Sora'` au thème changerait l'apparence de tous les écrans : à valider visuellement.
 - [ ] **17. Écran Serveurs (vu au point 8)** : textes en dur (« Actif », `'$count serveur…'`) ;
   `_connecting` est une constante toujours fausse (indicateur de connexion jamais affiché) ; police
   `'JetBrainsMono'` écrite dans `_TokenDialog` ; `server_list_item.dart` est un fichier vide.

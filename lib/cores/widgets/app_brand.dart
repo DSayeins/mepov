@@ -23,7 +23,7 @@ class AppLogo extends StatelessWidget {
       ),
       alignment: Alignment.center,
       child: const Text(
-        'M',
+        AppTexts.appInitial,
         style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -1),
       ),
     );

@@ -49,7 +49,7 @@ class _LaunchView extends StatelessWidget {
               child: Transform.rotate(
                 angle: -pi / 18,
                 child: Text(
-                  'M',
+                  AppTexts.appInitial,
                   style: TextStyle(
                     fontSize: 520,
                     fontWeight: FontWeight.w800,

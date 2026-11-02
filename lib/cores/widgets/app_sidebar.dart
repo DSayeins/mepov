@@ -81,7 +81,7 @@ class AppSidebar extends StatelessWidget {
             ),
             alignment: Alignment.center,
             child: const Text(
-              'M',
+              AppTexts.appInitial,
               style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w800, letterSpacing: -0.5),
             ),
           ),
@@ -291,7 +291,6 @@ class _LogoutTileState extends State<_LogoutTile> {
                 duration: const Duration(milliseconds: 140),
                 style: TextStyle(
                   fontSize: 13,
-                  fontFamily: 'Sora',
                   color: _hovered ? AppColors.danger : Colors.white.withValues(alpha: 0.35),
                 ),
                 child: const Text(AppTexts.navLogout),
