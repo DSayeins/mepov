@@ -8,10 +8,13 @@ règle 4 à 6, puis le clavier (12, 13), puis le reste.
 
 ## 🔴 Bug
 
-- [ ] **1. Écoute morte de `LaunchBloc` dans le shell, vers une route inexistante** : `LaunchScreen`
+- [x] **1. Écoute morte de `LaunchBloc` dans le shell, vers une route inexistante** : `LaunchScreen`
   crée sa propre instance (`registerFactory`) ; le `BlocListener<LaunchBloc>` d'`AppShell` écoute
   celle de `main.dart`, qui ne reçoit aucun événement. S'il se déclenchait, il enverrait vers
-  `/login`, qui n'est déclarée dans aucune route (page d'erreur de GoRouter).
+  `/login`, qui n'est déclarée dans aucune route (page d'erreur de GoRouter). — Corrigé : écoute,
+  fournisseur global de `LaunchBloc` (utilisé par aucun autre écran) et `AppRoutes.login` retirés.
+  La perte de session reste gérée par la déconnexion (`AuthLoggedOut` → `/auth`) et, au point 3, par
+  le routeur.
 - [ ] **2. Route et état sans suite** : `AppRoutes.shopSelect` n'a pas de route ;
   `LaunchAuthenticatedWithShop` n'est jamais produit et `LaunchScreen` ne le gère pas (lancement sans
   fin s'il apparaissait). CLAUDE.md décrit un flux `→ /shop-select → AppShell` qui n'existe plus.

@@ -17,7 +17,6 @@ import 'package:mepov/cores/themes/app_theme.dart';
 import 'package:mepov/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:mepov/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:mepov/features/client/presentation/bloc/client_bloc.dart';
-import 'package:mepov/features/launch/presentation/bloc/launch_bloc.dart';
 import 'package:mepov/features/product/presentation/bloc/product_bloc.dart';
 import 'package:mepov/features/server/presentation/bloc/server_bloc.dart';
 import 'package:mepov/features/credit/presentation/bloc/credit_count_cubit.dart';
@@ -78,7 +77,6 @@ Future<void> main() async {
       providers: [
         // ─── BLoC Section ─────────────────────────────────────────────
         BlocProvider<AuthBloc>(create: (_) => sl<AuthBloc>()),
-        BlocProvider<LaunchBloc>(create: (_) => sl<LaunchBloc>()),
         BlocProvider<ServerBloc>(create: (_) => sl<ServerBloc>()),
         BlocProvider<ProductBloc>(create: (_) => sl<ProductBloc>()),
         BlocProvider<CartBloc>(create: (_) => sl<CartBloc>()..add(const CartLoaded())),

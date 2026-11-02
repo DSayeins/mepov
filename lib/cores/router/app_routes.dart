@@ -1,7 +1,6 @@
 abstract class AppRoutes {
   static const launch = '/';
   static const serverConfig = '/server-config';
-  static const login = '/login';
   static const auth = '/auth';
   static const firstSetup = '/first-setup';
   static const shopSelect = '/shop-select';

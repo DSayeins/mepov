@@ -18,7 +18,6 @@ import 'package:mepov/cores/themes/app_text_styles.dart';
 import 'package:mepov/cores/di/service_locator.dart';
 import 'package:mepov/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:mepov/features/credit/presentation/bloc/credit_count_cubit.dart';
-import 'package:mepov/features/launch/presentation/bloc/launch_bloc.dart';
 import 'package:mepov/features/sync/presentation/bloc/sync_bloc.dart';
 
 part 'app_sidebar.dart';
@@ -42,17 +41,9 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
-    return MultiBlocListener(
-      listeners: [
-        BlocListener<LaunchBloc, LaunchState>(
-          listenWhen: (_, curr) => curr is LaunchUnauthenticated,
-          listener: (context, _) => context.go(AppRoutes.login),
-        ),
-        BlocListener<AuthBloc, AuthState>(
-          listenWhen: (_, curr) => curr is AuthLoggedOut,
-          listener: (context, _) => context.go(AppRoutes.auth),
-        ),
-      ],
+    return BlocListener<AuthBloc, AuthState>(
+      listenWhen: (_, curr) => curr is AuthLoggedOut,
+      listener: (context, _) => context.go(AppRoutes.auth),
       child: Scaffold(
         backgroundColor: AppColors.bgBase,
         body: Row(
