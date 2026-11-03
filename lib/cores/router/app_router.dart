@@ -57,7 +57,12 @@ final appRouter = GoRouter(
       builder: (context, state, child) => AppShell(child: child),
       routes: [
         GoRoute(path: AppRoutes.home, builder: (_, _) => const DashboardScreen()),
-        GoRoute(path: AppRoutes.products, builder: (_, _) => const ProductScreen()),
+        GoRoute(
+          path: AppRoutes.products,
+          builder: (_, state) => ProductScreen(
+            lowStockOnly: state.uri.queryParameters[AppRoutes.lowStockParam] == AppRoutes.lowStockValue,
+          ),
+        ),
         GoRoute(
           path: AppRoutes.productMovements,
           onExit: (context, _) {

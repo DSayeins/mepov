@@ -49,13 +49,20 @@ chiffres faux (1 à 4), puis l'interface et le code.
   emplacements vides ; la deuxième ligne a toujours deux emplacements vides.
   — Corrigé : la grille part des cartes visibles et les répartit en rangées pleines (administrateur :
   3 + 3 ; autres rôles : 4 sur une rangée). Test d'écran (`dashboard_screen_test.dart`).
-- [ ] **8. Cartes non cliquables** : « Stock faible » pourrait ouvrir les articles filtrés sur les
+- [x] **8. Cartes non cliquables** : « Stock faible » pourrait ouvrir les articles filtrés sur les
   alertes, « Crédits en attente » l'écran Crédits, une dernière vente son détail.
+  — Corrigé : « Crédits en attente » ouvre `/credits`, « Stock faible » ouvre la liste des articles filtrée
+  (`AppRoutes.productsLowStock`, paramètre lu par le routeur) ; cartes focusables (Tab, Entrée), chevron et
+  bordure au survol. Tests d'écran. Le détail d'une dernière vente reste à faire (point 15).
 - [ ] **9. Graphique non identifié** : même titre « Statistiques » que la section du dessus ; ni ce qu'il
   mesure (CA mensuel), ni l'année, ni axe de valeurs.
 - [ ] **10. Rafraîchissement et erreur** : tout l'écran passe au spinner pendant le rechargement ; le
   dépôt transforme une erreur SQLite en `UnknownFailure` (message générique) au lieu de
   `DatabaseFailure` comme les autres dépôts.
+- [ ] **15. Dernière vente → détail** : un clic sur une ligne de « Dernières ventes » n'ouvre rien.
+  L'historique des ventes est un onglet réservé aux administrateurs de `/sales`, filtré sur le mois par
+  défaut, et ne sait pas ouvrir une vente précise : prévoir un paramètre de route (onglet et vente
+  sélectionnée) et décider du comportement pour un caissier.
 
 ## 🧹 Code
 

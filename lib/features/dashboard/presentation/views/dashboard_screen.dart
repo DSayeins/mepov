@@ -1,8 +1,10 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:mepov/cores/di/service_locator.dart';
+import 'package:mepov/cores/router/app_routes.dart';
 import 'package:mepov/cores/enums/date_preset.dart';
 import 'package:mepov/cores/services/user_service.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
@@ -97,17 +99,17 @@ class _DashboardView extends StatelessWidget {
       );
     }
     if (state is DashboardLoaded) {
-      return _buildContent(state.data);
+      return _buildContent(context, state.data);
     }
     return const SizedBox.shrink();
   }
 
-  Widget _buildContent(DashboardData data) {
+  Widget _buildContent(BuildContext context, DashboardData data) {
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildStatGrid(data),
+          _buildStatGrid(context, data),
           if (sl<UserService>().isAdmin) ...[
             const SizedBox(height: AppSpacing.xl),
             _MonthlyStatsChart(stats: data.stats),
@@ -119,7 +121,7 @@ class _DashboardView extends StatelessWidget {
     );
   }
 
-  Widget _buildStatGrid(DashboardData data) {
+  Widget _buildStatGrid(BuildContext context, DashboardData data) {
     // Flux du jour (montants réservés aux administrateurs), puis états actuels.
     final cards = [
       _StatCard(
@@ -149,12 +151,14 @@ class _DashboardView extends StatelessWidget {
         color: AppColors.accent,
       ),
       _StatCard(
+        onTap: () => context.go(AppRoutes.credits),
         label: AppTexts.dashboardCredits,
         value: '${data.creditsCount} crédit${data.creditsCount > 1 ? "s" : ""} · ${Convert.numberToDisplay(data.creditsAmount)}',
         icon: Icons.hourglass_empty_rounded,
         color: AppColors.warning,
       ),
       _StatCard(
+        onTap: () => context.go(AppRoutes.productsLowStock),
         label: AppTexts.dashboardLowStock,
         value: '${data.lowStockCount} article${data.lowStockCount > 1 ? "s" : ""}',
         icon: Icons.warning_amber_rounded,
@@ -201,22 +205,46 @@ class _DashboardView extends StatelessWidget {
 //  STAT CARD
 // ─────────────────────────────────────────────
 
-class _StatCard extends StatelessWidget {
-  const _StatCard({required this.label, required this.value, required this.icon, required this.color});
+class _StatCard extends StatefulWidget {
+  const _StatCard({required this.label, required this.value, required this.icon, required this.color, this.onTap});
 
   final String label;
   final String value;
   final IconData icon;
   final Color color;
 
+  /// Écran détaillé de l'indicateur ; carte cliquable (souris, Tab puis Entrée ou Espace) si renseigné.
+  final VoidCallback? onTap;
+
+  @override
+  State<_StatCard> createState() => _StatCardState();
+}
+
+class _StatCardState extends State<_StatCard> {
+  bool _highlighted = false;
+
   @override
   Widget build(BuildContext context) {
+    final onTap = widget.onTap;
+    final card = _buildCard();
+    if (onTap == null) return card;
+    return FocusableActionDetector(
+      mouseCursor: SystemMouseCursors.click,
+      onShowHoverHighlight: (v) => setState(() => _highlighted = v),
+      onShowFocusHighlight: (v) => setState(() => _highlighted = v),
+      actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => onTap())},
+      child: GestureDetector(onTap: onTap, child: card),
+    );
+  }
+
+  Widget _buildCard() {
+    final w = widget;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
         color: AppColors.bgSurface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: _highlighted ? AppColors.accent : AppColors.border),
         boxShadow: [BoxShadow(color: AppColors.shadowOverlay(0.04), blurRadius: 8, offset: const Offset(0, 2))],
       ),
       child: Row(
@@ -225,10 +253,10 @@ class _StatCard extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.1),
+              color: w.color.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(AppRadius.md),
             ),
-            child: Icon(icon, size: 20, color: color),
+            child: Icon(w.icon, size: 20, color: w.color),
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
@@ -236,7 +264,7 @@ class _StatCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  label.toUpperCase(),
+                  w.label.toUpperCase(),
                   style: const TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
@@ -245,10 +273,11 @@ class _StatCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(value, style: AppTextStyles.amount, overflow: TextOverflow.ellipsis),
+                Text(w.value, style: AppTextStyles.amount, overflow: TextOverflow.ellipsis),
               ],
             ),
           ),
+          if (w.onTap != null) const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.textMuted),
         ],
       ),
     );

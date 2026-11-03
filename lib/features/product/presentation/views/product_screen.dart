@@ -41,7 +41,10 @@ part 'product_stats.dart';
 // ─────────────────────────────────────────────
 
 class ProductScreen extends StatefulWidget {
-  const ProductScreen({super.key});
+  const ProductScreen({super.key, this.lowStockOnly = false});
+
+  /// Liste ouverte filtrée sur le stock faible (lien du tableau de bord).
+  final bool lowStockOnly;
 
   @override
   State<ProductScreen> createState() => _ProductScreenState();
@@ -70,7 +73,11 @@ class _ProductScreenState extends State<ProductScreen> {
         children: [
           _buildToggleBar(),
           const Divider(height: 1),
-          Expanded(child: _showStats && sl<UserService>().isAdmin ? const _ProductStatsView() : const _ProductView()),
+          Expanded(
+            child: _showStats && sl<UserService>().isAdmin
+                ? const _ProductStatsView()
+                : _ProductView(lowStockOnly: widget.lowStockOnly),
+          ),
         ],
       ),
     );
@@ -110,7 +117,9 @@ class _ProductScreenState extends State<ProductScreen> {
 // ─────────────────────────────────────────────
 
 class _ProductView extends StatefulWidget {
-  const _ProductView();
+  const _ProductView({this.lowStockOnly = false});
+
+  final bool lowStockOnly;
 
   @override
   State<_ProductView> createState() => _ProductViewState();
@@ -118,7 +127,7 @@ class _ProductView extends StatefulWidget {
 
 class _ProductViewState extends State<_ProductView> {
   String _searchQuery = '';
-  bool _lowStockOnly = false;
+  late bool _lowStockOnly = widget.lowStockOnly;
   List<Product> _products = [];
 
   void _onProductsUpdated(List<Product> products) {

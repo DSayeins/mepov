@@ -1,11 +1,14 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mepov/cores/di/service_locator.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/models/dashboard_data.dart';
 import 'package:mepov/cores/models/user.dart';
+import 'package:mepov/cores/router/app_routes.dart';
 import 'package:mepov/cores/services/user_service.dart';
 import 'package:mepov/features/dashboard/domain/usecases/get_dashboard.dart';
 import 'package:mepov/features/dashboard/presentation/bloc/dashboard_bloc.dart';
@@ -50,6 +53,48 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: Scaffold(body: DashboardScreen())));
     await tester.pumpAndSettle();
   }
+
+  /// Tableau de bord dans un routeur ; les destinations affichent leur adresse complète.
+  Future<void> pumpRouted(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1366, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Widget destination(GoRouterState state) => Scaffold(body: Text('ouvert : ${state.uri}'));
+    final router = GoRouter(
+      initialLocation: AppRoutes.home,
+      routes: [
+        GoRoute(path: AppRoutes.home, builder: (_, _) => const Scaffold(body: DashboardScreen())),
+        GoRoute(path: AppRoutes.credits, builder: (_, state) => destination(state)),
+        GoRoute(path: AppRoutes.products, builder: (_, state) => destination(state)),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets("« Crédits en attente » ouvre l'écran Crédits", (tester) async {
+    await pumpRouted(tester);
+    await tester.tap(find.text(AppTexts.dashboardCredits.toUpperCase()));
+    await tester.pumpAndSettle();
+    expect(find.text('ouvert : ${AppRoutes.credits}'), findsOneWidget);
+  });
+
+  testWidgets('« Stock faible » ouvre les articles filtrés sur le stock faible', (tester) async {
+    await pumpRouted(tester);
+    await tester.tap(find.text(AppTexts.dashboardLowStock.toUpperCase()));
+    await tester.pumpAndSettle();
+    expect(find.text('ouvert : ${AppRoutes.productsLowStock}'), findsOneWidget);
+  });
+
+  testWidgets("au clavier : Tab jusqu'à la carte, Entrée l'ouvre", (tester) async {
+    await pumpRouted(tester);
+    // Ordre de tabulation : bouton Rafraîchir (non focusable), puis les cartes cliquables.
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(find.text('ouvert : ${AppRoutes.credits}'), findsOneWidget);
+  });
 
   double rowOf(WidgetTester tester, String label) => tester.getTopLeft(find.text(label.toUpperCase())).dy;
 

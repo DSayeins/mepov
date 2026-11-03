@@ -7,6 +7,11 @@ abstract class AppRoutes {
   // ── Shell routes ──────────────────────
   static const home = '/home';
   static const products = '/products';
+
+  /// Paramètre de `/products` qui ouvre la liste filtrée sur le stock faible (tableau de bord).
+  static const lowStockParam = 'stock';
+  static const lowStockValue = 'faible';
+  static const productsLowStock = '$products?$lowStockParam=$lowStockValue';
   static const productMovements = '/products/:id/movements';
   static String productMovementsOf(String id) => '/products/$id/movements';
   static const sales = '/sales';

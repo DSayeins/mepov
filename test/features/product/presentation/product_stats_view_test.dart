@@ -72,6 +72,31 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('ouverte depuis le tableau de bord : liste filtrée sur le stock faible', (tester) async {
+    whenListen(
+      productBloc,
+      const Stream<ProductState>.empty(),
+      initialState: ProductLoaded([
+        ...products,
+        Product(id: 'p3', name: 'Huile', price: 1500, quantity: 0, createdAt: DateTime(2026, 9)),
+      ]),
+    );
+    tester.view.physicalSize = const Size(1366, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: BlocProvider<ProductBloc>.value(value: productBloc, child: const ProductScreen(lowStockOnly: true)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Huile'), findsOneWidget);
+    expect(find.text('Riz 5 kg'), findsNothing);
+  });
+
   testWidgets('premier chargement : mois en cours, par quantité ; cartes et panneaux', (tester) async {
     answer(const Right(stats));
     await openStats(tester);
