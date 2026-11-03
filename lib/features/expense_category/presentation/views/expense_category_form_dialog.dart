@@ -6,6 +6,7 @@ import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
 import 'package:mepov/cores/widgets/app_form_field.dart';
+import 'package:mepov/cores/widgets/app_form_dialog.dart';
 import 'package:mepov/features/expense_category/presentation/bloc/expense_category_bloc.dart';
 import 'package:uuid/uuid.dart';
 
@@ -15,9 +16,7 @@ class ExpenseCategoryFormDialog extends StatefulWidget {
   final ExpenseCategory? category;
 
   static void show(BuildContext context, {ExpenseCategory? category}) {
-    showDialog(
-      // Formulaire : un clic à côté ne ferme pas (saisie perdue) ; Échap non plus, seul Annuler ferme.
-      barrierDismissible: false,
+    showFormDialog(
       context: context,
       builder: (_) => BlocProvider.value(
         value: context.read<ExpenseCategoryBloc>(),

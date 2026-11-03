@@ -44,7 +44,7 @@ void main() {
     expect(confirmed, 900);
   });
 
-  testWidgets('ouverte par showSaleDiscountDialog : ni un clic à côté ni Échap ne ferment', (tester) async {
+  testWidgets('ouverte par showSaleDiscountDialog : un clic à côté ne ferme pas, Échap ferme', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -73,7 +73,7 @@ void main() {
 
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
-    expect(find.byType(SaleDiscountDialog), findsOneWidget);
+    expect(find.byType(SaleDiscountDialog), findsNothing);
   });
 
   testWidgets('la remise ne dépasse pas la base', (tester) async {

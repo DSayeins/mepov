@@ -7,6 +7,7 @@ import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
 import 'package:mepov/cores/widgets/app_form_field.dart';
+import 'package:mepov/cores/widgets/app_form_dialog.dart';
 import 'package:mepov/features/client/presentation/bloc/client_bloc.dart';
 import 'package:uuid/uuid.dart';
 
@@ -18,9 +19,7 @@ class ClientFormDialog extends StatefulWidget {
   final Client? client;
 
   static Future<Client?> show(BuildContext context, {Client? client}) {
-    return showDialog<Client>(
-      // Formulaire : un clic à côté ne ferme pas (saisie perdue) ; Échap non plus, seul Annuler ferme.
-      barrierDismissible: false,
+    return showFormDialog<Client>(
       context: context,
       builder: (_) => BlocProvider.value(
         value: context.read<ClientBloc>(),

@@ -13,6 +13,7 @@ import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
 import 'package:mepov/cores/widgets/app_form_field.dart';
 import 'package:mepov/cores/widgets/app_snack_bar.dart';
+import 'package:mepov/cores/widgets/app_form_dialog.dart';
 import 'package:mepov/features/payment/presentation/bloc/payment_bloc.dart';
 
 // ─────────────────────────────────────────────
@@ -20,9 +21,7 @@ import 'package:mepov/features/payment/presentation/bloc/payment_bloc.dart';
 // ─────────────────────────────────────────────
 
 void showPaymentDialog({required BuildContext context, required Client client, VoidCallback? onSuccess}) {
-  showDialog(
-    // Formulaire : un clic à côté ne ferme pas (saisie perdue) ; Échap non plus, seul Annuler ferme.
-    barrierDismissible: false,
+  showFormDialog(
     context: context,
     builder: (_) => BlocProvider(
       create: (_) => sl<PaymentBloc>(),

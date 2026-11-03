@@ -13,6 +13,7 @@ import 'package:mepov/cores/widgets/app_confirm_dialog.dart';
 import 'package:mepov/cores/widgets/app_refresh_button.dart';
 import 'package:mepov/cores/sync/sync_status_service.dart';
 import 'package:mepov/cores/widgets/app_snack_bar.dart';
+import 'package:mepov/cores/widgets/app_form_dialog.dart';
 import 'package:mepov/features/server/presentation/bloc/server_bloc.dart';
 
 part 'server_dialog.dart';
@@ -310,7 +311,7 @@ class _TokenDialog extends StatefulWidget {
   const _TokenDialog();
 
   static Future<String?> show(BuildContext context) =>
-      showDialog<String>(context: context, barrierDismissible: false, builder: (_) => const _TokenDialog());
+      showFormDialog<String>(context: context, builder: (_) => const _TokenDialog());
 
   @override
   State<_TokenDialog> createState() => _TokenDialogState();

@@ -13,6 +13,7 @@ import 'package:mepov/cores/widgets/app_confirm_dialog.dart';
 import 'package:mepov/cores/widgets/app_form_field.dart';
 import 'package:mepov/cores/widgets/app_list_tile.dart';
 import 'package:mepov/cores/widgets/app_snack_bar.dart';
+import 'package:mepov/cores/widgets/app_form_dialog.dart';
 import 'package:mepov/features/product/presentation/bloc/product_bloc.dart';
 import 'package:mepov/features/promotion/domain/models/promotion.dart';
 import 'package:mepov/features/promotion/presentation/bloc/promotion_bloc.dart';
@@ -267,9 +268,7 @@ class _PromotionFormDialog extends StatefulWidget {
     if (productBloc.state is! ProductLoaded) {
       productBloc.add(const LoadProductsRequested());
     }
-    showDialog<void>(
-      // Formulaire : un clic à côté ne ferme pas (saisie perdue) ; Échap non plus, seul Annuler ferme.
-      barrierDismissible: false,
+    showFormDialog<void>(
       context: context,
       builder: (dialogCtx) => MultiBlocProvider(
         providers: [

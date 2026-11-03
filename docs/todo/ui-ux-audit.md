@@ -37,8 +37,9 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
   perd la saisie sans avertissement. — Corrigé : `barrierDismissible: false` sur les 12 fenêtres de
   saisie (client, dépense, catégorie, mouvement, paiement, article, promotion, remise, serveur, jeton,
   envoi de transfert, utilisateur) ; les sélecteurs (client, articles) et le détail de vente restent
-  fermables d'un clic. Constaté par un test : Échap ne ferme plus ces fenêtres non plus, seul Annuler
-  les ferme (à rétablir si souhaité, par un raccourci Échap qui ferme sans confirmation).
+  fermables d'un clic. Échap, que `barrierDismissible: false` désactivait aussi, est rétabli : les 12
+  fenêtres passent par `showFormDialog` (`cores/widgets/app_form_dialog.dart`), qui bloque le clic à
+  côté et ferme sur Échap, même quand un champ a le focus. Testé.
 
 ## 🟠 UX
 

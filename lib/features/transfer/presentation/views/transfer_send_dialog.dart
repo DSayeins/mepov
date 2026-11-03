@@ -11,6 +11,7 @@ import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
 import 'package:mepov/cores/widgets/app_form_field.dart';
 import 'package:mepov/cores/widgets/app_snack_bar.dart';
+import 'package:mepov/cores/widgets/app_form_dialog.dart';
 import 'package:mepov/features/product/presentation/bloc/product_bloc.dart';
 import 'package:mepov/features/transfer/presentation/bloc/destination_bloc.dart';
 import 'package:mepov/features/transfer/presentation/bloc/transfer_bloc.dart';
@@ -31,9 +32,7 @@ class TransferSendDialog extends StatefulWidget {
       productBloc.add(const LoadProductsRequested());
     }
 
-    showDialog<void>(
-      // Formulaire : un clic à côté ne ferme pas (saisie perdue) ; Échap non plus, seul Annuler ferme.
-      barrierDismissible: false,
+    showFormDialog<void>(
       context: context,
       builder: (_) => MultiBlocProvider(
         providers: [

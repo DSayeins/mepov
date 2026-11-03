@@ -11,9 +11,7 @@ class _MovementFormDialog extends StatefulWidget {
   final Movement? movement;
 
   static void show(BuildContext context, {required String productId, Movement? movement}) {
-    showDialog(
-      // Formulaire : un clic à côté ne ferme pas (saisie perdue) ; Échap non plus, seul Annuler ferme.
-      barrierDismissible: false,
+    showFormDialog(
       context: context,
       builder: (_) => BlocProvider.value(
         value: context.read<MovementBloc>(),
