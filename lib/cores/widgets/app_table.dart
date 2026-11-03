@@ -125,6 +125,8 @@ class AppTable<T> extends StatefulWidget {
     required this.columns,
     required this.items,
     this.isLoading = false,
+    this.error,
+    this.onRetry,
     this.emptyIcon = Icons.table_rows_outlined,
     this.emptyTitle,
     this.emptySubtitle,
@@ -144,6 +146,13 @@ class AppTable<T> extends StatefulWidget {
 
   /// Affiche un spinner à la place du corps.
   final bool isLoading;
+
+  /// Message d'un échec de chargement : affiché avec « Réessayer » ([onRetry]) s'il n'y a pas de lignes
+  /// précédentes à montrer ; sinon les lignes restent (l'écran signale l'échec, ex. une création refusée).
+  final String? error;
+
+  /// Relance le chargement depuis l'état d'erreur.
+  final VoidCallback? onRetry;
 
   /// Icône de l'état vide.
   final IconData emptyIcon;
@@ -205,11 +214,15 @@ class _AppTableState<T> extends State<AppTable<T>> {
   @override
   Widget build(BuildContext context) {
     final w = widget;
-    if (!w.isLoading) _lastLoaded = w.items;
+    // En erreur, l'écran passe souvent une liste vide : les dernières lignes ne sont pas écrasées.
+    if (!w.isLoading && w.error == null) _lastLoaded = w.items;
     final previous = _lastLoaded;
+    final hasPrevious = previous != null && previous.isNotEmpty;
     // Rechargement : lignes précédentes sous une barre de progression ; premier chargement : spinner.
-    final refreshing = w.isLoading && previous != null && previous.isNotEmpty;
-    final items = refreshing ? previous : w.items;
+    final refreshing = w.isLoading && hasPrevious;
+    final keepPrevious = refreshing || (w.error != null && hasPrevious);
+    final items = keepPrevious ? previous : w.items;
+    final error = w.error != null && !hasPrevious ? w.error : null;
     final intrinsic = _intrinsicIndexes;
     _measureKeys.removeWhere((i, _) => !intrinsic.contains(i));
     if (intrinsic.isNotEmpty) WidgetsBinding.instance.addPostFrameCallback((_) => _readMeasures());
@@ -262,6 +275,8 @@ class _AppTableState<T> extends State<AppTable<T>> {
                     items: items,
                     isLoading: w.isLoading && !refreshing,
                     refreshing: refreshing,
+                    error: error,
+                    onRetry: w.onRetry,
                     emptyIcon: w.emptyIcon,
                     emptyTitle: w.emptyTitle,
                     emptySubtitle: w.emptySubtitle,
@@ -400,6 +415,8 @@ class _AppTableBody<T> extends StatelessWidget {
     required this.emptyIcon,
     required this.actionsWidth,
     required this.rowHeight,
+    this.error,
+    this.onRetry,
     this.emptyTitle,
     this.emptySubtitle,
     this.emptyAction,
@@ -415,6 +432,10 @@ class _AppTableBody<T> extends StatelessWidget {
 
   /// Rechargement : [items] (les précédentes) restent affichées sous une barre de progression.
   final bool refreshing;
+
+  /// Échec de chargement sans lignes à montrer : message et « Réessayer ».
+  final String? error;
+  final VoidCallback? onRetry;
   final IconData emptyIcon;
   final String? emptyTitle;
   final String? emptySubtitle;
@@ -429,6 +450,10 @@ class _AppTableBody<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     if (isLoading) {
       return const Center(child: CircularProgressIndicator());
+    }
+
+    if (error case final message?) {
+      return _AppTableErrorState(message: message, onRetry: onRetry);
     }
 
     if (items.isEmpty) {
@@ -559,6 +584,36 @@ class _AppTableRowState<T> extends State<_AppTableRow<T>> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+//  ERROR STATE
+// ─────────────────────────────────────────────
+
+class _AppTableErrorState extends StatelessWidget {
+  const _AppTableErrorState({required this.message, this.onRetry});
+
+  final String message;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final retry = onRetry;
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.error_outline_rounded, size: 32, color: AppColors.danger),
+          const SizedBox(height: AppSpacing.md),
+          Text(message, style: AppTextStyles.body, textAlign: TextAlign.center),
+          if (retry != null) ...[
+            const SizedBox(height: AppSpacing.lg),
+            FilledButton(onPressed: retry, child: const Text(AppTexts.retry)),
+          ],
+        ],
       ),
     );
   }

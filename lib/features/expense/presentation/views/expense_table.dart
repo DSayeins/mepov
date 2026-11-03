@@ -5,10 +5,12 @@ part of 'expense_screen.dart';
 // ─────────────────────────────────────────────
 
 class _ExpenseContent extends StatelessWidget {
-  const _ExpenseContent({required this.items, required this.isLoading});
+  const _ExpenseContent({required this.items, required this.isLoading, this.error, this.onRetry});
 
   final List<Expense> items;
   final bool isLoading;
+  final String? error;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -16,6 +18,8 @@ class _ExpenseContent extends StatelessWidget {
           columns: _expenseColumns,
           items: items,
           isLoading: isLoading,
+          error: error,
+          onRetry: onRetry,
           emptyIcon: Icons.receipt_outlined,
           emptyTitle: AppTexts.expenseEmpty,
           emptySubtitle: AppTexts.expenseEmptySubtitle,

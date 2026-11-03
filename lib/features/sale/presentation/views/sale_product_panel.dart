@@ -147,6 +147,8 @@ class _SaleProductPanelState extends State<SaleProductPanel> {
           builder: (context, cartState) {
             return AppTable<Product>(
               isLoading: isLoading,
+              error: productState is ProductFailure ? productState.message : null,
+              onRetry: () => context.read<ProductBloc>().add(const LoadProductsRequested()),
               items: products,
               emptyIcon: Icons.inventory_2_outlined,
               emptyTitle: AppTexts.noData,

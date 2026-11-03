@@ -209,7 +209,12 @@ class _ExpenseViewState extends State<_ExpenseView> {
               _buildCategoryFilters(context),
               const SizedBox(height: AppSpacing.lg),
               Expanded(
-                child: _ExpenseContent(items: filtered, isLoading: state is ExpenseLoading || state is ExpenseInitial),
+                child: _ExpenseContent(
+                  items: filtered,
+                  isLoading: state is ExpenseLoading || state is ExpenseInitial,
+                  error: state is ExpenseFailure ? state.message : null,
+                  onRetry: () => context.read<ExpenseBloc>().add(const LoadExpensesRequested()),
+                ),
               ),
             ],
           ),

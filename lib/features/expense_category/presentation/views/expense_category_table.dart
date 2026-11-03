@@ -34,6 +34,8 @@ class ExpenseCategoryContent extends StatelessWidget {
                   columns: _categoryColumns,
                   items: items,
                   isLoading: isLoading,
+                  error: state is ExpenseCategoryFailure ? state.message : null,
+                  onRetry: () => context.read<ExpenseCategoryBloc>().add(const LoadExpenseCategoriesRequested()),
                   emptyIcon: Icons.label_outline_rounded,
                   emptyTitle: AppTexts.expenseCategoryEmpty,
                   emptySubtitle: AppTexts.expenseCategoryEmptySubtitle,

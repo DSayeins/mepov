@@ -65,18 +65,24 @@ class _LogContent extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<LogBloc, LogState>(
       builder: (context, state) => switch (state) {
-        LogFailure(:final message) => Center(child: Text(message, style: AppTextStyles.body)),
+        LogFailure(:final message) => _buildTable(
+          const [],
+          error: message,
+          onRetry: () => context.read<LogBloc>().add(const LoadLogsRequested()),
+        ),
         LogLoaded(:final logs) => _buildTable(logs),
         LogInitial() || LogLoading() => _buildTable(const [], isLoading: true),
       },
     );
   }
 
-  Widget _buildTable(List<ActivityLog> logs, {bool isLoading = false}) {
+  Widget _buildTable(List<ActivityLog> logs, {bool isLoading = false, String? error, VoidCallback? onRetry}) {
     return AppTable<ActivityLog>(
       columns: _logColumns,
       items: logs,
       isLoading: isLoading,
+      error: error,
+      onRetry: onRetry,
       rowHeight: 44,
       emptyIcon: Icons.history_rounded,
       emptyTitle: AppTexts.logEmpty,

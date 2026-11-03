@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/widgets/app_table.dart';
 
 void main() {
@@ -170,6 +171,52 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pump();
       expect(FocusManager.instance.primaryFocus?.context?.findAncestorWidgetOfExactType<FocusableActionDetector>(), isNull);
+    });
+
+    testWidgets('échec sans lignes précédentes : message et « Réessayer »', (tester) async {
+      var retries = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SizedBox(
+              width: 800,
+              height: 400,
+              child: AppTable<String>(
+                columns: [AppTableColumn<String>(label: 'Nom', flex: 1, cellBuilder: cell)],
+                items: const [],
+                error: 'Base indisponible',
+                onRetry: () => retries++,
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(find.text('Base indisponible'), findsOneWidget);
+      expect(find.text(AppTexts.noData), findsNothing);
+      await tester.tap(find.text(AppTexts.retry));
+      expect(retries, 1);
+    });
+
+    testWidgets('échec après un chargement réussi : les lignes restent', (tester) async {
+      Future<void> show(List<String> rows, {String? error}) => tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SizedBox(
+              width: 800,
+              height: 400,
+              child: AppTable<String>(
+                columns: [AppTableColumn<String>(label: 'Nom', flex: 1, cellBuilder: cell)],
+                items: rows,
+                error: error,
+              ),
+            ),
+          ),
+        ),
+      );
+      await show(const ['a']);
+      await show(const [], error: 'Création refusée');
+      expect(find.text('a'), findsOneWidget);
+      expect(find.text('Création refusée'), findsNothing);
     });
 
     testWidgets('premier chargement, sans lignes précédentes : spinner', (tester) async {

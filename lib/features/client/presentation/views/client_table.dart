@@ -12,7 +12,7 @@ class _ClientContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<ClientBloc, ClientState>(
-      buildWhen: (_, curr) => curr is ClientLoading || curr is ClientLoaded,
+      buildWhen: (_, curr) => curr is ClientLoading || curr is ClientLoaded || curr is ClientFailure,
       builder: (context, state) {
         final isLoading = state is ClientLoading;
 
@@ -54,6 +54,8 @@ class _ClientContent extends StatelessWidget {
           columns: _clientColumns,
           items: items,
           isLoading: isLoading,
+          error: state is ClientFailure ? state.message : null,
+          onRetry: () => context.read<ClientBloc>().add(const LoadClientsRequested()),
           emptyIcon: empty.icon,
           emptyTitle: empty.title,
           emptySubtitle: empty.subtitle,
