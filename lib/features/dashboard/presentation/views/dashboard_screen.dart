@@ -120,82 +120,67 @@ class _DashboardView extends StatelessWidget {
   }
 
   Widget _buildStatGrid(DashboardData data) {
+    // Flux du jour (montants réservés aux administrateurs), puis états actuels.
+    final cards = [
+      _StatCard(
+        label: AppTexts.dashboardSales,
+        value: '${data.salesCount}',
+        icon: Icons.receipt_long_outlined,
+        color: AppColors.accent,
+      ),
+      if (sl<UserService>().isAdmin) ...[
+        _StatCard(
+          label: AppTexts.dashboardCA,
+          value: Convert.numberToDisplay(data.ca),
+          icon: Icons.trending_up_rounded,
+          color: AppColors.success,
+        ),
+        _StatCard(
+          label: AppTexts.dashboardEncaisse,
+          value: Convert.numberToDisplay(data.totalEncaisse),
+          icon: Icons.payments_outlined,
+          color: AppColors.success,
+        ),
+      ],
+      _StatCard(
+        label: AppTexts.dashboardClients,
+        value: '${data.clientsCount}',
+        icon: Icons.people_outline,
+        color: AppColors.accent,
+      ),
+      _StatCard(
+        label: AppTexts.dashboardCredits,
+        value: '${data.creditsCount} crédit${data.creditsCount > 1 ? "s" : ""} · ${Convert.numberToDisplay(data.creditsAmount)}',
+        icon: Icons.hourglass_empty_rounded,
+        color: AppColors.warning,
+      ),
+      _StatCard(
+        label: AppTexts.dashboardLowStock,
+        value: '${data.lowStockCount} article${data.lowStockCount > 1 ? "s" : ""}',
+        icon: Icons.warning_amber_rounded,
+        color: AppColors.danger,
+      ),
+    ];
+    // Rangées pleines : jusqu'à 4 cartes sur une rangée, au-delà deux rangées égales (6 → 3 + 3).
+    final perRow = cards.length <= 4 ? cards.length : (cards.length / 2).ceil();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(AppTexts.dashboardStats, style: AppTextStyles.h2),
         const SizedBox(height: AppSpacing.lg),
-        Row(
-          children: [
-            Expanded(
-              child: _StatCard(
-                label: AppTexts.dashboardSales,
-                value: '${data.salesCount}',
-                icon: Icons.receipt_long_outlined,
-                color: AppColors.accent,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: _StatCard(
-                label: AppTexts.dashboardClients,
-                value: '${data.clientsCount}',
-                icon: Icons.people_outline,
-                color: AppColors.accent,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            if (sl<UserService>().isAdmin) ...[
-              Expanded(
-                child: _StatCard(
-                  label: AppTexts.dashboardCA,
-                  value: Convert.numberToDisplay(data.ca),
-                  icon: Icons.trending_up_rounded,
-                  color: AppColors.success,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: _StatCard(
-                  label: AppTexts.dashboardEncaisse,
-                  value: Convert.numberToDisplay(data.totalEncaisse),
-                  icon: Icons.payments_outlined,
-                  color: AppColors.success,
-                ),
-              ),
-            ] else ...[
-              const Expanded(child: SizedBox()),
-              const SizedBox(width: AppSpacing.md),
-              const Expanded(child: SizedBox()),
+        for (var start = 0; start < cards.length; start += perRow) ...[
+          if (start > 0) const SizedBox(height: AppSpacing.md),
+          Row(
+            children: [
+              for (var i = start; i < start + perRow; i++) ...[
+                if (i > start) const SizedBox(width: AppSpacing.md),
+                // Dernière rangée incomplète : emplacement vide pour garder la largeur des cartes.
+                Expanded(child: i < cards.length ? cards[i] : const SizedBox()),
+              ],
             ],
-          ],
-        ),
-        const SizedBox(height: AppSpacing.md),
-        Row(
-          children: [
-            Expanded(
-              child: _StatCard(
-                label: AppTexts.dashboardCredits,
-                value: '${data.creditsCount} crédit${data.creditsCount > 1 ? "s" : ""} · ${Convert.numberToDisplay(data.creditsAmount)}',
-                icon: Icons.hourglass_empty_rounded,
-                color: AppColors.warning,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: _StatCard(
-                label: AppTexts.dashboardLowStock,
-                value: '${data.lowStockCount} article${data.lowStockCount > 1 ? "s" : ""}',
-                icon: Icons.warning_amber_rounded,
-                color: AppColors.danger,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            const Expanded(child: SizedBox()),
-            const SizedBox(width: AppSpacing.md),
-            const Expanded(child: SizedBox()),
-          ],
-        ),
+          ),
+        ],
       ],
     );
   }

@@ -45,8 +45,10 @@ chiffres faux (1 à 4), puis l'interface et le code.
 - [x] **6. Client jamais affiché dans « Dernières ventes »** : `_recentSales` lit la table `sales` seule,
   `sale.client` est toujours `null` ; la branche qui affiche le nom ne sert jamais.
   — Corrigé : les clients des cinq dernières ventes sont lus en une requête et rattachés. Test SQLite.
-- [ ] **7. Trous dans la grille** : pour un non-administrateur, CA et Encaissé sont remplacés par deux
+- [x] **7. Trous dans la grille** : pour un non-administrateur, CA et Encaissé sont remplacés par deux
   emplacements vides ; la deuxième ligne a toujours deux emplacements vides.
+  — Corrigé : la grille part des cartes visibles et les répartit en rangées pleines (administrateur :
+  3 + 3 ; autres rôles : 4 sur une rangée). Test d'écran (`dashboard_screen_test.dart`).
 - [ ] **8. Cartes non cliquables** : « Stock faible » pourrait ouvrir les articles filtrés sur les
   alertes, « Crédits en attente » l'écran Crédits, une dernière vente son détail.
 - [ ] **9. Graphique non identifié** : même titre « Statistiques » que la section du dessus ; ni ce qu'il
