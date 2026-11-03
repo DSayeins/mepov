@@ -11,6 +11,7 @@ import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
 import 'package:mepov/cores/widgets/app_confirm_dialog.dart';
 import 'package:mepov/cores/widgets/app_form_field.dart';
+import 'package:mepov/cores/widgets/app_list_tile.dart';
 import 'package:mepov/cores/widgets/app_snack_bar.dart';
 import 'package:mepov/features/product/presentation/bloc/product_bloc.dart';
 import 'package:mepov/features/promotion/domain/models/promotion.dart';
@@ -164,8 +165,7 @@ class _PromotionRow extends StatelessWidget {
 
     final fmt = DateFormat('dd/MM/yyyy');
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: AppSpacing.md),
+    return AppListTile(
       child: Row(
         children: [
           Container(

@@ -22,6 +22,7 @@ import 'package:mepov/cores/widgets/app_snack_bar.dart';
 import 'package:mepov/cores/di/service_locator.dart';
 import 'package:mepov/cores/services/user_service.dart';
 import 'package:mepov/cores/widgets/app_stat_card.dart';
+import 'package:mepov/cores/widgets/app_list_tile.dart';
 import 'package:mepov/cores/widgets/app_stats_panel.dart';
 import 'package:mepov/cores/widgets/app_tab_button.dart';
 import 'package:mepov/features/product/domain/models/product_sales_stat.dart';

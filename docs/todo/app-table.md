@@ -76,8 +76,15 @@ l'erreur (3) et la sélection (4), puis le reste.
 - [x] **9. Style d'en-tête en dur** : `TextStyle(fontSize: 10, w700, letterSpacing 0.8)`, identique au
   libellé d'`AppStatCard` ; en faire un token commun. — Corrigé : `AppTextStyles.columnLabel`, utilisé par
   l'en-tête d'`AppTable` (couleur accent pour le tri) et le libellé d'`AppStatCard`.
-- [ ] **10. Tableaux hétérogènes** : articles et utilisateurs en listes de cartes maison ; les panneaux de
-  détail (vente, crédit) recomposent leurs propres en-têtes de colonnes.
+- [x] **10. Tableaux hétérogènes** : articles et utilisateurs en listes de cartes maison ; les panneaux de
+  détail (vente, crédit) recomposent leurs propres en-têtes de colonnes. — Corrigé : variante
+  `AppTable(compact: true)` pour le détail d'une vente (articles, paiements) ; composant `AppListTile`
+  (ligne ou carte bordée, survol uniforme, focus clavier si `onTap`, `builder` mis en évidence aussi quand
+  un bouton de la ligne a le focus) adopté par les articles, les utilisateurs, les promotions et les
+  transferts. Les actions d'un article, construites seulement au survol, sont désormais atteignables au
+  clavier (visibles au focus) ; plus de curseur « main » trompeur sur la carte. Reste : le détail d'un crédit
+  (lignes dépliables, non gérées par `AppTable`). Testé (composants, liste des articles) ; utilisateurs,
+  promotions et transferts n'ont pas de test d'écran.
 - [ ] **11. Accessibilité** : aucune `Semantics` ; les lignes cliquables ne sont pas annoncées comme des
   boutons.
 - [ ] **12. Tests** : seul `AppTableAction` est testé (`app_table_action_test.dart`) ; rien sur `AppTable`

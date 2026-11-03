@@ -132,32 +132,19 @@ class _ProductContentState extends State<_ProductContent> {
 //  PRODUCT CARD
 // ─────────────────────────────────────────────
 
-class _ProductCard extends StatefulWidget {
+class _ProductCard extends StatelessWidget {
   const _ProductCard({required this.product});
 
   final Product product;
 
   @override
-  State<_ProductCard> createState() => _ProductCardState();
-}
-
-class _ProductCardState extends State<_ProductCard> {
-  bool _hovered = false;
-
-  @override
   Widget build(BuildContext context) {
-    final p = widget.product;
+    final p = product;
     final iconColor = p.isLowStock ? AppColors.warning : AppColors.accent;
 
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 140),
-        color: _hovered ? AppColors.bgElevated : AppColors.bgSurface,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: AppSpacing.md),
-        child: Row(
+    // Pas d'action sur la ligne entière : curseur normal ; actions visibles au survol ou au focus.
+    return AppListTile.builder(
+      builder: (context, highlighted) => Row(
           children: [
             Container(
               width: 40,
@@ -191,13 +178,17 @@ class _ProductCardState extends State<_ProductCard> {
             SizedBox(width: 120, child: _PriceChip(price: p.price)),
             const SizedBox(width: AppSpacing.md),
             SizedBox(width: 80, child: _StockCell(quantity: p.quantity, alertThreshold: p.alertThreshold)),
+            // Toujours dans l'arbre (atteignables par Tab), visibles seulement quand la ligne est en évidence.
             SizedBox(
               width: 120,
-              child: _hovered ? _buildActions(context, p) : const SizedBox.shrink(),
+              child: AnimatedOpacity(
+                duration: const Duration(milliseconds: 140),
+                opacity: highlighted ? 1 : 0,
+                child: _buildActions(context, p),
+              ),
             ),
           ],
         ),
-      ),
     );
   }
 

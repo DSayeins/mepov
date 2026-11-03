@@ -7,6 +7,7 @@ import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
 import 'package:mepov/cores/widgets/app_confirm_dialog.dart';
+import 'package:mepov/cores/widgets/app_list_tile.dart';
 import 'package:mepov/features/user/presentation/bloc/user_bloc.dart';
 import 'package:mepov/features/user/presentation/views/user_form_dialog.dart';
 
@@ -91,32 +92,19 @@ class _UserCard extends StatefulWidget {
 }
 
 class _UserCardState extends State<_UserCard> {
-  bool _hovered = false;
-
   @override
   Widget build(BuildContext context) {
     final u = widget.user;
-    return MouseRegion(
-      cursor: SystemMouseCursors.basic,
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 140),
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        decoration: BoxDecoration(
-          color: AppColors.bgSurface,
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          border: Border.all(color: _hovered ? AppColors.border.withValues(alpha: 0.8) : AppColors.border),
-        ),
-        child: Row(
-          children: [
-            _buildAvatar(u),
-            const SizedBox(width: AppSpacing.lg),
-            Expanded(child: _buildInfo(u)),
-            const SizedBox(width: AppSpacing.lg),
-            _buildActions(context, u),
-          ],
-        ),
+    return AppListTile(
+      bordered: true,
+      child: Row(
+        children: [
+          _buildAvatar(u),
+          const SizedBox(width: AppSpacing.lg),
+          Expanded(child: _buildInfo(u)),
+          const SizedBox(width: AppSpacing.lg),
+          _buildActions(context, u),
+        ],
       ),
     );
   }
