@@ -169,6 +169,7 @@ class _SaleProductPanelState extends State<SaleProductPanel> {
                 AppTableColumn(
                   label: AppTexts.productPrice,
                   width: const AppColumnWidth.intrinsic(min: 80, max: 160),
+                  alignment: Alignment.centerRight,
                   cellBuilder: (p) => _SalePriceCell(price: p.price, dimmed: p.isOutOfStock),
                 ),
                 AppTableColumn(
@@ -343,19 +344,16 @@ class _SalePriceCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
-        decoration: BoxDecoration(
-          color: AppColors.bgElevated,
-          borderRadius: BorderRadius.circular(AppRadius.sm),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Text(
-          Convert.numberToDisplay(price),
-          style: AppTextStyles.amountXs.copyWith(color: dimmed ? AppColors.textMuted : null),
-        ),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
+      decoration: BoxDecoration(
+        color: AppColors.bgElevated,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Text(
+        Convert.numberToDisplay(price),
+        style: AppTextStyles.amountXs.copyWith(color: dimmed ? AppColors.textMuted : null),
       ),
     );
   }

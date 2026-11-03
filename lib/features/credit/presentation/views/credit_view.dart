@@ -204,11 +204,13 @@ class _CreditViewState extends State<_CreditView> {
         AppTableColumn(
           label: AppTexts.saleTotal,
           width: const AppColumnWidth.intrinsic(min: 80, max: 160),
+          alignment: Alignment.centerRight,
           cellBuilder: (c) => Text(Convert.numberToDisplay(_total(c)), style: AppTextStyles.amount),
         ),
         AppTableColumn(
           label: AppTexts.creditPaid,
           width: const AppColumnWidth.intrinsic(min: 80, max: 160),
+          alignment: Alignment.centerRight,
           cellBuilder: (c) => Text(
             Convert.numberToDisplay(_paid(c)),
             style: AppTextStyles.amount.copyWith(color: AppColors.success),

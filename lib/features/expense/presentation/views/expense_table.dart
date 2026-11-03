@@ -122,6 +122,7 @@ final _expenseColumns = <AppTableColumn<Expense>>[
   AppTableColumn(
     label: AppTexts.expenseAmount,
     width: const AppColumnWidth.intrinsic(min: 80, max: 160),
+    alignment: Alignment.centerRight,
     cellBuilder: (e) => Text(
       Convert.numberToDisplay(e.amount),
       style: AppTextStyles.amount.copyWith(color: AppColors.danger),

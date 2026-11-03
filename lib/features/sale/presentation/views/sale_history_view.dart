@@ -215,6 +215,7 @@ class _SaleHistoryViewState extends State<SaleHistoryView> {
         AppTableColumn(
           label: AppTexts.saleTotal,
           width: const AppColumnWidth.intrinsic(min: 80, max: 160),
+          alignment: Alignment.centerRight,
           cellBuilder: (s) => Text(Convert.numberToDisplay(s.total), style: AppTextStyles.amount),
         ),
         AppTableColumn(

@@ -59,13 +59,23 @@ final class AppFlexColumnWidth extends AppColumnWidth {
 /// Définit une colonne : label affiché en en-tête, largeur, et builder qui construit la cellule pour
 /// chaque élément. [flex] est un raccourci de `width: AppColumnWidth.flex(flex)` (l'un ou l'autre).
 class AppTableColumn<T> {
-  const AppTableColumn({required this.label, required this.cellBuilder, int? flex, AppColumnWidth? width})
-    : assert(flex == null || width == null, 'flex ou width, pas les deux'),
-      _flex = flex,
-      _width = width;
+  const AppTableColumn({
+    required this.label,
+    required this.cellBuilder,
+    int? flex,
+    AppColumnWidth? width,
+    this.alignment,
+  }) : assert(flex == null || width == null, 'flex ou width, pas les deux'),
+       _flex = flex,
+       _width = width;
 
   final String label;
   final Widget Function(T item) cellBuilder;
+
+  /// Alignement de la cellule et de l'en-tête dans la colonne (ex. `Alignment.centerRight` pour un
+  /// montant) ; sans lui, la cellule occupe toute la largeur. Une cellule alignée ne doit pas s'étirer
+  /// elle-même (pas d'`Align` ni d'`Expanded` à l'intérieur).
+  final Alignment? alignment;
   final int? _flex;
   final AppColumnWidth? _width;
 
@@ -241,8 +251,9 @@ class _AppTableState<T> extends State<AppTable<T>> {
           AppTableColumn<T>(
             label: c.label,
             width: width,
+            alignment: c.alignment,
             cellBuilder: (item) => OverflowBox(
-              alignment: Alignment.centerLeft,
+              alignment: c.alignment ?? Alignment.centerLeft,
               minWidth: 0,
               maxWidth: width.max ?? double.infinity,
               child: c.cellBuilder(item),
@@ -350,11 +361,20 @@ class _AppTableState<T> extends State<AppTable<T>> {
 /// Marges horizontales de l'en-tête et des lignes : +3 à gauche pour la barre d'accent de 3px.
 const _rowPadding = EdgeInsets.only(left: AppSpacing.lg + 3, right: AppSpacing.lg);
 
-/// Cellules d'une ligne (ou de l'en-tête) aux largeurs [widths], coupées au-delà de leur largeur.
-List<Widget> _cells(List<Widget> cells, List<double> widths) => [
+/// Cellules d'une ligne (ou de l'en-tête) aux largeurs [widths], alignées selon [alignments] (null :
+/// toute la largeur), coupées au-delà de leur largeur.
+List<Widget> _cells(List<Widget> cells, List<double> widths, List<Alignment?> alignments) => [
   for (var i = 0; i < cells.length; i++) ...[
     if (i > 0) const SizedBox(width: AppSpacing.sm),
-    SizedBox(width: widths[i], child: ClipRect(child: cells[i])),
+    SizedBox(
+      width: widths[i],
+      child: ClipRect(
+        child: switch (alignments[i]) {
+          final alignment? => Align(alignment: alignment, child: cells[i]),
+          null => cells[i],
+        },
+      ),
+    ),
   ],
 ];
 
@@ -399,7 +419,7 @@ class _AppTableHeader<T> extends StatelessWidget {
       padding: _rowPadding,
       child: Row(
         children: [
-          ..._cells([for (final c in columns) _HeaderLabel(c.label)], widths),
+          ..._cells([for (final c in columns) _HeaderLabel(c.label)], widths, [for (final c in columns) c.alignment]),
           if (hasActions) SizedBox(width: actionsWidth),
         ],
       ),
@@ -579,6 +599,7 @@ class _AppTableRowState<T> extends State<_AppTableRow<T>> {
                     ..._cells(
                       [for (final c in widget.columns) c.cellBuilder(widget.item)],
                       widget.widths,
+                      [for (final c in widget.columns) c.alignment],
                     ),
                     if (actions != null)
                       SizedBox(

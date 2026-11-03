@@ -269,6 +269,27 @@ void main() {
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
     });
 
+    testWidgets('colonne alignée à droite : cellules et en-tête au même bord droit', (tester) async {
+      await pump(
+        tester,
+        [
+          AppTableColumn(label: 'Nom', flex: 1, cellBuilder: (s) => cell('nom-$s')),
+          AppTableColumn(
+            label: 'Montant',
+            width: const AppColumnWidth.fixed(120),
+            alignment: Alignment.centerRight,
+            cellBuilder: (s) => Text(s),
+          ),
+        ],
+        ['5', '12 500'],
+      );
+
+      final right = tester.getTopRight(find.text('12 500')).dx;
+      expect(tester.getTopRight(find.text('5')).dx, right);
+      expect(tester.getTopRight(find.text('MONTANT')).dx, right);
+      expect(tester.getTopLeft(find.text('5')).dx, greaterThan(tester.getTopLeft(find.text('12 500')).dx));
+    });
+
     testWidgets('colonne fixe : largeur exacte, quelle que soit la largeur de la table', (tester) async {
       await pump(
         tester,

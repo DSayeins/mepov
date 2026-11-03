@@ -42,8 +42,11 @@ l'erreur (3) et la sélection (4), puis le reste.
 
 ## 🟠 Mise en page
 
-- [ ] **5. Montants alignés à gauche** : `AppTableColumn` n'a pas d'alignement ; les montants se
+- [x] **5. Montants alignés à gauche** : `AppTableColumn` n'a pas d'alignement ; les montants se
   comparent mieux alignés à droite. Deux écrans le contournent chacun par un `Align`.
+  — Corrigé : `AppTableColumn.alignment` (cellule et en-tête) ; montants à droite dans l'historique des
+  ventes, la caisse, les crédits et les dépenses ; la cellule de prix de la caisse ne s'aligne plus
+  elle-même. Testé.
 - [ ] **6. Hauteur de ligne fixe** (`rowHeight`, 50 par défaut) : une cellule sur deux lignes est
   rognée.
 - [ ] **7. États vides non différenciés** : titre par défaut « Aucune donnée » ; rien ne distingue « aucun
