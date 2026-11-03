@@ -10,6 +10,7 @@ import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
 import 'package:mepov/cores/widgets/app_brand.dart';
 import 'package:mepov/cores/widgets/app_form_field.dart';
+import 'package:mepov/cores/widgets/app_snack_bar.dart';
 import 'package:mepov/features/auth/presentation/bloc/auth_bloc.dart';
 
 class AuthScreen extends StatelessWidget {
@@ -52,9 +53,7 @@ class _AuthViewState extends State<_AuthView> {
           context.go(AppRoutes.launch);
         }
         if (state is AuthFailure) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(state.message), backgroundColor: AppColors.danger));
+          context.showSnackBar(state.message, type: SnackBarType.error);
         }
       },
       child: Scaffold(
@@ -82,6 +81,9 @@ class _AuthViewState extends State<_AuthView> {
                         hint: AppTexts.usernameHint,
                         controller: _usernameCtrl,
                         enabled: !loading,
+                        // Saisie directe à l'ouverture ; Entrée passe au mot de passe.
+                        autofocus: true,
+                        textInputAction: TextInputAction.next,
                         validator: (v) => (v == null || v.trim().isEmpty) ? AppTexts.usernameError : null,
                       ),
                       const SizedBox(height: AppSpacing.md),

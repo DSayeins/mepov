@@ -22,6 +22,7 @@ class AppFormField extends StatefulWidget {
     this.maxLines = 1,
     this.obscureText = false,
     this.onSubmitted,
+    this.textInputAction,
   });
 
   final TextEditingController controller;
@@ -35,6 +36,9 @@ class AppFormField extends StatefulWidget {
   final int maxLines;
   final bool obscureText;
   final ValueChanged<String>? onSubmitted;
+
+  /// Action d'Entrée ; `TextInputAction.next` passe au champ suivant (Flutter déplace le focus).
+  final TextInputAction? textInputAction;
 
   @override
   State<AppFormField> createState() => _AppFormFieldState();
@@ -61,6 +65,7 @@ class _AppFormFieldState extends State<AppFormField> {
           maxLines: w.maxLines,
           obscureText: _obscured,
           onFieldSubmitted: w.onSubmitted,
+          textInputAction: w.textInputAction,
           textAlignVertical: w.maxLines > 1 ? TextAlignVertical.top : TextAlignVertical.center,
           style: AppTextStyles.input.copyWith(
             color: w.enabled ? AppColors.textPrimary : AppColors.textMuted,

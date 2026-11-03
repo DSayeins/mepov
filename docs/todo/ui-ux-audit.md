@@ -70,9 +70,11 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
   (« Aucun résultat » ; la croix du champ de recherche efface la saisie).
 - [ ] **11. Clôture — espèces attendues affichées avant le comptage** : à trancher côté métier ; un
   comptage à l'aveugle les masquerait jusqu'à la saisie.
-- [ ] **12. Connexion** (`auth_screen.dart`) : pas de focus initial sur l'identifiant, Entrée sur
+- [x] **12. Connexion** (`auth_screen.dart`) : pas de focus initial sur l'identifiant, Entrée sur
   l'identifiant ne passe pas au mot de passe, erreur affichée par un `SnackBar` brut au lieu de
-  `context.showSnackBar`.
+  `context.showSnackBar`. — Corrigé : focus sur l'identifiant à l'ouverture ; Entrée passe au mot de passe
+  (`AppFormField.textInputAction`, `next`) ; erreur par `context.showSnackBar`. Test de l'écran créé
+  (`auth_screen_test.dart`).
 
 ## 🟡 Cohérence du design system
 
