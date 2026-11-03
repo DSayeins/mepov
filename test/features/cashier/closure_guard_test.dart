@@ -78,4 +78,23 @@ void main() {
     await tester.pump(const Duration(minutes: 2));
     verifyNever(() => getPendingClosure());
   });
+
+  testWidgets('start : une vérification en échec est retentée au tick suivant, même jour', (tester) async {
+    when(() => getPendingClosure()).thenAnswer((_) async => const Left(DatabaseFailure()));
+    final guard = ClosureGuard(getPendingClosure, clock: () => DateTime(2026, 11, 3, 8));
+
+    guard.start();
+    await tester.pump();
+    verify(() => getPendingClosure()).called(1);
+
+    when(() => getPendingClosure()).thenAnswer((_) async => const Right(true));
+    await tester.pump(const Duration(minutes: 1));
+    verify(() => getPendingClosure()).called(1);
+    expect(guard.pending, isTrue);
+
+    // Vérification réussie : plus de relance tant que le jour ne change pas.
+    await tester.pump(const Duration(minutes: 1));
+    verifyNever(() => getPendingClosure());
+    guard.stop();
+  });
 }

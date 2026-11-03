@@ -6,7 +6,7 @@ import 'package:mepov/cores/themes/app_text_styles.dart';
 import 'package:mepov/cores/widgets/app_refresh_button.dart';
 import 'package:mepov/features/cashier/presentation/bloc/cashier_bloc.dart';
 
-/// Titre, nombre de jours affichés, export et rafraîchissement.
+/// Titre, nombre de caisses et de jours affichés, export et rafraîchissement.
 class CashierHeader extends StatelessWidget {
   const CashierHeader({super.key, required this.onRefresh});
 
@@ -43,9 +43,15 @@ class _DayCount extends StatelessWidget {
       buildWhen: (_, curr) => curr is CashierLoaded || curr is CashierFailure,
       builder: (context, state) {
         if (state is! CashierLoaded) return const SizedBox.shrink();
-        final count = state.history.entries.length;
+        // Caisses (en cours et clôturées), puis jours d'avant la mise en service s'il y en a.
+        final history = state.history;
+        final registers = (history.current == null ? 0 : 1) + history.closed.length;
+        final days = history.legacyDays.length;
         return Text(
-          '$count ${count > 1 ? AppTexts.cashierDayMany : AppTexts.cashierDayOne}',
+          [
+            if (registers > 0 || days == 0) AppTexts.cashierRegisterCount(registers),
+            if (days > 0) '$days ${days > 1 ? AppTexts.cashierDayMany : AppTexts.cashierDayOne}',
+          ].join(' · '),
           style: AppTextStyles.bodySm,
         );
       },

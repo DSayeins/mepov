@@ -18,11 +18,15 @@ class ClosureGuard extends ChangeNotifier {
   DateTime? _day;
   bool _pending = false;
 
+  // Dernière vérification en échec : retentée au tick suivant, sans attendre le changement de jour.
+  bool _failed = false;
+
   bool get pending => _pending;
 
   /// Relit l'état de la caisse ; un échec laisse [pending] inchangé. Ne notifie que si [pending] change.
   Future<void> refresh() async {
     final result = await _getPendingClosure();
+    _failed = result.isLeft();
     result.fold((failure) => debugPrint('[ClosureGuard] Vérification de la clôture échouée : ${failure.message}'), (
       pending,
     ) {
@@ -32,14 +36,15 @@ class ClosureGuard extends ChangeNotifier {
     });
   }
 
-  /// Vérifie immédiatement, puis chaque minute relance la vérification quand le jour a changé.
+  /// Vérifie immédiatement, puis chaque minute relance la vérification quand le jour a changé ou que la
+  /// précédente a échoué.
   void start() {
     _timer?.cancel();
     _day = _dayOf(_clock());
     unawaited(refresh());
     _timer = Timer.periodic(_tick, (_) {
       final today = _dayOf(_clock());
-      if (today == _day) return;
+      if (today == _day && !_failed) return;
       _day = today;
       unawaited(refresh());
     });

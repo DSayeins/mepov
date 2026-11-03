@@ -182,6 +182,7 @@ class AppTexts {
   static const String cashierDetailEmpty    = 'Aucune opération';
   static const String cashierDayOne         = 'jour';
   static const String cashierDayMany        = 'jours';
+  static String cashierRegisterCount(int count) => '$count caisse${count > 1 ? 's' : ''}';
   static const String cashierByMethod       = 'Encaissements par mode';
   static const String cashierCashBalance    = 'Espèces attendues en caisse';
 
