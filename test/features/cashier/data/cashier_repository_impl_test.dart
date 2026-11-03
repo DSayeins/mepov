@@ -3,6 +3,8 @@ import 'package:mepov/cores/error/failure.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/models/cashier_closure.dart';
 import 'package:mepov/cores/models/cashier_entry.dart';
+import 'package:mepov/cores/models/sale.dart';
+import 'package:mepov/cores/models/payment_method.dart';
 import 'package:mepov/cores/services/shop_service.dart';
 import 'package:mepov/features/cashier/data/datasource/cashier_local_datasource.dart';
 import 'package:mepov/features/cashier/data/datasource/closure_local_datasource.dart';
@@ -88,6 +90,34 @@ void main() {
     verify(() => closures.summarize(z1.periodStart, z1.periodEnd)).called(1);
     // Jours anciens : jusqu'à la mise en service seulement.
     verify(() => datasource.getAll(from: null, to: serviceStart)).called(1);
+  });
+
+  test("une caisse clôturée affiche les montants figés de sa clôture, pas les opérations modifiées depuis", () async {
+    // Après la clôture, une dépense a été supprimée : les opérations relues ne correspondent plus au Z.
+    final sale = Sale(
+      id: 'v1', type: SaleType.sale, status: SaleStatus.completed, total: 9000, createdAt: z1.periodStart,
+    );
+    when(() => closures.summarize(z1.periodStart, z1.periodEnd)).thenAnswer(
+      (_) async => CashierEntry(
+        id: z1.periodStart.toIso8601String(),
+        createdAt: z1.periodStart,
+        paymentsByMethod: const {PaymentMethod.cash: 9000},
+        saleItems: [sale],
+      ),
+    );
+    final frozen = CashierClosure(
+      id: 'z1', number: 1, shopId: 's1', shopName: 'Boutique', periodStart: z1.periodStart, periodEnd: z1.periodEnd,
+      paymentsByMethod: const {PaymentMethod.cash: 9000}, expense: 1500, refund: 0, cashExpense: 1500, cashRefund: 0,
+      salesCount: 1, expensesCount: 1, expected: 7500, counted: 7500, gap: 0, userId: '1', userName: 'Awa',
+      createdAt: z1.periodEnd,
+    );
+    when(() => closures.getClosures('s1', from: any(named: 'from'), to: any(named: 'to'))).thenAnswer((_) async => [frozen]);
+
+    final entry = (await repository.getHistory()).fold((_) => null, (h) => h)!.closed.single.entry;
+
+    expect((entry.expense, entry.cashExpense, entry.cashBalance, entry.net), (1500, 1500, 7500, 7500));
+    // Les opérations du détail restent celles de la période.
+    expect(entry.saleItems, [sale]);
   });
 
   test('caisses clôturées filtrées sur la fin de période, jours anciens bornés par la mise en service', () async {

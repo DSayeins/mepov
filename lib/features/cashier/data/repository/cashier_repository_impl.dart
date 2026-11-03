@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:mepov/cores/error/failure.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
+import 'package:mepov/cores/models/cashier_closure.dart';
 import 'package:mepov/cores/models/cashier_entry.dart';
 import 'package:mepov/cores/services/shop_service.dart';
 import 'package:mepov/features/cashier/data/datasource/cashier_local_datasource.dart';
@@ -43,10 +44,14 @@ class CashierRepositoryImpl implements CashierRepository {
         current = CashRegister(entry: await _closures.summarize(start, now));
       }
 
-      // Caisses clôturées : retenues sur leur fin de période.
+      // Caisses clôturées : retenues sur leur fin de période. Montants figés de la clôture (une opération
+      // saisie ou supprimée ensuite ne les change pas) ; opérations de la période pour le détail.
       final closed = <CashRegister>[
         for (final closure in await _closures.getClosures(_shopId, from: from, to: to))
-          CashRegister(entry: await _closures.summarize(closure.periodStart, closure.periodEnd), closure: closure),
+          CashRegister(
+            entry: _frozen(closure, await _closures.summarize(closure.periodStart, closure.periodEnd)),
+            closure: closure,
+          ),
       ];
 
       // Jours d'avant la mise en service : la période, bornée par la mise en service.
@@ -60,6 +65,20 @@ class CashierRepositoryImpl implements CashierRepository {
       return const Left(DatabaseFailure());
     }
   }
+
+  /// Totaux de l'instantané de [closure], avec les opérations de [operations] pour le détail.
+  static CashierEntry _frozen(CashierClosure closure, CashierEntry operations) => CashierEntry(
+    id: operations.id,
+    createdAt: operations.createdAt,
+    paymentsByMethod: closure.paymentsByMethod,
+    expense: closure.expense,
+    refund: closure.refund,
+    cashExpense: closure.cashExpense,
+    cashRefund: closure.cashRefund,
+    saleItems: operations.saleItems,
+    expenseItems: operations.expenseItems,
+    refundItems: operations.refundItems,
+  );
 
   @override
   Future<Either<Failure, String>> export(List<CashierEntry> entries) async {
