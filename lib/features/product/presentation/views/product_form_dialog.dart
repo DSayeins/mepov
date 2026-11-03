@@ -24,6 +24,7 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
 
   late final TextEditingController _name;
   late final TextEditingController _price;
+  late final TextEditingController _purchasePrice;
   late final TextEditingController _alertThreshold;
   late final TextEditingController _description;
   late final TextEditingController _barcode;
@@ -36,6 +37,7 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
     final p = widget.product;
     _name = TextEditingController(text: p?.name);
     _price = TextEditingController(text: p != null ? '${p.price}' : '');
+    _purchasePrice = TextEditingController(text: p?.purchasePrice?.toString());
     _alertThreshold = TextEditingController(text: p != null ? '${p.alertThreshold}' : '0');
     _description = TextEditingController(text: p?.description);
     _barcode = TextEditingController(text: p?.barcode);
@@ -45,6 +47,7 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
   void dispose() {
     _name.dispose();
     _price.dispose();
+    _purchasePrice.dispose();
     _alertThreshold.dispose();
     _description.dispose();
     _barcode.dispose();
@@ -58,6 +61,8 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
       id: widget.product?.id ?? const Uuid().v4(),
       name: _name.text.trim(),
       price: int.tryParse(_price.text.replaceAll(' ', '')) ?? 0,
+      // Facultatif : champ vide → prix d'achat inconnu.
+      purchasePrice: int.tryParse(_purchasePrice.text.replaceAll(' ', '')),
       quantity: widget.product?.quantity ?? 0,
       alertThreshold: int.tryParse(_alertThreshold.text) ?? 0,
       description: _description.text.trim().isEmpty ? null : _description.text.trim(),
@@ -73,6 +78,7 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
 
       _name.clear();
       _price.clear();
+      _purchasePrice.clear();
       _alertThreshold.text = '0';
       _description.clear();
       _barcode.clear();
@@ -148,6 +154,16 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
         const SizedBox(height: AppSpacing.md),
         Row(
           children: [
+            Expanded(
+              child: _FormField(
+                controller: _purchasePrice,
+                label: AppTexts.productPurchasePrice,
+                hint: AppTexts.productPurchasePriceHint,
+                keyboardType: TextInputType.number,
+                inputFormatters: [CurrencyInputFormatter()],
+              ),
+            ),
+            const SizedBox(width: AppSpacing.md),
             Expanded(
               child: _FormField(
                 controller: _alertThreshold,

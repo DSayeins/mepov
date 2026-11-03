@@ -25,6 +25,7 @@ import 'package:mepov/cores/widgets/app_stats_panel.dart';
 import 'package:mepov/cores/widgets/app_tab_button.dart';
 import 'package:mepov/features/product/domain/models/product_sales_stat.dart';
 import 'package:mepov/features/product/domain/models/product_stats.dart';
+import 'package:mepov/features/product/domain/models/stock_value.dart';
 import 'package:mepov/features/product/presentation/bloc/product_bloc.dart';
 import 'package:mepov/features/product/presentation/bloc/product_stats_bloc.dart';
 import 'package:uuid/uuid.dart';

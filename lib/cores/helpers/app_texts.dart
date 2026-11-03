@@ -221,6 +221,8 @@ class AppTexts {
   static const String productName = 'Nom';
   static const String productDescription = 'Description';
   static const String productPrice = 'Prix';
+  static const String productPurchasePrice = 'Prix d\'achat';
+  static const String productPurchasePriceHint = 'Facultatif';
   static const String productQuantity = 'Quantité';
   static const String productBarcode = 'Code-barres';
   static const String productAlert = 'Seuil d\'alerte';
@@ -241,9 +243,11 @@ class AppTexts {
   static const String productTabList       = 'Articles';
   static const String productTabStats      = 'Statistiques';
   static const String productStatsTotal    = 'Total articles';
-  static const String productStatsValue    = 'Valeur du stock';
+  static const String productStatsPurchaseValue = 'Valeur au prix d\'achat';
+  static const String productStatsSaleValue     = 'Valeur au prix de vente';
+  static String productStatsMissingPurchasePrice(int count) =>
+      count == 1 ? '1 article sans prix d\'achat' : '$count articles sans prix d\'achat';
   static const String productStatsLowStock = 'En alerte';
-  static const String productStatsAvgPrice = 'Prix moyen';
   static const String productStatsLowStockList  = 'Articles en alerte de stock';
   static const String productStatsLowMovement   = 'Faible taux de mouvement';
   static const String productStatsBestSellers   = 'Plus vendus';

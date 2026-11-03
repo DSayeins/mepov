@@ -12,6 +12,7 @@ class AppStatCard extends StatelessWidget {
     required this.icon,
     required this.color,
     this.valueColor,
+    this.subtitle,
   });
 
   final String label;
@@ -21,6 +22,9 @@ class AppStatCard extends StatelessWidget {
 
   /// Couleur du montant ; par défaut celle d'`AppTextStyles.amount`.
   final Color? valueColor;
+
+  /// Précision affichée sous la valeur (ex. : éléments non comptés).
+  final String? subtitle;
 
   @override
   Widget build(BuildContext context) {
@@ -62,6 +66,10 @@ class AppStatCard extends StatelessWidget {
                   style: AppTextStyles.amount.copyWith(color: valueColor),
                   overflow: TextOverflow.ellipsis,
                 ),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 2),
+                  Text(subtitle!, style: AppTextStyles.caption, overflow: TextOverflow.ellipsis),
+                ],
               ],
             ),
           ),

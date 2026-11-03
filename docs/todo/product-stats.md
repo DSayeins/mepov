@@ -30,9 +30,15 @@ rend le reste testable, puis l'interface.
   l'écran au datasource (`from` inclus, `to` exclu), sans filtre sur tout l'historique. Seuls les
   classements de ventes en dépendent : « En alerte » et « Faible taux de mouvement » restent hors période
   (voir point 6). Tests SQLite des bornes, du dépôt et du BLoC.
-- [ ] **5. « Valeur du stock » au prix de vente** : le modèle n'a pas de prix d'achat ; le libellé laisse
+- [x] **5. « Valeur du stock » au prix de vente** : le modèle n'a pas de prix d'achat ; le libellé laisse
   croire à une valeur comptable, et un stock négatif fait baisser le total. Renommer (« Valeur au prix de
   vente ») et ignorer les stocks négatifs, ou ajouter un prix d'achat (décision à prendre).
+  — Décidé : prix d'achat facultatif. Corrigé : colonne `products.purchase_price` (migration v20, null
+  pour les articles existants), champ « Prix d'achat » (facultatif) dans le formulaire, colonne dans
+  l'export Excel. Deux cartes : « Valeur au prix d'achat » (articles qui en ont un, « N articles sans prix
+  d'achat » en dessous) et « Valeur au prix de vente » ; stocks nuls ou négatifs ignorés (`StockValue`,
+  testé). Le backend ignore le champ à la synchronisation : demande dans
+  `docs/backend/2026-11-03-sync-prix-achat.md`.
 - [ ] **6. « Faible taux de mouvement »** : un article créé il y a moins de 30 jours, sans mouvement, est
   classé dormant ; seuils (30 jours, moins de 3 mouvements) en dur et invisibles ; `date('now')` est en
   UTC alors que les dates sont enregistrées en heure locale.
@@ -53,7 +59,8 @@ rend le reste testable, puis l'interface.
 - [ ] **10. Classement par quantité seulement** : pas de chiffre d'affaires par article.
   Décidé : chiffre d'affaires de la ligne = sous-total de la ligne − part de la remise globale de la vente
   (`sales.discount`) au prorata, remboursements déduits ; la somme par article égale le total des ventes.
-- [ ] **11. « Prix moyen »** : moyenne simple des prix catalogue, peu exploitable.
+- [x] **11. « Prix moyen »** : moyenne simple des prix catalogue, peu exploitable. — Retiré au point 5 :
+  sa place va à la carte « Valeur au prix d'achat ».
 
 ## 🧹 Code
 

@@ -10,11 +10,15 @@ class Product extends Equatable {
     this.description,
     this.barcode,
     this.alertThreshold = 0,
+    this.purchasePrice,
   });
 
   final String id;
   final String name;
   final int price;
+
+  /// Prix d'achat unitaire, facultatif : null s'il n'a pas été saisi.
+  final int? purchasePrice;
   final int quantity;
   final int alertThreshold;
   final String? description;
@@ -29,6 +33,7 @@ class Product extends Equatable {
   Map<String, dynamic> toMap() => {
     'name': name,
     'price': price,
+    'purchase_price': purchasePrice,
     'quantity': quantity,
     'description': description,
     'barcode': barcode,
@@ -40,6 +45,7 @@ class Product extends Equatable {
     id: map['id'] as String,
     name: map['name'] as String,
     price: (map['price'] as num).toInt(),
+    purchasePrice: (map['purchase_price'] as num?)?.toInt(),
     quantity: map['quantity'] as int,
     description: map['description'] as String?,
     barcode: map['barcode'] as String?,
@@ -55,6 +61,7 @@ class Product extends Equatable {
     String? description,
     String? barcode,
     int? alertThreshold,
+    int? purchasePrice,
     DateTime? createdAt,
   }) => Product(
     id: id ?? this.id,
@@ -64,9 +71,10 @@ class Product extends Equatable {
     description: description ?? this.description,
     barcode: barcode ?? this.barcode,
     alertThreshold: alertThreshold ?? this.alertThreshold,
+    purchasePrice: purchasePrice ?? this.purchasePrice,
     createdAt: createdAt ?? this.createdAt,
   );
 
   @override
-  List<Object?> get props => [id, name, price, quantity, description, barcode, alertThreshold, createdAt];
+  List<Object?> get props => [id, name, price, purchasePrice, quantity, description, barcode, alertThreshold, createdAt];
 }

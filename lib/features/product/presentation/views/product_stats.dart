@@ -54,9 +54,8 @@ class _ProductStatsContentState extends State<_ProductStatsContent> {
         if (state is! ProductLoaded) return const SizedBox.shrink();
 
         final products   = state.products;
-        final totalValue = products.fold(0.0, (s, p) => s + p.price * p.quantity);
+        final stockValue = StockValue.of(products);
         final lowStock   = products.where((p) => p.isLowStock).toList();
-        final avgPrice   = products.isEmpty ? 0.0 : products.fold(0.0, (s, p) => s + p.price) / products.length;
 
         return Padding(
           padding: const EdgeInsets.all(AppSpacing.xxl),
@@ -73,8 +72,18 @@ class _ProductStatsContentState extends State<_ProductStatsContent> {
                   )),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(child: AppStatCard(
-                    label: AppTexts.productStatsValue,
-                    value: Convert.numberToDisplay(totalValue.toInt()),
+                    label: AppTexts.productStatsPurchaseValue,
+                    value: Convert.numberToDisplay(stockValue.purchase),
+                    icon: Icons.shopping_cart_outlined,
+                    color: AppColors.accent,
+                    subtitle: stockValue.missingPurchasePrice > 0
+                        ? AppTexts.productStatsMissingPurchasePrice(stockValue.missingPurchasePrice)
+                        : null,
+                  )),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(child: AppStatCard(
+                    label: AppTexts.productStatsSaleValue,
+                    value: Convert.numberToDisplay(stockValue.sale),
                     icon: Icons.account_balance_wallet_outlined,
                     color: AppColors.success,
                   )),
@@ -84,13 +93,6 @@ class _ProductStatsContentState extends State<_ProductStatsContent> {
                     value: '${lowStock.length}',
                     icon: Icons.warning_amber_rounded,
                     color: AppColors.warning,
-                  )),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(child: AppStatCard(
-                    label: AppTexts.productStatsAvgPrice,
-                    value: Convert.numberToDisplay(avgPrice.toInt()),
-                    icon: Icons.tag_rounded,
-                    color: AppColors.textSecondary,
                   )),
                 ],
               ),

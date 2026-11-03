@@ -10,7 +10,7 @@ class LocalDatabaseService {
   LocalDatabaseService._();
 
   /// Version courante du schéma.
-  static const int currentVersion = 19;
+  static const int currentVersion = 20;
 
   /// Clé de `app_settings` : instant de mise en service de la clôture de caisse.
   static const String closureServiceStartKey = 'closure_service_start';
@@ -206,6 +206,10 @@ class LocalDatabaseService {
       await _createClosureTables(db);
       await _saveClosureServiceStart(db);
     }
+    if (oldVersion < 20) {
+      // Prix d'achat facultatif ; inconnu (null) pour les articles existants.
+      await db.execute('ALTER TABLE products ADD COLUMN purchase_price INTEGER');
+    }
   }
 
   static Future<void> _saveClosureServiceStart(Database db) async {
@@ -312,6 +316,7 @@ class LocalDatabaseService {
         id               TEXT    PRIMARY KEY,
         name             TEXT    NOT NULL,
         price            REAL    NOT NULL,
+        purchase_price   INTEGER,
         quantity         INTEGER NOT NULL DEFAULT 0,
         alert_threshold  INTEGER NOT NULL DEFAULT 0,
         description      TEXT,
