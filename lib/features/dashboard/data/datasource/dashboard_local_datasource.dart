@@ -1,4 +1,5 @@
 import 'package:mepov/cores/enums/date_preset.dart';
+import 'package:mepov/cores/models/client.dart';
 import 'package:mepov/cores/models/dashboard_data.dart';
 import 'package:mepov/cores/models/sale.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -114,9 +115,19 @@ class DashboardLocalDatasource {
     return rows.map(TopProduct.fromMap).toList();
   }
 
+  /// Cinq dernières ventes, avec leur client (nom affiché sous la date).
   Future<List<Sale>> _recentSales() async {
     final rows = await _db.query('sales', orderBy: 'created_at DESC', limit: 5);
-    return rows.map(Sale.fromMap).toList();
+    final sales = rows.map(Sale.fromMap).toList();
+    final clientIds = {for (final s in sales) ?s.clientId};
+    if (clientIds.isEmpty) return sales;
+    final clientRows = await _db.query(
+      'clients',
+      where: 'id IN (${List.filled(clientIds.length, '?').join(', ')})',
+      whereArgs: clientIds.toList(),
+    );
+    final clients = {for (final c in clientRows.map(Client.fromMap)) c.id: c};
+    return [for (final s in sales) s.clientId == null ? s : s.copyWith(client: clients[s.clientId])];
   }
 
   /// CA par mois pour l'année en cours — clé : numéro du mois (1–12).

@@ -42,8 +42,9 @@ chiffres faux (1 à 4), puis l'interface et le code.
 
 ## 🟠 Interface
 
-- [ ] **6. Client jamais affiché dans « Dernières ventes »** : `_recentSales` lit la table `sales` seule,
+- [x] **6. Client jamais affiché dans « Dernières ventes »** : `_recentSales` lit la table `sales` seule,
   `sale.client` est toujours `null` ; la branche qui affiche le nom ne sert jamais.
+  — Corrigé : les clients des cinq dernières ventes sont lus en une requête et rattachés. Test SQLite.
 - [ ] **7. Trous dans la grille** : pour un non-administrateur, CA et Encaissé sont remplacés par deux
   emplacements vides ; la deuxième ligne a toujours deux emplacements vides.
 - [ ] **8. Cartes non cliquables** : « Stock faible » pourrait ouvrir les articles filtrés sur les

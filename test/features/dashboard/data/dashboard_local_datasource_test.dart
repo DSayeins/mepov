@@ -114,6 +114,18 @@ void main() {
     expect(data.lowStockCount, expected);
   });
 
+  test('dernières ventes : le client est chargé avec la vente', () async {
+    await db.insert('clients', {'id': 'c1', 'name': 'Awa', 'created_at': DateTime(2026, 1).toIso8601String()});
+    await db.insert('sales', {
+      'id': 'cr', 'type': 'credit', 'status': 'deferred', 'total': 4000, 'client_id': 'c1',
+      'created_at': DateTime(2026, 11, 15, 9).toIso8601String(),
+    });
+    await sale('s1', at: DateTime(2026, 11, 15, 10), total: 1000);
+
+    final recent = (await datasource.get(now: now)).recentSales;
+    expect(recent.map((s) => (s.id, s.client?.name)), [('s1', null), ('cr', 'Awa')]);
+  });
+
   test('états : clients, crédits en attente et stock faible ne dépendent pas de la journée', () async {
     await db.insert('clients', {'id': 'c1', 'name': 'Awa', 'created_at': DateTime(2026, 1).toIso8601String()});
     await db.insert('sales', {
