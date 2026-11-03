@@ -24,6 +24,9 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
   `[]` et affiche « Aucune donnée » (`sale_product_panel.dart`) ; seul un snackbar passager signale
   l'erreur. « Réessayer » n'existe que sur 5 écrans (tableau de bord, clôture, historique caisse,
   lancement, mouvements) : manque sur articles, clients, dépenses, transferts, etc.
+  En partie fait (point 3 de `app-table.md`) : erreur et « Réessayer » dans `AppTable`, branchés sur la
+  caisse, les clients, les dépenses, les catégories, le journal, l'historique des ventes et les crédits.
+  Restent les écrans sans `AppTable` (liste des articles, transferts).
 - [ ] **4. Formulaires fermés par un clic hors du dialog** : aucun `barrierDismissible: false` ni
   `PopScope` dans le projet ; un clic à côté d'un formulaire (article, dépense, transfert, paiement)
   perd la saisie sans avertissement.
@@ -37,13 +40,16 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
 - [ ] **7. Liste d'articles de la caisse inaccessible au clavier** : les lignes d'`AppTable` ne
   prennent pas le focus (ni flèches, ni Entrée) ; `_AddProductButton` et les croix d'effacement des
   champs de recherche (`GestureDetector`) non plus.
+  En partie fait (point 2 de `app-table.md`) : les lignes prennent le focus (Tab, flèches, Entrée).
+  Restent `_AddProductButton` et les croix d'effacement des champs de recherche.
 - [ ] **8. Raccourcis caisse incomplets** : pas d'Échap pour vider la recherche, pas de touches pour
   les modes de paiement ni de quantité rapide (`3*code`). F12 n'est visible qu'en info-bulle : l'écrire
   sur le bouton.
 - [ ] **9. Total à payer peu visible** : 20 px × facteur d'échelle, comme un titre h1. Sur une caisse,
   il doit dominer (28 à 36 px).
-- [ ] **10. État vide générique** : une recherche sans résultat affiche « Aucune donnée » au lieu de
-  « Aucun article pour "…" » avec une action pour effacer.
+- [x] **10. État vide générique** : une recherche sans résultat affiche « Aucune donnée » au lieu de
+  « Aucun article pour "…" » avec une action pour effacer. — Fait : point 7 de `app-table.md`
+  (« Aucun résultat » ; la croix du champ de recherche efface la saisie).
 - [ ] **11. Clôture — espèces attendues affichées avant le comptage** : à trancher côté métier ; un
   comptage à l'aveugle les masquerait jusqu'à la saisie.
 - [ ] **12. Connexion** (`auth_screen.dart`) : pas de focus initial sur l'identifiant, Entrée sur
@@ -77,9 +83,12 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
 
 ## ⚪ Mineur
 
-- [ ] **22. Aucune `Semantics`** dans le projet (lecteurs d'écran).
+- [ ] **22. Aucune `Semantics`** dans le projet (lecteurs d'écran). En partie fait (point 11 de
+  `app-table.md`) : lignes et en-têtes d'`AppTable`, `AppListTile` ; reste le reste de l'interface.
 - [ ] **23. Chargements** : spinners uniquement ; le rafraîchissement du tableau de bord remplace tout
-  le contenu par un spinner.
+  le contenu par un spinner. En partie fait : le tableau de bord (point 10 de `dashboard.md`) et les
+  tableaux (point 1 de `app-table.md`) gardent leur contenu sous une barre de progression ; pas de
+  squelettes.
 - [ ] **24. Pas de mise en page adaptative** (2 `MediaQuery` / `LayoutBuilder` en tout, le facteur
   `_s()` de la caisse mis à part) ; barre latérale fixe de 224 px, non repliable.
 - [x] **25. Pas de tri par colonne** dans `AppTable`. — Fait : point 8 de `app-table.md`.

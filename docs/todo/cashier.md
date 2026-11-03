@@ -57,8 +57,9 @@ Ordre conseillé : 1, puis 2, 3 et 5. La clôture de caisse (4) est facultative 
 - [x] **29. `AppTableAction` inaccessible au clavier** : `GestureDetector` sans focus ; les actions des
   tables (modifier, supprimer) et la croix du panneau de détail de la caisse ne sont pas atteignables
   avec Tab. — Corrigé : `FocusableActionDetector`, Entrée/Espace, bordure accent au focus (testé).
-- [ ] **30. Lignes cliquables d'`AppTable` inaccessibles au clavier** : `_AppTableRow` utilise un
+- [x] **30. Lignes cliquables d'`AppTable` inaccessibles au clavier** : `_AppTableRow` utilise un
   `GestureDetector` sans focus quand `onTap` est fourni (ex. sélection d'une vente dans l'historique).
+  — Fait : point 2 de `app-table.md` (Tab, flèches, Entrée ou Espace, contour au focus).
 - [x] **9. Largeur à 1366 px** : avec le panneau de détail (460 px) ouvert et les 5 colonnes de 110 px
   de la carte, la date peut être tronquée (aggravé par le point 3 : +134 px). — En réalité la ligne
   débordait de 46 px. Corrigé : sous 850 px, la carte passe sur deux lignes (date au-dessus, montants
