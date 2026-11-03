@@ -84,8 +84,11 @@ rend le reste testable, puis l'interface.
   (chargement, chargé, échec) fourni par l'onglet. Requêtes inchangées (points 1 à 4). Tests du BLoC et
   du dépôt.
 - [x] **13. Textes en dur** : `'$qty unité${…}'` (deux fois). — Corrigé : `AppTexts.productStatsUnits`.
-- [ ] **14. Tests** : aucun test des requêtes de statistiques ni de l'écran (seuls les échecs du
+- [x] **14. Tests** : aucun test des requêtes de statistiques ni de l'écran (seuls les échecs du
   repository sont couverts).
+  — Corrigé : requêtes (SQLite), dépôt, BLoC et valeur du stock testés au fil des points 1 à 13 ; écran
+  testé (`product_stats_view_test.dart`) : premier chargement (mois en cours, par quantité), cartes,
+  panneaux et états vides, échec puis « Réessayer », tri par chiffre d'affaires, « Rafraîchir ».
 
 ## Ce qui a été mal fait
 
