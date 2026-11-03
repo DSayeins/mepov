@@ -268,6 +268,15 @@ void main() {
     expect(total.style!.fontSize, greaterThanOrEqualTo(28));
   });
 
+  testWidgets('écran minimal 1366 × 720 : le panneau du panier ne déborde pas', (tester) async {
+    await pumpPanel(tester);
+    // Le panneau occupe 9/20 de la largeur de la caisse, barre latérale de 224 px retirée.
+    tester.view.physicalSize = const Size((1366 - 224) * 9 / 20, 720);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(const Key('sale-total')), findsOneWidget);
+  });
+
   testWidgets('le raccourci F12 est écrit sur le bouton Valider', (tester) async {
     await pumpPanel(tester);
     expect(find.text(AppTexts.saleConfirmKey), findsOneWidget);

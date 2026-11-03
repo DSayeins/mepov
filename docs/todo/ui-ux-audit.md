@@ -111,7 +111,9 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
   `_s()` de la caisse mis à part) ; barre latérale fixe de 224 px, non repliable.
 - [x] **25. Pas de tri par colonne** dans `AppTable`. — Fait : point 8 de `app-table.md`.
 - [ ] **26. Horloge à la seconde** : redessin permanent dans le champ de vision.
-- [ ] **27. Sélecteur de mode de la caisse qui déborde à 1366 × 720** : dans `sale_cart_controls.dart`
+- [x] **27. Sélecteur de mode de la caisse qui déborde à 1366 × 720** : dans `sale_cart_controls.dart`
   (bouton de mode, `Row` icône + libellé), « Remboursement » ne tient pas dans un tiers du panneau du
   panier (≈ 514 px) : débordement de 19 px, libellé coupé. Trouvé en testant le point 9 ; antérieur à
-  ce point. Piste : libellé en `Flexible` avec « … », ou libellés plus courts.
+  ce point. Piste : libellé en `Flexible` avec « … », ou libellés plus courts. — Corrigé : libellé en
+  `Flexible` coupé avec « … », libellé complet en info-bulle. Test du panneau du panier à 1366 × 720,
+  sans débordement.

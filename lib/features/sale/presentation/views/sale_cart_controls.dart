@@ -130,17 +130,28 @@ class _ToggleBtnState extends State<_ToggleBtn> {
                 width: widget.active || focused ? 1.5 : 1,
               ),
             ),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(widget.icon, size: 14, color: widget.active ? widget.activeColor : AppColors.textMuted),
                 const SizedBox(width: AppSpacing.xs),
-                Text(
-                  widget.label,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: widget.active ? FontWeight.w600 : FontWeight.w400,
-                    color: widget.active ? widget.activeColor : AppColors.textSecondary,
+                // Panneau étroit (1366 × 720) : « Remboursement » ne tient pas en entier ; coupé avec « … »
+                // plutôt que de déborder, libellé complet en info-bulle.
+                Flexible(
+                  child: Tooltip(
+                    message: widget.label,
+                    waitDuration: const Duration(milliseconds: 600),
+                    child: Text(
+                      widget.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: widget.active ? FontWeight.w600 : FontWeight.w400,
+                        color: widget.active ? widget.activeColor : AppColors.textSecondary,
+                      ),
+                    ),
                   ),
                 ),
               ],
