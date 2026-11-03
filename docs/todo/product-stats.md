@@ -1,0 +1,81 @@
+# Statistiques des articles — reste à faire
+
+État au 2026-11-03, après audit de l'onglet « Statistiques » de l'écran Articles (administrateurs) :
+`lib/features/product/presentation/views/product_stats.dart`, requêtes dans
+`lib/features/product/data/datasource/product_local_datasource.dart` (`getSalesByProduct`,
+`getLowMovementProducts`).
+
+Ordre conseillé : les chiffres faux (1 à 4, avec un filtre de période), puis l'architecture (12), qui
+rend le reste testable, puis l'interface.
+
+## 🔴 Chiffres faux ou trompeurs
+
+- [ ] **1. Plus / moins vendus regroupés par nom** (`GROUP BY si.product_name`) et non par article : un
+  article renommé apparaît en deux lignes, deux articles homonymes sont additionnés, les articles
+  supprimés restent classés.
+- [ ] **2. « Moins vendus » ignore les articles jamais vendus** : la requête part des lignes de vente ;
+  un article sans aucune vente, le vrai « moins vendu », n'apparaît pas.
+- [ ] **3. Remboursements non déduits** : `s.type != 'refund'` écarte les remboursements au lieu de
+  retrancher leurs quantités ; un article vendu 10 fois puis remboursé 10 fois reste « 10 vendus ».
+- [ ] **4. Aucune période** : classements calculés sur tout l'historique depuis l'installation. Ajouter
+  le filtre de dates commun (`AppDateFilterBar`, « Ce mois-ci » par défaut), comme l'historique des
+  ventes et la caisse.
+- [ ] **5. « Valeur du stock » au prix de vente** : le modèle n'a pas de prix d'achat ; le libellé laisse
+  croire à une valeur comptable, et un stock négatif fait baisser le total. Renommer (« Valeur au prix de
+  vente ») et ignorer les stocks négatifs, ou ajouter un prix d'achat (décision à prendre).
+- [ ] **6. « Faible taux de mouvement »** : un article créé il y a moins de 30 jours, sans mouvement, est
+  classé dormant ; seuils (30 jours, moins de 3 mouvements) en dur et invisibles ; `date('now')` est en
+  UTC alors que les dates sont enregistrées en heure locale.
+
+## 🟠 Interface
+
+- [ ] **7. Erreurs avalées** : `result.fold((_) {}, …)` ; en cas d'échec, la liste ne s'affiche jamais,
+  sans message. Le paramètre `loading` d'`AppStatsPanel` n'est jamais utilisé (liste nulle = liste vide).
+- [ ] **8. Pas d'état vide** : sans ventes ni alerte, quatre cartes puis un grand vide.
+- [ ] **9. Pas de rafraîchissement** : listes calculées une seule fois à l'ouverture de l'onglet, pas de
+  bouton « Rafraîchir ».
+- [ ] **10. Classement par quantité seulement** : pas de chiffre d'affaires par article.
+- [ ] **11. « Prix moyen »** : moyenne simple des prix catalogue, peu exploitable.
+
+## 🧹 Code
+
+- [ ] **12. Architecture non respectée** : l'écran appelle `sl<GetBestSellers>()` et les autres cas
+  d'usage directement dans `initState`, sans BLoC ; le domaine renvoie des `Map<String, dynamic>`
+  (`row['quantity_sold']` analysé à la main) au lieu de modèles.
+- [ ] **13. Textes en dur** : `'$qty unité${…}'` (deux fois).
+- [ ] **14. Tests** : aucun test des requêtes de statistiques ni de l'écran (seuls les échecs du
+  repository sont couverts).
+
+## Ce qui a été mal fait
+
+- **Requêtes écrites sur l'historique brut, sans modèle de la donnée.** Le regroupement par nom vient
+  de `sale_items.product_name` (nom figé au moment de la vente) pris comme identifiant ; le « moins
+  vendu » part des ventes au lieu des articles ; le remboursement est filtré au lieu d'être soustrait.
+  Chaque requête a été pensée isolément, sans définir ce que « vendu » veut dire.
+- **Aucune période dès le départ.** Les autres écrans (ventes, caisse) ont eu le même défaut et l'ont
+  corrigé (« Ce mois-ci » par défaut) ; les statistiques n'ont pas suivi.
+- **Couches court-circuitées.** Un `StatefulWidget` qui appelle trois cas d'usage et garde les résultats
+  dans des champs nullables : pas d'état de chargement, pas d'erreur, pas de rechargement, rien de
+  testable. Les données brutes (`Map`) traversent le domaine jusqu'au widget.
+- **Indicateurs choisis parce qu'ils étaient faciles à calculer**, pas parce qu'ils répondent à une
+  question du gérant : prix moyen, valeur au prix de vente sans le dire.
+- **Pas de tests** : les erreurs 1 à 3 se seraient vues avec trois ventes de test.
+
+## Pistes d'amélioration
+
+- **Modèle `ProductSalesStat`** (article, quantité nette vendue, chiffre d'affaires, nombre de ventes)
+  calculé par article (`product_id`), sur une période, remboursements déduits, en partant de `products`
+  pour inclure les articles jamais vendus.
+- **`ProductStatsBloc`** (chargement, chargé, échec, période) comme les autres écrans ; un seul
+  chargement qui renvoie tous les indicateurs de la période.
+- **Indicateurs utiles au gérant** :
+  - chiffre d'affaires par article et part du total (classement « 80/20 ») ;
+  - rotation du stock : quantité vendue sur la période / stock moyen, ou nombre de jours de stock
+    restant au rythme actuel (« rupture dans 5 jours ») ;
+  - articles dormants : en stock, aucune vente depuis N jours (date de dernière vente affichée) ;
+  - ruptures : articles à stock nul ou négatif, avec leur dernière vente ;
+  - remises : montant des remises par article (lignes et promotions).
+- **Lien vers l'article** : un clic sur une ligne ouvre ses mouvements (`/products/:id/movements`).
+- **Export Excel** des statistiques de la période, comme les ventes et la caisse.
+- **Prix d'achat** (optionnel, migration) : marge par article et valeur réelle du stock ; à décider
+  avec l'utilisateur.
