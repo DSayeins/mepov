@@ -84,7 +84,7 @@ class _AppListTileState extends State<AppListTile> {
     );
 
     // Survol pour toutes les lignes (le détecteur ne le signale que s'il est actif).
-    return MouseRegion(
+    final row = MouseRegion(
       cursor: onTap != null ? SystemMouseCursors.click : MouseCursor.defer,
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
@@ -95,5 +95,8 @@ class _AppListTileState extends State<AppListTile> {
         child: GestureDetector(onTap: onTap, child: tile),
       ),
     );
+
+    // Lecteur d'écran : un élément de liste, annoncé comme bouton s'il est cliquable.
+    return Semantics(container: true, button: onTap != null, child: row);
   }
 }

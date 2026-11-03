@@ -63,6 +63,16 @@ void main() {
     expect(find.text('visibles'), findsOneWidget);
   });
 
+  testWidgets('lecteur d\'écran : bouton seulement si la ligne est cliquable', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pump(tester, AppListTile(onTap: () {}, child: const Text('Riz')));
+    expect(tester.getSemantics(find.text('Riz')), containsSemantics(isButton: true));
+
+    await pump(tester, const AppListTile(child: Text('Sel')));
+    expect(tester.getSemantics(find.text('Sel')), containsSemantics(isButton: false));
+    semantics.dispose();
+  });
+
   testWidgets('sans onTap : pas de focus clavier', (tester) async {
     await pump(tester, const AppListTile(child: Text('Riz')));
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);

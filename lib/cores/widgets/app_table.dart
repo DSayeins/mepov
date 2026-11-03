@@ -470,7 +470,7 @@ class _SortableHeaderLabelState extends State<_SortableHeaderLabel> {
   Widget build(BuildContext context) {
     final direction = widget.direction;
     final color = direction != null || _highlighted ? AppColors.accent : AppColors.textMuted;
-    return FocusableActionDetector(
+    final header = FocusableActionDetector(
       mouseCursor: SystemMouseCursors.click,
       onShowHoverHighlight: (v) => setState(() => _highlighted = v),
       onShowFocusHighlight: (v) => setState(() => _highlighted = v),
@@ -494,6 +494,17 @@ class _SortableHeaderLabelState extends State<_SortableHeaderLabel> {
           ],
         ),
       ),
+    );
+
+    // Lecteur d'écran : bouton de tri, avec le sens actif (la flèche seule n'est pas lue).
+    return Semantics(
+      button: true,
+      value: switch (direction) {
+        _SortDirection.up => AppTexts.tableSortedAscending,
+        _SortDirection.down => AppTexts.tableSortedDescending,
+        null => null,
+      },
+      child: header,
     );
   }
 }
@@ -709,7 +720,7 @@ class _AppTableRowState<T> extends State<_AppTableRow<T>> {
     // Ligne cliquable focusable : Tab pour le focus, flèches haut / bas d'une ligne à l'autre
     // (déplacement directionnel), Entrée ou Espace pour l'activer.
     // Survol pour toutes les lignes (le détecteur ne le signale que s'il est actif).
-    return MouseRegion(
+    final row = MouseRegion(
       cursor: onTap != null ? SystemMouseCursors.click : MouseCursor.defer,
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
@@ -765,6 +776,9 @@ class _AppTableRowState<T> extends State<_AppTableRow<T>> {
         ),
       ),
     );
+
+    // Lecteur d'écran : une ligne, annoncée comme bouton si elle est cliquable, et sélectionnée.
+    return Semantics(container: true, button: onTap != null, selected: selected, child: row);
   }
 }
 

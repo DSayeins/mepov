@@ -85,7 +85,9 @@ l'erreur (3) et la sélection (4), puis le reste.
   clavier (visibles au focus) ; plus de curseur « main » trompeur sur la carte. Reste : le détail d'un crédit
   (lignes dépliables, non gérées par `AppTable`). Testé (composants, liste des articles) ; utilisateurs,
   promotions et transferts n'ont pas de test d'écran.
-- [ ] **11. Accessibilité** : aucune `Semantics` ; les lignes cliquables ne sont pas annoncées comme des
-  boutons.
+- [x] **11. Accessibilité** : aucune `Semantics` ; les lignes cliquables ne sont pas annoncées comme des
+  boutons. — Corrigé : chaque ligne d'`AppTable` est un nœud, bouton si cliquable, avec son état
+  sélectionné ; les en-têtes triables sont des boutons qui annoncent le sens du tri ; `AppListTile` est un
+  bouton s'il est cliquable. Testé.
 - [ ] **12. Tests** : seul `AppTableAction` est testé (`app_table_action_test.dart`) ; rien sur `AppTable`
   (chargement, vide, sélection, clic sur une ligne).

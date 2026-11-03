@@ -394,6 +394,37 @@ void main() {
       expect(tester.getSize(find.ancestor(of: find.text('a'), matching: find.byType(AnimatedContainer)).first).height, 40);
     });
 
+    testWidgets('lecteur d\'écran : lignes cliquables en boutons, sélection et sens du tri annoncés', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SizedBox(
+              width: 800,
+              height: 400,
+              child: AppTable<String>(
+                columns: [AppTableColumn<String>(label: 'Nom', flex: 1, sortKey: (s) => s, cellBuilder: cell)],
+                items: const ['a', 'b'],
+                selectedItem: 'a',
+                onRowTap: (_) {},
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(tester.getSemantics(find.text('a')), containsSemantics(isButton: true, isSelected: true));
+      expect(tester.getSemantics(find.text('b')), containsSemantics(isButton: true, isSelected: false));
+
+      await tester.tap(find.text('NOM'));
+      await tester.pump();
+      expect(
+        tester.getSemantics(find.text('NOM')),
+        containsSemantics(isButton: true, value: AppTexts.tableSortedAscending),
+      );
+      semantics.dispose();
+    });
+
     testWidgets('colonne fixe : largeur exacte, quelle que soit la largeur de la table', (tester) async {
       await pump(
         tester,
