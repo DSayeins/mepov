@@ -47,8 +47,10 @@ l'erreur (3) et la sélection (4), puis le reste.
   — Corrigé : `AppTableColumn.alignment` (cellule et en-tête) ; montants à droite dans l'historique des
   ventes, la caisse, les crédits et les dépenses ; la cellule de prix de la caisse ne s'aligne plus
   elle-même. Testé.
-- [ ] **6. Hauteur de ligne fixe** (`rowHeight`, 50 par défaut) : une cellule sur deux lignes est
-  rognée.
+- [x] **6. Hauteur de ligne fixe** (`rowHeight`, 50 par défaut) : une cellule sur deux lignes est
+  rognée. — Corrigé : `rowHeight` est une hauteur minimale, une cellule plus haute agrandit la ligne ;
+  les cellules intrinsèques sont libérées en largeur seulement (`UnconstrainedBox`), le surplus coupé.
+  Testé.
 - [ ] **7. États vides non différenciés** : titre par défaut « Aucune donnée » ; rien ne distingue « aucun
   élément » de « aucun résultat pour cette recherche ou ce filtre », chaque écran doit penser à passer
   `emptyTitle`.

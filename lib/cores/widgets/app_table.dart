@@ -193,7 +193,7 @@ class AppTable<T> extends StatefulWidget {
   /// Largeur réservée à la colonne d'actions. Défaut : 72.
   final double actionsWidth;
 
-  /// Hauteur de chaque ligne. Défaut : 50.
+  /// Hauteur minimale de chaque ligne (une cellule plus haute l'agrandit). Défaut : 50.
   final double rowHeight;
 
   @override
@@ -252,11 +252,15 @@ class _AppTableState<T> extends State<AppTable<T>> {
             label: c.label,
             width: width,
             alignment: c.alignment,
-            cellBuilder: (item) => OverflowBox(
+            // Libre en largeur seulement (la hauteur de ligne n'est plus bornée) ; le surplus est coupé.
+            cellBuilder: (item) => UnconstrainedBox(
+              constrainedAxis: Axis.vertical,
               alignment: c.alignment ?? Alignment.centerLeft,
-              minWidth: 0,
-              maxWidth: width.max ?? double.infinity,
-              child: c.cellBuilder(item),
+              clipBehavior: Clip.hardEdge,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: width.max ?? double.infinity),
+                child: c.cellBuilder(item),
+              ),
             ),
           )
         else
@@ -591,7 +595,8 @@ class _AppTableRowState<T> extends State<_AppTableRow<T>> {
             children: [
               AnimatedContainer(
                 duration: const Duration(milliseconds: 140),
-                height: widget.rowHeight,
+                // Hauteur minimale : une cellule sur deux lignes agrandit la ligne au lieu d'être rognée.
+                constraints: BoxConstraints(minHeight: widget.rowHeight),
                 color: background,
                 padding: _rowPadding,
                 child: Row(

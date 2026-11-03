@@ -290,6 +290,27 @@ void main() {
       expect(tester.getTopLeft(find.text('5')).dx, greaterThan(tester.getTopLeft(find.text('12 500')).dx));
     });
 
+    testWidgets("hauteur minimale : une ligne garde 50, une cellule sur plusieurs lignes l'agrandit", (tester) async {
+      // Cellule empilée : chaque morceau (séparé par « | ») sur sa propre ligne.
+      await pump(
+        tester,
+        [
+          AppTableColumn(
+            label: 'Nom',
+            flex: 1,
+            cellBuilder: (s) => Column(mainAxisSize: MainAxisSize.min, children: [for (final p in s.split('|')) Text(p)]),
+          ),
+        ],
+        ['court', 'l1|l2|l3'],
+      );
+
+      double rowHeight(String text) => tester
+          .getSize(find.ancestor(of: find.text(text), matching: find.byType(AnimatedContainer)).first)
+          .height;
+      expect(rowHeight('court'), 50);
+      expect(rowHeight('l1'), greaterThan(50));
+    });
+
     testWidgets('colonne fixe : largeur exacte, quelle que soit la largeur de la table', (tester) async {
       await pump(
         tester,
