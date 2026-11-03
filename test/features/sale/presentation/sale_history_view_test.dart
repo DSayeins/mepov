@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/models/client.dart';
 import 'package:mepov/cores/models/sale.dart';
 import 'package:mepov/cores/models/sale_item.dart';
@@ -60,6 +61,28 @@ void main() {
     await tester.pump();
 
     expect(find.byType(SaleDetailPanel), findsOneWidget);
+  });
+
+  testWidgets('échec du chargement : message et « Réessayer » qui recharge', (tester) async {
+    await initializeDateFormatting('fr_FR');
+    tester.view.physicalSize = const Size(1600, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final bloc = _MockSaleBloc();
+    whenListen(bloc, Stream<SaleState>.fromIterable([const SaleFailure('Base indisponible')]), initialState: SaleInitial());
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: BlocProvider<SaleBloc>.value(value: bloc, child: const SaleHistoryView())),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Base indisponible'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+
+    clearInteractions(bloc);
+    await tester.tap(find.text(AppTexts.retry));
+    verify(() => bloc.add(any(that: isA<LoadSalesRequested>()))).called(1);
   });
 }
 

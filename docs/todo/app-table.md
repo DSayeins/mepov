@@ -27,8 +27,10 @@ l'erreur (3) et la sélection (4), puis le reste.
   d'échec et le tableau affiche « Aucune donnée » (point 3 de `ui-ux-audit.md`).
   — Corrigé : `error` et `onRetry` ; sans lignes précédentes, message et « Réessayer », sinon les lignes
   restent (échec d'une création, etc.). Branché sur la caisse, les clients (l'échec n'était pas reconstruit :
-  spinner sans fin), les dépenses, les catégories et le journal ; mouvements déjà gérés. Restent à brancher :
-  historique des ventes, crédits, transferts (états suivis par écouteur). Testé (composant).
+  spinner sans fin), les dépenses, les catégories et le journal ; mouvements et destinations déjà gérés.
+  Puis historique des ventes et crédits, qui avaient le même spinner sans fin sur un échec du premier
+  chargement. Les historiques de transferts n'utilisent pas `AppTable` (tableau maison, point 10). Testé
+  (composant, historique des ventes).
 - [ ] **4. Sélection confondue avec le survol, comparée par égalité** : même fond et même barre accent
   pour une ligne sélectionnée et une ligne survolée ; dans l'historique des ventes, on ne sait plus quelle
   vente est ouverte quand la souris passe sur d'autres lignes. `selectedItem == items[i]` compare l'objet

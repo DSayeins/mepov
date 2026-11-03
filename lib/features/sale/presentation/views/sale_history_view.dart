@@ -33,6 +33,8 @@ class SaleHistoryView extends StatefulWidget {
 class _SaleHistoryViewState extends State<SaleHistoryView> {
   List<Sale> _sales = [];
   bool _salesLoading = true;
+  // Échec du chargement : affiché par la table avec « Réessayer » (sans lui, spinner sans fin).
+  String? _salesError;
   bool _isExporting  = false;
   Sale? _selectedSale;
   SaleType?    _typeFilter;
@@ -79,10 +81,20 @@ class _SaleHistoryViewState extends State<SaleHistoryView> {
           setState(() {
             _sales = state.sales;
             _salesLoading = false;
+            _salesError = null;
             _isExporting  = false;
           });
         } else if (state is SaleLoading || state is SaleInitial) {
-          setState(() => _salesLoading = true);
+          setState(() {
+            _salesLoading = true;
+            _salesError = null;
+          });
+        } else if (state is SaleFailure && _salesLoading) {
+          // Échec du chargement ; un autre échec (impression) est signalé par l'écran des ventes.
+          setState(() {
+            _salesLoading = false;
+            _salesError = state.message;
+          });
         } else if (state is SaleExporting) {
           setState(() => _isExporting = true);
         } else if (state is SaleExported) {
@@ -185,6 +197,8 @@ class _SaleHistoryViewState extends State<SaleHistoryView> {
   Widget _buildTable() {
     return AppTable<Sale>(
       isLoading: _salesLoading,
+      error: _salesError,
+      onRetry: _load,
       items: _filtered,
       selectedItem: _selectedSale,
       emptyIcon: Icons.receipt_long_outlined,

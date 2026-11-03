@@ -14,6 +14,8 @@ class _CreditView extends StatefulWidget {
 class _CreditViewState extends State<_CreditView> {
   List<Client> _clients = [];
   bool _loading = true;
+  // Échec du chargement : affiché par la table avec « Réessayer » (sans lui, spinner sans fin).
+  String? _error;
   Client? _selectedClient;
 
   int _total(Client c)     => c.sales?.fold<int>(0, (s, sale) => s + sale.total) ?? 0;
@@ -41,16 +43,26 @@ class _CreditViewState extends State<_CreditView> {
           setState(() {
             _clients = state.clients;
             _loading = false;
+            _error = null;
             if (_selectedClient != null) {
               _selectedClient = state.clients.where((c) => c.id == _selectedClient!.id).firstOrNull;
             }
           });
         } else if (state is CreditLoading || state is CreditInitial) {
-          setState(() => _loading = true);
+          setState(() {
+            _loading = true;
+            _error = null;
+          });
         } else if (state is CreditExported) {
           context.showSnackBar(AppTexts.exportSuccess, type: SnackBarType.success);
         } else if (state is CreditFailure) {
           context.showSnackBar(state.message, type: SnackBarType.error);
+          if (_loading) {
+            setState(() {
+              _loading = false;
+              _error = state.message;
+            });
+          }
         }
       },
       child: Padding(
@@ -149,6 +161,8 @@ class _CreditViewState extends State<_CreditView> {
   Widget _buildTable() {
     return AppTable<Client>(
       isLoading: _loading,
+      error: _error,
+      onRetry: () => context.read<CreditBloc>().add(const LoadCreditsRequested()),
       items: _clients,
       selectedItem: _selectedClient,
       emptyIcon: Icons.account_balance_wallet_outlined,
