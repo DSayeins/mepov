@@ -92,6 +92,10 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
 - [ ] **15. Styles hors tokens** : 88 `TextStyle(` et 92 `fontSize:` en dur hors `cores/themes`
   (surtout `sale_detail_panel`, `first_setup_screen`, `dashboard_screen`) ; rayons en dur (6, 2, 3,
   14) ; 18 `EdgeInsets` à valeurs brutes.
+  Recensé le 2026-11-03 : 59 `TextStyle(` d'interface restants (les 13 des tickets PDF, `pw.TextStyle`,
+  sont hors du thème), 10 rayons et 17 `EdgeInsets` bruts. Décidé : jeton le plus proche (écarts de 1 px
+  acceptés), en 4 lots. Lot 1 fait : widgets partagés (marque, onglet, puce de filtre, barre du haut,
+  recherche). Restent : caisse, première configuration et lancement, autres écrans.
 - [ ] **16. Couleurs en dur** : podium or / argent / bronze dans `dashboard_screen.dart` ;
   `Color(0xFF080C12)` dans `first_setup_screen.dart`, doublon de `AppColors.sidebarBg`.
   Podium : fait (`AppColors.rank*`, point 13 de `dashboard.md`) ; reste `first_setup_screen.dart`.

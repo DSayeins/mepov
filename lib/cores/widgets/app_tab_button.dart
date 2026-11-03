@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:mepov/cores/themes/app_colors.dart';
 import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
+import 'package:mepov/cores/themes/app_text_styles.dart';
 
 class AppTabButton extends StatelessWidget {
   const AppTabButton({
@@ -36,8 +37,7 @@ class AppTabButton extends StatelessWidget {
               const SizedBox(width: AppSpacing.xs),
               Text(
                 label,
-                style: TextStyle(
-                  fontSize: 13,
+                style: AppTextStyles.label.copyWith(
                   fontWeight: active ? FontWeight.w600 : FontWeight.w400,
                   color: active ? AppColors.accent : AppColors.textSecondary,
                 ),

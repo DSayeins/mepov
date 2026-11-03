@@ -4,6 +4,7 @@ import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/themes/app_colors.dart';
 import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
+import 'package:mepov/cores/themes/app_text_styles.dart';
 
 /// Puce de filtre sélectionnable, partagée par les écrans de liste.
 /// Au clavier : Tab pour le focus, Entrée ou Espace pour activer, Suppr pour effacer.
@@ -78,7 +79,7 @@ class _AppFilterChipState extends State<AppFilterChip> {
                 Icon(w.icon, size: 14, color: fg),
                 const SizedBox(width: AppSpacing.xs),
               ],
-              Text(w.label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: fg)),
+              Text(w.label, style: AppTextStyles.captionMedium.copyWith(fontWeight: FontWeight.w600, color: fg)),
               if (w.onClear != null) ...[
                 const SizedBox(width: AppSpacing.xs),
                 Tooltip(

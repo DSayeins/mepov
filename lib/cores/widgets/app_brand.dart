@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/themes/app_colors.dart';
+import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
 
@@ -18,13 +19,13 @@ class AppLogo extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: AppRadius.medium,
         boxShadow: [BoxShadow(color: AppColors.accentGlow, blurRadius: 24, offset: const Offset(0, 8))],
       ),
       alignment: Alignment.center,
-      child: const Text(
+      child: Text(
         AppTexts.appInitial,
-        style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -1),
+        style: AppTextStyles.displaySm.copyWith(color: AppColors.textInverse, fontWeight: FontWeight.w800),
       ),
     );
   }
@@ -37,14 +38,9 @@ class AppTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const Text(
+        Text(
           AppTexts.appName,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
-            letterSpacing: 5,
-          ),
+          style: AppTextStyles.label.copyWith(fontWeight: FontWeight.w700, letterSpacing: 5),
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(AppTexts.appSubtitle, style: AppTextStyles.caption),

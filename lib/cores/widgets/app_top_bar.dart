@@ -54,9 +54,9 @@ class _Breadcrumb extends StatelessWidget {
       children: [
         for (int i = 0; i < all.length; i++) ...[
           if (i > 0)
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-              child: Text('/', style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+              child: Text('/', style: AppTextStyles.bodySm.copyWith(color: AppColors.textMuted)),
             ),
           Text(
             all[i],
@@ -81,7 +81,7 @@ class _ShopBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
       decoration: BoxDecoration(
         color: AppColors.bgElevated,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: AppRadius.small,
         border: Border.all(color: AppColors.border),
       ),
       child: Row(
@@ -115,7 +115,7 @@ class _UserBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
       decoration: BoxDecoration(
         color: AppColors.bgElevated,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: AppRadius.small,
         border: Border.all(color: AppColors.border),
       ),
       child: Row(
@@ -238,7 +238,7 @@ class _TopBarActionState extends State<_TopBarAction> {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
           decoration: BoxDecoration(
             color: widget.background,
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: AppRadius.small,
             // Bordure transparente hors focus : la taille ne change pas.
             border: Border.all(color: _focused ? AppColors.accent : Colors.transparent),
           ),
@@ -289,13 +289,9 @@ class _ClockSectionState extends State<_ClockSection> {
       children: [
         Text(
           _time,
-          style: const TextStyle(
-            fontFamily: 'JetBrainsMono',
-            fontSize: 14,
+          style: AppTextStyles.amount.copyWith(
             fontWeight: FontWeight.w500,
-            color: AppColors.textPrimary,
-            letterSpacing: 0.5,
-            fontFeatures: [FontFeature.tabularFigures()],
+            fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
         const SizedBox(width: AppSpacing.md),

@@ -44,10 +44,10 @@ class _AppSearchFieldState extends State<AppSearchField> {
       child: TextField(
         controller: _ctrl,
         onChanged: widget.onChanged,
-        style: AppTextStyles.body.copyWith(fontSize: 13),
+        style: AppTextStyles.bodySm.copyWith(color: AppColors.textPrimary),
         decoration: InputDecoration(
           hintText: AppTexts.search,
-          hintStyle: AppTextStyles.inputHint.copyWith(fontSize: 13),
+          hintStyle: AppTextStyles.bodySm.copyWith(color: AppColors.textMuted),
           prefixIcon: const Icon(Icons.search_rounded, size: 16, color: AppColors.textMuted),
           // Bouton : atteignable au clavier (Tab, Entrée), avec son info-bulle.
           suffixIcon: widget.query.isNotEmpty
