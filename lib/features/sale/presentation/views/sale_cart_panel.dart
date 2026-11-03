@@ -443,6 +443,26 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
     if (cartState is! CartReady || cartState.isEmpty) return;
 
     if (_mode == _SaleMode.remboursement) {
+      // Un remboursement remet du stock et sort des espèces : confirmation, même depuis F12.
+      showConfirmDialog(
+        context: context,
+        title: AppTexts.saleConfirmRefund,
+        message: AppTexts.saleRefundConfirm(Convert.numberToDisplay(cartState.total)),
+        confirmLabel: AppTexts.saleConfirmRefund,
+        isDanger: true,
+        onConfirm: () => _createRefund(context),
+      );
+      return;
+    }
+
+    _createSale(context, cartState);
+  }
+
+  /// Enregistre le remboursement du panier actuel (relu : il a pu changer pendant la confirmation).
+  void _createRefund(BuildContext context) {
+    final cartState = context.read<CartBloc>().state;
+    if (cartState is! CartReady || cartState.isEmpty) return;
+    {
       final now = DateTime.now();
       final saleId = const Uuid().v4();
       final refundItems = cartState.items
@@ -475,9 +495,10 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
         ),
       );
       // Panier vidé et message affichés à la réception de SaleCreated (SaleScreen).
-      return;
     }
+  }
 
+  void _createSale(BuildContext context, CartReady cartState) {
     final saleId = const Uuid().v4();
     final items = cartState.items
         .map(

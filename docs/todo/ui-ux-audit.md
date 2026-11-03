@@ -47,8 +47,10 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
   manquant en crédit, parts différentes du total. Afficher ce qui manque au-dessus du bouton. — Corrigé :
   raison affichée au-dessus du bouton (mode de paiement, client, acompte trop élevé, reste à répartir ou
   excédent des parts, part sans montant) ; rien quand le panier est vide. Testé.
-- [ ] **6. Remboursement validé par F12 sans confirmation**, alors qu'il remet du stock et sort des
-  espèces.
+- [x] **6. Remboursement validé par F12 sans confirmation**, alors qu'il remet du stock et sort des
+  espèces. — Corrigé : bouton et F12 ouvrent une confirmation qui rappelle le montant ; le panier est relu
+  à la confirmation. Testé (au passage, la valeur de repli `SaleEvent` du test est enregistrée dans
+  `setUpAll`, elle dépendait de l'ordre des tests).
 - [ ] **7. Liste d'articles de la caisse inaccessible au clavier** : les lignes d'`AppTable` ne
   prennent pas le focus (ni flèches, ni Entrée) ; `_AddProductButton` et les croix d'effacement des
   champs de recherche (`GestureDetector`) non plus.

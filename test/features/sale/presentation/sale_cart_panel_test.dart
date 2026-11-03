@@ -32,7 +32,10 @@ class _MockTicketSettings extends Mock implements SaleTicketSettings {}
 class _MockClientBloc extends MockBloc<ClientEvent, ClientState> implements ClientBloc {}
 
 void main() {
-  setUpAll(() => registerFallbackValue(const LoadClientsRequested()));
+  setUpAll(() {
+    registerFallbackValue(const LoadClientsRequested());
+    registerFallbackValue(const LoadSalesRequested());
+  });
 
   late _MockCartBloc cartBloc;
   late _MockSaleBloc saleBloc;
@@ -235,6 +238,28 @@ void main() {
     await tester.pump();
 
     verifyNever(() => saleBloc.add(any(that: isA<CreateSaleRequested>())));
+  });
+
+  testWidgets('remboursement : F12 demande confirmation, rien ne part avant ; confirmer rembourse', (tester) async {
+    await pumpPanel(tester);
+    await tester.tap(find.text(AppTexts.saleRefund));
+    await tester.pump();
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.f12);
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+    verifyNever(() => saleBloc.add(any(that: isA<CreateSaleRequested>())));
+
+    // Titre et bouton disent « Rembourser » : on vise le bouton de confirmation.
+    await tester.tap(
+      find.descendant(of: find.byType(AlertDialog), matching: find.widgetWithText(FilledButton, AppTexts.saleConfirmRefund)),
+    );
+    await tester.pumpAndSettle();
+    verify(
+      () => saleBloc.add(
+        any(that: isA<CreateSaleRequested>().having((e) => e.sale.type, 'type', SaleType.refund)),
+      ),
+    ).called(1);
   });
 
   testWidgets('Valider grisé : la raison est affichée, et disparaît une fois le mode choisi', (tester) async {

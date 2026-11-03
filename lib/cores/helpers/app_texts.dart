@@ -445,6 +445,8 @@ class AppTexts {
   static const String saleRefund           = 'Remboursement';
   static const String saleConfirmRefund    = 'Rembourser';
   static const String saleRefundDone       = 'Remboursement enregistré';
+  static String saleRefundConfirm(String amount) =>
+      'Rembourser $amount ? Les articles reviennent en stock et le montant sort de la caisse.';
   static const String saleSelectRefund     = 'Vente d\'origine (optionnel)';
 
   // ───────────────────────────────────────────
