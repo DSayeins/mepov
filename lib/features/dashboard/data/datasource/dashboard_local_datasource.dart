@@ -27,10 +27,8 @@ class DashboardLocalDatasource {
     final totalEncaisse  = await _totalEncaisse(today);
     final creditsCount   = await _count('sales', where: "type = 'credit' AND status = 'deferred'");
     final creditsAmount  = await _creditsAmount();
-    final lowStockCount  = await _count(
-      'products',
-      where: 'alert_threshold > 0 AND quantity <= alert_threshold AND deleted_at IS NULL',
-    );
+    // Même règle que `Product.isLowStock` (liste et statistiques des articles) : rupture comprise.
+    final lowStockCount  = await _count('products', where: 'quantity <= alert_threshold AND deleted_at IS NULL');
     final topProducts    = await _topProducts(now: now);
     final recentSales    = await _recentSales();
     final stats          = await _monthlyStats(now: now);

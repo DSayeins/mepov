@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mepov/cores/models/dashboard_data.dart';
+import 'package:mepov/cores/models/product.dart';
 import 'package:mepov/cores/services/local_database_service.dart';
 import 'package:mepov/features/dashboard/data/datasource/dashboard_local_datasource.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -93,6 +94,24 @@ void main() {
     });
 
     expect((await datasource.get(now: now)).totalEncaisse, 10000 + 2000 - 3000);
+  });
+
+  test('stock faible : même règle que Product.isLowStock, rupture à seuil 0 comprise', () async {
+    // p1 et p2 (setUp) : stock 5, seuil 0 → pas en alerte.
+    Future<void> stocked(String id, int quantity, int threshold) => db.insert('products', {
+      'id': id, 'name': id, 'price': 1000, 'quantity': quantity, 'alert_threshold': threshold,
+      'created_at': DateTime(2026, 9).toIso8601String(),
+    });
+    await stocked('rupture', 0, 0);
+    await stocked('negatif', -2, 0);
+    await stocked('seuil', 3, 3);
+    await stocked('ok', 4, 3);
+
+    final products = await db.query('products', where: 'deleted_at IS NULL');
+    final expected = products.map(Product.fromMap).where((p) => p.isLowStock).length;
+    final data = await datasource.get(now: now);
+    expect(data.lowStockCount, 3);
+    expect(data.lowStockCount, expected);
   });
 
   test('états : clients, crédits en attente et stock faible ne dépendent pas de la journée', () async {

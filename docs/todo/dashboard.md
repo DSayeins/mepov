@@ -25,9 +25,11 @@ chiffres faux (1 à 4), puis l'interface et le code.
 - [x] **3. « Ventes » compte les remboursements** : `COUNT(*)` sur toute la table `sales` (crédits
   compris, ce qui se défend ; remboursements, non).
   — Corrigé : seules les ventes et les ventes à crédit sont comptées. Test SQLite.
-- [ ] **4. « Stock faible » différent de « En alerte » des statistiques articles** : le tableau de bord
+- [x] **4. « Stock faible » différent de « En alerte » des statistiques articles** : le tableau de bord
   exige `alert_threshold > 0`, `Product.isLowStock` compte aussi un article à stock nul ou négatif avec un
   seuil de 0. Deux nombres pour la même notion.
+  — Corrigé : le tableau de bord applique la règle de `Product.isLowStock`, utilisée partout ailleurs
+  (liste, statistiques, caisse) : rupture comprise. Test SQLite comparé au modèle.
 - [x] **5. Date du jour sur des chiffres de tout l'historique** : l'en-tête affiche la date du jour, mais
   toutes les cartes et les dernières ventes portent sur tout l'historique depuis l'installation (seules
   les « Meilleures ventes » sont sur le mois en cours). Choisir : chiffres du jour, ou filtre de période
