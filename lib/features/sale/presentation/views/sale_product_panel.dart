@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/helpers/convert.dart';
@@ -225,54 +226,60 @@ class _SaleSearchFieldState extends State<_SaleSearchField> {
     super.dispose();
   }
 
+  void _clear() {
+    _ctrl.clear();
+    widget.onChanged('');
+  }
+
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 38,
-      child: TextField(
-        controller: _ctrl,
-        autofocus: true,
-        onChanged: widget.onChanged,
-        onSubmitted: (q) {
-          if (widget.onSubmitted(q)) {
-            _ctrl.clear();
-            widget.onChanged('');
-          }
-        },
-        // Garde le focus après Entrée : la douchette enchaîne les codes.
-        onEditingComplete: () {},
-        style: AppTextStyles.body.copyWith(fontSize: 13),
-        decoration: InputDecoration(
-          hintText: AppTexts.saleSearchHint,
-          hintStyle: AppTextStyles.inputHint.copyWith(fontSize: 13),
-          prefixIcon: const Icon(Icons.search_rounded, size: 16, color: AppColors.textMuted),
-          // Bouton : atteignable au clavier (Tab, Entrée), avec son info-bulle.
-          suffixIcon: widget.query.isNotEmpty
-              ? IconButton(
-                  onPressed: () {
-                    _ctrl.clear();
-                    widget.onChanged('');
-                  },
-                  tooltip: AppTexts.searchClear,
-                  visualDensity: VisualDensity.compact,
-                  icon: const Icon(Icons.close_rounded, size: 14, color: AppColors.textMuted),
-                )
-              : null,
-          contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-          border: OutlineInputBorder(
-            borderRadius: AppRadius.small,
-            borderSide: const BorderSide(color: AppColors.border),
+    // Échap vide la recherche (le focus reste dans le champ, prêt pour le code suivant).
+    return CallbackShortcuts(
+      bindings: {const SingleActivator(LogicalKeyboardKey.escape): _clear},
+      child: SizedBox(
+        height: 38,
+        child: TextField(
+          controller: _ctrl,
+          autofocus: true,
+          onChanged: widget.onChanged,
+          onSubmitted: (q) {
+            if (widget.onSubmitted(q)) {
+              _ctrl.clear();
+              widget.onChanged('');
+            }
+          },
+          // Garde le focus après Entrée : la douchette enchaîne les codes.
+          onEditingComplete: () {},
+          style: AppTextStyles.body.copyWith(fontSize: 13),
+          decoration: InputDecoration(
+            hintText: AppTexts.saleSearchHint,
+            hintStyle: AppTextStyles.inputHint.copyWith(fontSize: 13),
+            prefixIcon: const Icon(Icons.search_rounded, size: 16, color: AppColors.textMuted),
+            // Bouton : atteignable au clavier (Tab, Entrée), avec son info-bulle.
+            suffixIcon: widget.query.isNotEmpty
+                ? IconButton(
+                    onPressed: _clear,
+                    tooltip: AppTexts.searchClear,
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(Icons.close_rounded, size: 14, color: AppColors.textMuted),
+                  )
+                : null,
+            contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            border: OutlineInputBorder(
+              borderRadius: AppRadius.small,
+              borderSide: const BorderSide(color: AppColors.border),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: AppRadius.small,
+              borderSide: const BorderSide(color: AppColors.border),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: AppRadius.small,
+              borderSide: const BorderSide(color: AppColors.accent, width: 1.5),
+            ),
+            filled: true,
+            fillColor: AppColors.bgSurface,
           ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: AppRadius.small,
-            borderSide: const BorderSide(color: AppColors.border),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: AppRadius.small,
-            borderSide: const BorderSide(color: AppColors.accent, width: 1.5),
-          ),
-          filled: true,
-          fillColor: AppColors.bgSurface,
         ),
       ),
     );

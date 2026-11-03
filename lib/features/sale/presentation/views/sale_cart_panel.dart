@@ -429,6 +429,21 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
                         Icon(_mode == _SaleMode.remboursement ? Icons.undo_rounded : Icons.check_rounded, size: 16),
                         const SizedBox(width: AppSpacing.xs),
                         Text(label, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                        const SizedBox(width: AppSpacing.sm),
+                        // Raccourci visible sur le bouton (pas seulement dans l'info-bulle).
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            border: Border.all(color: Colors.white.withValues(alpha: 0.6)),
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 1),
+                            child: Text(
+                              AppTexts.saleConfirmKey,
+                              style: AppTextStyles.badge.copyWith(color: Colors.white.withValues(alpha: 0.9)),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
             ),

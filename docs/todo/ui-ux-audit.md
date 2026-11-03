@@ -60,7 +60,8 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
   `AppSearchField` n'a pas de test.
 - [ ] **8. Raccourcis caisse incomplets** : pas d'Échap pour vider la recherche, pas de touches pour
   les modes de paiement ni de quantité rapide (`3*code`). F12 n'est visible qu'en info-bulle : l'écrire
-  sur le bouton.
+  sur le bouton. En partie fait : Échap vide la recherche de la caisse (le focus y reste) ; « F12 » écrit
+  sur le bouton Valider. Testé. Restent, à décider : touches des modes de paiement, quantité rapide.
 - [ ] **9. Total à payer peu visible** : 20 px × facteur d'échelle, comme un titre h1. Sur une caisse,
   il doit dominer (28 à 36 px).
 - [x] **10. État vide générique** : une recherche sans résultat affiche « Aucune donnée » au lieu de

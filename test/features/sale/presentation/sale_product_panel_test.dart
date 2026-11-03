@@ -141,6 +141,17 @@ void main() {
     expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, isEmpty);
   });
 
+  testWidgets('Échap vide la recherche, le focus reste dans le champ', (tester) async {
+    await pumpPanel(tester, refund: false, products: [oil]);
+    await tester.enterText(find.byType(TextField), 'huile');
+    await tester.pump();
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, isEmpty);
+    expect(tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus, isTrue);
+  });
+
   testWidgets('bouton « + » : info-bulle et focus clavier, Entrée ajoute', (tester) async {
     await pumpPanel(tester, refund: false, products: [oil]);
     expect(find.byTooltip(AppTexts.saleAddProduct), findsOneWidget);

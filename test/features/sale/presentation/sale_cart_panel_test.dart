@@ -262,6 +262,11 @@ void main() {
     ).called(1);
   });
 
+  testWidgets('le raccourci F12 est écrit sur le bouton Valider', (tester) async {
+    await pumpPanel(tester);
+    expect(find.text(AppTexts.saleConfirmKey), findsOneWidget);
+  });
+
   testWidgets('Valider grisé : la raison est affichée, et disparaît une fois le mode choisi', (tester) async {
     await pumpPanel(tester);
     expect(find.text(AppTexts.saleMissingMethod), findsOneWidget);

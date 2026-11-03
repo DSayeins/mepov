@@ -326,6 +326,7 @@ class AppTexts {
   static String refundMovementReason(String saleId) => 'remboursement #$saleId';
   static const String saleConfirmShortcut = 'Valider (F12)';
   static const String saleAddProduct = 'Ajouter au panier';
+  static const String saleConfirmKey = 'F12';
   static const String saleMissingMethod = 'Choisissez un mode de paiement';
   static const String saleMissingClient = 'Choisissez un client pour la vente à crédit';
   static const String saleMissingDownPayment = 'L\'acompte doit être inférieur au total';
