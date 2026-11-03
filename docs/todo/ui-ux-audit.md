@@ -62,8 +62,9 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
   les modes de paiement ni de quantité rapide (`3*code`). F12 n'est visible qu'en info-bulle : l'écrire
   sur le bouton. En partie fait : Échap vide la recherche de la caisse (le focus y reste) ; « F12 » écrit
   sur le bouton Valider. Testé. Restent, à décider : touches des modes de paiement, quantité rapide.
-- [ ] **9. Total à payer peu visible** : 20 px × facteur d'échelle, comme un titre h1. Sur une caisse,
-  il doit dominer (28 à 36 px).
+- [x] **9. Total à payer peu visible** : 20 px × facteur d'échelle, comme un titre h1. Sur une caisse,
+  il doit dominer (28 à 36 px). — Corrigé : 30 px × facteur d'échelle (24 à 36 selon la hauteur de
+  l'écran). Testé. En vérifiant la largeur minimale, débordement trouvé ailleurs : point 27.
 - [x] **10. État vide générique** : une recherche sans résultat affiche « Aucune donnée » au lieu de
   « Aucun article pour "…" » avec une action pour effacer. — Fait : point 7 de `app-table.md`
   (« Aucun résultat » ; la croix du champ de recherche efface la saisie).
@@ -110,3 +111,7 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
   `_s()` de la caisse mis à part) ; barre latérale fixe de 224 px, non repliable.
 - [x] **25. Pas de tri par colonne** dans `AppTable`. — Fait : point 8 de `app-table.md`.
 - [ ] **26. Horloge à la seconde** : redessin permanent dans le champ de vision.
+- [ ] **27. Sélecteur de mode de la caisse qui déborde à 1366 × 720** : dans `sale_cart_controls.dart`
+  (bouton de mode, `Row` icône + libellé), « Remboursement » ne tient pas dans un tiers du panneau du
+  panier (≈ 514 px) : débordement de 19 px, libellé coupé. Trouvé en testant le point 9 ; antérieur à
+  ce point. Piste : libellé en `Flexible` avec « … », ou libellés plus courts.

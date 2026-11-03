@@ -312,9 +312,11 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
               const SizedBox(width: AppSpacing.sm),
               Text(
                 Convert.numberToDisplay(total),
+                key: const Key('sale-total'),
+                // Chiffre principal de la caisse : nettement plus grand que les titres (24 à 36 selon l'écran).
                 style: TextStyle(
                   fontFamily: AppTextStyles.fontFamilyMono,
-                  fontSize: 20 * scale,
+                  fontSize: 30 * scale,
                   fontWeight: FontWeight.w700,
                   color: total > 0 ? AppColors.textPrimary : AppColors.textMuted,
                   letterSpacing: -0.5,

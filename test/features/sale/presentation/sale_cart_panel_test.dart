@@ -262,6 +262,12 @@ void main() {
     ).called(1);
   });
 
+  testWidgets('le total à payer domine : au moins 28 px sur un écran de 900 px de haut', (tester) async {
+    await pumpPanel(tester);
+    final total = tester.widget<Text>(find.byKey(const Key('sale-total')));
+    expect(total.style!.fontSize, greaterThanOrEqualTo(28));
+  });
+
   testWidgets('le raccourci F12 est écrit sur le bouton Valider', (tester) async {
     await pumpPanel(tester);
     expect(find.text(AppTexts.saleConfirmKey), findsOneWidget);
