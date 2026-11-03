@@ -15,6 +15,7 @@ import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
 import 'package:mepov/cores/widgets/app_confirm_dialog.dart';
 import 'package:mepov/cores/widgets/app_date_filter_bar.dart';
+import 'package:mepov/cores/widgets/app_filter_chip.dart';
 import 'package:mepov/cores/widgets/app_refresh_button.dart';
 import 'package:mepov/cores/widgets/app_search_field.dart';
 import 'package:mepov/cores/widgets/app_snack_bar.dart';

@@ -19,7 +19,10 @@ void main() {
 
   final rice = Product(id: 'p1', name: 'Riz 5 kg', price: 4500, quantity: 10, createdAt: DateTime(2026, 10));
 
-  setUpAll(() => registerFallbackValue(rice));
+  setUpAll(() {
+    registerFallbackValue(rice);
+    registerFallbackValue(ProductSalesSort.quantity);
+  });
 
   setUp(() {
     datasource = _MockDatasource();
@@ -82,6 +85,7 @@ void main() {
       () => datasource.getSalesByProduct(
         from: any(named: 'from'),
         to: any(named: 'to'),
+        sort: any(named: 'sort'),
         ascending: any(named: 'ascending'),
         limit: any(named: 'limit'),
       ),
@@ -94,11 +98,14 @@ void main() {
     final to = DateTime(2026, 11);
     const best = [ProductSalesStat(productId: 'p1', productName: 'Riz 5 kg', quantitySold: 8)];
     const worst = [ProductSalesStat(productId: 'p2', productName: 'Sel', quantitySold: 1)];
-    when(() => datasource.getSalesByProduct(from: from, to: to)).thenAnswer((_) async => best);
-    when(() => datasource.getSalesByProduct(from: from, to: to, ascending: true)).thenAnswer((_) async => worst);
+    const sort = ProductSalesSort.revenue;
+    when(() => datasource.getSalesByProduct(from: from, to: to, sort: sort)).thenAnswer((_) async => best);
+    when(
+      () => datasource.getSalesByProduct(from: from, to: to, sort: sort, ascending: true),
+    ).thenAnswer((_) async => worst);
     when(() => datasource.getLowMovementProducts()).thenAnswer((_) async => [rice]);
 
-    final stats = (await repository.getStats(from: from, to: to)).fold((_) => null, (s) => s);
+    final stats = (await repository.getStats(from: from, to: to, sort: sort)).fold((_) => null, (s) => s);
     expect(stats, ProductStats(bestSellers: best, worstSellers: worst, lowMovement: [rice]));
   });
 }

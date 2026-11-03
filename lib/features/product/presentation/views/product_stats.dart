@@ -26,6 +26,7 @@ class _ProductStatsContent extends StatefulWidget {
 class _ProductStatsContentState extends State<_ProductStatsContent> {
   // Période des classements de ventes ; « Ce mois-ci » par défaut, comme l'historique des ventes.
   DateFilter _dateFilter = const DateFilter.preset(DatePreset.thisMonth);
+  ProductSalesSort _sort = ProductSalesSort.quantity;
 
   @override
   void initState() {
@@ -35,12 +36,18 @@ class _ProductStatsContentState extends State<_ProductStatsContent> {
 
   void _load() {
     final bounds = _dateFilter.bounds();
-    context.read<ProductStatsBloc>().add(LoadProductStatsRequested(from: bounds?.$1, to: bounds?.$2));
+    context.read<ProductStatsBloc>().add(LoadProductStatsRequested(from: bounds?.$1, to: bounds?.$2, sort: _sort));
   }
 
   /// Articles (cartes, alertes de stock) et indicateurs de la période en cours.
   void _refresh() {
     context.read<ProductBloc>().add(const LoadProductsRequested());
+    _load();
+  }
+
+  void _changeSort(ProductSalesSort sort) {
+    if (sort == _sort) return;
+    setState(() => _sort = sort);
     _load();
   }
 
@@ -106,6 +113,18 @@ class _ProductStatsContentState extends State<_ProductStatsContent> {
               Row(
                 children: [
                   Expanded(child: AppDateFilterBar(value: _dateFilter, onChanged: _changeDateFilter)),
+                  const SizedBox(width: AppSpacing.md),
+                  AppFilterChip(
+                    label: AppTexts.productStatsSortQuantity,
+                    active: _sort == ProductSalesSort.quantity,
+                    onTap: () => _changeSort(ProductSalesSort.quantity),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  AppFilterChip(
+                    label: AppTexts.productStatsSortRevenue,
+                    active: _sort == ProductSalesSort.revenue,
+                    onTap: () => _changeSort(ProductSalesSort.revenue),
+                  ),
                   const SizedBox(width: AppSpacing.md),
                   AppRefreshButton(onTap: _refresh),
                 ],
@@ -246,7 +265,6 @@ class _SalesStatRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final qty = stat.quantitySold;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
       child: Row(
@@ -256,9 +274,11 @@ class _SalesStatRow extends StatelessWidget {
           ),
           const SizedBox(width: AppSpacing.md),
           Text(
-            AppTexts.productStatsUnits(qty),
-            style: AppTextStyles.amountXs,
+            AppTexts.productStatsUnits(stat.quantitySold),
+            style: AppTextStyles.bodySm.copyWith(color: AppColors.textMuted),
           ),
+          const SizedBox(width: AppSpacing.md),
+          Text(Convert.numberToDisplay(stat.revenue), style: AppTextStyles.amount),
         ],
       ),
     );

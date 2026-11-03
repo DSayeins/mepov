@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mepov/cores/services/local_database_service.dart';
 import 'package:mepov/features/product/data/datasource/product_local_datasource.dart';
+import 'package:mepov/features/product/domain/models/product_sales_stat.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../../../helpers/sqlite_test_helper.dart';
@@ -43,11 +44,23 @@ void main() {
     'created_at': (createdAt ?? DateTime(2026, 10, 2, 10)).toIso8601String(),
   });
 
-  Future<void> saleItem(String id, String saleId, String productId, int quantity, {String? name}) =>
-      db.insert('sale_items', {
-        'id': id, 'sale_id': saleId, 'product_id': productId, 'product_name': name ?? 'Produit $productId',
-        'quantity': quantity, 'unit_price': 1000,
-      });
+  Future<void> saleItem(
+    String id,
+    String saleId,
+    String productId,
+    int quantity, {
+    String? name,
+    int unitPrice = 1000,
+    int reduction = 0,
+  }) => db.insert('sale_items', {
+    'id': id, 'sale_id': saleId, 'product_id': productId, 'product_name': name ?? 'Produit $productId',
+    'quantity': quantity, 'unit_price': unitPrice, 'reduction': reduction,
+  });
+
+  Future<void> saleWithTotal(String id, int total, {String type = 'sale'}) => db.insert('sales', {
+    'id': id, 'type': type, 'status': 'completed', 'total': total,
+    'created_at': DateTime(2026, 10, 2, 10).toIso8601String(),
+  });
 
   group('getSalesByProduct', () {
     test('regroupe par article : un article renommé reste une seule ligne, sous son nom actuel', () async {
@@ -109,6 +122,40 @@ void main() {
       expect(best.map((s) => (s.productId, s.quantitySold)), [('p2', 2)]);
       final worst = await datasource.getSalesByProduct(ascending: true);
       expect(worst.map((s) => (s.productId, s.quantitySold)), [('p1', 0), ('p2', 2)]);
+    });
+
+    test("chiffre d'affaires : remise de ligne déduite, remise globale répartie au prorata", () async {
+      // Sous-totaux : p1 = 3 × 1000 − 0 = 3000, p2 = 1 × 2000 − 1000 = 1000 ; remise globale 400
+      // → total 3600 : p1 reçoit 3/4 de la remise (2700), p2 1/4 (900).
+      await saleWithTotal('s1', 3600);
+      await saleItem('i1', 's1', 'p1', 3);
+      await saleItem('i2', 's1', 'p2', 1, unitPrice: 2000, reduction: 1000);
+
+      final stats = await datasource.getSalesByProduct(sort: ProductSalesSort.revenue);
+      expect(stats.map((s) => (s.productId, s.revenue)), [('p1', 2700), ('p2', 900)]);
+      expect(stats.fold(0, (sum, s) => sum + s.revenue), 3600);
+    });
+
+    test("chiffre d'affaires : les remboursements sont déduits", () async {
+      await saleWithTotal('s1', 5000);
+      await saleItem('i1', 's1', 'p1', 5);
+      await saleWithTotal('r1', 2000, type: 'refund');
+      await saleItem('i2', 'r1', 'p1', 2);
+
+      final stats = await datasource.getSalesByProduct(sort: ProductSalesSort.revenue);
+      expect(stats.map((s) => (s.productId, s.quantitySold, s.revenue)), [('p1', 3, 3000)]);
+    });
+
+    test("classement par chiffre d'affaires et non par quantité", () async {
+      await saleWithTotal('s1', 5000);
+      await saleItem('i1', 's1', 'p1', 5);
+      await saleWithTotal('s2', 8000);
+      await saleItem('i2', 's2', 'p2', 1, unitPrice: 8000);
+
+      final byRevenue = await datasource.getSalesByProduct(sort: ProductSalesSort.revenue);
+      expect(byRevenue.map((s) => s.productId), ['p2', 'p1']);
+      final byQuantity = await datasource.getSalesByProduct();
+      expect(byQuantity.map((s) => s.productId), ['p1', 'p2']);
     });
 
     test('seules les ventes de la période comptent (début inclus, fin exclue)', () async {

@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:mepov/cores/error/failure.dart';
 import 'package:mepov/cores/models/product.dart';
+import 'package:mepov/features/product/domain/models/product_sales_stat.dart';
 import 'package:mepov/features/product/domain/models/product_stats.dart';
 
 abstract class ProductRepository {
@@ -25,6 +26,10 @@ abstract class ProductRepository {
   Future<Either<Failure, String?>> export(List<Product> products);
 
   /// Indicateurs de l'onglet « Statistiques » : plus et moins vendus sur la période [from] (inclus) –
-  /// [to] (exclu), sans borne sur tout l'historique ; articles peu mouvementés.
-  Future<Either<Failure, ProductStats>> getStats({DateTime? from, DateTime? to});
+  /// [to] (exclu), sans borne sur tout l'historique, classés selon [sort] ; articles peu mouvementés.
+  Future<Either<Failure, ProductStats>> getStats({
+    DateTime? from,
+    DateTime? to,
+    ProductSalesSort sort = ProductSalesSort.quantity,
+  });
 }

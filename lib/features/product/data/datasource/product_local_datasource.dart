@@ -77,31 +77,50 @@ class ProductLocalDatasource {
     );
   }
 
-  /// Produits les plus ou moins vendus, triés par quantité nette vendue (ventes et crédits, moins les
-  /// remboursements). Part des articles : les moins vendus comprennent ceux qui n'ont jamais été
-  /// vendus (0), les plus vendus seulement ceux dont la quantité nette est positive. Seules comptent
-  /// les ventes de la période [from] (inclus) – [to] (exclu) ; sans borne, tout l'historique.
+  /// Produits les plus ou moins vendus selon [sort] : quantité nette vendue ou chiffre d'affaires net
+  /// (ventes et crédits, moins les remboursements). Le chiffre d'affaires d'une ligne est son sous-total
+  /// ramené au total de la vente (`sales.total`, remise globale déduite), au prorata des sous-totaux :
+  /// la somme par article égale le total des ventes, aux arrondis près. Part des articles : les moins
+  /// vendus comprennent ceux qui n'ont jamais été vendus (0), les plus vendus seulement ceux dont le
+  /// critère est positif. Seules comptent les ventes de la période [from] (inclus) – [to] (exclu) ;
+  /// sans borne, tout l'historique.
   Future<List<ProductSalesStat>> getSalesByProduct({
     DateTime? from,
     DateTime? to,
+    ProductSalesSort sort = ProductSalesSort.quantity,
     bool ascending = false,
     int limit = 5,
   }) async {
     final order = ascending ? 'ASC' : 'DESC';
+    final column = switch (sort) {
+      ProductSalesSort.quantity => 'quantity_sold',
+      ProductSalesSort.revenue => 'revenue',
+    };
     final period = [if (from != null) 'AND s.created_at >= ?', if (to != null) 'AND s.created_at < ?'].join(' ');
     final rows = await _db.rawQuery('''
+      WITH sale_subtotals AS (
+        SELECT sale_id, SUM(quantity * unit_price - reduction) AS subtotal
+        FROM sale_items
+        GROUP BY sale_id
+      )
       SELECT p.id AS product_id, p.name AS product_name,
              COALESCE(SUM(CASE
                WHEN s.type = 'refund' THEN -si.quantity
                WHEN s.id IS NOT NULL THEN si.quantity
-             END), 0) AS quantity_sold
+             END), 0) AS quantity_sold,
+             CAST(ROUND(COALESCE(SUM(CASE
+               WHEN s.id IS NULL OR st.subtotal <= 0 THEN 0
+               ELSE (si.quantity * si.unit_price - si.reduction) * 1.0 * s.total / st.subtotal
+                    * (CASE WHEN s.type = 'refund' THEN -1 ELSE 1 END)
+             END), 0)) AS INTEGER) AS revenue
       FROM products p
       LEFT JOIN sale_items si ON si.product_id = p.id
       LEFT JOIN sales s ON s.id = si.sale_id $period
+      LEFT JOIN sale_subtotals st ON st.sale_id = si.sale_id
       WHERE p.deleted_at IS NULL
       GROUP BY p.id
-      ${ascending ? '' : 'HAVING quantity_sold > 0'}
-      ORDER BY quantity_sold $order, p.name
+      ${ascending ? '' : 'HAVING $column > 0'}
+      ORDER BY $column $order, p.name
       LIMIT ?
     ''', [?from?.toIso8601String(), ?to?.toIso8601String(), limit]);
     return rows.map(ProductSalesStat.fromMap).toList();

@@ -64,9 +64,13 @@ rend le reste testable, puis l'interface.
   bouton « Rafraîchir ».
   — Corrigé : `AppRefreshButton` à droite du filtre de période ; recharge les articles (cartes, alertes)
   et les indicateurs de la période choisie.
-- [ ] **10. Classement par quantité seulement** : pas de chiffre d'affaires par article.
+- [x] **10. Classement par quantité seulement** : pas de chiffre d'affaires par article.
   Décidé : chiffre d'affaires de la ligne = sous-total de la ligne − part de la remise globale de la vente
   (`sales.discount`) au prorata, remboursements déduits ; la somme par article égale le total des ventes.
+  — Corrigé : `ProductSalesStat.revenue` calculé en SQL (sous-total de ligne ramené au `sales.total` de
+  la vente, au prorata ; remboursements déduits), affiché sur chaque ligne à côté des unités ; puces « Par
+  quantité » / « Par chiffre d'affaires » pour le critère des deux classements (`ProductSalesSort`, de
+  l'écran au datasource). Tests SQLite (prorata, somme = total, remboursement, ordre).
 - [x] **11. « Prix moyen »** : moyenne simple des prix catalogue, peu exploitable. — Retiré au point 5 :
   sa place va à la carte « Valeur au prix d'achat ».
 

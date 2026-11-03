@@ -1,5 +1,6 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:mepov/features/product/domain/models/product_sales_stat.dart';
 import 'package:mepov/features/product/domain/models/product_stats.dart';
 import 'package:mepov/features/product/domain/usecases/get_product_stats.dart';
 
@@ -17,7 +18,7 @@ class ProductStatsBloc extends Bloc<ProductStatsEvent, ProductStatsState> {
 
   Future<void> _onLoad(LoadProductStatsRequested event, Emitter<ProductStatsState> emit) async {
     emit(ProductStatsLoading());
-    final result = await _getProductStats(from: event.from, to: event.to);
+    final result = await _getProductStats(from: event.from, to: event.to, sort: event.sort);
     result.fold((failure) => emit(ProductStatsFailure(failure.message)), (stats) => emit(ProductStatsLoaded(stats)));
   }
 }

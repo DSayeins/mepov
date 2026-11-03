@@ -255,6 +255,8 @@ class AppTexts {
   static const String productStatsBestSellers   = 'Plus vendus';
   static const String productStatsWorstSellers  = 'Moins vendus';
   static const String productStatsNoSales       = 'Aucune vente sur la période';
+  static const String productStatsSortQuantity  = 'Par quantité';
+  static const String productStatsSortRevenue   = 'Par chiffre d\'affaires';
   /// Quantité suivie de « unité », au pluriel au-delà de 1 (0 et les négatifs restent au singulier).
   static String productStatsUnits(int count) => count > 1 ? '$count unités' : '$count unité';
   static const String productStatsNoProducts    = 'Aucun article';

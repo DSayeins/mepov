@@ -4,6 +4,7 @@ import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/models/product.dart';
 import 'package:mepov/features/product/data/datasource/product_local_datasource.dart';
 import 'package:mepov/features/product/data/service/product_export_service.dart';
+import 'package:mepov/features/product/domain/models/product_sales_stat.dart';
 import 'package:mepov/features/product/domain/models/product_stats.dart';
 import 'package:mepov/features/product/domain/repository/product_repository.dart';
 import 'package:uuid/uuid.dart';
@@ -87,12 +88,16 @@ class ProductRepositoryImpl implements ProductRepository {
   }
 
   @override
-  Future<Either<Failure, ProductStats>> getStats({DateTime? from, DateTime? to}) async {
+  Future<Either<Failure, ProductStats>> getStats({
+    DateTime? from,
+    DateTime? to,
+    ProductSalesSort sort = ProductSalesSort.quantity,
+  }) async {
     try {
       return Right(
         ProductStats(
-          bestSellers: await _local.getSalesByProduct(from: from, to: to),
-          worstSellers: await _local.getSalesByProduct(from: from, to: to, ascending: true),
+          bestSellers: await _local.getSalesByProduct(from: from, to: to, sort: sort),
+          worstSellers: await _local.getSalesByProduct(from: from, to: to, sort: sort, ascending: true),
           lowMovement: await _local.getLowMovementProducts(),
         ),
       );
