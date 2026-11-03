@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mepov/cores/widgets/app_table.dart';
 
@@ -122,6 +123,53 @@ void main() {
       await show(items, loading: false);
       await tester.pump();
       expect(find.byType(LinearProgressIndicator), findsNothing);
+    });
+
+    testWidgets("clavier : Tab sur la première ligne, Entrée l'active, flèche bas passe à la suivante", (tester) async {
+      final tapped = <String>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SizedBox(
+              width: 800,
+              height: 400,
+              child: AppTable<String>(
+                columns: [AppTableColumn<String>(label: 'Nom', flex: 1, cellBuilder: cell)],
+                items: const ['a', 'b', 'c'],
+                onRowTap: tapped.add,
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      expect(tapped, ['a', 'b']);
+    });
+
+    testWidgets('ligne non cliquable : pas de focus clavier', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SizedBox(
+              width: 800,
+              height: 400,
+              child: AppTable<String>(
+                columns: [AppTableColumn<String>(label: 'Nom', flex: 1, cellBuilder: cell)],
+                items: const ['a'],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      expect(FocusManager.instance.primaryFocus?.context?.findAncestorWidgetOfExactType<FocusableActionDetector>(), isNull);
     });
 
     testWidgets('premier chargement, sans lignes précédentes : spinner', (tester) async {

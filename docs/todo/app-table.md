@@ -17,9 +17,12 @@ l'erreur (3) et la sélection (4), puis le reste.
   — Corrigé : la table garde les dernières lignes reçues hors chargement et les affiche sous une barre de
   progression (les écrans n'ont rien à changer, même s'ils passent une liste vide) ; même arbre avec ou
   sans barre, la position de défilement est conservée ; spinner au premier chargement seulement. Testé.
-- [ ] **2. Lignes inaccessibles au clavier** : `GestureDetector` seul ; ni focus, ni flèches, ni Entrée.
+- [x] **2. Lignes inaccessibles au clavier** : `GestureDetector` seul ; ni focus, ni flèches, ni Entrée.
   Impossible de choisir un article de la caisse sans souris. Seuls les boutons d'action
   (`AppTableAction`) prennent le focus, un par un, ligne après ligne.
+  — Corrigé : une ligne cliquable prend le focus (Tab), s'active avec Entrée ou Espace, et les flèches haut
+  / bas passent d'une ligne à l'autre (déplacement directionnel de Flutter) ; contour accent au focus. Les
+  lignes non cliquables ne prennent pas le focus et gardent leur survol. Testé.
 - [ ] **3. Pas d'état d'erreur** : ni `error` ni `onRetry` ; les écrans passent une liste vide en cas
   d'échec et le tableau affiche « Aucune donnée » (point 3 de `ui-ux-audit.md`).
 - [ ] **4. Sélection confondue avec le survol, comparée par égalité** : même fond et même barre accent

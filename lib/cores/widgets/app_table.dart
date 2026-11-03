@@ -496,50 +496,68 @@ class _AppTableRow<T> extends StatefulWidget {
 
 class _AppTableRowState<T> extends State<_AppTableRow<T>> {
   bool _hovered = false;
+  bool _focused = false;
 
   @override
   Widget build(BuildContext context) {
     final actions = widget.actionsBuilder?.call(widget.item);
+    final onTap = widget.onTap;
+    final highlighted = widget.isSelected || _hovered || _focused;
 
+    // Ligne cliquable focusable : Tab pour le focus, flèches haut / bas d'une ligne à l'autre
+    // (déplacement directionnel), Entrée ou Espace pour l'activer.
+    // Survol pour toutes les lignes (le détecteur ne le signale que s'il est actif).
     return MouseRegion(
-      cursor: widget.onTap != null ? SystemMouseCursors.click : MouseCursor.defer,
+      cursor: onTap != null ? SystemMouseCursors.click : MouseCursor.defer,
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
-      child: GestureDetector(
-        onTap: widget.onTap,
-        child: Stack(
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 140),
-              height: widget.rowHeight,
-              color: (widget.isSelected || _hovered) ? AppColors.bgElevated : AppColors.bgSurface,
-              padding: _rowPadding,
-              child: Row(
-                children: [
-                  ..._cells(
-                    [for (final c in widget.columns) c.cellBuilder(widget.item)],
-                    widget.widths,
-                  ),
-                  if (actions != null)
-                    SizedBox(
-                      width: widget.actionsWidth,
-                      child: Row(mainAxisAlignment: MainAxisAlignment.end, children: actions),
-                    ),
-                ],
-              ),
-            ),
-            // Barre d'accent gauche
-            Positioned(
-              left: 0,
-              top: 0,
-              bottom: 0,
-              child: AnimatedContainer(
+      child: FocusableActionDetector(
+        enabled: onTap != null,
+        onShowFocusHighlight: (v) => setState(() => _focused = v),
+        actions: {if (onTap != null) ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => onTap())},
+        child: GestureDetector(
+          onTap: onTap,
+          child: Stack(
+            children: [
+              AnimatedContainer(
                 duration: const Duration(milliseconds: 140),
-                width: 3,
-                color: (widget.isSelected || _hovered) ? AppColors.accent : Colors.transparent,
+                height: widget.rowHeight,
+                color: highlighted ? AppColors.bgElevated : AppColors.bgSurface,
+                padding: _rowPadding,
+                child: Row(
+                  children: [
+                    ..._cells(
+                      [for (final c in widget.columns) c.cellBuilder(widget.item)],
+                      widget.widths,
+                    ),
+                    if (actions != null)
+                      SizedBox(
+                        width: widget.actionsWidth,
+                        child: Row(mainAxisAlignment: MainAxisAlignment.end, children: actions),
+                      ),
+                  ],
+                ),
               ),
-            ),
-          ],
+              // Barre d'accent gauche
+              Positioned(
+                left: 0,
+                top: 0,
+                bottom: 0,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 140),
+                  width: 3,
+                  color: highlighted ? AppColors.accent : Colors.transparent,
+                ),
+              ),
+              // Focus clavier : contour accent, pour le distinguer du survol.
+              if (_focused)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: DecoratedBox(decoration: BoxDecoration(border: Border.all(color: AppColors.accent))),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
