@@ -38,6 +38,12 @@ class _ProductStatsContentState extends State<_ProductStatsContent> {
     context.read<ProductStatsBloc>().add(LoadProductStatsRequested(from: bounds?.$1, to: bounds?.$2));
   }
 
+  /// Articles (cartes, alertes de stock) et indicateurs de la période en cours.
+  void _refresh() {
+    context.read<ProductBloc>().add(const LoadProductsRequested());
+    _load();
+  }
+
   void _changeDateFilter(DateFilter filter) {
     setState(() => _dateFilter = filter);
     _load();
@@ -97,7 +103,13 @@ class _ProductStatsContentState extends State<_ProductStatsContent> {
                 ],
               ),
               const SizedBox(height: AppSpacing.xl),
-              AppDateFilterBar(value: _dateFilter, onChanged: _changeDateFilter),
+              Row(
+                children: [
+                  Expanded(child: AppDateFilterBar(value: _dateFilter, onChanged: _changeDateFilter)),
+                  const SizedBox(width: AppSpacing.md),
+                  AppRefreshButton(onTap: _refresh),
+                ],
+              ),
               const SizedBox(height: AppSpacing.lg),
               Expanded(
                 child: BlocBuilder<ProductStatsBloc, ProductStatsState>(

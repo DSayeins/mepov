@@ -60,8 +60,10 @@ rend le reste testable, puis l'interface.
 - [x] **8. Pas d'état vide** : sans ventes ni alerte, quatre cartes puis un grand vide.
   — Corrigé : les quatre panneaux restent affichés ; vides, ils le disent (« Aucune vente sur la
   période », « Aucun article en alerte de stock »…) via `AppStatsPanel.emptyMessage` (testé).
-- [ ] **9. Pas de rafraîchissement** : listes calculées une seule fois à l'ouverture de l'onglet, pas de
+- [x] **9. Pas de rafraîchissement** : listes calculées une seule fois à l'ouverture de l'onglet, pas de
   bouton « Rafraîchir ».
+  — Corrigé : `AppRefreshButton` à droite du filtre de période ; recharge les articles (cartes, alertes)
+  et les indicateurs de la période choisie.
 - [ ] **10. Classement par quantité seulement** : pas de chiffre d'affaires par article.
   Décidé : chiffre d'affaires de la ligne = sous-total de la ligne − part de la remise globale de la vente
   (`sales.discount`) au prorata, remboursements déduits ; la somme par article égale le total des ventes.
