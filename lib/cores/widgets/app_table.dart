@@ -65,12 +65,17 @@ class AppTableColumn<T> {
     int? flex,
     AppColumnWidth? width,
     this.alignment,
+    this.sortKey,
   }) : assert(flex == null || width == null, 'flex ou width, pas les deux'),
        _flex = flex,
        _width = width;
 
   final String label;
   final Widget Function(T item) cellBuilder;
+
+  /// Valeur comparée pour trier sur cette colonne (date, montant, nom…) ; colonne triable si renseigné :
+  /// un clic sur l'en-tête trie par ordre croissant, un second l'inverse.
+  final Comparable<Object?> Function(T item)? sortKey;
 
   /// Alignement de la cellule et de l'en-tête dans la colonne (ex. `Alignment.centerRight` pour un
   /// montant) ; sans lui, la cellule occupe toute la largeur. Une cellule alignée ne doit pas s'étirer
@@ -216,6 +221,24 @@ class _AppTableState<T> extends State<AppTable<T>> {
   // passent souvent une liste vide tant que leur état est « chargement »).
   List<T>? _lastLoaded;
 
+  // Tri choisi par un clic sur un en-tête : index de la colonne (null : ordre reçu) et sens.
+  int? _sortColumn;
+  bool _ascending = true;
+
+  void _toggleSort(int column) => setState(() {
+    _ascending = _sortColumn == column ? !_ascending : true;
+    _sortColumn = column;
+  });
+
+  /// [items] triés selon la colonne choisie (copie : la liste de l'écran n'est pas modifiée).
+  List<T> _sorted(List<T> items) {
+    final column = _sortColumn;
+    final key = column != null && column < widget.columns.length ? widget.columns[column].sortKey : null;
+    if (key == null) return items;
+    final sorted = [...items]..sort((a, b) => key(a).compareTo(key(b)));
+    return _ascending ? sorted : sorted.reversed.toList();
+  }
+
   List<int> get _intrinsicIndexes => [
     for (var i = 0; i < widget.columns.length; i++)
       if (widget.columns[i].width is AppIntrinsicColumnWidth) i,
@@ -259,6 +282,7 @@ class _AppTableState<T> extends State<AppTable<T>> {
             label: c.label,
             width: width,
             alignment: c.alignment,
+            sortKey: c.sortKey,
             // Libre en largeur seulement (la hauteur de ligne n'est plus bornée) ; le surplus est coupé.
             cellBuilder: (item) => UnconstrainedBox(
               constrainedAxis: Axis.vertical,
@@ -293,13 +317,16 @@ class _AppTableState<T> extends State<AppTable<T>> {
                   widths: widths,
                   actionsWidth: w.actionsWidth,
                   hasActions: w.actionsBuilder != null,
+                  sortColumn: _sortColumn,
+                  ascending: _ascending,
+                  onSort: _toggleSort,
                 ),
                 const Divider(height: 1, thickness: 1),
                 Expanded(
                   child: _AppTableBody<T>(
                     columns: columns,
                     widths: widths,
-                    items: items,
+                    items: _sorted(items),
                     isLoading: w.isLoading && !refreshing,
                     refreshing: refreshing,
                     error: error,
@@ -396,9 +423,10 @@ List<Widget> _cells(List<Widget> cells, List<double> widths, List<Alignment?> al
 // ─────────────────────────────────────────────
 
 class _HeaderLabel extends StatelessWidget {
-  const _HeaderLabel(this.label);
+  const _HeaderLabel(this.label, {this.color = AppColors.textMuted});
 
   final String label;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -406,7 +434,58 @@ class _HeaderLabel extends StatelessWidget {
       label.toUpperCase(),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.textMuted, letterSpacing: 0.8),
+      style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: color, letterSpacing: 0.8),
+    );
+  }
+}
+
+enum _SortDirection { up, down }
+
+/// En-tête d'une colonne triable : cliquable (souris, Tab puis Entrée ou Espace), flèche du sens actif.
+class _SortableHeaderLabel extends StatefulWidget {
+  const _SortableHeaderLabel({required this.label, required this.direction, required this.onTap});
+
+  final String label;
+
+  /// Sens du tri sur cette colonne ; null si le tableau est trié sur une autre (ou pas trié).
+  final _SortDirection? direction;
+  final VoidCallback onTap;
+
+  @override
+  State<_SortableHeaderLabel> createState() => _SortableHeaderLabelState();
+}
+
+class _SortableHeaderLabelState extends State<_SortableHeaderLabel> {
+  bool _highlighted = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final direction = widget.direction;
+    final color = direction != null || _highlighted ? AppColors.accent : AppColors.textMuted;
+    return FocusableActionDetector(
+      mouseCursor: SystemMouseCursors.click,
+      onShowHoverHighlight: (v) => setState(() => _highlighted = v),
+      onShowFocusHighlight: (v) => setState(() => _highlighted = v),
+      actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => widget.onTap())},
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(child: _HeaderLabel(widget.label, color: color)),
+            const SizedBox(width: 2),
+            Icon(
+              switch (direction) {
+                _SortDirection.up => Icons.arrow_upward_rounded,
+                _SortDirection.down => Icons.arrow_downward_rounded,
+                null => Icons.unfold_more_rounded,
+              },
+              size: 12,
+              color: color,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -417,22 +496,38 @@ class _AppTableHeader<T> extends StatelessWidget {
     required this.widths,
     required this.actionsWidth,
     required this.hasActions,
+    required this.sortColumn,
+    required this.ascending,
+    required this.onSort,
   });
 
   final List<AppTableColumn<T>> columns;
   final List<double> widths;
   final double actionsWidth;
   final bool hasActions;
+  final int? sortColumn;
+  final bool ascending;
+  final ValueChanged<int> onSort;
 
   @override
   Widget build(BuildContext context) {
+    final labels = [
+      for (var i = 0; i < columns.length; i++)
+        columns[i].sortKey == null
+            ? _HeaderLabel(columns[i].label)
+            : _SortableHeaderLabel(
+                label: columns[i].label,
+                direction: sortColumn == i ? (ascending ? _SortDirection.up : _SortDirection.down) : null,
+                onTap: () => onSort(i),
+              ),
+    ];
     return Container(
       height: 40,
       color: AppColors.bgElevated,
       padding: _rowPadding,
       child: Row(
         children: [
-          ..._cells([for (final c in columns) _HeaderLabel(c.label)], widths, [for (final c in columns) c.alignment]),
+          ..._cells(labels, widths, [for (final c in columns) c.alignment]),
           if (hasActions) SizedBox(width: actionsWidth),
         ],
       ),

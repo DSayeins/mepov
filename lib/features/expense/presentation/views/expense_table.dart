@@ -75,6 +75,7 @@ final _expenseColumns = <AppTableColumn<Expense>>[
   AppTableColumn(
     label: AppTexts.expenseDate,
     width: const AppColumnWidth.intrinsic(),
+    sortKey: (e) => e.createdAt,
     cellBuilder: (e) => Text(
       DateFormat('dd/MM/yyyy', 'fr_FR').format(e.createdAt),
       style: AppTextStyles.body,
@@ -123,6 +124,7 @@ final _expenseColumns = <AppTableColumn<Expense>>[
     label: AppTexts.expenseAmount,
     width: const AppColumnWidth.intrinsic(min: 80, max: 160),
     alignment: Alignment.centerRight,
+    sortKey: (e) => e.amount,
     cellBuilder: (e) => Text(
       Convert.numberToDisplay(e.amount),
       style: AppTextStyles.amount.copyWith(color: AppColors.danger),

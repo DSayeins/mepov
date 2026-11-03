@@ -82,5 +82,5 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
   le contenu par un spinner.
 - [ ] **24. Pas de mise en page adaptative** (2 `MediaQuery` / `LayoutBuilder` en tout, le facteur
   `_s()` de la caisse mis à part) ; barre latérale fixe de 224 px, non repliable.
-- [ ] **25. Pas de tri par colonne** dans `AppTable`.
+- [x] **25. Pas de tri par colonne** dans `AppTable`. — Fait : point 8 de `app-table.md`.
 - [ ] **26. Horloge à la seconde** : redessin permanent dans le champ de vision.

@@ -337,6 +337,39 @@ void main() {
       expect(cleared, 1);
     });
 
+    testWidgets('tri : un clic sur l\'en-tête trie, un second inverse ; colonne sans clé non triable', (tester) async {
+      await pump(
+        tester,
+        [
+          AppTableColumn(label: 'Nom', flex: 1, cellBuilder: (s) => cell(s)),
+          AppTableColumn(
+            label: 'Montant',
+            width: const AppColumnWidth.fixed(120),
+            sortKey: (s) => int.parse(s.split('-').last),
+            cellBuilder: (s) => cell('m-$s'),
+          ),
+        ],
+        ['b-20', 'a-5', 'c-100'],
+      );
+
+      List<String> order() => [
+        for (final s in ['b-20', 'a-5', 'c-100']) s,
+      ]..sort((x, y) => tester.getTopLeft(find.text(x)).dy.compareTo(tester.getTopLeft(find.text(y)).dy));
+
+      expect(order(), ['b-20', 'a-5', 'c-100']);
+      await tester.tap(find.text('MONTANT'));
+      await tester.pump();
+      expect(order(), ['a-5', 'b-20', 'c-100']);
+      await tester.tap(find.text('MONTANT'));
+      await tester.pump();
+      expect(order(), ['c-100', 'b-20', 'a-5']);
+
+      // « Nom » n'a pas de clé de tri : un clic ne change rien.
+      await tester.tap(find.text('NOM'));
+      await tester.pump();
+      expect(order(), ['c-100', 'b-20', 'a-5']);
+    });
+
     testWidgets('colonne fixe : largeur exacte, quelle que soit la largeur de la table', (tester) async {
       await pump(
         tester,

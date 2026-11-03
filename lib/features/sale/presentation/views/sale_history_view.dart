@@ -219,12 +219,14 @@ class _SaleHistoryViewState extends State<SaleHistoryView> {
         AppTableColumn(
           label: AppTexts.saleDate,
           width: const AppColumnWidth.intrinsic(),
+          sortKey: (s) => s.createdAt,
           cellBuilder: (s) => Text(_formatDate(s.createdAt), style: AppTextStyles.body),
         ),
         AppTableColumn(
           label: AppTexts.saleTotal,
           width: const AppColumnWidth.intrinsic(min: 80, max: 160),
           alignment: Alignment.centerRight,
+          sortKey: (s) => s.total,
           cellBuilder: (s) => Text(Convert.numberToDisplay(s.total), style: AppTextStyles.amount),
         ),
         AppTableColumn(
