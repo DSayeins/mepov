@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -5,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mepov/cores/di/service_locator.dart';
+import 'package:mepov/cores/error/failure.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/helpers/convert.dart';
 import 'package:mepov/cores/models/dashboard_data.dart';
@@ -111,6 +114,33 @@ void main() {
     expect(find.text(AppTexts.dashboardMonthlyRevenue(DateTime.now().year)), findsOneWidget);
     // maxY = 48 000, graduations tous les 12 000.
     expect(find.text(Convert.numberToDisplay(12000)), findsOneWidget);
+  });
+
+  testWidgets('rafraîchissement : les chiffres restent affichés sous une barre de progression', (tester) async {
+    await pumpScreen(tester);
+    final pending = Completer<Either<Failure, DashboardData>>();
+    when(() => getDashboard()).thenAnswer((_) => pending.future);
+
+    await tester.tap(find.byTooltip('Rafraîchir'));
+    await tester.pump();
+
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(find.text(AppTexts.dashboardSales.toUpperCase()), findsOneWidget);
+
+    pending.complete(const Right(data));
+    await tester.pumpAndSettle();
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+  });
+
+  testWidgets('échec : message de la base et « Réessayer » qui recharge', (tester) async {
+    when(() => getDashboard()).thenAnswer((_) async => const Left(DatabaseFailure()));
+    await pumpScreen(tester);
+    expect(find.text(const DatabaseFailure().message), findsOneWidget);
+
+    when(() => getDashboard()).thenAnswer((_) async => const Right(data));
+    await tester.tap(find.text(AppTexts.retry));
+    await tester.pumpAndSettle();
+    expect(find.text(AppTexts.dashboardSales.toUpperCase()), findsOneWidget);
   });
 
   double rowOf(WidgetTester tester, String label) => tester.getTopLeft(find.text(label.toUpperCase())).dy;

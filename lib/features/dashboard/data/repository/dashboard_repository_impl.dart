@@ -15,7 +15,7 @@ class DashboardRepositoryImpl implements DashboardRepository {
       final data = await _local.get();
       return Right(data);
     } catch (_) {
-      return const Left(UnknownFailure());
+      return const Left(DatabaseFailure());
     }
   }
 }

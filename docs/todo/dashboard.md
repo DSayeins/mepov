@@ -58,9 +58,11 @@ chiffres faux (1 à 4), puis l'interface et le code.
   mesure (CA mensuel), ni l'année, ni axe de valeurs.
   — Corrigé : titre « Chiffre d'affaires mensuel <année> », axe des montants à gauche (quatre
   graduations). Test d'écran.
-- [ ] **10. Rafraîchissement et erreur** : tout l'écran passe au spinner pendant le rechargement ; le
+- [x] **10. Rafraîchissement et erreur** : tout l'écran passe au spinner pendant le rechargement ; le
   dépôt transforme une erreur SQLite en `UnknownFailure` (message générique) au lieu de
   `DatabaseFailure` comme les autres dépôts.
+  — Corrigé : les derniers chiffres restent affichés sous une barre de progression pendant un
+  rechargement (comme l'écran Caisse) ; le dépôt renvoie `DatabaseFailure`. Tests d'écran et du dépôt.
 - [ ] **15. Dernière vente → détail** : un clic sur une ligne de « Dernières ventes » n'ouvre rien.
   L'historique des ventes est un onglet réservé aux administrateurs de `/sales`, filtré sur le mois par
   défaut, et ne sait pas ouvrir une vente précise : prévoir un paramètre de route (onglet et vente

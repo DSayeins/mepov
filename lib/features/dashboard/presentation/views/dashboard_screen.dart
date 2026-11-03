@@ -38,13 +38,22 @@ class DashboardScreen extends StatelessWidget {
 //  VIEW
 // ─────────────────────────────────────────────
 
-class _DashboardView extends StatelessWidget {
+class _DashboardView extends StatefulWidget {
   const _DashboardView();
+
+  @override
+  State<_DashboardView> createState() => _DashboardViewState();
+}
+
+class _DashboardViewState extends State<_DashboardView> {
+  // Derniers indicateurs chargés : restent affichés pendant un rafraîchissement.
+  DashboardData? _last;
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<DashboardBloc, DashboardState>(
       builder: (context, state) {
+        if (state is DashboardLoaded) _last = state.data;
         return Padding(
           padding: const EdgeInsets.all(AppSpacing.xxl),
           child: Column(
@@ -80,8 +89,16 @@ class _DashboardView extends StatelessWidget {
   }
 
   Widget _buildBody(BuildContext context, DashboardState state) {
+    final last = _last;
     if (state is DashboardLoading || state is DashboardInitial) {
-      return const Center(child: CircularProgressIndicator());
+      if (last == null) return const Center(child: CircularProgressIndicator());
+      // Rafraîchissement : les chiffres précédents restent affichés sous une barre de progression.
+      return Column(
+        children: [
+          const SizedBox(height: 2, child: LinearProgressIndicator()),
+          Expanded(child: _buildContent(context, last)),
+        ],
+      );
     }
     if (state is DashboardFailure) {
       return Center(
