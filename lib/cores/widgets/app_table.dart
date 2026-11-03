@@ -205,6 +205,26 @@ class _AppTableState<T> extends State<AppTable<T>> {
     _measureKeys.removeWhere((i, _) => !intrinsic.contains(i));
     if (intrinsic.isNotEmpty) WidgetsBinding.instance.addPostFrameCallback((_) => _readMeasures());
 
+    // Cellule intrinsèque : largeur naturelle plafonnée à max (au-delà, « … »), coupée à celle de la
+    // colonne. La mesure arrive une image plus tard (première image, liste changée) : en attendant, le
+    // contenu est coupé plutôt qu'un débordement signalé comme une erreur.
+    final columns = [
+      for (final c in w.columns)
+        if (c.width case final AppIntrinsicColumnWidth width)
+          AppTableColumn<T>(
+            label: c.label,
+            width: width,
+            cellBuilder: (item) => OverflowBox(
+              alignment: Alignment.centerLeft,
+              minWidth: 0,
+              maxWidth: width.max ?? double.infinity,
+              child: c.cellBuilder(item),
+            ),
+          )
+        else
+          c,
+    ];
+
     final table = Container(
       decoration: BoxDecoration(
         color: AppColors.bgSurface,
@@ -220,7 +240,7 @@ class _AppTableState<T> extends State<AppTable<T>> {
             return Column(
               children: [
                 _AppTableHeader<T>(
-                  columns: w.columns,
+                  columns: columns,
                   widths: widths,
                   actionsWidth: w.actionsWidth,
                   hasActions: w.actionsBuilder != null,
@@ -228,7 +248,7 @@ class _AppTableState<T> extends State<AppTable<T>> {
                 const Divider(height: 1, thickness: 1),
                 Expanded(
                   child: _AppTableBody<T>(
-                    columns: w.columns,
+                    columns: columns,
                     widths: widths,
                     items: w.items,
                     isLoading: w.isLoading,
@@ -251,7 +271,12 @@ class _AppTableState<T> extends State<AppTable<T>> {
     );
 
     if (intrinsic.isEmpty) return table;
-    return Stack(children: [_buildMeasure(intrinsic), Positioned.fill(child: table)]);
+    // La table garde les contraintes du parent et donne sa taille à la pile ; la mesure, positionnée,
+    // est mise en page sans contrainte et ni dessinée ni touchable (Offstage de taille nulle).
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [table, Positioned(left: 0, top: 0, child: _buildMeasure(intrinsic))],
+    );
   }
 
   /// Largeurs des colonnes pour une table de largeur [tableWidth] : retire les marges des lignes, les
@@ -267,31 +292,25 @@ class _AppTableState<T> extends State<AppTable<T>> {
   /// Colonnes intrinsèques rendues hors écran, sans contrainte de largeur : en-tête et premières lignes.
   Widget _buildMeasure(List<int> intrinsic) {
     final sample = widget.items.take(AppTable.intrinsicSampleSize);
+    // Enfant positionné de la pile : contraintes illimitées dans les deux sens.
     return Offstage(
-      child: OverflowBox(
-        alignment: Alignment.topLeft,
-        minWidth: 0,
-        maxWidth: double.infinity,
-        minHeight: 0,
-        maxHeight: double.infinity,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (final i in intrinsic)
-              IntrinsicWidth(
-                key: _measureKeys.putIfAbsent(i, GlobalKey.new),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _HeaderLabel(widget.columns[i].label),
-                    for (final item in sample) widget.columns[i].cellBuilder(item),
-                  ],
-                ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final i in intrinsic)
+            IntrinsicWidth(
+              key: _measureKeys.putIfAbsent(i, GlobalKey.new),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _HeaderLabel(widget.columns[i].label),
+                  for (final item in sample) widget.columns[i].cellBuilder(item),
+                ],
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }
