@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mepov/cores/di/service_locator.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
+import 'package:mepov/cores/helpers/convert.dart';
 import 'package:mepov/cores/models/dashboard_data.dart';
 import 'package:mepov/cores/models/user.dart';
 import 'package:mepov/cores/router/app_routes.dart';
@@ -94,6 +95,22 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     expect(find.text('ouvert : ${AppRoutes.credits}'), findsOneWidget);
+  });
+
+  testWidgets("graphique : titré avec ce qu'il mesure et l'année, axe des montants", (tester) async {
+    when(() => getDashboard()).thenAnswer(
+      (_) async => const Right(
+        DashboardData(
+          salesCount: 0, clientsCount: 0, ca: 0, totalEncaisse: 0, creditsCount: 0, creditsAmount: 0,
+          lowStockCount: 0, topProducts: [], recentSales: [], stats: {1: 40000},
+        ),
+      ),
+    );
+    await pumpScreen(tester);
+
+    expect(find.text(AppTexts.dashboardMonthlyRevenue(DateTime.now().year)), findsOneWidget);
+    // maxY = 48 000, graduations tous les 12 000.
+    expect(find.text(Convert.numberToDisplay(12000)), findsOneWidget);
   });
 
   double rowOf(WidgetTester tester, String label) => tester.getTopLeft(find.text(label.toUpperCase())).dy;

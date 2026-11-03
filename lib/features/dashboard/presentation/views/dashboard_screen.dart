@@ -112,7 +112,7 @@ class _DashboardView extends StatelessWidget {
           _buildStatGrid(context, data),
           if (sl<UserService>().isAdmin) ...[
             const SizedBox(height: AppSpacing.xl),
-            _MonthlyStatsChart(stats: data.stats),
+            _MonthlyStatsChart(stats: data.stats, year: DateTime.now().year),
           ],
           const SizedBox(height: AppSpacing.xl),
           _buildLists(data),
@@ -516,9 +516,12 @@ class _RecentSaleCard extends StatelessWidget {
 // ─────────────────────────────────────────────
 
 class _MonthlyStatsChart extends StatelessWidget {
-  const _MonthlyStatsChart({required this.stats});
+  const _MonthlyStatsChart({required this.stats, required this.year});
 
   final Map<int, int> stats;
+
+  /// Année des montants (celle de la requête : l'année en cours).
+  final int year;
 
   static const _months = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'];
 
@@ -526,6 +529,7 @@ class _MonthlyStatsChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final currentMonth = DateTime.now().month;
     final maxVal = stats.values.fold<int>(0, (m, v) => v > m ? v : m);
+    final maxY = maxVal > 0 ? maxVal * 1.2 : 100.0;
 
     return Container(
       padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.sm),
@@ -538,13 +542,13 @@ class _MonthlyStatsChart extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _PanelHeader(title: AppTexts.dashboardStats, icon: Icons.bar_chart_rounded),
+          _PanelHeader(title: AppTexts.dashboardMonthlyRevenue(year), icon: Icons.bar_chart_rounded),
           const SizedBox(height: AppSpacing.md),
           SizedBox(
             height: 180,
             child: BarChart(
               BarChartData(
-                maxY: maxVal > 0 ? maxVal * 1.2 : 100,
+                maxY: maxY,
                 gridData: FlGridData(
                   show: true,
                   drawVerticalLine: false,
@@ -552,7 +556,17 @@ class _MonthlyStatsChart extends StatelessWidget {
                 ),
                 borderData: FlBorderData(show: false),
                 titlesData: FlTitlesData(
-                  leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  // Axe des montants : quatre graduations, sans la valeur du haut (marge de 20 %).
+                  leftTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      reservedSize: 72,
+                      interval: maxY / 4,
+                      getTitlesWidget: (value, meta) => value >= meta.max
+                          ? const SizedBox.shrink()
+                          : Text(Convert.numberToDisplay(value.toInt()), style: AppTextStyles.caption),
+                    ),
+                  ),
                   rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
                   topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
                   bottomTitles: AxisTitles(

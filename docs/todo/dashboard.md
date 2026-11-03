@@ -54,8 +54,10 @@ chiffres faux (1 à 4), puis l'interface et le code.
   — Corrigé : « Crédits en attente » ouvre `/credits`, « Stock faible » ouvre la liste des articles filtrée
   (`AppRoutes.productsLowStock`, paramètre lu par le routeur) ; cartes focusables (Tab, Entrée), chevron et
   bordure au survol. Tests d'écran. Le détail d'une dernière vente reste à faire (point 15).
-- [ ] **9. Graphique non identifié** : même titre « Statistiques » que la section du dessus ; ni ce qu'il
+- [x] **9. Graphique non identifié** : même titre « Statistiques » que la section du dessus ; ni ce qu'il
   mesure (CA mensuel), ni l'année, ni axe de valeurs.
+  — Corrigé : titre « Chiffre d'affaires mensuel <année> », axe des montants à gauche (quatre
+  graduations). Test d'écran.
 - [ ] **10. Rafraîchissement et erreur** : tout l'écran passe au spinner pendant le rechargement ; le
   dépôt transforme une erreur SQLite en `UnknownFailure` (message générique) au lieu de
   `DatabaseFailure` comme les autres dépôts.

@@ -492,6 +492,7 @@ class AppTexts {
   static String dashboardBestSellersPeriod(String period) => '$dashboardBestSellers · $period';
   static const String dashboardBestSellersEmpty = 'Aucune vente ce mois-ci';
   static const String dashboardStats       = 'Statistiques';
+  static String dashboardMonthlyRevenue(int year) => 'Chiffre d\'affaires mensuel $year';
   static const String dashboardSales       = 'Ventes du jour';
   static const String dashboardClients     = 'Clients';
   static const String dashboardCA          = 'CA du jour';
