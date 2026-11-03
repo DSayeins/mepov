@@ -489,6 +489,8 @@ class AppTexts {
   static const String dashboardTitle = 'Tableau de bord';
   static const String dashboardSubtitle = 'Vue d\'ensemble de votre activité';
   static const String dashboardBestSellers = 'Meilleures ventes';
+  static String dashboardBestSellersPeriod(String period) => '$dashboardBestSellers · $period';
+  static const String dashboardBestSellersEmpty = 'Aucune vente ce mois-ci';
   static const String dashboardStats       = 'Statistiques';
   static const String dashboardSales       = 'Ventes';
   static const String dashboardClients     = 'Clients';

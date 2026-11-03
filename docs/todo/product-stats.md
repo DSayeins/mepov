@@ -46,10 +46,14 @@ rend le reste testable, puis l'interface.
   heure locale (plus de `date('now')`) ; seuils nommés (`ProductStats.lowMovementDays`,
   `lowMovementMaxMovements`) et affichés sous le titre du panneau (`AppStatsPanel.subtitle`). Tests
   SQLite (ancien, récent, limite, sans stock).
-- [ ] **15. « Plus vendus » du tableau de bord : mêmes défauts** (`_topProducts` dans
+- [x] **15. « Plus vendus » du tableau de bord : mêmes défauts** (`_topProducts` dans
   `dashboard_local_datasource.dart`) : regroupé par nom, sans période, et les remboursements y sont
   comptés comme des ventes (aucun filtre sur `sales.type`). À aligner sur la requête corrigée des
   statistiques.
+  — Décidé : mois en cours ; requête recopiée (pas de dépendance entre features). Corrigé : regroupement
+  par article sous son nom actuel, remboursements déduits, articles supprimés exclus, mois en cours
+  (« Meilleures ventes · Ce mois-ci », « Aucune vente ce mois-ci » si vide). Les autres indicateurs du
+  tableau de bord restent sur tout l'historique. Tests SQLite.
 
 ## 🟠 Interface
 

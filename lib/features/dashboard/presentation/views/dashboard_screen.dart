@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:mepov/cores/di/service_locator.dart';
+import 'package:mepov/cores/enums/date_preset.dart';
 import 'package:mepov/cores/services/user_service.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/helpers/convert.dart';
@@ -290,12 +291,15 @@ class _TopProductsPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _PanelHeader(title: AppTexts.dashboardBestSellers, icon: Icons.star_outline_rounded),
+          _PanelHeader(
+            title: AppTexts.dashboardBestSellersPeriod(DatePreset.thisMonth.label),
+            icon: Icons.star_outline_rounded,
+          ),
           const Divider(height: 1),
           if (products.isEmpty)
             Padding(
               padding: const EdgeInsets.all(AppSpacing.xl),
-              child: Center(child: Text(AppTexts.noData, style: AppTextStyles.bodySm)),
+              child: Center(child: Text(AppTexts.dashboardBestSellersEmpty, style: AppTextStyles.bodySm)),
             )
           else
             Padding(

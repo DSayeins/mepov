@@ -1,3 +1,4 @@
+import 'package:mepov/cores/enums/date_preset.dart';
 import 'package:mepov/cores/models/dashboard_data.dart';
 import 'package:mepov/cores/models/sale.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -7,7 +8,8 @@ class DashboardLocalDatasource {
 
   final Database _db;
 
-  Future<DashboardData> get() async {
+  /// Indicateurs du tableau de bord ; [now] : instant de référence du mois en cours (tests).
+  Future<DashboardData> get({DateTime? now}) async {
     final salesCount     = await _count('sales');
     final clientsCount   = await _count('clients', where: 'deleted_at IS NULL');
     final ca             = await _sum('SELECT COALESCE(SUM(total), 0) AS v FROM sales');
@@ -18,7 +20,7 @@ class DashboardLocalDatasource {
       'products',
       where: 'alert_threshold > 0 AND quantity <= alert_threshold AND deleted_at IS NULL',
     );
-    final topProducts    = await _topProducts();
+    final topProducts    = await _topProducts(now: now);
     final recentSales    = await _recentSales();
     final stats          = await _monthlyStats();
 
@@ -76,14 +78,24 @@ class DashboardLocalDatasource {
     return (rows.first['v'] as num).toInt();
   }
 
-  Future<List<TopProduct>> _topProducts() async {
+  /// Cinq articles les plus vendus du mois en cours, par quantité nette (ventes et crédits, moins les
+  /// remboursements), regroupés par article sous leur nom actuel ; articles supprimés exclus. Même
+  /// calcul que `ProductLocalDatasource.getSalesByProduct` (requête recopiée : pas de dépendance entre
+  /// features) : toute correction de l'une vaut pour l'autre.
+  Future<List<TopProduct>> _topProducts({DateTime? now}) async {
+    final (from, to) = DatePreset.thisMonth.range(now: now);
     final rows = await _db.rawQuery('''
-      SELECT product_name, SUM(quantity) AS quantity_sold
-      FROM sale_items
-      GROUP BY product_name
-      ORDER BY quantity_sold DESC
+      SELECT p.name AS product_name,
+             SUM(CASE WHEN s.type = 'refund' THEN -si.quantity ELSE si.quantity END) AS quantity_sold
+      FROM sale_items si
+      JOIN sales s ON s.id = si.sale_id AND s.created_at >= ? AND s.created_at < ?
+      JOIN products p ON p.id = si.product_id
+      WHERE p.deleted_at IS NULL
+      GROUP BY p.id
+      HAVING quantity_sold > 0
+      ORDER BY quantity_sold DESC, p.name
       LIMIT 5
-    ''');
+    ''', [from.toIso8601String(), to.toIso8601String()]);
     return rows.map(TopProduct.fromMap).toList();
   }
 
