@@ -84,8 +84,11 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
   `filledButtonTheme` (accent, coins de 8, `AppTextStyles.button`, marges par défaut de Material 3) à
   la place de l'`elevatedButtonTheme` inutilisé. Testé (`app_theme_test.dart`). Les boutons qui forcent
   encore leur forme (Valider de la caisse) restent identiques ; non vérifié dans l'app lancée.
-- [ ] **14. Snackbars en trois styles** : `AppSnackBar` sur `bgElevated` `#F1F5F9`, presque invisible
-  sur le fond `#F8FAFC` ; `snackBarTheme` prévoit un fond foncé ; la connexion en a un troisième.
+- [x] **14. Snackbars en trois styles** : `AppSnackBar` sur `bgElevated` `#F1F5F9`, presque invisible
+  sur le fond `#F8FAFC` ; `snackBarTheme` prévoit un fond foncé ; la connexion en a un troisième. —
+  Corrigé : un seul style, fond blanc, bordure et icône de la couleur du type, ombre ; `snackBarTheme`
+  aligné (fond blanc, texte principal) ; la connexion passe par `context.showSnackBar` (point 12). Testé
+  (`app_snack_bar_test.dart`). La bordure du type « info » (`#5F8EF7`) reste claire (≈ 3:1).
 - [ ] **15. Styles hors tokens** : 88 `TextStyle(` et 92 `fontSize:` en dur hors `cores/themes`
   (surtout `sale_detail_panel`, `first_setup_screen`, `dashboard_screen`) ; rayons en dur (6, 2, 3,
   14) ; 18 `EdgeInsets` à valeurs brutes.

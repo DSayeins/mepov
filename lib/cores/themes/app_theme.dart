@@ -132,9 +132,10 @@ class AppTheme {
     ),
 
     // ── SnackBar ──
+    // Même base que `context.showSnackBar` (fond blanc, texte principal), pour une barre sans type.
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: AppColors.textPrimary,
-      contentTextStyle: AppTextStyles.bodySm.copyWith(color: AppColors.textInverse),
+      backgroundColor: AppColors.bgSurface,
+      contentTextStyle: AppTextStyles.bodySm.copyWith(color: AppColors.textPrimary),
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: AppRadius.small),
     ),
