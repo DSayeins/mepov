@@ -5,6 +5,8 @@ import 'package:mepov/cores/models/product.dart';
 import 'package:mepov/features/product/data/datasource/product_local_datasource.dart';
 import 'package:mepov/features/product/data/repository/product_repository_impl.dart';
 import 'package:mepov/features/product/data/service/product_export_service.dart';
+import 'package:mepov/features/product/domain/models/product_sales_stat.dart';
+import 'package:mepov/features/product/domain/models/product_stats.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockDatasource extends Mock implements ProductLocalDatasource {}
@@ -75,24 +77,24 @@ void main() {
     expect(failureOf(await repository.create(rice)), isA<DatabaseFailure>());
   });
 
-  test('erreur des produits peu mouvementés → DatabaseFailure', () async {
-    when(
-      () => datasource.getLowMovementProducts(
-        days: any(named: 'days'),
-        maxMovements: any(named: 'maxMovements'),
-      ),
-    ).thenThrow(StateError('disk'));
-    expect(failureOf(await repository.getLowMovementProducts()), isA<DatabaseFailure>());
-  });
-
-  test('erreur des meilleures et pires ventes → DatabaseFailure', () async {
+  test('erreur des statistiques → DatabaseFailure', () async {
     when(
       () => datasource.getSalesByProduct(
         ascending: any(named: 'ascending'),
         limit: any(named: 'limit'),
       ),
     ).thenThrow(StateError('disk'));
-    expect(failureOf(await repository.getBestSellers()), isA<DatabaseFailure>());
-    expect(failureOf(await repository.getWorstSellers()), isA<DatabaseFailure>());
+    expect(failureOf(await repository.getStats()), isA<DatabaseFailure>());
+  });
+
+  test('statistiques : plus vendus, moins vendus et articles peu mouvementés', () async {
+    const best = [ProductSalesStat(productName: 'Riz 5 kg', quantitySold: 8)];
+    const worst = [ProductSalesStat(productName: 'Sel', quantitySold: 1)];
+    when(() => datasource.getSalesByProduct()).thenAnswer((_) async => best);
+    when(() => datasource.getSalesByProduct(ascending: true)).thenAnswer((_) async => worst);
+    when(() => datasource.getLowMovementProducts()).thenAnswer((_) async => [rice]);
+
+    final stats = (await repository.getStats()).fold((_) => null, (s) => s);
+    expect(stats, ProductStats(bestSellers: best, worstSellers: worst, lowMovement: [rice]));
   });
 }

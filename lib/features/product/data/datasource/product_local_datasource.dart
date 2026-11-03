@@ -1,4 +1,5 @@
 import 'package:mepov/cores/models/product.dart';
+import 'package:mepov/features/product/domain/models/product_sales_stat.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 /// Un produit supprimé reste en base avec `deleted_at` (synchronisé) ; il est exclu de toutes les
@@ -76,9 +77,9 @@ class ProductLocalDatasource {
   }
 
   /// Produits les plus ou moins vendus hors remboursements, triés par quantité vendue.
-  Future<List<Map<String, dynamic>>> getSalesByProduct({bool ascending = false, int limit = 5}) async {
+  Future<List<ProductSalesStat>> getSalesByProduct({bool ascending = false, int limit = 5}) async {
     final order = ascending ? 'ASC' : 'DESC';
-    return _db.rawQuery('''
+    final rows = await _db.rawQuery('''
       SELECT si.product_name, SUM(si.quantity) AS quantity_sold
       FROM sale_items si
       JOIN sales s ON s.id = si.sale_id
@@ -87,6 +88,7 @@ class ProductLocalDatasource {
       ORDER BY quantity_sold $order
       LIMIT ?
     ''', [limit]);
+    return rows.map(ProductSalesStat.fromMap).toList();
   }
 
   /// Produits avec un stock > 0 et moins de [maxMovements] mouvements dans les [days] derniers jours.

@@ -26,11 +26,17 @@ rend le reste testable, puis l'interface.
 - [ ] **6. « Faible taux de mouvement »** : un article créé il y a moins de 30 jours, sans mouvement, est
   classé dormant ; seuils (30 jours, moins de 3 mouvements) en dur et invisibles ; `date('now')` est en
   UTC alors que les dates sont enregistrées en heure locale.
+- [ ] **15. « Plus vendus » du tableau de bord : mêmes défauts** (`_topProducts` dans
+  `dashboard_local_datasource.dart`) : regroupé par nom, sans période, et les remboursements y sont
+  comptés comme des ventes (aucun filtre sur `sales.type`). À aligner sur la requête corrigée des
+  statistiques.
 
 ## 🟠 Interface
 
-- [ ] **7. Erreurs avalées** : `result.fold((_) {}, …)` ; en cas d'échec, la liste ne s'affiche jamais,
+- [x] **7. Erreurs avalées** : `result.fold((_) {}, …)` ; en cas d'échec, la liste ne s'affiche jamais,
   sans message. Le paramètre `loading` d'`AppStatsPanel` n'est jamais utilisé (liste nulle = liste vide).
+  — Corrigé par le point 12 : chargement affiché, échec affiché avec « Réessayer ». Le paramètre
+  `loading` reste inutilisé (le chargement est géré au-dessus des panneaux).
 - [ ] **8. Pas d'état vide** : sans ventes ni alerte, quatre cartes puis un grand vide.
 - [ ] **9. Pas de rafraîchissement** : listes calculées une seule fois à l'ouverture de l'onglet, pas de
   bouton « Rafraîchir ».
@@ -39,9 +45,13 @@ rend le reste testable, puis l'interface.
 
 ## 🧹 Code
 
-- [ ] **12. Architecture non respectée** : l'écran appelle `sl<GetBestSellers>()` et les autres cas
+- [x] **12. Architecture non respectée** : l'écran appelle `sl<GetBestSellers>()` et les autres cas
   d'usage directement dans `initState`, sans BLoC ; le domaine renvoie des `Map<String, dynamic>`
-  (`row['quantity_sold']` analysé à la main) au lieu de modèles.
+  (`row['quantity_sold']` analysé à la main) au lieu de modèles. — Corrigé : modèles
+  `ProductSalesStat` et `ProductStats` (`domain/models/`), un seul cas d'usage `GetProductStats`
+  (remplace `GetBestSellers`, `GetWorstSellers`, `GetLowMovementProducts`), `ProductStatsBloc`
+  (chargement, chargé, échec) fourni par l'onglet. Requêtes inchangées (points 1 à 4). Tests du BLoC et
+  du dépôt.
 - [ ] **13. Textes en dur** : `'$qty unité${…}'` (deux fois).
 - [ ] **14. Tests** : aucun test des requêtes de statistiques ni de l'écran (seuls les échecs du
   repository sont couverts).

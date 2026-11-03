@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:mepov/cores/error/failure.dart';
 import 'package:mepov/cores/models/product.dart';
+import 'package:mepov/features/product/domain/models/product_stats.dart';
 
 abstract class ProductRepository {
   /// Retourne la liste complète des produits.
@@ -23,12 +24,6 @@ abstract class ProductRepository {
   /// Retourne le chemin du fichier sauvegardé, ou null si l'utilisateur annule.
   Future<Either<Failure, String?>> export(List<Product> products);
 
-  /// Produits en stock avec peu de mouvements récents.
-  Future<Either<Failure, List<Product>>> getLowMovementProducts({int days = 30, int maxMovements = 3});
-
-  /// Produits les plus vendus (hors remboursements).
-  Future<Either<Failure, List<Map<String, dynamic>>>> getBestSellers({int limit = 5});
-
-  /// Produits les moins vendus (hors remboursements).
-  Future<Either<Failure, List<Map<String, dynamic>>>> getWorstSellers({int limit = 5});
+  /// Indicateurs de l'onglet « Statistiques » : plus et moins vendus, articles peu mouvementés.
+  Future<Either<Failure, ProductStats>> getStats();
 }

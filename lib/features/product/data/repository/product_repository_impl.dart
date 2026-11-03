@@ -4,6 +4,7 @@ import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/models/product.dart';
 import 'package:mepov/features/product/data/datasource/product_local_datasource.dart';
 import 'package:mepov/features/product/data/service/product_export_service.dart';
+import 'package:mepov/features/product/domain/models/product_stats.dart';
 import 'package:mepov/features/product/domain/repository/product_repository.dart';
 import 'package:uuid/uuid.dart';
 
@@ -86,27 +87,15 @@ class ProductRepositoryImpl implements ProductRepository {
   }
 
   @override
-  Future<Either<Failure, List<Product>>> getLowMovementProducts({int days = 30, int maxMovements = 3}) async {
+  Future<Either<Failure, ProductStats>> getStats() async {
     try {
-      return Right(await _local.getLowMovementProducts(days: days, maxMovements: maxMovements));
-    } catch (_) {
-      return const Left(DatabaseFailure());
-    }
-  }
-
-  @override
-  Future<Either<Failure, List<Map<String, dynamic>>>> getBestSellers({int limit = 5}) async {
-    try {
-      return Right(await _local.getSalesByProduct(ascending: false, limit: limit));
-    } catch (_) {
-      return const Left(DatabaseFailure());
-    }
-  }
-
-  @override
-  Future<Either<Failure, List<Map<String, dynamic>>>> getWorstSellers({int limit = 5}) async {
-    try {
-      return Right(await _local.getSalesByProduct(ascending: true, limit: limit));
+      return Right(
+        ProductStats(
+          bestSellers: await _local.getSalesByProduct(),
+          worstSellers: await _local.getSalesByProduct(ascending: true),
+          lowMovement: await _local.getLowMovementProducts(),
+        ),
+      );
     } catch (_) {
       return const Left(DatabaseFailure());
     }

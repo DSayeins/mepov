@@ -4,37 +4,20 @@ part of 'product_screen.dart';
 //  PRODUCT STATS VIEW
 // ─────────────────────────────────────────────
 
-class _ProductStatsView extends StatefulWidget {
+class _ProductStatsView extends StatelessWidget {
   const _ProductStatsView();
 
   @override
-  State<_ProductStatsView> createState() => _ProductStatsViewState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => sl<ProductStatsBloc>()..add(const LoadProductStatsRequested()),
+      child: const _ProductStatsContent(),
+    );
+  }
 }
 
-class _ProductStatsViewState extends State<_ProductStatsView> {
-  List<Product>? _lowMovement;
-  List<Map<String, dynamic>>? _bestSellers;
-  List<Map<String, dynamic>>? _worstSellers;
-
-  @override
-  void initState() {
-    super.initState();
-    sl<GetLowMovementProducts>()().then((result) {
-      result.fold((_) {}, (products) {
-        if (mounted) setState(() => _lowMovement = products);
-      });
-    });
-    sl<GetBestSellers>()().then((result) {
-      result.fold((_) {}, (rows) {
-        if (mounted) setState(() => _bestSellers = rows);
-      });
-    });
-    sl<GetWorstSellers>()().then((result) {
-      result.fold((_) {}, (rows) {
-        if (mounted) setState(() => _worstSellers = rows);
-      });
-    });
-  }
+class _ProductStatsContent extends StatelessWidget {
+  const _ProductStatsContent();
 
   @override
   Widget build(BuildContext context) {
@@ -89,62 +72,12 @@ class _ProductStatsViewState extends State<_ProductStatsView> {
               ),
               const SizedBox(height: AppSpacing.xl),
               Expanded(
-                child: Column(
-                  children: [
-                    Expanded(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (_bestSellers?.isNotEmpty ?? false)
-                            Expanded(child: AppStatsPanel<Map<String, dynamic>>(
-                              title: AppTexts.productStatsBestSellers,
-                              icon: Icons.trending_up_rounded,
-                              color: AppColors.success,
-                              items: _bestSellers!,
-                              itemBuilder: (row) => _SalesStatRow(row: row),
-                            )),
-                          if ((_bestSellers?.isNotEmpty ?? false) && (_worstSellers?.isNotEmpty ?? false))
-                            const SizedBox(width: AppSpacing.lg),
-                          if (_worstSellers?.isNotEmpty ?? false)
-                            Expanded(child: AppStatsPanel<Map<String, dynamic>>(
-                              title: AppTexts.productStatsWorstSellers,
-                              icon: Icons.trending_down_rounded,
-                              color: AppColors.danger,
-                              items: _worstSellers!,
-                              itemBuilder: (row) => _SalesStatRow(row: row),
-                            )),
-                        ],
-                      ),
-                    ),
-                    if (lowStock.isNotEmpty || (_lowMovement?.isNotEmpty ?? false)) ...[
-                      const SizedBox(height: AppSpacing.lg),
-                      Expanded(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (lowStock.isNotEmpty)
-                              Expanded(child: AppStatsPanel<Product>(
-                                title: AppTexts.productStatsLowStockList,
-                                icon: Icons.warning_amber_rounded,
-                                color: AppColors.warning,
-                                items: lowStock,
-                                itemBuilder: (p) => _ProductStatRow(product: p),
-                              )),
-                            if (lowStock.isNotEmpty && (_lowMovement?.isNotEmpty ?? false))
-                              const SizedBox(width: AppSpacing.lg),
-                            if (_lowMovement?.isNotEmpty ?? false)
-                              Expanded(child: AppStatsPanel<Product>(
-                                title: AppTexts.productStatsLowMovement,
-                                icon: Icons.trending_down_rounded,
-                                color: AppColors.textMuted,
-                                items: _lowMovement!,
-                                itemBuilder: (p) => _ProductStatRow(product: p),
-                              )),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ],
+                child: BlocBuilder<ProductStatsBloc, ProductStatsState>(
+                  builder: (context, statsState) => switch (statsState) {
+                    ProductStatsInitial() || ProductStatsLoading() => const Center(child: CircularProgressIndicator()),
+                    ProductStatsFailure(:final message) => _StatsFailure(message: message),
+                    ProductStatsLoaded(:final stats) => _StatsPanels(stats: stats, lowStock: lowStock),
+                  },
                 ),
               ),
             ],
@@ -156,28 +89,125 @@ class _ProductStatsViewState extends State<_ProductStatsView> {
 }
 
 // ─────────────────────────────────────────────
+//  STATS PANELS
+// ─────────────────────────────────────────────
+
+/// Classements des ventes, puis articles en alerte et peu mouvementés ; un panneau vide est masqué.
+class _StatsPanels extends StatelessWidget {
+  const _StatsPanels({required this.stats, required this.lowStock});
+
+  final ProductStats stats;
+  final List<Product> lowStock;
+
+  @override
+  Widget build(BuildContext context) {
+    final best = stats.bestSellers;
+    final worst = stats.worstSellers;
+    final lowMovement = stats.lowMovement;
+    return Column(
+      children: [
+        Expanded(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (best.isNotEmpty)
+                Expanded(child: AppStatsPanel<ProductSalesStat>(
+                  title: AppTexts.productStatsBestSellers,
+                  icon: Icons.trending_up_rounded,
+                  color: AppColors.success,
+                  items: best,
+                  itemBuilder: (stat) => _SalesStatRow(stat: stat),
+                )),
+              if (best.isNotEmpty && worst.isNotEmpty) const SizedBox(width: AppSpacing.lg),
+              if (worst.isNotEmpty)
+                Expanded(child: AppStatsPanel<ProductSalesStat>(
+                  title: AppTexts.productStatsWorstSellers,
+                  icon: Icons.trending_down_rounded,
+                  color: AppColors.danger,
+                  items: worst,
+                  itemBuilder: (stat) => _SalesStatRow(stat: stat),
+                )),
+            ],
+          ),
+        ),
+        if (lowStock.isNotEmpty || lowMovement.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.lg),
+          Expanded(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (lowStock.isNotEmpty)
+                  Expanded(child: AppStatsPanel<Product>(
+                    title: AppTexts.productStatsLowStockList,
+                    icon: Icons.warning_amber_rounded,
+                    color: AppColors.warning,
+                    items: lowStock,
+                    itemBuilder: (p) => _ProductStatRow(product: p),
+                  )),
+                if (lowStock.isNotEmpty && lowMovement.isNotEmpty) const SizedBox(width: AppSpacing.lg),
+                if (lowMovement.isNotEmpty)
+                  Expanded(child: AppStatsPanel<Product>(
+                    title: AppTexts.productStatsLowMovement,
+                    icon: Icons.trending_down_rounded,
+                    color: AppColors.textMuted,
+                    items: lowMovement,
+                    itemBuilder: (p) => _ProductStatRow(product: p),
+                  )),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+//  STATS FAILURE
+// ─────────────────────────────────────────────
+
+/// Échec du chargement des indicateurs : message et nouvel essai.
+class _StatsFailure extends StatelessWidget {
+  const _StatsFailure({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(message, style: AppTextStyles.body),
+          const SizedBox(height: AppSpacing.lg),
+          FilledButton(
+            onPressed: () => context.read<ProductStatsBloc>().add(const LoadProductStatsRequested()),
+            child: const Text(AppTexts.retry),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
 //  SALES STAT ROW
 // ─────────────────────────────────────────────
 
 class _SalesStatRow extends StatelessWidget {
-  const _SalesStatRow({required this.row});
+  const _SalesStatRow({required this.stat});
 
-  final Map<String, dynamic> row;
+  final ProductSalesStat stat;
 
   @override
   Widget build(BuildContext context) {
-    final name = row['product_name'] as String? ?? '';
-    final qty = switch (row['quantity_sold']) {
-      int v => v,
-      String v => int.tryParse(v) ?? 0,
-      _ => 0,
-    };
+    final qty = stat.quantitySold;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
       child: Row(
         children: [
           Expanded(
-            child: Text(name, style: AppTextStyles.body, overflow: TextOverflow.ellipsis),
+            child: Text(stat.productName, style: AppTextStyles.body, overflow: TextOverflow.ellipsis),
           ),
           const SizedBox(width: AppSpacing.md),
           Text(
