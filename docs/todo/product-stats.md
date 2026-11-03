@@ -10,9 +10,11 @@ rend le reste testable, puis l'interface.
 
 ## 🔴 Chiffres faux ou trompeurs
 
-- [ ] **1. Plus / moins vendus regroupés par nom** (`GROUP BY si.product_name`) et non par article : un
+- [x] **1. Plus / moins vendus regroupés par nom** (`GROUP BY si.product_name`) et non par article : un
   article renommé apparaît en deux lignes, deux articles homonymes sont additionnés, les articles
   supprimés restent classés.
+  — Corrigé : regroupement par `product_id`, nom actuel lu dans `products`, articles supprimés exclus ;
+  `ProductSalesStat` porte l'identifiant de l'article. Tests SQLite (renommé, homonymes, supprimé).
 - [ ] **2. « Moins vendus » ignore les articles jamais vendus** : la requête part des lignes de vente ;
   un article sans aucune vente, le vrai « moins vendu », n'apparaît pas.
 - [ ] **3. Remboursements non déduits** : `s.type != 'refund'` écarte les remboursements au lieu de

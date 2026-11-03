@@ -88,8 +88,8 @@ void main() {
   });
 
   test('statistiques : plus vendus, moins vendus et articles peu mouvementés', () async {
-    const best = [ProductSalesStat(productName: 'Riz 5 kg', quantitySold: 8)];
-    const worst = [ProductSalesStat(productName: 'Sel', quantitySold: 1)];
+    const best = [ProductSalesStat(productId: 'p1', productName: 'Riz 5 kg', quantitySold: 8)];
+    const worst = [ProductSalesStat(productId: 'p2', productName: 'Sel', quantitySold: 1)];
     when(() => datasource.getSalesByProduct()).thenAnswer((_) async => best);
     when(() => datasource.getSalesByProduct(ascending: true)).thenAnswer((_) async => worst);
     when(() => datasource.getLowMovementProducts()).thenAnswer((_) async => [rice]);

@@ -80,12 +80,13 @@ class ProductLocalDatasource {
   Future<List<ProductSalesStat>> getSalesByProduct({bool ascending = false, int limit = 5}) async {
     final order = ascending ? 'ASC' : 'DESC';
     final rows = await _db.rawQuery('''
-      SELECT si.product_name, SUM(si.quantity) AS quantity_sold
+      SELECT p.id AS product_id, p.name AS product_name, SUM(si.quantity) AS quantity_sold
       FROM sale_items si
       JOIN sales s ON s.id = si.sale_id
-      WHERE s.type != 'refund'
-      GROUP BY si.product_name
-      ORDER BY quantity_sold $order
+      JOIN products p ON p.id = si.product_id
+      WHERE s.type != 'refund' AND p.deleted_at IS NULL
+      GROUP BY p.id
+      ORDER BY quantity_sold $order, p.name
       LIMIT ?
     ''', [limit]);
     return rows.map(ProductSalesStat.fromMap).toList();

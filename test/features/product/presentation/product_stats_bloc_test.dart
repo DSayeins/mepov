@@ -17,7 +17,7 @@ void main() {
 
   ProductStatsBloc buildBloc() => ProductStatsBloc(getProductStats: getProductStats);
 
-  const stats = ProductStats(bestSellers: [ProductSalesStat(productName: 'Riz 5 kg', quantitySold: 8)]);
+  const stats = ProductStats(bestSellers: [ProductSalesStat(productId: 'p1', productName: 'Riz 5 kg', quantitySold: 8)]);
 
   blocTest<ProductStatsBloc, ProductStatsState>(
     'charge les statistiques',

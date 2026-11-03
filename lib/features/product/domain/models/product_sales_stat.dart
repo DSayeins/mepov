@@ -2,16 +2,20 @@ import 'package:equatable/equatable.dart';
 
 /// Ventes d'un article : ligne des classements « Plus vendus » et « Moins vendus ».
 class ProductSalesStat extends Equatable {
-  const ProductSalesStat({required this.productName, required this.quantitySold});
+  const ProductSalesStat({required this.productId, required this.productName, required this.quantitySold});
 
   factory ProductSalesStat.fromMap(Map<String, dynamic> map) => ProductSalesStat(
+    productId: map['product_id'] as String,
     productName: map['product_name'] as String? ?? '',
     quantitySold: (map['quantity_sold'] as num?)?.toInt() ?? 0,
   );
 
+  final String productId;
+
+  /// Nom actuel de l'article (pas celui figé sur les lignes de vente).
   final String productName;
   final int quantitySold;
 
   @override
-  List<Object?> get props => [productName, quantitySold];
+  List<Object?> get props => [productId, productName, quantitySold];
 }

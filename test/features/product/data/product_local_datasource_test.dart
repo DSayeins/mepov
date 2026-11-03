@@ -37,6 +37,47 @@ void main() {
     await dir.delete(recursive: true);
   });
 
+  Future<void> sale(String id, {String type = 'sale'}) => db.insert('sales', {
+    'id': id, 'type': type, 'status': 'completed', 'total': 0, 'created_at': '2026-10-02T10:00:00',
+  });
+
+  Future<void> saleItem(String id, String saleId, String productId, int quantity, {String? name}) =>
+      db.insert('sale_items', {
+        'id': id, 'sale_id': saleId, 'product_id': productId, 'product_name': name ?? 'Produit $productId',
+        'quantity': quantity, 'unit_price': 1000,
+      });
+
+  group('getSalesByProduct', () {
+    test('regroupe par article : un article renommé reste une seule ligne, sous son nom actuel', () async {
+      await sale('s1');
+      await saleItem('i1', 's1', 'p1', 2, name: 'Ancien nom');
+      await saleItem('i2', 's1', 'p1', 3);
+
+      final stats = await datasource.getSalesByProduct();
+      expect(stats.map((s) => (s.productId, s.productName, s.quantitySold)), [('p1', 'Produit p1', 5)]);
+    });
+
+    test('deux articles homonymes ne sont pas additionnés', () async {
+      await db.update('products', {'name': 'Riz'});
+      await sale('s1');
+      await saleItem('i1', 's1', 'p1', 2);
+      await saleItem('i2', 's1', 'p2', 1);
+
+      final stats = await datasource.getSalesByProduct();
+      expect(stats.map((s) => (s.productId, s.quantitySold)), [('p1', 2), ('p2', 1)]);
+    });
+
+    test("un article supprimé n'est plus classé", () async {
+      await db.update('products', {'deleted_at': '2026-10-03T00:00:00'}, where: 'id = ?', whereArgs: ['p2']);
+      await sale('s1');
+      await saleItem('i1', 's1', 'p1', 1);
+      await saleItem('i2', 's1', 'p2', 4);
+
+      final stats = await datasource.getSalesByProduct();
+      expect(stats.map((s) => s.productId), ['p1']);
+    });
+  });
+
   // Le repository refuse la suppression d'un produit qui a des mouvements : pas de mouvement orphelin.
   test('hasMovements : vrai seulement pour un produit qui a des mouvements', () async {
     await product('p3');
