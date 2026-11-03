@@ -1,5 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
@@ -125,6 +126,30 @@ void main() {
     await pumpPanel(tester, refund: false, products: [oil]);
 
     await tester.tap(find.text('Huile 1 L'));
+
+    final added = verify(() => cartBloc.add(captureAny())).captured.single as AddToCartRequested;
+    expect(added.dto.productId, 'p2');
+  });
+
+  testWidgets('la croix (bouton « Effacer la recherche ») vide la recherche', (tester) async {
+    await pumpPanel(tester, refund: false, products: [oil]);
+    await tester.enterText(find.byType(TextField), 'huile');
+    await tester.pump();
+
+    await tester.tap(find.byTooltip(AppTexts.searchClear));
+    await tester.pump();
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, isEmpty);
+  });
+
+  testWidgets('bouton « + » : info-bulle et focus clavier, Entrée ajoute', (tester) async {
+    await pumpPanel(tester, refund: false, products: [oil]);
+    expect(find.byTooltip(AppTexts.saleAddProduct), findsOneWidget);
+
+    // Focus placé sur le bouton (comme par Tab), puis Entrée.
+    final focus = Focus.of(tester.element(find.byIcon(Icons.add_rounded)));
+    focus.requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
 
     final added = verify(() => cartBloc.add(captureAny())).captured.single as AddToCartRequested;
     expect(added.dto.productId, 'p2');

@@ -246,13 +246,16 @@ class _SaleSearchFieldState extends State<_SaleSearchField> {
           hintText: AppTexts.saleSearchHint,
           hintStyle: AppTextStyles.inputHint.copyWith(fontSize: 13),
           prefixIcon: const Icon(Icons.search_rounded, size: 16, color: AppColors.textMuted),
+          // Bouton : atteignable au clavier (Tab, Entrée), avec son info-bulle.
           suffixIcon: widget.query.isNotEmpty
-              ? GestureDetector(
-                  onTap: () {
+              ? IconButton(
+                  onPressed: () {
                     _ctrl.clear();
                     widget.onChanged('');
                   },
-                  child: const Icon(Icons.close_rounded, size: 14, color: AppColors.textMuted),
+                  tooltip: AppTexts.searchClear,
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(Icons.close_rounded, size: 14, color: AppColors.textMuted),
                 )
               : null,
           contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
@@ -291,24 +294,33 @@ class _AddProductButton extends StatefulWidget {
 
 class _AddProductButtonState extends State<_AddProductButton> {
   bool _hovered = false;
+  bool _focused = false;
 
   @override
   Widget build(BuildContext context) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: GestureDetector(
-        onTap: widget.onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 120),
-          width: 28,
-          height: 28,
-          decoration: BoxDecoration(
-            color: _hovered ? AppColors.success : AppColors.successSoft,
-            borderRadius: BorderRadius.circular(AppRadius.sm),
+    final highlighted = _hovered || _focused;
+    // Au clavier : Tab pour le focus, Entrée ou Espace pour ajouter ; contour accent au focus.
+    return Tooltip(
+      message: AppTexts.saleAddProduct,
+      child: FocusableActionDetector(
+        mouseCursor: SystemMouseCursors.click,
+        onShowHoverHighlight: (v) => setState(() => _hovered = v),
+        onShowFocusHighlight: (v) => setState(() => _focused = v),
+        actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => widget.onTap())},
+        child: GestureDetector(
+          onTap: widget.onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 120),
+            width: 28,
+            height: 28,
+            decoration: BoxDecoration(
+              color: highlighted ? AppColors.success : AppColors.successSoft,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              // Bordure transparente hors focus : la taille du bouton ne change pas.
+              border: Border.all(color: _focused ? AppColors.accent : Colors.transparent),
+            ),
+            child: Icon(Icons.add_rounded, size: 14, color: highlighted ? Colors.white : AppColors.success),
           ),
-          child: Icon(Icons.add_rounded, size: 14, color: _hovered ? Colors.white : AppColors.success),
         ),
       ),
     );

@@ -51,11 +51,13 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
   espèces. — Corrigé : bouton et F12 ouvrent une confirmation qui rappelle le montant ; le panier est relu
   à la confirmation. Testé (au passage, la valeur de repli `SaleEvent` du test est enregistrée dans
   `setUpAll`, elle dépendait de l'ordre des tests).
-- [ ] **7. Liste d'articles de la caisse inaccessible au clavier** : les lignes d'`AppTable` ne
+- [x] **7. Liste d'articles de la caisse inaccessible au clavier** : les lignes d'`AppTable` ne
   prennent pas le focus (ni flèches, ni Entrée) ; `_AddProductButton` et les croix d'effacement des
   champs de recherche (`GestureDetector`) non plus.
-  En partie fait (point 2 de `app-table.md`) : les lignes prennent le focus (Tab, flèches, Entrée).
-  Restent `_AddProductButton` et les croix d'effacement des champs de recherche.
+  Lignes : point 2 de `app-table.md`. — Corrigé ensuite : `_AddProductButton` focusable (Entrée ou
+  Espace, contour au focus, info-bulle « Ajouter au panier ») ; croix d'effacement d'`AppSearchField` et
+  de la recherche de la caisse en `IconButton` (« Effacer la recherche »). Testé (caisse) ;
+  `AppSearchField` n'a pas de test.
 - [ ] **8. Raccourcis caisse incomplets** : pas d'Échap pour vider la recherche, pas de touches pour
   les modes de paiement ni de quantité rapide (`3*code`). F12 n'est visible qu'en info-bulle : l'écrire
   sur le bouton.

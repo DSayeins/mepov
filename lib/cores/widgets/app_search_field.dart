@@ -49,13 +49,16 @@ class _AppSearchFieldState extends State<AppSearchField> {
           hintText: AppTexts.search,
           hintStyle: AppTextStyles.inputHint.copyWith(fontSize: 13),
           prefixIcon: const Icon(Icons.search_rounded, size: 16, color: AppColors.textMuted),
+          // Bouton : atteignable au clavier (Tab, Entrée), avec son info-bulle.
           suffixIcon: widget.query.isNotEmpty
-              ? GestureDetector(
-                  onTap: () {
+              ? IconButton(
+                  onPressed: () {
                     _ctrl.clear();
                     widget.onChanged('');
                   },
-                  child: const Icon(Icons.close_rounded, size: 14, color: AppColors.textMuted),
+                  tooltip: AppTexts.searchClear,
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(Icons.close_rounded, size: 14, color: AppColors.textMuted),
                 )
               : null,
           contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),

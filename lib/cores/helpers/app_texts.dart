@@ -40,6 +40,7 @@ class AppTexts {
   static const String save = 'Enregistrer';
   static const String add = 'Ajouter';
   static const String search = 'Rechercher';
+  static const String searchClear = 'Effacer la recherche';
   static const String filter = 'Filtrer';
   static const String export = 'Exporter';
   static const String apply = 'Appliquer';
@@ -324,6 +325,7 @@ class AppTexts {
   static String saleMovementReason(String saleId) => 'vente #$saleId';
   static String refundMovementReason(String saleId) => 'remboursement #$saleId';
   static const String saleConfirmShortcut = 'Valider (F12)';
+  static const String saleAddProduct = 'Ajouter au panier';
   static const String saleMissingMethod = 'Choisissez un mode de paiement';
   static const String saleMissingClient = 'Choisissez un client pour la vente à crédit';
   static const String saleMissingDownPayment = 'L\'acompte doit être inférieur au total';
