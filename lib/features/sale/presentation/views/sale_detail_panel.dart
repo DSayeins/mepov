@@ -99,162 +99,84 @@ class SaleDetailPanel extends StatelessWidget {
   }
 
   Widget _buildItemList(List<SaleItem> items) {
-    if (items.isEmpty) {
-      return Center(child: Text(AppTexts.noData, style: AppTextStyles.bodySm));
-    }
-    return Column(
-      children: [
-        _buildItemHeader(),
-        const Divider(height: 1),
-        Expanded(
-          child: ListView.separated(
-            itemCount: items.length,
-            separatorBuilder: (_, _) => const Divider(height: 1, color: AppColors.divider),
-            itemBuilder: (_, i) => _SaleItemRow(item: items[i]),
+    return AppTable<SaleItem>(
+      compact: true,
+      rowHeight: 40,
+      items: items,
+      columns: [
+        AppTableColumn(
+          label: AppTexts.saleItemProduct,
+          flex: 1,
+          cellBuilder: (i) => Text(i.productName, style: AppTextStyles.bodyMedium, overflow: TextOverflow.ellipsis),
+        ),
+        AppTableColumn(
+          label: AppTexts.saleItemQty,
+          width: const AppColumnWidth.intrinsic(),
+          alignment: Alignment.centerRight,
+          cellBuilder: (i) => Text('${i.quantity}', style: AppTextStyles.amountXs),
+        ),
+        AppTableColumn(
+          label: AppTexts.saleItemUnitPrice,
+          width: const AppColumnWidth.intrinsic(min: 64),
+          alignment: Alignment.centerRight,
+          cellBuilder: (i) => Text(Convert.numberToDisplay(i.unitPrice), style: AppTextStyles.amountXs),
+        ),
+        AppTableColumn(
+          label: AppTexts.saleDiscount,
+          width: const AppColumnWidth.intrinsic(min: 64),
+          alignment: Alignment.centerRight,
+          cellBuilder: (i) => Text(
+            i.reduction > 0 ? '-${Convert.numberToDisplay(i.reduction)}' : '—',
+            style: AppTextStyles.amountXs.copyWith(color: i.reduction > 0 ? AppColors.warning : AppColors.textMuted),
           ),
         ),
+        AppTableColumn(
+          label: AppTexts.saleItemSubtotal,
+          width: const AppColumnWidth.intrinsic(min: 64),
+          alignment: Alignment.centerRight,
+          cellBuilder: (i) =>
+              Text(Convert.numberToDisplay(i.subtotal), style: AppTextStyles.amount.copyWith(color: AppColors.accent)),
+        ),
       ],
-    );
-  }
-
-  Widget _buildItemHeader() {
-    return Container(
-      height: 36,
-      color: AppColors.bgElevated,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 4,
-            child: Text(
-              AppTexts.saleItemProduct.toUpperCase(),
-              style: const TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textMuted,
-                letterSpacing: 0.8,
-              ),
-            ),
-          ),
-          SizedBox(
-            width: 36,
-            child: Text(
-              AppTexts.saleItemQty.toUpperCase(),
-              style: const TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textMuted,
-                letterSpacing: 0.8,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ),
-          SizedBox(
-            width: 72,
-            child: Text(
-              AppTexts.saleItemUnitPrice.toUpperCase(),
-              style: const TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textMuted,
-                letterSpacing: 0.8,
-              ),
-              textAlign: TextAlign.right,
-            ),
-          ),
-          SizedBox(
-            width: 72,
-            child: Text(
-              AppTexts.saleDiscount.toUpperCase(),
-              style: const TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textMuted,
-                letterSpacing: 0.8,
-              ),
-              textAlign: TextAlign.right,
-            ),
-          ),
-          SizedBox(
-            width: 72,
-            child: Text(
-              AppTexts.saleItemSubtotal.toUpperCase(),
-              style: const TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textMuted,
-                letterSpacing: 0.8,
-              ),
-              textAlign: TextAlign.right,
-            ),
-          ),
-        ],
-      ),
     );
   }
 
   Widget _buildPayments() {
-    final payments = sale.payments!;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          height: 36,
-          color: AppColors.bgElevated,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  AppTexts.salePayments.toUpperCase(),
-                  style: const TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textMuted,
-                    letterSpacing: 0.8,
-                  ),
-                ),
-              ),
-              SizedBox(
-                width: 100,
-                child: Text(
-                  AppTexts.salePaymentMethod.toUpperCase(),
-                  style: const TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textMuted,
-                    letterSpacing: 0.8,
-                  ),
-                  textAlign: TextAlign.right,
-                ),
-              ),
-              SizedBox(
-                width: 72,
-                child: Text(
-                  AppTexts.saleTotal.toUpperCase(),
-                  style: const TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textMuted,
-                    letterSpacing: 0.8,
-                  ),
-                  textAlign: TextAlign.right,
-                ),
-              ),
-            ],
-          ),
+    return AppTable<Payment>(
+      compact: true,
+      rowHeight: 40,
+      items: sale.payments!,
+      columns: [
+        AppTableColumn(
+          label: AppTexts.salePayments,
+          flex: 1,
+          cellBuilder: (p) =>
+              Text(DateFormat('dd/MM/yyyy HH:mm', 'fr_FR').format(p.createdAt), style: AppTextStyles.body),
         ),
-        const Divider(height: 1),
-        Expanded(
-          child: ListView.separated(
-            itemCount: payments.length,
-            separatorBuilder: (_, _) => const Divider(height: 1, color: AppColors.divider),
-            itemBuilder: (_, i) => _PaymentRow(payment: payments[i]),
-          ),
+        AppTableColumn(
+          label: AppTexts.salePaymentMethod,
+          width: const AppColumnWidth.intrinsic(),
+          alignment: Alignment.centerRight,
+          cellBuilder: (p) => Text(_methodLabel(p.paymentMethod), style: AppTextStyles.bodySm),
+        ),
+        AppTableColumn(
+          label: AppTexts.saleTotal,
+          width: const AppColumnWidth.intrinsic(min: 64),
+          alignment: Alignment.centerRight,
+          cellBuilder: (p) =>
+              Text(Convert.numberToDisplay(p.amount), style: AppTextStyles.amount.copyWith(color: AppColors.accent)),
         ),
       ],
     );
   }
+
+  static String _methodLabel(PaymentMethod m) => switch (m) {
+    PaymentMethod.cash => AppTexts.saleCash,
+    PaymentMethod.card => AppTexts.saleCard,
+    PaymentMethod.nita => AppTexts.saleNita,
+    PaymentMethod.amana => AppTexts.saleAmana,
+    PaymentMethod.wave => AppTexts.saleWave,
+  };
 
   static String _formatDate(DateTime dt) => DateFormat('dd/MM/yyyy HH:mm', 'fr_FR').format(dt);
 }
@@ -320,101 +242,3 @@ class SaleStatusBadge extends StatelessWidget {
   }
 }
 
-// ─────────────────────────────────────────────
-//  PAYMENT ROW
-// ─────────────────────────────────────────────
-
-class _PaymentRow extends StatelessWidget {
-  const _PaymentRow({required this.payment});
-
-  final Payment payment;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: AppSpacing.sm),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(DateFormat('dd/MM/yyyy HH:mm', 'fr_FR').format(payment.createdAt), style: AppTextStyles.body),
-          ),
-          SizedBox(
-            width: 100,
-            child: Text(_methodLabel(payment.paymentMethod), style: AppTextStyles.bodySm, textAlign: TextAlign.right),
-          ),
-          SizedBox(
-            width: 72,
-            child: Text(
-              Convert.numberToDisplay(payment.amount),
-              style: AppTextStyles.amount.copyWith(color: AppColors.accent),
-              textAlign: TextAlign.right,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  static String _methodLabel(PaymentMethod m) => switch (m) {
-    PaymentMethod.cash => AppTexts.saleCash,
-    PaymentMethod.card => AppTexts.saleCard,
-    PaymentMethod.nita => AppTexts.saleNita,
-    PaymentMethod.amana => AppTexts.saleAmana,
-    PaymentMethod.wave => AppTexts.saleWave,
-  };
-}
-
-// ─────────────────────────────────────────────
-//  SALE ITEM ROW
-// ─────────────────────────────────────────────
-
-class _SaleItemRow extends StatelessWidget {
-  const _SaleItemRow({required this.item});
-
-  final SaleItem item;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: AppSpacing.sm),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 4,
-            child: Text(item.productName, style: AppTextStyles.bodyMedium, overflow: TextOverflow.ellipsis),
-          ),
-          SizedBox(
-            width: 36,
-            child: Text('${item.quantity}', style: AppTextStyles.amountXs, textAlign: TextAlign.center),
-          ),
-          SizedBox(
-            width: 72,
-            child: Text(
-              Convert.numberToDisplay(item.unitPrice),
-              style: AppTextStyles.amountXs,
-              textAlign: TextAlign.right,
-            ),
-          ),
-          SizedBox(
-            width: 72,
-            child: Text(
-              item.reduction > 0 ? '-${Convert.numberToDisplay(item.reduction)}' : '—',
-              style: item.reduction > 0
-                  ? AppTextStyles.amountXs.copyWith(color: AppColors.warning)
-                  : AppTextStyles.amountXs.copyWith(color: AppColors.textMuted),
-              textAlign: TextAlign.right,
-            ),
-          ),
-          SizedBox(
-            width: 72,
-            child: Text(
-              Convert.numberToDisplay(item.subtotal),
-              style: AppTextStyles.amount.copyWith(color: AppColors.accent),
-              textAlign: TextAlign.right,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}

@@ -154,6 +154,7 @@ class AppTable<T> extends StatefulWidget {
     this.itemKey,
     this.actionsWidth = 72.0,
     this.rowHeight = 50.0,
+    this.compact = false,
   });
 
   /// Lignes mesurées pour les colonnes intrinsèques (avec l'en-tête).
@@ -207,6 +208,10 @@ class AppTable<T> extends StatefulWidget {
 
   /// Hauteur minimale de chaque ligne (une cellule plus haute l'agrandit). Défaut : 50.
   final double rowHeight;
+
+  /// Variante de panneau de détail : sans cadre, ombre ni coins arrondis, en-tête plus bas (36). À
+  /// associer à un [rowHeight] réduit (ex. 40).
+  final bool compact;
 
   @override
   State<AppTable<T>> createState() => _AppTableState<T>();
@@ -298,16 +303,7 @@ class _AppTableState<T> extends State<AppTable<T>> {
           c,
     ];
 
-    final table = Container(
-      decoration: BoxDecoration(
-        color: AppColors.bgSurface,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.border),
-        boxShadow: [BoxShadow(color: AppColors.shadowOverlay(0.04), blurRadius: 8, offset: const Offset(0, 2))],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        child: LayoutBuilder(
+    final content = LayoutBuilder(
           builder: (context, constraints) {
             final widths = _widthsFor(constraints.maxWidth);
             return Column(
@@ -320,6 +316,7 @@ class _AppTableState<T> extends State<AppTable<T>> {
                   sortColumn: _sortColumn,
                   ascending: _ascending,
                   onSort: _toggleSort,
+                  height: w.compact ? 36 : 40,
                 ),
                 const Divider(height: 1, thickness: 1),
                 Expanded(
@@ -348,9 +345,20 @@ class _AppTableState<T> extends State<AppTable<T>> {
               ],
             );
           },
-        ),
-      ),
-    );
+        );
+
+    // Compact (panneau de détail) : sans cadre ni ombre, le panneau fournit déjà le fond et la bordure.
+    final table = w.compact
+        ? content
+        : Container(
+            decoration: BoxDecoration(
+              color: AppColors.bgSurface,
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+              border: Border.all(color: AppColors.border),
+              boxShadow: [BoxShadow(color: AppColors.shadowOverlay(0.04), blurRadius: 8, offset: const Offset(0, 2))],
+            ),
+            child: ClipRRect(borderRadius: BorderRadius.circular(AppRadius.lg), child: content),
+          );
 
     if (intrinsic.isEmpty) return table;
     // La table garde les contraintes du parent et donne sa taille à la pile ; la mesure, positionnée,
@@ -499,6 +507,7 @@ class _AppTableHeader<T> extends StatelessWidget {
     required this.sortColumn,
     required this.ascending,
     required this.onSort,
+    required this.height,
   });
 
   final List<AppTableColumn<T>> columns;
@@ -508,6 +517,7 @@ class _AppTableHeader<T> extends StatelessWidget {
   final int? sortColumn;
   final bool ascending;
   final ValueChanged<int> onSort;
+  final double height;
 
   @override
   Widget build(BuildContext context) {
@@ -522,7 +532,7 @@ class _AppTableHeader<T> extends StatelessWidget {
               ),
     ];
     return Container(
-      height: 40,
+      height: height,
       color: AppColors.bgElevated,
       padding: _rowPadding,
       child: Row(

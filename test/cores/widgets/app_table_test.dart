@@ -370,6 +370,30 @@ void main() {
       expect(order(), ['c-100', 'b-20', 'a-5']);
     });
 
+    testWidgets('compact : sans cadre ni ombre, en-tête de 36', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SizedBox(
+              width: 400,
+              height: 300,
+              child: AppTable<String>(
+                compact: true,
+                rowHeight: 40,
+                columns: [AppTableColumn<String>(label: 'Nom', flex: 1, cellBuilder: cell)],
+                items: const ['a'],
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.byType(ClipRRect), findsNothing);
+      final header = find.ancestor(of: find.text('NOM'), matching: find.byType(Container)).first;
+      expect(tester.getSize(header).height, 36);
+      expect(tester.getSize(find.ancestor(of: find.text('a'), matching: find.byType(AnimatedContainer)).first).height, 40);
+    });
+
     testWidgets('colonne fixe : largeur exacte, quelle que soit la largeur de la table', (tester) async {
       await pump(
         tester,
