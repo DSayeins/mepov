@@ -89,5 +89,11 @@ l'erreur (3) et la sélection (4), puis le reste.
   boutons. — Corrigé : chaque ligne d'`AppTable` est un nœud, bouton si cliquable, avec son état
   sélectionné ; les en-têtes triables sont des boutons qui annoncent le sens du tri ; `AppListTile` est un
   bouton s'il est cliquable. Testé.
-- [ ] **12. Tests** : seul `AppTableAction` est testé (`app_table_action_test.dart`) ; rien sur `AppTable`
-  (chargement, vide, sélection, clic sur une ligne).
+- [x] **12. Tests** : seul `AppTableAction` est testé (`app_table_action_test.dart`) ; rien sur `AppTable`
+  (chargement, vide, sélection, clic sur une ligne). — Corrigé au fil des points 1 à 13 :
+  `app_table_test.dart` (20 tests) couvre la répartition des largeurs (fixe, intrinsèque bornée,
+  flexible), l'alignement en-tête / lignes, le premier chargement et le rechargement (lignes et défilement
+  gardés), l'échec (avec et sans lignes précédentes), le clavier (Tab, flèches, Entrée ; ligne non
+  cliquable sans focus), la sélection par identifiant, l'alignement à droite, la hauteur minimale, le tri,
+  l'état vide filtré, la variante compacte et l'accessibilité ; `app_list_tile_test.dart` couvre
+  `AppListTile`.
