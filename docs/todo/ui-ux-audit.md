@@ -1,0 +1,85 @@
+# Audit UX / UI — reste à faire
+
+État au 2026-11-03, après lecture du code (thème `cores/themes/`, shell, widgets de `cores/widgets/`,
+caisse, clôture, tableau de bord, connexion) et mesures sur l'ensemble de `lib/`. L'application n'a
+pas été lancée : les points visuels sont à confirmer à l'écran.
+
+Ordre conseillé : d'abord la lisibilité et les blocages (1 à 4), puis le flux caisse (5 à 9), puis
+l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
+
+## 🔴 Critique
+
+- [ ] **1. Contraste insuffisant sur les actions principales** : texte blanc sur `success` `#34C984`
+  ≈ 2,1:1, sur `warning` `#F7A94F` ≈ 2,0:1, sur `accent` `#4F8EF7` ≈ 3,2:1 (WCAG AA : 4,5:1). Le
+  bouton « Valider » de la caisse (`sale_cart_panel.dart`) prend ces couleurs selon le mode. Même
+  problème pour `textMuted` `#94A3B8` sur blanc (≈ 2,6:1) : dates, badges boutique / utilisateur de
+  la barre du haut, placeholders. Prévoir des teintes foncées pour le texte et les fonds pleins, et
+  garder les teintes actuelles pour les fonds « soft ».
+- [ ] **2. Blocage de clôture sans explication** : avec une caisse de la veille non clôturée,
+  `appRedirect` (`app_router.dart`) renvoie toute route vers `/closure`, mais aucun texte ne dit
+  pourquoi (rien sur « la veille » dans `AppTexts`). Les clics dans la barre latérale semblent sans
+  effet. Ajouter un bandeau explicatif sur l'écran de clôture et, idéalement, griser les autres
+  entrées.
+- [ ] **3. Échec de chargement affiché comme une liste vide** : sur `ProductFailure`, le tableau reçoit
+  `[]` et affiche « Aucune donnée » (`sale_product_panel.dart`) ; seul un snackbar passager signale
+  l'erreur. « Réessayer » n'existe que sur 5 écrans (tableau de bord, clôture, historique caisse,
+  lancement, mouvements) : manque sur articles, clients, dépenses, transferts, etc.
+- [ ] **4. Formulaires fermés par un clic hors du dialog** : aucun `barrierDismissible: false` ni
+  `PopScope` dans le projet ; un clic à côté d'un formulaire (article, dépense, transfert, paiement)
+  perd la saisie sans avertissement.
+
+## 🟠 UX
+
+- [ ] **5. Bouton « Valider » grisé sans raison affichée** : mode de paiement non choisi, client
+  manquant en crédit, parts différentes du total. Afficher ce qui manque au-dessus du bouton.
+- [ ] **6. Remboursement validé par F12 sans confirmation**, alors qu'il remet du stock et sort des
+  espèces.
+- [ ] **7. Liste d'articles de la caisse inaccessible au clavier** : les lignes d'`AppTable` ne
+  prennent pas le focus (ni flèches, ni Entrée) ; `_AddProductButton` et les croix d'effacement des
+  champs de recherche (`GestureDetector`) non plus.
+- [ ] **8. Raccourcis caisse incomplets** : pas d'Échap pour vider la recherche, pas de touches pour
+  les modes de paiement ni de quantité rapide (`3*code`). F12 n'est visible qu'en info-bulle : l'écrire
+  sur le bouton.
+- [ ] **9. Total à payer peu visible** : 20 px × facteur d'échelle, comme un titre h1. Sur une caisse,
+  il doit dominer (28 à 36 px).
+- [ ] **10. État vide générique** : une recherche sans résultat affiche « Aucune donnée » au lieu de
+  « Aucun article pour "…" » avec une action pour effacer.
+- [ ] **11. Clôture — espèces attendues affichées avant le comptage** : à trancher côté métier ; un
+  comptage à l'aveugle les masquerait jusqu'à la saisie.
+- [ ] **12. Connexion** (`auth_screen.dart`) : pas de focus initial sur l'identifiant, Entrée sur
+  l'identifiant ne passe pas au mot de passe, erreur affichée par un `SnackBar` brut au lieu de
+  `context.showSnackBar`.
+
+## 🟡 Cohérence du design system
+
+- [ ] **13. Formes de boutons incohérentes** : `FilledButton` (42 usages) sans `filledButtonTheme`, donc
+  en pilule Material 3 (connexion, clôture, « Réessayer »), alors que le bouton de vente force un
+  rayon de 8. `elevatedButtonTheme` est défini mais `ElevatedButton` n'est jamais utilisé.
+- [ ] **14. Snackbars en trois styles** : `AppSnackBar` sur `bgElevated` `#F1F5F9`, presque invisible
+  sur le fond `#F8FAFC` ; `snackBarTheme` prévoit un fond foncé ; la connexion en a un troisième.
+- [ ] **15. Styles hors tokens** : 88 `TextStyle(` et 92 `fontSize:` en dur hors `cores/themes`
+  (surtout `sale_detail_panel`, `first_setup_screen`, `dashboard_screen`) ; rayons en dur (6, 2, 3,
+  14) ; 18 `EdgeInsets` à valeurs brutes.
+- [ ] **16. Couleurs en dur** : podium or / argent / bronze dans `dashboard_screen.dart` ;
+  `Color(0xFF080C12)` dans `first_setup_screen.dart`, doublon de `AppColors.sidebarBg`.
+- [ ] **17. Échelle typographique trop serrée** : h1 / h2 / h3 = 20 / 18 / 16, hiérarchie à peine
+  perceptible.
+- [ ] **18. Composants dupliqués** : trois champs de recherche (`AppSearchField`, `_SaleSearchField`,
+  champs locaux) qui redéfinissent toutes les bordures ; `AppFormField` redéfinit la décoration du
+  thème avec un autre remplissage (`bgSurface` au lieu de `bgElevated`) ; cartes réécrites localement
+  (`_Card`, `_StatCard`, `_ServerCard`…).
+- [ ] **19. Titres incohérents** : fil d'Ariane « Mepov / Ventes » puis h1 « Articles » dans le panneau
+  produits de la caisse ; le titre ne correspond pas à l'entrée de menu.
+- [ ] **20. Texte en dur** : `'Stock : ${p.quantity}'` dans `promotion_screen.dart`.
+- [ ] **21. Titres de section de la barre latérale illisibles** : 9 px, blanc à 25 % sur fond quasi
+  noir.
+
+## ⚪ Mineur
+
+- [ ] **22. Aucune `Semantics`** dans le projet (lecteurs d'écran).
+- [ ] **23. Chargements** : spinners uniquement ; le rafraîchissement du tableau de bord remplace tout
+  le contenu par un spinner.
+- [ ] **24. Pas de mise en page adaptative** (2 `MediaQuery` / `LayoutBuilder` en tout, le facteur
+  `_s()` de la caisse mis à part) ; barre latérale fixe de 224 px, non repliable.
+- [ ] **25. Pas de tri par colonne** dans `AppTable`.
+- [ ] **26. Horloge à la seconde** : redessin permanent dans le champ de vision.
