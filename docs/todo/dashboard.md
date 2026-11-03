@@ -81,9 +81,12 @@ chiffres faux (1 à 4), puis l'interface et le code.
   — Corrigé : couleurs du podium en tokens (`AppColors.rankGold`… `rankBronzeBorder`), nouveau style
   `AppTextStyles.badge` (pastilles, mois de l'axe), montants en `amountXs` ; plus aucun `TextStyle(` ni
   `Color(0x…)` dans l'écran. Petits écarts visuels : quantité et info-bulle du graphique en chasse fixe.
-- [ ] **14. Tests** : aucun test du BLoC, de l'écran ni des cartes ; seule la requête des meilleures
+- [x] **14. Tests** : aucun test du BLoC, de l'écran ni des cartes ; seule la requête des meilleures
   ventes est testée (`dashboard_local_datasource_test.dart`). Les erreurs 1 à 3 se seraient vues avec une
   vente et un remboursement de test.
+  — Corrigé : requêtes (`dashboard_local_datasource_test.dart`, une vente et un remboursement par
+  indicateur), dépôt, BLoC (`dashboard_bloc_test.dart`) et écran (`dashboard_screen_test.dart` : grille
+  selon le rôle, cartes cliquables et clavier, valeurs, graphique, rafraîchissement, échec).
 
 ## Ce qui a été mal fait
 
