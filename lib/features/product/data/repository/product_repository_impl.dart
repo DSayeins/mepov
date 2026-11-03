@@ -87,12 +87,12 @@ class ProductRepositoryImpl implements ProductRepository {
   }
 
   @override
-  Future<Either<Failure, ProductStats>> getStats() async {
+  Future<Either<Failure, ProductStats>> getStats({DateTime? from, DateTime? to}) async {
     try {
       return Right(
         ProductStats(
-          bestSellers: await _local.getSalesByProduct(),
-          worstSellers: await _local.getSalesByProduct(ascending: true),
+          bestSellers: await _local.getSalesByProduct(from: from, to: to),
+          worstSellers: await _local.getSalesByProduct(from: from, to: to, ascending: true),
           lowMovement: await _local.getLowMovementProducts(),
         ),
       );

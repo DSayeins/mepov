@@ -24,6 +24,7 @@ abstract class ProductRepository {
   /// Retourne le chemin du fichier sauvegardé, ou null si l'utilisateur annule.
   Future<Either<Failure, String?>> export(List<Product> products);
 
-  /// Indicateurs de l'onglet « Statistiques » : plus et moins vendus, articles peu mouvementés.
-  Future<Either<Failure, ProductStats>> getStats();
+  /// Indicateurs de l'onglet « Statistiques » : plus et moins vendus sur la période [from] (inclus) –
+  /// [to] (exclu), sans borne sur tout l'historique ; articles peu mouvementés.
+  Future<Either<Failure, ProductStats>> getStats({DateTime? from, DateTime? to});
 }

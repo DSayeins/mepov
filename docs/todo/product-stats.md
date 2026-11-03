@@ -23,9 +23,13 @@ rend le reste testable, puis l'interface.
   retrancher leurs quantités ; un article vendu 10 fois puis remboursé 10 fois reste « 10 vendus ».
   — Corrigé : quantité nette = ventes et crédits − remboursements ; un article à 0 net sort des « Plus
   vendus ». Tests SQLite.
-- [ ] **4. Aucune période** : classements calculés sur tout l'historique depuis l'installation. Ajouter
+- [x] **4. Aucune période** : classements calculés sur tout l'historique depuis l'installation. Ajouter
   le filtre de dates commun (`AppDateFilterBar`, « Ce mois-ci » par défaut), comme l'historique des
   ventes et la caisse.
+  — Corrigé : `AppDateFilterBar` au-dessus des panneaux, « Ce mois-ci » par défaut ; la période va de
+  l'écran au datasource (`from` inclus, `to` exclu), sans filtre sur tout l'historique. Seuls les
+  classements de ventes en dépendent : « En alerte » et « Faible taux de mouvement » restent hors période
+  (voir point 6). Tests SQLite des bornes, du dépôt et du BLoC.
 - [ ] **5. « Valeur du stock » au prix de vente** : le modèle n'a pas de prix d'achat ; le libellé laisse
   croire à une valeur comptable, et un stock négatif fait baisser le total. Renommer (« Valeur au prix de
   vente ») et ignorer les stocks négatifs, ou ajouter un prix d'achat (décision à prendre).

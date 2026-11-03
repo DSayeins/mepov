@@ -78,9 +78,16 @@ class ProductLocalDatasource {
 
   /// Produits les plus ou moins vendus, triés par quantité nette vendue (ventes et crédits, moins les
   /// remboursements). Part des articles : les moins vendus comprennent ceux qui n'ont jamais été
-  /// vendus (0), les plus vendus seulement ceux dont la quantité nette est positive.
-  Future<List<ProductSalesStat>> getSalesByProduct({bool ascending = false, int limit = 5}) async {
+  /// vendus (0), les plus vendus seulement ceux dont la quantité nette est positive. Seules comptent
+  /// les ventes de la période [from] (inclus) – [to] (exclu) ; sans borne, tout l'historique.
+  Future<List<ProductSalesStat>> getSalesByProduct({
+    DateTime? from,
+    DateTime? to,
+    bool ascending = false,
+    int limit = 5,
+  }) async {
     final order = ascending ? 'ASC' : 'DESC';
+    final period = [if (from != null) 'AND s.created_at >= ?', if (to != null) 'AND s.created_at < ?'].join(' ');
     final rows = await _db.rawQuery('''
       SELECT p.id AS product_id, p.name AS product_name,
              COALESCE(SUM(CASE
@@ -89,13 +96,13 @@ class ProductLocalDatasource {
              END), 0) AS quantity_sold
       FROM products p
       LEFT JOIN sale_items si ON si.product_id = p.id
-      LEFT JOIN sales s ON s.id = si.sale_id
+      LEFT JOIN sales s ON s.id = si.sale_id $period
       WHERE p.deleted_at IS NULL
       GROUP BY p.id
       ${ascending ? '' : 'HAVING quantity_sold > 0'}
       ORDER BY quantity_sold $order, p.name
       LIMIT ?
-    ''', [limit]);
+    ''', [?from?.toIso8601String(), ?to?.toIso8601String(), limit]);
     return rows.map(ProductSalesStat.fromMap).toList();
   }
 

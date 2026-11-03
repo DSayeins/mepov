@@ -17,7 +17,7 @@ class ProductStatsBloc extends Bloc<ProductStatsEvent, ProductStatsState> {
 
   Future<void> _onLoad(LoadProductStatsRequested event, Emitter<ProductStatsState> emit) async {
     emit(ProductStatsLoading());
-    final result = await _getProductStats();
+    final result = await _getProductStats(from: event.from, to: event.to);
     result.fold((failure) => emit(ProductStatsFailure(failure.message)), (stats) => emit(ProductStatsLoaded(stats)));
   }
 }

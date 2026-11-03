@@ -80,6 +80,8 @@ void main() {
   test('erreur des statistiques → DatabaseFailure', () async {
     when(
       () => datasource.getSalesByProduct(
+        from: any(named: 'from'),
+        to: any(named: 'to'),
         ascending: any(named: 'ascending'),
         limit: any(named: 'limit'),
       ),
@@ -87,14 +89,16 @@ void main() {
     expect(failureOf(await repository.getStats()), isA<DatabaseFailure>());
   });
 
-  test('statistiques : plus vendus, moins vendus et articles peu mouvementés', () async {
+  test('statistiques : plus et moins vendus de la période, articles peu mouvementés', () async {
+    final from = DateTime(2026, 10);
+    final to = DateTime(2026, 11);
     const best = [ProductSalesStat(productId: 'p1', productName: 'Riz 5 kg', quantitySold: 8)];
     const worst = [ProductSalesStat(productId: 'p2', productName: 'Sel', quantitySold: 1)];
-    when(() => datasource.getSalesByProduct()).thenAnswer((_) async => best);
-    when(() => datasource.getSalesByProduct(ascending: true)).thenAnswer((_) async => worst);
+    when(() => datasource.getSalesByProduct(from: from, to: to)).thenAnswer((_) async => best);
+    when(() => datasource.getSalesByProduct(from: from, to: to, ascending: true)).thenAnswer((_) async => worst);
     when(() => datasource.getLowMovementProducts()).thenAnswer((_) async => [rice]);
 
-    final stats = (await repository.getStats()).fold((_) => null, (s) => s);
+    final stats = (await repository.getStats(from: from, to: to)).fold((_) => null, (s) => s);
     expect(stats, ProductStats(bestSellers: best, worstSellers: worst, lowMovement: [rice]));
   });
 }

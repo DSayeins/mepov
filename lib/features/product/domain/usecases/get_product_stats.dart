@@ -8,5 +8,6 @@ class GetProductStats {
 
   final ProductRepository _repository;
 
-  Future<Either<Failure, ProductStats>> call() => _repository.getStats();
+  Future<Either<Failure, ProductStats>> call({DateTime? from, DateTime? to}) =>
+      _repository.getStats(from: from, to: to);
 }

@@ -20,10 +20,11 @@ void main() {
   const stats = ProductStats(bestSellers: [ProductSalesStat(productId: 'p1', productName: 'Riz 5 kg', quantitySold: 8)]);
 
   blocTest<ProductStatsBloc, ProductStatsState>(
-    'charge les statistiques',
+    'charge les statistiques de la période demandée',
     build: buildBloc,
-    setUp: () => when(() => getProductStats()).thenAnswer((_) async => const Right(stats)),
-    act: (bloc) => bloc.add(const LoadProductStatsRequested()),
+    setUp: () => when(() => getProductStats(from: DateTime(2026, 10), to: DateTime(2026, 11)))
+        .thenAnswer((_) async => const Right(stats)),
+    act: (bloc) => bloc.add(LoadProductStatsRequested(from: DateTime(2026, 10), to: DateTime(2026, 11))),
     expect: () => [ProductStatsLoading(), const ProductStatsLoaded(stats)],
   );
 

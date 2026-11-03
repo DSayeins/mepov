@@ -10,14 +10,38 @@ class _ProductStatsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => sl<ProductStatsBloc>()..add(const LoadProductStatsRequested()),
+      create: (_) => sl<ProductStatsBloc>(),
       child: const _ProductStatsContent(),
     );
   }
 }
 
-class _ProductStatsContent extends StatelessWidget {
+class _ProductStatsContent extends StatefulWidget {
   const _ProductStatsContent();
+
+  @override
+  State<_ProductStatsContent> createState() => _ProductStatsContentState();
+}
+
+class _ProductStatsContentState extends State<_ProductStatsContent> {
+  // Période des classements de ventes ; « Ce mois-ci » par défaut, comme l'historique des ventes.
+  DateFilter _dateFilter = const DateFilter.preset(DatePreset.thisMonth);
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  void _load() {
+    final bounds = _dateFilter.bounds();
+    context.read<ProductStatsBloc>().add(LoadProductStatsRequested(from: bounds?.$1, to: bounds?.$2));
+  }
+
+  void _changeDateFilter(DateFilter filter) {
+    setState(() => _dateFilter = filter);
+    _load();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -71,11 +95,13 @@ class _ProductStatsContent extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: AppSpacing.xl),
+              AppDateFilterBar(value: _dateFilter, onChanged: _changeDateFilter),
+              const SizedBox(height: AppSpacing.lg),
               Expanded(
                 child: BlocBuilder<ProductStatsBloc, ProductStatsState>(
                   builder: (context, statsState) => switch (statsState) {
                     ProductStatsInitial() || ProductStatsLoading() => const Center(child: CircularProgressIndicator()),
-                    ProductStatsFailure(:final message) => _StatsFailure(message: message),
+                    ProductStatsFailure(:final message) => _StatsFailure(message: message, onRetry: _load),
                     ProductStatsLoaded(:final stats) => _StatsPanels(stats: stats, lowStock: lowStock),
                   },
                 ),
@@ -168,9 +194,10 @@ class _StatsPanels extends StatelessWidget {
 
 /// Échec du chargement des indicateurs : message et nouvel essai.
 class _StatsFailure extends StatelessWidget {
-  const _StatsFailure({required this.message});
+  const _StatsFailure({required this.message, required this.onRetry});
 
   final String message;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -181,7 +208,7 @@ class _StatsFailure extends StatelessWidget {
           Text(message, style: AppTextStyles.body),
           const SizedBox(height: AppSpacing.lg),
           FilledButton(
-            onPressed: () => context.read<ProductStatsBloc>().add(const LoadProductStatsRequested()),
+            onPressed: onRetry,
             child: const Text(AppTexts.retry),
           ),
         ],

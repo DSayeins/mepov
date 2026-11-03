@@ -37,8 +37,10 @@ void main() {
     await dir.delete(recursive: true);
   });
 
-  Future<void> sale(String id, {String type = 'sale'}) => db.insert('sales', {
-    'id': id, 'type': type, 'status': 'completed', 'total': 0, 'created_at': '2026-10-02T10:00:00',
+  // Dates au format enregistré par l'application (`toIso8601String`).
+  Future<void> sale(String id, {String type = 'sale', DateTime? createdAt}) => db.insert('sales', {
+    'id': id, 'type': type, 'status': 'completed', 'total': 0,
+    'created_at': (createdAt ?? DateTime(2026, 10, 2, 10)).toIso8601String(),
   });
 
   Future<void> saleItem(String id, String saleId, String productId, int quantity, {String? name}) =>
@@ -107,6 +109,18 @@ void main() {
       expect(best.map((s) => (s.productId, s.quantitySold)), [('p2', 2)]);
       final worst = await datasource.getSalesByProduct(ascending: true);
       expect(worst.map((s) => (s.productId, s.quantitySold)), [('p1', 0), ('p2', 2)]);
+    });
+
+    test('seules les ventes de la période comptent (début inclus, fin exclue)', () async {
+      await sale('s1', createdAt: DateTime(2026, 9, 30, 23, 59));
+      await saleItem('i1', 's1', 'p1', 5);
+      await sale('s2', createdAt: DateTime(2026, 10));
+      await saleItem('i2', 's2', 'p2', 2);
+      await sale('s3', createdAt: DateTime(2026, 11));
+      await saleItem('i3', 's3', 'p2', 7);
+
+      final stats = await datasource.getSalesByProduct(from: DateTime(2026, 10), to: DateTime(2026, 11), ascending: true);
+      expect(stats.map((s) => (s.productId, s.quantitySold)), [('p1', 0), ('p2', 2)]);
     });
   });
 
