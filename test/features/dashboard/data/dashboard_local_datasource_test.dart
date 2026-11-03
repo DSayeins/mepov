@@ -126,6 +126,19 @@ void main() {
     expect(recent.map((s) => (s.id, s.client?.name)), [('s1', null), ('cr', 'Awa')]);
   });
 
+  test('dernières ventes : lignes et paiements chargés pour la fenêtre de détail', () async {
+    await sale('s1', at: DateTime(2026, 11, 15, 10), total: 3000);
+    await item('i1', 's1', 'p1', 3, name: 'Riz 5 kg');
+    await db.insert('payments', {
+      'id': 'pay1', 'sale_id': 's1', 'amount': 3000, 'payment_method': 'cash',
+      'created_at': DateTime(2026, 11, 15, 10).toIso8601String(),
+    });
+
+    final recent = (await datasource.get(now: now)).recentSales.single;
+    expect(recent.items!.map((i) => (i.productName, i.quantity)), [('Riz 5 kg', 3)]);
+    expect(recent.payments!.map((p) => p.amount), [3000]);
+  });
+
   test('états : clients, crédits en attente et stock faible ne dépendent pas de la journée', () async {
     await db.insert('clients', {'id': 'c1', 'name': 'Awa', 'created_at': DateTime(2026, 1).toIso8601String()});
     await db.insert('sales', {

@@ -1,7 +1,9 @@
 import 'package:mepov/cores/enums/date_preset.dart';
 import 'package:mepov/cores/models/client.dart';
+import 'package:mepov/cores/models/payment.dart';
 import 'package:mepov/cores/models/dashboard_data.dart';
 import 'package:mepov/cores/models/sale.dart';
+import 'package:mepov/cores/models/sale_item.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 class DashboardLocalDatasource {
@@ -115,19 +117,40 @@ class DashboardLocalDatasource {
     return rows.map(TopProduct.fromMap).toList();
   }
 
-  /// Cinq dernières ventes, avec leur client (nom affiché sous la date).
+  /// Cinq dernières ventes, complètes : client (nom affiché sous la date), lignes et paiements (fenêtre
+  /// de détail ouverte depuis le tableau de bord).
   Future<List<Sale>> _recentSales() async {
     final rows = await _db.query('sales', orderBy: 'created_at DESC', limit: 5);
     final sales = rows.map(Sale.fromMap).toList();
+    if (sales.isEmpty) return sales;
+
+    // Au plus cinq ventes : la liste d'identifiants reste loin du plafond de variables de SQLite.
+    Future<List<Map<String, Object?>>> inList(String table, String column, Iterable<String> ids) =>
+        _db.query(table, where: '$column IN (${List.filled(ids.length, '?').join(', ')})', whereArgs: ids.toList());
+
+    final saleIds = [for (final s in sales) s.id];
+    final itemsBySale = <String, List<SaleItem>>{};
+    for (final item in (await inList('sale_items', 'sale_id', saleIds)).map(SaleItem.fromMap)) {
+      itemsBySale.putIfAbsent(item.saleId, () => []).add(item);
+    }
+    final paymentsBySale = <String, List<Payment>>{};
+    for (final payment in (await inList('payments', 'sale_id', saleIds)).map(Payment.fromMap)) {
+      paymentsBySale.putIfAbsent(payment.saleId, () => []).add(payment);
+    }
     final clientIds = {for (final s in sales) ?s.clientId};
-    if (clientIds.isEmpty) return sales;
-    final clientRows = await _db.query(
-      'clients',
-      where: 'id IN (${List.filled(clientIds.length, '?').join(', ')})',
-      whereArgs: clientIds.toList(),
-    );
-    final clients = {for (final c in clientRows.map(Client.fromMap)) c.id: c};
-    return [for (final s in sales) s.clientId == null ? s : s.copyWith(client: clients[s.clientId])];
+    final clients = {
+      if (clientIds.isNotEmpty)
+        for (final c in (await inList('clients', 'id', clientIds)).map(Client.fromMap)) c.id: c,
+    };
+
+    return [
+      for (final s in sales)
+        s.copyWith(
+          client: clients[s.clientId],
+          items: itemsBySale[s.id] ?? const [],
+          payments: paymentsBySale[s.id] ?? const [],
+        ),
+    ];
   }
 
   /// CA par mois pour l'année en cours — clé : numéro du mois (1–12).

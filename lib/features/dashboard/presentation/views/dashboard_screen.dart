@@ -16,8 +16,11 @@ import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
 import 'package:mepov/cores/widgets/app_refresh_button.dart';
+import 'package:mepov/cores/widgets/app_snack_bar.dart';
 import 'package:mepov/cores/widgets/app_stat_card.dart';
 import 'package:mepov/features/dashboard/presentation/bloc/dashboard_bloc.dart';
+import 'package:mepov/features/sale/presentation/bloc/sale_bloc.dart';
+import 'package:mepov/features/sale/presentation/views/sale_detail_panel.dart';
 
 // ─────────────────────────────────────────────
 //  DASHBOARD SCREEN
@@ -364,7 +367,11 @@ class _RecentSalesPanel extends StatelessWidget {
               child: Column(
                 children: [
                   for (int i = 0; i < sales.length; i++) ...[
-                    _RecentSaleCard(sale: sales[i]),
+                    // Détail réservé aux administrateurs, comme l'historique des ventes.
+                    _RecentSaleCard(
+                      sale: sales[i],
+                      onTap: sl<UserService>().isAdmin ? () => _showSaleDetail(context, sales[i]) : null,
+                    ),
                     if (i < sales.length - 1) const SizedBox(height: AppSpacing.sm),
                   ],
                 ],
@@ -376,13 +383,61 @@ class _RecentSalesPanel extends StatelessWidget {
   }
 }
 
-class _RecentSaleCard extends StatelessWidget {
-  const _RecentSaleCard({required this.sale});
+/// Détail d'une vente (lignes, paiements, réimpression du ticket) dans une fenêtre.
+void _showSaleDetail(BuildContext context, Sale sale) {
+  showDialog<void>(
+    context: context,
+    builder: (dialogContext) => Dialog(
+      clipBehavior: Clip.antiAlias,
+      child: SizedBox(
+        width: 460,
+        height: 600,
+        child: BlocProvider(
+          create: (_) => sl<SaleBloc>(),
+          child: BlocListener<SaleBloc, SaleState>(
+            // Échec d'impression du ticket.
+            listener: (context, state) {
+              if (state is SaleFailure) context.showSnackBar(state.message, type: SnackBarType.error);
+            },
+            child: SaleDetailPanel(sale: sale, onClose: () => Navigator.of(dialogContext).pop()),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _RecentSaleCard extends StatefulWidget {
+  const _RecentSaleCard({required this.sale, this.onTap});
 
   final Sale sale;
 
+  /// Ouvre le détail ; ligne cliquable (souris, Tab puis Entrée ou Espace) si renseigné.
+  final VoidCallback? onTap;
+
+  @override
+  State<_RecentSaleCard> createState() => _RecentSaleCardState();
+}
+
+class _RecentSaleCardState extends State<_RecentSaleCard> {
+  bool _highlighted = false;
+
   @override
   Widget build(BuildContext context) {
+    final onTap = widget.onTap;
+    final card = _buildCard();
+    if (onTap == null) return card;
+    return FocusableActionDetector(
+      mouseCursor: SystemMouseCursors.click,
+      onShowHoverHighlight: (v) => setState(() => _highlighted = v),
+      onShowFocusHighlight: (v) => setState(() => _highlighted = v),
+      actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => onTap())},
+      child: GestureDetector(onTap: onTap, child: card),
+    );
+  }
+
+  Widget _buildCard() {
+    final sale = widget.sale;
     final (Color color, Color bg, String label, IconData icon) = switch (sale.type) {
       SaleType.sale   => (AppColors.accent, AppColors.accentSoft, AppTexts.saleCaisse, Icons.receipt_long_outlined),
       SaleType.credit => (AppColors.warning, AppColors.warningSoft, AppTexts.saleCredit, Icons.hourglass_empty_rounded),
@@ -394,7 +449,7 @@ class _RecentSaleCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.bgElevated,
         borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: _highlighted ? AppColors.accent : AppColors.border),
       ),
       child: Row(
         children: [

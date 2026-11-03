@@ -63,10 +63,14 @@ chiffres faux (1 à 4), puis l'interface et le code.
   `DatabaseFailure` comme les autres dépôts.
   — Corrigé : les derniers chiffres restent affichés sous une barre de progression pendant un
   rechargement (comme l'écran Caisse) ; le dépôt renvoie `DatabaseFailure`. Tests d'écran et du dépôt.
-- [ ] **15. Dernière vente → détail** : un clic sur une ligne de « Dernières ventes » n'ouvre rien.
+- [x] **15. Dernière vente → détail** : un clic sur une ligne de « Dernières ventes » n'ouvre rien.
   L'historique des ventes est un onglet réservé aux administrateurs de `/sales`, filtré sur le mois par
   défaut, et ne sait pas ouvrir une vente précise : prévoir un paramètre de route (onglet et vente
   sélectionnée) et décider du comportement pour un caissier.
+  — Décidé : administrateurs seuls, comme l'historique ; pour un caissier, la ligne reste non cliquable.
+  Corrigé : les cinq dernières ventes sont chargées complètes (lignes, paiements, client) ; un clic (ou Tab
+  puis Entrée) ouvre `SaleDetailPanel` dans une fenêtre, avec la réimpression du ticket (échec signalé).
+  Pas de route : le détail s'ouvre sans quitter le tableau de bord. Tests SQLite et d'écran.
 
 ## 🧹 Code
 

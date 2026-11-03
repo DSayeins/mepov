@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bloc_test/bloc_test.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -11,15 +12,21 @@ import 'package:mepov/cores/error/failure.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/helpers/convert.dart';
 import 'package:mepov/cores/models/dashboard_data.dart';
+import 'package:mepov/cores/models/sale.dart';
+import 'package:mepov/cores/models/sale_item.dart';
 import 'package:mepov/cores/models/user.dart';
 import 'package:mepov/cores/router/app_routes.dart';
 import 'package:mepov/cores/services/user_service.dart';
 import 'package:mepov/features/dashboard/domain/usecases/get_dashboard.dart';
 import 'package:mepov/features/dashboard/presentation/bloc/dashboard_bloc.dart';
 import 'package:mepov/features/dashboard/presentation/views/dashboard_screen.dart';
+import 'package:mepov/features/sale/presentation/bloc/sale_bloc.dart';
+import 'package:mepov/features/sale/presentation/views/sale_detail_panel.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockGetDashboard extends Mock implements GetDashboard {}
+
+class _MockSaleBloc extends MockBloc<SaleEvent, SaleState> implements SaleBloc {}
 
 void main() {
   late _MockGetDashboard getDashboard;
@@ -149,6 +156,50 @@ void main() {
     expect(find.text(AppTexts.dashboardLowStockValue(2)), findsOneWidget);
     expect(AppTexts.dashboardLowStockValue(2), '2 articles');
     expect(AppTexts.dashboardCreditsValue(1, '3 000'), '1 crédit · 3 000');
+  });
+
+  group('dernière vente', () {
+    final recentSale = Sale(
+      id: 's1',
+      type: SaleType.sale,
+      status: SaleStatus.completed,
+      total: 3000,
+      createdAt: DateTime(2026, 11, 15, 10),
+      items: const [SaleItem(id: 'i1', saleId: 's1', productId: 'p1', productName: 'Riz 5 kg', quantity: 3, unitPrice: 1000)],
+      payments: const [],
+    );
+
+    setUp(() {
+      final saleBloc = _MockSaleBloc();
+      whenListen(saleBloc, const Stream<SaleState>.empty(), initialState: SaleInitial());
+      sl.registerFactory<SaleBloc>(() => saleBloc);
+      when(() => getDashboard()).thenAnswer(
+        (_) async => Right(
+          DashboardData(
+            salesCount: 1, clientsCount: 0, ca: 3000, totalEncaisse: 3000, creditsCount: 0, creditsAmount: 0,
+            lowStockCount: 0, topProducts: const [], recentSales: [recentSale], stats: const {},
+          ),
+        ),
+      );
+    });
+
+    testWidgets('administrateur : un clic ouvre le détail de la vente', (tester) async {
+      await pumpScreen(tester);
+      await tester.tap(find.text(Convert.numberToDisplay(3000)).last);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SaleDetailPanel), findsOneWidget);
+      expect(find.text('Riz 5 kg'), findsOneWidget);
+    });
+
+    testWidgets("caissier : la ligne ne s'ouvre pas", (tester) async {
+      userService.set('Caissier', UserRole.cashier);
+      await pumpScreen(tester);
+      await tester.tap(find.text(Convert.numberToDisplay(3000)).last);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SaleDetailPanel), findsNothing);
+    });
   });
 
   double rowOf(WidgetTester tester, String label) => tester.getTopLeft(find.text(label.toUpperCase())).dy;
