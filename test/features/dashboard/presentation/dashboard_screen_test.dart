@@ -143,6 +143,14 @@ void main() {
     expect(find.text(AppTexts.dashboardSales.toUpperCase()), findsOneWidget);
   });
 
+  testWidgets('valeurs des cartes Crédits et Stock faible', (tester) async {
+    await pumpScreen(tester);
+    expect(find.text(AppTexts.dashboardCreditsValue(1, Convert.numberToDisplay(3000))), findsOneWidget);
+    expect(find.text(AppTexts.dashboardLowStockValue(2)), findsOneWidget);
+    expect(AppTexts.dashboardLowStockValue(2), '2 articles');
+    expect(AppTexts.dashboardCreditsValue(1, '3 000'), '1 crédit · 3 000');
+  });
+
   double rowOf(WidgetTester tester, String label) => tester.getTopLeft(find.text(label.toUpperCase())).dy;
 
   testWidgets('administrateur : six cartes en deux rangées pleines de trois', (tester) async {

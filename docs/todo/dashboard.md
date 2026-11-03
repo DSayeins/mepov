@@ -73,7 +73,9 @@ chiffres faux (1 à 4), puis l'interface et le code.
 - [x] **11. `_StatCard` duplique `AppStatCard`** à l'identique.
   — Corrigé : `_StatCard` supprimé ; `AppStatCard` reçoit `onTap` (focus clavier, chevron, bordure au
   survol). Les cartes du tableau de bord perdent leur ombre portée, comme celles des autres écrans.
-- [ ] **12. Textes en dur** : `'crédit${…}'`, `'article${…}'`, mois du graphique (`'Jan'`, `'Fév'`…).
+- [x] **12. Textes en dur** : `'crédit${…}'`, `'article${…}'`, mois du graphique (`'Jan'`, `'Fév'`…).
+  — Corrigé : `AppTexts.dashboardCreditsValue`, `dashboardLowStockValue` ; mois du graphique lus dans
+  `AppTexts.clockMonths` (même liste, déjà présente). Test d'écran.
 - [ ] **13. Styles hors tokens** : six `TextStyle(` en dur, couleurs du podium or / argent / bronze (déjà
   relevé au point 16 de `ui-ux-audit.md`).
 - [ ] **14. Tests** : aucun test du BLoC, de l'écran ni des cartes ; seule la requête des meilleures

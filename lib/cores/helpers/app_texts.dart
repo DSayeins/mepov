@@ -499,6 +499,10 @@ class AppTexts {
   static const String dashboardEncaisse    = 'Encaissé du jour';
   static const String dashboardCredits     = 'Crédits en attente';
   static const String dashboardLowStock    = 'Stock faible';
+  /// « 2 crédits · 15 000 » : nombre de crédits en attente et restant dû (déjà formaté).
+  static String dashboardCreditsValue(int count, String amount) =>
+      '$count crédit${count > 1 ? 's' : ''} · $amount';
+  static String dashboardLowStockValue(int count) => '$count article${count > 1 ? 's' : ''}';
   static const String dashboardRecent      = 'Dernières ventes';
   static const String dashboardQty         = 'Qté vendue';
 

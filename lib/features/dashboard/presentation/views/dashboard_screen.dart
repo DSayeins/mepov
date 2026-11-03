@@ -171,14 +171,14 @@ class _DashboardViewState extends State<_DashboardView> {
       AppStatCard(
         onTap: () => context.go(AppRoutes.credits),
         label: AppTexts.dashboardCredits,
-        value: '${data.creditsCount} crédit${data.creditsCount > 1 ? "s" : ""} · ${Convert.numberToDisplay(data.creditsAmount)}',
+        value: AppTexts.dashboardCreditsValue(data.creditsCount, Convert.numberToDisplay(data.creditsAmount)),
         icon: Icons.hourglass_empty_rounded,
         color: AppColors.warning,
       ),
       AppStatCard(
         onTap: () => context.go(AppRoutes.productsLowStock),
         label: AppTexts.dashboardLowStock,
-        value: '${data.lowStockCount} article${data.lowStockCount > 1 ? "s" : ""}',
+        value: AppTexts.dashboardLowStockValue(data.lowStockCount),
         icon: Icons.warning_amber_rounded,
         color: AppColors.danger,
       ),
@@ -458,8 +458,6 @@ class _MonthlyStatsChart extends StatelessWidget {
   /// Année des montants (celle de la requête : l'année en cours).
   final int year;
 
-  static const _months = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'];
-
   @override
   Widget build(BuildContext context) {
     final currentMonth = DateTime.now().month;
@@ -512,7 +510,7 @@ class _MonthlyStatsChart extends StatelessWidget {
                         return Padding(
                           padding: const EdgeInsets.only(top: 6),
                           child: Text(
-                            _months[value.toInt()],
+                            AppTexts.clockMonths[value.toInt()],
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w600,
