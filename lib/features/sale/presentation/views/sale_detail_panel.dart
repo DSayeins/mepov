@@ -205,7 +205,7 @@ class SaleTypeBadge extends StatelessWidget {
         decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.sm)),
         child: Text(
           label,
-          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color),
+          style: AppTextStyles.captionMedium.copyWith(fontWeight: FontWeight.w600, color: color),
         ),
       ),
     );
@@ -235,7 +235,7 @@ class SaleStatusBadge extends StatelessWidget {
         decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.sm)),
         child: Text(
           label,
-          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color),
+          style: AppTextStyles.captionMedium.copyWith(fontWeight: FontWeight.w600, color: color),
         ),
       ),
     );

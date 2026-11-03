@@ -146,8 +146,7 @@ class _ToggleBtnState extends State<_ToggleBtn> {
                       widget.label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
+                      style: AppTextStyles.captionMedium.copyWith(
                         fontWeight: widget.active ? FontWeight.w600 : FontWeight.w400,
                         color: widget.active ? widget.activeColor : AppColors.textSecondary,
                       ),
@@ -275,8 +274,7 @@ class _PaymentButtonState extends State<_PaymentButton> {
               const SizedBox(width: AppSpacing.xs),
               Text(
                 widget.label,
-                style: TextStyle(
-                  fontSize: 12,
+                style: AppTextStyles.captionMedium.copyWith(
                   fontWeight: widget.selected ? FontWeight.w600 : FontWeight.w400,
                   color: widget.selected ? color : AppColors.textSecondary,
                 ),

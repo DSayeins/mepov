@@ -223,7 +223,7 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
                     ),
                     child: Text(
                       '$count',
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.accent),
+                      style: AppTextStyles.captionMedium.copyWith(fontWeight: FontWeight.w700, color: AppColors.accent),
                     ),
                   )
                 : const SizedBox.shrink(key: ValueKey(0)),
@@ -314,13 +314,9 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
                 Convert.numberToDisplay(total),
                 key: const Key('sale-total'),
                 // Chiffre principal de la caisse : nettement plus grand que les titres (24 à 36 selon l'écran).
-                style: TextStyle(
-                  fontFamily: AppTextStyles.fontFamilyMono,
-                  fontSize: 30 * scale,
-                  fontWeight: FontWeight.w700,
-                  color: total > 0 ? AppColors.textPrimary : AppColors.textMuted,
-                  letterSpacing: -0.5,
-                ),
+                style: AppTextStyles.amountTotal
+                    .copyWith(color: total > 0 ? AppColors.textPrimary : AppColors.textMuted)
+                    .scaled(scale),
               ),
             ],
           ),
@@ -430,7 +426,7 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
                       children: [
                         Icon(_mode == _SaleMode.remboursement ? Icons.undo_rounded : Icons.check_rounded, size: 16),
                         const SizedBox(width: AppSpacing.xs),
-                        Text(label, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                        Text(label, style: AppTextStyles.button),
                         const SizedBox(width: AppSpacing.sm),
                         // Raccourci visible sur le bouton (pas seulement dans l'info-bulle).
                         DecoratedBox(

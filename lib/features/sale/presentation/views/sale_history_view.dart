@@ -365,7 +365,7 @@ class _ItemsCountBadge extends StatelessWidget {
         decoration: BoxDecoration(color: AppColors.bgElevated, borderRadius: BorderRadius.circular(AppRadius.sm)),
         child: Text(
           '$count',
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
+          style: AppTextStyles.captionMedium.copyWith(fontWeight: FontWeight.w600),
         ),
       ),
     );

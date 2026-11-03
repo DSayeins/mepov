@@ -250,10 +250,10 @@ class _SaleSearchFieldState extends State<_SaleSearchField> {
           },
           // Garde le focus après Entrée : la douchette enchaîne les codes.
           onEditingComplete: () {},
-          style: AppTextStyles.body.copyWith(fontSize: 13),
+          style: AppTextStyles.bodySm.copyWith(color: AppColors.textPrimary),
           decoration: InputDecoration(
             hintText: AppTexts.saleSearchHint,
-            hintStyle: AppTextStyles.inputHint.copyWith(fontSize: 13),
+            hintStyle: AppTextStyles.bodySm.copyWith(color: AppColors.textMuted),
             prefixIcon: const Icon(Icons.search_rounded, size: 16, color: AppColors.textMuted),
             // Bouton : atteignable au clavier (Tab, Entrée), avec son info-bulle.
             suffixIcon: widget.query.isNotEmpty
@@ -399,7 +399,7 @@ class _SaleStockCell extends StatelessWidget {
           // Quantité réelle : un stock négatif signale un écart à corriger.
           child: Text(
             '${product.quantity}',
-            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.danger),
+            style: AppTextStyles.captionMedium.copyWith(fontWeight: FontWeight.w600, color: AppColors.danger),
           ),
         ),
       );
@@ -418,7 +418,7 @@ class _SaleStockCell extends StatelessWidget {
               const SizedBox(width: 4),
               Text(
                 '${product.quantity}',
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.warning),
+                style: AppTextStyles.captionMedium.copyWith(fontWeight: FontWeight.w600, color: AppColors.warning),
               ),
             ],
           ),

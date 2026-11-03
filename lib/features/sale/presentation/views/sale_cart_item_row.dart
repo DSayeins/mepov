@@ -39,13 +39,13 @@ class _CartItemRowState extends State<_CartItemRow> {
               children: [
                 Text(
                   widget.item.productName,
-                  style: TextStyle(fontSize: 13 * scale, fontWeight: FontWeight.w500, color: AppColors.textPrimary),
+                  style: AppTextStyles.label.scaled(scale),
                   overflow: TextOverflow.ellipsis,
                 ),
                 SizedBox(height: scale),
                 Text(
                   AppTexts.saleUnitPrice(Convert.numberToDisplay(widget.item.unitPrice)),
-                  style: TextStyle(fontSize: 11 * scale, color: AppColors.textMuted),
+                  style: AppTextStyles.caption.scaled(scale),
                 ),
               ],
             ),
@@ -71,12 +71,7 @@ class _CartItemRowState extends State<_CartItemRow> {
             width: 80 * scale,
             child: Text(
               Convert.numberToDisplay(widget.item.subtotal),
-              style: TextStyle(
-                fontFamily: AppTextStyles.fontFamilyMono,
-                fontSize: 14 * scale,
-                fontWeight: FontWeight.w700,
-                color: AppColors.accent,
-              ),
+              style: AppTextStyles.amount.copyWith(fontWeight: FontWeight.w700, color: AppColors.accent).scaled(scale),
               textAlign: TextAlign.right,
             ),
           ),
@@ -227,7 +222,7 @@ class _QuantityControlsState extends State<_QuantityControls> {
       height: 28 * scale,
       decoration: BoxDecoration(
         border: Border.all(color: _editing ? AppColors.accent : AppColors.border, width: _editing ? 1.5 : 1),
-        borderRadius: BorderRadius.circular(14 * scale),
+        borderRadius: BorderRadius.circular(AppRadius.md * scale),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -242,11 +237,7 @@ class _QuantityControlsState extends State<_QuantityControls> {
                 textAlign: TextAlign.center,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                style: TextStyle(
-                  fontFamily: AppTextStyles.fontFamilyMono,
-                  fontSize: 12 * scale,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: AppTextStyles.amountXs.copyWith(fontWeight: FontWeight.w600).scaled(scale),
                 decoration: const InputDecoration(
                   border: InputBorder.none,
                   isDense: true,
@@ -264,11 +255,7 @@ class _QuantityControlsState extends State<_QuantityControls> {
                 color: focused ? AppColors.bgHover : null,
                 child: Text(
                   '${widget.quantity}',
-                  style: TextStyle(
-                    fontFamily: AppTextStyles.fontFamilyMono,
-                    fontSize: 12 * scale,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: AppTextStyles.amountXs.copyWith(fontWeight: FontWeight.w600).scaled(scale),
                   textAlign: TextAlign.center,
                 ),
               ),

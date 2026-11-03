@@ -205,6 +205,15 @@ class AppTextStyles {
     letterSpacing: 0.3,
   );
 
+  /// Total à payer de la caisse : chiffre principal de l'écran.
+  static const TextStyle amountTotal = TextStyle(
+    fontFamily: 'JetBrainsMono',
+    fontSize: 30,
+    fontWeight: FontWeight.w700,
+    color: AppColors.textPrimary,
+    letterSpacing: -0.5,
+  );
+
   // ─────────────────────────────────────────────
   //  BARRE LATÉRALE (fond sombre)
   // ─────────────────────────────────────────────
@@ -238,4 +247,10 @@ class AppTextStyles {
     fontWeight: FontWeight.w700,
     color: AppColors.sidebarTextActive,
   );
+}
+
+/// Taille adaptée à l'écran (facteur de la caisse, borné entre 0,8 et 1,2) sans quitter les jetons :
+/// `AppTextStyles.label.scaled(scale)`.
+extension ScaledTextStyle on TextStyle {
+  TextStyle scaled(double factor) => copyWith(fontSize: (fontSize ?? 14) * factor);
 }

@@ -56,8 +56,7 @@ class _ClientPickerState extends State<_ClientPicker> {
               Expanded(
                 child: Text(
                   hasClient ? widget.selected!.name : AppTexts.clientSelect,
-                  style: TextStyle(
-                    fontSize: 13,
+                  style: AppTextStyles.label.copyWith(
                     fontWeight: hasClient ? FontWeight.w500 : FontWeight.w400,
                     color: hasClient ? AppColors.textPrimary : AppColors.textMuted,
                   ),
@@ -230,7 +229,7 @@ class _ClientTileState extends State<_ClientTile> {
                 alignment: Alignment.center,
                 child: Text(
                   widget.client.initial,
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.accent),
+                  style: AppTextStyles.label.copyWith(fontWeight: FontWeight.w700, color: AppColors.accent),
                 ),
               ),
               const SizedBox(width: AppSpacing.md),
