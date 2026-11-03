@@ -62,6 +62,7 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
   14) ; 18 `EdgeInsets` à valeurs brutes.
 - [ ] **16. Couleurs en dur** : podium or / argent / bronze dans `dashboard_screen.dart` ;
   `Color(0xFF080C12)` dans `first_setup_screen.dart`, doublon de `AppColors.sidebarBg`.
+  Podium : fait (`AppColors.rank*`, point 13 de `dashboard.md`) ; reste `first_setup_screen.dart`.
 - [ ] **17. Échelle typographique trop serrée** : h1 / h2 / h3 = 20 / 18 / 16, hiérarchie à peine
   perceptible.
 - [ ] **18. Composants dupliqués** : trois champs de recherche (`AppSearchField`, `_SaleSearchField`,

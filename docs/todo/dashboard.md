@@ -76,8 +76,11 @@ chiffres faux (1 à 4), puis l'interface et le code.
 - [x] **12. Textes en dur** : `'crédit${…}'`, `'article${…}'`, mois du graphique (`'Jan'`, `'Fév'`…).
   — Corrigé : `AppTexts.dashboardCreditsValue`, `dashboardLowStockValue` ; mois du graphique lus dans
   `AppTexts.clockMonths` (même liste, déjà présente). Test d'écran.
-- [ ] **13. Styles hors tokens** : six `TextStyle(` en dur, couleurs du podium or / argent / bronze (déjà
+- [x] **13. Styles hors tokens** : six `TextStyle(` en dur, couleurs du podium or / argent / bronze (déjà
   relevé au point 16 de `ui-ux-audit.md`).
+  — Corrigé : couleurs du podium en tokens (`AppColors.rankGold`… `rankBronzeBorder`), nouveau style
+  `AppTextStyles.badge` (pastilles, mois de l'axe), montants en `amountXs` ; plus aucun `TextStyle(` ni
+  `Color(0x…)` dans l'écran. Petits écarts visuels : quantité et info-bulle du graphique en chasse fixe.
 - [ ] **14. Tests** : aucun test du BLoC, de l'écran ni des cartes ; seule la requête des meilleures
   ventes est testée (`dashboard_local_datasource_test.dart`). Les erreurs 1 à 3 se seraient vues avec une
   vente et un remboursement de test.

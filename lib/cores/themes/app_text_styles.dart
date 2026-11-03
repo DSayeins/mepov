@@ -158,6 +158,9 @@ class AppTextStyles {
   //  UTILITAIRES
   // ─────────────────────────────────────────────
 
+  /// Pastille et petit libellé (type de vente, mois d'un axe) ; couleur selon l'usage.
+  static const TextStyle badge = TextStyle(fontSize: 10, fontWeight: FontWeight.w600);
+
   static const TextStyle overline = TextStyle(
     fontSize: 11,
     fontWeight: FontWeight.w600,

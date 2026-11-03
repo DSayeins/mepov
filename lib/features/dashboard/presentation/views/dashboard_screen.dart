@@ -277,9 +277,9 @@ class _TopProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (Color rankColor, Color rankBg, Color borderColor) = switch (rank) {
-      1 => (const Color(0xFFB8860B), const Color(0xFFFFF8E1), const Color(0xFFFFD700)),
-      2 => (const Color(0xFF6B7280), const Color(0xFFF3F4F6), const Color(0xFFC0C0C0)),
-      3 => (const Color(0xFF92400E), const Color(0xFFFFF3E0), const Color(0xFFCD7F32)),
+      1 => (AppColors.rankGold, AppColors.rankGoldSoft, AppColors.rankGoldBorder),
+      2 => (AppColors.rankSilver, AppColors.rankSilverSoft, AppColors.rankSilverBorder),
+      3 => (AppColors.rankBronze, AppColors.rankBronzeSoft, AppColors.rankBronzeBorder),
       _ => (AppColors.textMuted, AppColors.bgSurface, AppColors.border),
     };
     final isPodium = rank <= 3;
@@ -304,7 +304,7 @@ class _TopProductCard extends StatelessWidget {
             child: Center(
               child: Text(
                 '$rank',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: rankColor),
+                style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.w700, color: rankColor),
               ),
             ),
           ),
@@ -321,7 +321,7 @@ class _TopProductCard extends StatelessWidget {
             ),
             child: Text(
               '${product.quantitySold}',
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.accent),
+              style: AppTextStyles.amountXs.copyWith(color: AppColors.accent),
             ),
           ),
         ],
@@ -436,7 +436,7 @@ class _RecentSaleCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 2),
                 decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.sm)),
-                child: Text(label, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: color)),
+                child: Text(label, style: AppTextStyles.badge.copyWith(color: color)),
               ),
             ],
           ),
@@ -511,9 +511,7 @@ class _MonthlyStatsChart extends StatelessWidget {
                           padding: const EdgeInsets.only(top: 6),
                           child: Text(
                             AppTexts.clockMonths[value.toInt()],
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w600,
+                            style: AppTextStyles.badge.copyWith(
                               color: month == currentMonth ? AppColors.accent : AppColors.textMuted,
                             ),
                           ),
@@ -543,7 +541,7 @@ class _MonthlyStatsChart extends StatelessWidget {
                     getTooltipColor: (_) => AppColors.bgElevated,
                     getTooltipItem: (group, _, rod, _) => BarTooltipItem(
                       Convert.numberToDisplay(rod.toY.toInt()),
-                      const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                      AppTextStyles.amountXs,
                     ),
                   ),
                 ),

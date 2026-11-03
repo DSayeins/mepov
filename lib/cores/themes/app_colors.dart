@@ -53,6 +53,17 @@ class AppColors {
   static const Color sidebarText = Color(0x8CFFFFFF); // 55 %
   static const Color sidebarTextActive = Colors.white;
 
+  // Podium des classements (1er, 2e, 3e) : texte, fond, bordure
+  static const Color rankGold = Color(0xFFB8860B);
+  static const Color rankGoldSoft = Color(0xFFFFF8E1);
+  static const Color rankGoldBorder = Color(0xFFFFD700);
+  static const Color rankSilver = Color(0xFF6B7280);
+  static const Color rankSilverSoft = Color(0xFFF3F4F6);
+  static const Color rankSilverBorder = Color(0xFFC0C0C0);
+  static const Color rankBronze = Color(0xFF92400E);
+  static const Color rankBronzeSoft = Color(0xFFFFF3E0);
+  static const Color rankBronzeBorder = Color(0xFFCD7F32);
+
   // Ombres
   static const Color shadow = Color(0xFF000000);
 
