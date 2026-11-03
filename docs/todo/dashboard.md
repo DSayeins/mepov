@@ -22,8 +22,9 @@ chiffres faux (1 à 4), puis l'interface et le code.
   défaut dans le graphique mensuel (`_monthlyStats`).
   — Corrigé : remboursements comptés en négatif (`_signedTotal`) dans la carte et le graphique. Test
   SQLite.
-- [ ] **3. « Ventes » compte les remboursements** : `COUNT(*)` sur toute la table `sales` (crédits
+- [x] **3. « Ventes » compte les remboursements** : `COUNT(*)` sur toute la table `sales` (crédits
   compris, ce qui se défend ; remboursements, non).
+  — Corrigé : seules les ventes et les ventes à crédit sont comptées. Test SQLite.
 - [ ] **4. « Stock faible » différent de « En alerte » des statistiques articles** : le tableau de bord
   exige `alert_threshold > 0`, `Product.isLowStock` compte aussi un article à stock nul ou négatif avec un
   seuil de 0. Deux nombres pour la même notion.

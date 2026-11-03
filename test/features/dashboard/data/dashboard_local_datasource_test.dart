@@ -65,6 +65,8 @@ void main() {
     await sale('r1', type: 'refund', at: now, total: 10000);
 
     final data = await datasource.get(now: now);
+    // Point 3 : le remboursement n'est pas compté comme une vente.
+    expect(data.salesCount, 2);
     expect(data.ca, 4000);
     expect(data.stats[now.month], 4000);
   });

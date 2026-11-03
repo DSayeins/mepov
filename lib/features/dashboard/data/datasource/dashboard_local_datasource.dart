@@ -13,7 +13,12 @@ class DashboardLocalDatasource {
   /// [now] : instant de référence (tests).
   Future<DashboardData> get({DateTime? now}) async {
     final today          = _Day(DatePreset.today.range(now: now));
-    final salesCount     = await _count('sales', where: today.sql('created_at'), args: today.args);
+    // Ventes et crédits ; un remboursement n'est pas une vente.
+    final salesCount     = await _count(
+      'sales',
+      where: "type IN ('sale', 'credit') AND ${today.sql('created_at')}",
+      args: today.args,
+    );
     final clientsCount   = await _count('clients', where: 'deleted_at IS NULL');
     final ca             = await _sum(
       'SELECT COALESCE(SUM($_signedTotal), 0) AS v FROM sales WHERE ${today.sql('created_at')}',
