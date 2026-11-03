@@ -124,6 +124,56 @@ void main() {
     });
   });
 
+  group('getLowMovementProducts', () {
+    // p1 et p2 (setUp) sont créés le 2026-10-01 : moins de 30 jours avant [now], donc jamais signalés.
+    final now = DateTime(2026, 10, 20, 12);
+
+    Future<void> oldProduct(String id, {int quantity = 5}) => db.insert('products', {
+      'id': id, 'name': 'Produit $id', 'price': 1000, 'quantity': quantity,
+      'created_at': DateTime(2026, 9, 1).toIso8601String(),
+    });
+
+    Future<void> movementAt(String id, String productId, DateTime at) => db.insert('movements', {
+      'id': id, 'product_id': productId, 'type': 'stock_out', 'quantity': 1, 'created_at': at.toIso8601String(),
+    });
+
+    test('un article ancien avec moins de 3 mouvements sur 30 jours est signalé', () async {
+      await oldProduct('a');
+      await movementAt('ma1', 'a', DateTime(2026, 10, 10));
+      await oldProduct('b');
+      for (var i = 0; i < 3; i++) {
+        await movementAt('mb$i', 'b', DateTime(2026, 10, 10 + i));
+      }
+
+      final products = await datasource.getLowMovementProducts(now: now);
+      expect(products.map((p) => p.id), ['a']);
+    });
+
+    test('un article créé il y a moins de 30 jours n\'est pas signalé', () async {
+      await db.insert('products', {
+        'id': 'new', 'name': 'Nouveau', 'price': 1000, 'quantity': 5,
+        'created_at': DateTime(2026, 10, 18).toIso8601String(),
+      });
+      expect(await datasource.getLowMovementProducts(now: now), isEmpty);
+    });
+
+    test('limite en heure locale : un mouvement juste après la limite compte', () async {
+      await oldProduct('a');
+      final since = now.subtract(const Duration(days: 30));
+      for (var i = 0; i < 3; i++) {
+        await movementAt('ma$i', 'a', since.add(Duration(minutes: i + 1)));
+      }
+      await movementAt('old', 'a', since.subtract(const Duration(minutes: 1)));
+
+      expect(await datasource.getLowMovementProducts(now: now), isEmpty);
+    });
+
+    test('un article sans stock n\'est pas signalé', () async {
+      await oldProduct('a', quantity: 0);
+      expect(await datasource.getLowMovementProducts(now: now), isEmpty);
+    });
+  });
+
   // Le repository refuse la suppression d'un produit qui a des mouvements : pas de mouvement orphelin.
   test('hasMovements : vrai seulement pour un produit qui a des mouvements', () async {
     await product('p3');

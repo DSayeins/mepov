@@ -1,5 +1,6 @@
 import 'package:mepov/cores/models/product.dart';
 import 'package:mepov/features/product/domain/models/product_sales_stat.dart';
+import 'package:mepov/features/product/domain/models/product_stats.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 /// Un produit supprimé reste en base avec `deleted_at` (synchronisé) ; il est exclu de toutes les
@@ -106,19 +107,26 @@ class ProductLocalDatasource {
     return rows.map(ProductSalesStat.fromMap).toList();
   }
 
-  /// Produits avec un stock > 0 et moins de [maxMovements] mouvements dans les [days] derniers jours.
-  Future<List<Product>> getLowMovementProducts({int days = 30, int maxMovements = 3}) async {
+  /// Produits avec un stock > 0, créés avant les [days] derniers jours (un article récent n'a pas encore
+  /// eu le temps de bouger), et moins de [maxMovements] mouvements sur ces jours. La limite est calculée
+  /// en heure locale, comme les dates enregistrées ([now] : instant de référence, pour les tests).
+  Future<List<Product>> getLowMovementProducts({
+    int days = ProductStats.lowMovementDays,
+    int maxMovements = ProductStats.lowMovementMaxMovements,
+    DateTime? now,
+  }) async {
+    final since = (now ?? DateTime.now()).subtract(Duration(days: days)).toIso8601String();
     final rows = await _db.rawQuery('''
       SELECT p.*, COUNT(m.id) AS move_count
       FROM products p
       LEFT JOIN movements m
         ON m.product_id = p.id
-        AND m.created_at >= date('now', '-$days days')
-      WHERE p.quantity > 0 AND p.deleted_at IS NULL
+        AND m.created_at >= ?
+      WHERE p.quantity > 0 AND p.deleted_at IS NULL AND p.created_at < ?
       GROUP BY p.id
       HAVING COUNT(m.id) < ?
-      ORDER BY move_count ASC
-    ''', [maxMovements]);
+      ORDER BY move_count ASC, p.name
+    ''', [since, since, maxMovements]);
     return rows.map(Product.fromMap).toList();
   }
 }

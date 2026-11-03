@@ -13,6 +13,7 @@ class AppStatsPanel<T> extends StatelessWidget {
     required this.items,
     required this.itemBuilder,
     this.loading = false,
+    this.subtitle,
   });
 
   final String title;
@@ -21,6 +22,9 @@ class AppStatsPanel<T> extends StatelessWidget {
   final List<T> items;
   final Widget Function(T item) itemBuilder;
   final bool loading;
+
+  /// Précision sous le titre (ex. : critère de sélection des éléments).
+  final String? subtitle;
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +49,11 @@ class AppStatsPanel<T> extends StatelessWidget {
               ],
             ),
           ),
+          if (subtitle != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.md),
+              child: Text(subtitle!, style: AppTextStyles.caption),
+            ),
           const Divider(height: 1),
           if (loading)
             const Padding(

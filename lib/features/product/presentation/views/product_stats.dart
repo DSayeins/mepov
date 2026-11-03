@@ -176,6 +176,10 @@ class _StatsPanels extends StatelessWidget {
                 if (lowMovement.isNotEmpty)
                   Expanded(child: AppStatsPanel<Product>(
                     title: AppTexts.productStatsLowMovement,
+                    subtitle: AppTexts.productStatsLowMovementHint(
+                      ProductStats.lowMovementMaxMovements,
+                      ProductStats.lowMovementDays,
+                    ),
                     icon: Icons.trending_down_rounded,
                     color: AppColors.textMuted,
                     items: lowMovement,

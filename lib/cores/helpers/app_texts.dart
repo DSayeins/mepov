@@ -250,6 +250,8 @@ class AppTexts {
   static const String productStatsLowStock = 'En alerte';
   static const String productStatsLowStockList  = 'Articles en alerte de stock';
   static const String productStatsLowMovement   = 'Faible taux de mouvement';
+  static String productStatsLowMovementHint(int maxMovements, int days) =>
+      'Moins de $maxMovements mouvements en $days jours (articles créés depuis plus de $days jours)';
   static const String productStatsBestSellers   = 'Plus vendus';
   static const String productStatsWorstSellers  = 'Moins vendus';
 

@@ -39,9 +39,13 @@ rend le reste testable, puis l'interface.
   d'achat » en dessous) et « Valeur au prix de vente » ; stocks nuls ou négatifs ignorés (`StockValue`,
   testé). Le backend ignore le champ à la synchronisation : demande dans
   `docs/backend/2026-11-03-sync-prix-achat.md`.
-- [ ] **6. « Faible taux de mouvement »** : un article créé il y a moins de 30 jours, sans mouvement, est
+- [x] **6. « Faible taux de mouvement »** : un article créé il y a moins de 30 jours, sans mouvement, est
   classé dormant ; seuils (30 jours, moins de 3 mouvements) en dur et invisibles ; `date('now')` est en
   UTC alors que les dates sont enregistrées en heure locale.
+  — Corrigé : un article créé dans les 30 derniers jours n'est plus signalé ; limite calculée en Dart en
+  heure locale (plus de `date('now')`) ; seuils nommés (`ProductStats.lowMovementDays`,
+  `lowMovementMaxMovements`) et affichés sous le titre du panneau (`AppStatsPanel.subtitle`). Tests
+  SQLite (ancien, récent, limite, sans stock).
 - [ ] **15. « Plus vendus » du tableau de bord : mêmes défauts** (`_topProducts` dans
   `dashboard_local_datasource.dart`) : regroupé par nom, sans période, et les remboursements y sont
   comptés comme des ventes (aucun filtre sur `sales.type`). À aligner sur la requête corrigée des
