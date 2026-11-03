@@ -16,6 +16,7 @@ import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
 import 'package:mepov/cores/widgets/app_refresh_button.dart';
+import 'package:mepov/cores/widgets/app_stat_card.dart';
 import 'package:mepov/features/dashboard/presentation/bloc/dashboard_bloc.dart';
 
 // ─────────────────────────────────────────────
@@ -141,40 +142,40 @@ class _DashboardViewState extends State<_DashboardView> {
   Widget _buildStatGrid(BuildContext context, DashboardData data) {
     // Flux du jour (montants réservés aux administrateurs), puis états actuels.
     final cards = [
-      _StatCard(
+      AppStatCard(
         label: AppTexts.dashboardSales,
         value: '${data.salesCount}',
         icon: Icons.receipt_long_outlined,
         color: AppColors.accent,
       ),
       if (sl<UserService>().isAdmin) ...[
-        _StatCard(
+        AppStatCard(
           label: AppTexts.dashboardCA,
           value: Convert.numberToDisplay(data.ca),
           icon: Icons.trending_up_rounded,
           color: AppColors.success,
         ),
-        _StatCard(
+        AppStatCard(
           label: AppTexts.dashboardEncaisse,
           value: Convert.numberToDisplay(data.totalEncaisse),
           icon: Icons.payments_outlined,
           color: AppColors.success,
         ),
       ],
-      _StatCard(
+      AppStatCard(
         label: AppTexts.dashboardClients,
         value: '${data.clientsCount}',
         icon: Icons.people_outline,
         color: AppColors.accent,
       ),
-      _StatCard(
+      AppStatCard(
         onTap: () => context.go(AppRoutes.credits),
         label: AppTexts.dashboardCredits,
         value: '${data.creditsCount} crédit${data.creditsCount > 1 ? "s" : ""} · ${Convert.numberToDisplay(data.creditsAmount)}',
         icon: Icons.hourglass_empty_rounded,
         color: AppColors.warning,
       ),
-      _StatCard(
+      AppStatCard(
         onTap: () => context.go(AppRoutes.productsLowStock),
         label: AppTexts.dashboardLowStock,
         value: '${data.lowStockCount} article${data.lowStockCount > 1 ? "s" : ""}',
@@ -214,89 +215,6 @@ class _DashboardViewState extends State<_DashboardView> {
         const SizedBox(width: AppSpacing.xl),
         Expanded(child: _RecentSalesPanel(sales: data.recentSales)),
       ],
-    );
-  }
-}
-
-// ─────────────────────────────────────────────
-//  STAT CARD
-// ─────────────────────────────────────────────
-
-class _StatCard extends StatefulWidget {
-  const _StatCard({required this.label, required this.value, required this.icon, required this.color, this.onTap});
-
-  final String label;
-  final String value;
-  final IconData icon;
-  final Color color;
-
-  /// Écran détaillé de l'indicateur ; carte cliquable (souris, Tab puis Entrée ou Espace) si renseigné.
-  final VoidCallback? onTap;
-
-  @override
-  State<_StatCard> createState() => _StatCardState();
-}
-
-class _StatCardState extends State<_StatCard> {
-  bool _highlighted = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final onTap = widget.onTap;
-    final card = _buildCard();
-    if (onTap == null) return card;
-    return FocusableActionDetector(
-      mouseCursor: SystemMouseCursors.click,
-      onShowHoverHighlight: (v) => setState(() => _highlighted = v),
-      onShowFocusHighlight: (v) => setState(() => _highlighted = v),
-      actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => onTap())},
-      child: GestureDetector(onTap: onTap, child: card),
-    );
-  }
-
-  Widget _buildCard() {
-    final w = widget;
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: AppColors.bgSurface,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: _highlighted ? AppColors.accent : AppColors.border),
-        boxShadow: [BoxShadow(color: AppColors.shadowOverlay(0.04), blurRadius: 8, offset: const Offset(0, 2))],
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: w.color.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(AppRadius.md),
-            ),
-            child: Icon(w.icon, size: 20, color: w.color),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  w.label.toUpperCase(),
-                  style: const TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textMuted,
-                    letterSpacing: 0.8,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(w.value, style: AppTextStyles.amount, overflow: TextOverflow.ellipsis),
-              ],
-            ),
-          ),
-          if (w.onTap != null) const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.textMuted),
-        ],
-      ),
     );
   }
 }

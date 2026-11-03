@@ -4,7 +4,7 @@ import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
 
-class AppStatCard extends StatelessWidget {
+class AppStatCard extends StatefulWidget {
   const AppStatCard({
     super.key,
     required this.label,
@@ -13,6 +13,7 @@ class AppStatCard extends StatelessWidget {
     required this.color,
     this.valueColor,
     this.subtitle,
+    this.onTap,
   });
 
   final String label;
@@ -26,14 +27,39 @@ class AppStatCard extends StatelessWidget {
   /// Précision affichée sous la valeur (ex. : éléments non comptés).
   final String? subtitle;
 
+  /// Écran détaillé de l'indicateur ; carte cliquable (souris, Tab puis Entrée ou Espace) si renseigné,
+  /// avec un chevron et une bordure accent au survol ou au focus.
+  final VoidCallback? onTap;
+
+  @override
+  State<AppStatCard> createState() => _AppStatCardState();
+}
+
+class _AppStatCardState extends State<AppStatCard> {
+  bool _highlighted = false;
+
   @override
   Widget build(BuildContext context) {
+    final onTap = widget.onTap;
+    final card = _buildCard();
+    if (onTap == null) return card;
+    return FocusableActionDetector(
+      mouseCursor: SystemMouseCursors.click,
+      onShowHoverHighlight: (v) => setState(() => _highlighted = v),
+      onShowFocusHighlight: (v) => setState(() => _highlighted = v),
+      actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => onTap())},
+      child: GestureDetector(onTap: onTap, child: card),
+    );
+  }
+
+  Widget _buildCard() {
+    final w = widget;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
         color: AppColors.bgSurface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: _highlighted ? AppColors.accent : AppColors.border),
       ),
       child: Row(
         children: [
@@ -41,10 +67,10 @@ class AppStatCard extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.1),
+              color: w.color.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(AppRadius.md),
             ),
-            child: Icon(icon, size: 20, color: color),
+            child: Icon(w.icon, size: 20, color: w.color),
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
@@ -52,7 +78,7 @@ class AppStatCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  label.toUpperCase(),
+                  w.label.toUpperCase(),
                   style: const TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
@@ -62,17 +88,18 @@ class AppStatCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  value,
-                  style: AppTextStyles.amount.copyWith(color: valueColor),
+                  w.value,
+                  style: AppTextStyles.amount.copyWith(color: w.valueColor),
                   overflow: TextOverflow.ellipsis,
                 ),
-                if (subtitle != null) ...[
+                if (w.subtitle != null) ...[
                   const SizedBox(height: 2),
-                  Text(subtitle!, style: AppTextStyles.caption, overflow: TextOverflow.ellipsis),
+                  Text(w.subtitle!, style: AppTextStyles.caption, overflow: TextOverflow.ellipsis),
                 ],
               ],
             ),
           ),
+          if (w.onTap != null) const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.textMuted),
         ],
       ),
     );
