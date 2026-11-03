@@ -79,7 +79,7 @@ rend le reste testable, puis l'interface.
   (remplace `GetBestSellers`, `GetWorstSellers`, `GetLowMovementProducts`), `ProductStatsBloc`
   (chargement, chargé, échec) fourni par l'onglet. Requêtes inchangées (points 1 à 4). Tests du BLoC et
   du dépôt.
-- [ ] **13. Textes en dur** : `'$qty unité${…}'` (deux fois).
+- [x] **13. Textes en dur** : `'$qty unité${…}'` (deux fois). — Corrigé : `AppTexts.productStatsUnits`.
 - [ ] **14. Tests** : aucun test des requêtes de statistiques ni de l'écran (seuls les échecs du
   repository sont couverts).
 

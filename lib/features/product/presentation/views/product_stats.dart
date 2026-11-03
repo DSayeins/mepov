@@ -256,7 +256,7 @@ class _SalesStatRow extends StatelessWidget {
           ),
           const SizedBox(width: AppSpacing.md),
           Text(
-            '$qty unité${qty > 1 ? "s" : ""}',
+            AppTexts.productStatsUnits(qty),
             style: AppTextStyles.amountXs,
           ),
         ],
@@ -285,7 +285,7 @@ class _ProductStatRow extends StatelessWidget {
           ),
           const SizedBox(width: AppSpacing.md),
           Text(
-            '${product.quantity} unité${product.quantity > 1 ? "s" : ""}',
+            AppTexts.productStatsUnits(product.quantity),
             style: AppTextStyles.bodySm.copyWith(color: AppColors.textMuted),
           ),
           const SizedBox(width: AppSpacing.md),
