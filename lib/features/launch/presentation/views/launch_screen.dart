@@ -50,7 +50,8 @@ class _LaunchView extends StatelessWidget {
                 angle: -pi / 18,
                 child: Text(
                   AppTexts.appInitial,
-                  style: TextStyle(
+                  // Filigrane décoratif : taille propre à ce seul usage.
+                  style: AppTextStyles.display.copyWith(
                     fontSize: 520,
                     fontWeight: FontWeight.w800,
                     color: AppColors.textPrimary.withValues(alpha: 0.03),
@@ -125,9 +126,9 @@ class _ErrorSection extends StatelessWidget {
         const SizedBox(height: AppSpacing.lg),
         TextButton(
           onPressed: () => context.read<LaunchBloc>().add(const LaunchInitEvent()),
-          child: const Text(
+          child: Text(
             AppTexts.retry,
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 0.5),
+            style: AppTextStyles.captionMedium.copyWith(fontWeight: FontWeight.w600, letterSpacing: 0.5),
           ),
         ),
       ],

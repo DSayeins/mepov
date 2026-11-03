@@ -96,10 +96,13 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
   sont hors du thème), 10 rayons et 17 `EdgeInsets` bruts. Décidé : jeton le plus proche (écarts de 1 px
   acceptés), en 4 lots. Lot 1 fait : widgets partagés (marque, onglet, puce de filtre, barre du haut,
   recherche). Lot 2 fait : caisse et historique des ventes (jeton `amountTotal`, extension `scaled`
-  pour le facteur d'échelle de la caisse). Restent : première configuration et lancement, autres écrans.
-- [ ] **16. Couleurs en dur** : podium or / argent / bronze dans `dashboard_screen.dart` ;
+  pour le facteur d'échelle de la caisse). Lot 3 fait : première configuration et lancement (jeton
+  `displayHero`, opacités nommées de la barre latérale ; filigrane de 520 px gardé tel quel). Reste : autres
+  écrans.
+- [x] **16. Couleurs en dur** : podium or / argent / bronze dans `dashboard_screen.dart` ;
   `Color(0xFF080C12)` dans `first_setup_screen.dart`, doublon de `AppColors.sidebarBg`.
-  Podium : fait (`AppColors.rank*`, point 13 de `dashboard.md`) ; reste `first_setup_screen.dart`.
+  Podium : fait (`AppColors.rank*`, point 13 de `dashboard.md`) ; `first_setup_screen.dart` : fait
+  (`AppColors.sidebarBg`, lot 3 du point 15).
 - [ ] **17. Échelle typographique trop serrée** : h1 / h2 / h3 = 20 / 18 / 16, hiérarchie à peine
   perceptible.
 - [ ] **18. Composants dupliqués** : trois champs de recherche (`AppSearchField`, `_SaleSearchField`,

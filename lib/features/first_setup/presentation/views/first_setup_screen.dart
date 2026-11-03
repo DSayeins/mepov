@@ -72,7 +72,7 @@ class _LeftPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: const Color(0xFF080C12),
+      color: AppColors.sidebarBg,
       child: Stack(
         children: [
           Positioned.fill(child: CustomPaint(painter: _DotGridPainter())),
@@ -111,15 +111,12 @@ class _LeftPanel extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppRadius.sm),
           ),
           alignment: Alignment.center,
-          child: const Text(
-            'M',
-            style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700),
-          ),
+          child: const Text(AppTexts.appInitial, style: AppTextStyles.navLogo),
         ),
         const SizedBox(width: AppSpacing.sm),
         Text(
           AppTexts.appName.toUpperCase(),
-          style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 3),
+          style: AppTextStyles.navBrand,
         ),
       ],
     );
@@ -136,18 +133,12 @@ class _LeftPanel extends StatelessWidget {
           const SizedBox(height: AppSpacing.xl),
           Text(
             step == 1 ? AppTexts.firstSetupStep1Title : step == 2 ? AppTexts.firstSetupStep2Title : AppTexts.firstSetupStep3Title,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 40,
-              fontWeight: FontWeight.w700,
-              height: 1.1,
-              letterSpacing: -1.5,
-            ),
+            style: AppTextStyles.displayHero,
           ),
           const SizedBox(height: AppSpacing.lg),
           Text(
             step == 1 ? AppTexts.firstSetupStep1Subtitle : step == 2 ? AppTexts.firstSetupStep2Subtitle : AppTexts.firstSetupStep3Subtitle,
-            style: TextStyle(color: Colors.white.withValues(alpha: 0.4), fontSize: 13, height: 1.6),
+            style: AppTextStyles.bodySm.copyWith(color: AppColors.sidebarIcon, height: 1.6),
           ),
         ],
       ),
@@ -173,7 +164,7 @@ class _LeftPanel extends StatelessWidget {
       children: [
         Container(width: double.infinity, height: 0.5, color: Colors.white.withValues(alpha: 0.1)),
         const SizedBox(height: AppSpacing.md),
-        Text(AppTexts.copyright, style: TextStyle(color: Colors.white.withValues(alpha: 0.2), fontSize: 11)),
+        Text(AppTexts.copyright, style: AppTextStyles.caption.copyWith(color: AppColors.sidebarSectionTitle)),
       ],
     );
   }
@@ -201,9 +192,8 @@ class _StepItem extends StatelessWidget {
             ? const Icon(Icons.check_rounded, size: 14, color: AppColors.accent)
             : Text(
                 number,
-                style: TextStyle(
-                  color: active ? AppColors.accent : Colors.white.withValues(alpha: 0.3),
-                  fontSize: 10,
+                style: AppTextStyles.badge.copyWith(
+                  color: active ? AppColors.accent : AppColors.sidebarLogout,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 1.5,
                 ),
@@ -211,7 +201,7 @@ class _StepItem extends StatelessWidget {
         const SizedBox(width: AppSpacing.md),
         Container(width: 20, height: 0.5, color: Colors.white24),
         const SizedBox(width: AppSpacing.md),
-        Text(text, style: TextStyle(color: color, fontSize: 13)),
+        Text(text, style: AppTextStyles.bodySm.copyWith(color: color)),
       ],
     );
   }

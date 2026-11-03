@@ -20,6 +20,15 @@ class AppTextStyles {
     height: 1.2,
   );
 
+  /// Grand titre d'accueil (première configuration), sur fond sombre.
+  static const TextStyle displayHero = TextStyle(
+    fontSize: 40,
+    fontWeight: FontWeight.w700,
+    color: AppColors.textInverse,
+    letterSpacing: -1.5,
+    height: 1.1,
+  );
+
   static const TextStyle displaySm = TextStyle(
     fontSize: 24,
     fontWeight: FontWeight.w700,
