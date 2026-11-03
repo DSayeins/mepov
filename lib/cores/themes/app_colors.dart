@@ -9,17 +9,19 @@ class AppColors {
   static const Color bgElevated = Color(0xFFF1F5F9);
   static const Color bgHover = Color(0xFFE2E8F0);
 
-  // Accent principal
-  static const Color accent = Color(0xFF4F8EF7);
+  // Accent principal et sémantiques : teintes pleines assez foncées pour un texte blanc dessus, ou pour
+  // être lues comme texte sur fond blanc (≥ 4,5:1, WCAG AA). Les fonds « soft » gardent les teintes
+  // claires d'origine (12 %), pour rester légers.
+  static const Color accent = Color(0xFF2563EB); // 5,2:1
   static const Color accentSoft = Color(0x1F4F8EF7);
   static const Color accentGlow = Color(0x594F8EF7);
 
   // Sémantiques
-  static const Color success = Color(0xFF34C984);
+  static const Color success = Color(0xFF15803D); // 5,0:1
   static const Color successSoft = Color(0x1F34C984);
-  static const Color warning = Color(0xFFF7A94F);
+  static const Color warning = Color(0xFFB45309); // 5,0:1
   static const Color warningSoft = Color(0x1FF7A94F);
-  static const Color danger = Color(0xFFF75F5F);
+  static const Color danger = Color(0xFFDC2626); // 4,8:1
   static const Color dangerSoft = Color(0x1FF75F5F);
   static const Color info = Color(0xFF5F8EF7);
   static const Color infoSoft = Color(0x1F5F8EF7);
@@ -34,7 +36,7 @@ class AppColors {
   // Textes
   static const Color textPrimary = Color(0xFF0F172A);
   static const Color textSecondary = Color(0xFF475569);
-  static const Color textMuted = Color(0xFF94A3B8);
+  static const Color textMuted = Color(0xFF64748B); // 4,8:1 sur blanc
   static const Color textInverse = Colors.white;
 
   // Bordures & Diviseurs

@@ -9,12 +9,15 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
 
 ## 🔴 Critique
 
-- [ ] **1. Contraste insuffisant sur les actions principales** : texte blanc sur `success` `#34C984`
+- [x] **1. Contraste insuffisant sur les actions principales** : texte blanc sur `success` `#34C984`
   ≈ 2,1:1, sur `warning` `#F7A94F` ≈ 2,0:1, sur `accent` `#4F8EF7` ≈ 3,2:1 (WCAG AA : 4,5:1). Le
   bouton « Valider » de la caisse (`sale_cart_panel.dart`) prend ces couleurs selon le mode. Même
   problème pour `textMuted` `#94A3B8` sur blanc (≈ 2,6:1) : dates, badges boutique / utilisateur de
   la barre du haut, placeholders. Prévoir des teintes foncées pour le texte et les fonds pleins, et
-  garder les teintes actuelles pour les fonds « soft ».
+  garder les teintes actuelles pour les fonds « soft ». — Corrigé : accent `#2563EB`, success `#15803D`,
+  warning `#B45309`, danger `#DC2626`, textMuted `#64748B` (toutes ≥ 4,5:1 avec le blanc) ; fonds
+  « soft » inchangés. Test de contraste (`app_colors_test.dart`). `info` (`#5F8EF7`, icône du snackbar
+  d'information) n'a pas été modifié. Rendu non vérifié dans l'app lancée.
 - [ ] **2. Blocage de clôture sans explication** : avec une caisse de la veille non clôturée,
   `appRedirect` (`app_router.dart`) renvoie toute route vers `/closure`, mais aucun texte ne dit
   pourquoi (rien sur « la veille » dans `AppTexts`). Les clics dans la barre latérale semblent sans
