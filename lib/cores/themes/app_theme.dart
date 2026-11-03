@@ -69,14 +69,14 @@ class AppTheme {
       ),
     ),
 
-    // ── ElevatedButton ──
-    elevatedButtonTheme: ElevatedButtonThemeData(
-      style: ElevatedButton.styleFrom(
+    // ── FilledButton ── (bouton d'action principal de l'app ; sans thème, pilule Material 3)
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
         backgroundColor: AppColors.accent,
         foregroundColor: AppColors.textInverse,
         textStyle: AppTextStyles.button,
-        elevation: 0,
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+        // Marges par défaut de Material 3 (pas de marge verticale) : les boutons de hauteur fixe, comme
+        // Valider de la caisse (32 px sur petit écran), ne rognent pas leur libellé.
         shape: RoundedRectangleBorder(borderRadius: AppRadius.small),
       ),
     ),

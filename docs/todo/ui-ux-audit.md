@@ -78,9 +78,12 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
 
 ## 🟡 Cohérence du design system
 
-- [ ] **13. Formes de boutons incohérentes** : `FilledButton` (42 usages) sans `filledButtonTheme`, donc
+- [x] **13. Formes de boutons incohérentes** : `FilledButton` (42 usages) sans `filledButtonTheme`, donc
   en pilule Material 3 (connexion, clôture, « Réessayer »), alors que le bouton de vente force un
-  rayon de 8. `elevatedButtonTheme` est défini mais `ElevatedButton` n'est jamais utilisé.
+  rayon de 8. `elevatedButtonTheme` est défini mais `ElevatedButton` n'est jamais utilisé. — Corrigé :
+  `filledButtonTheme` (accent, coins de 8, `AppTextStyles.button`, marges par défaut de Material 3) à
+  la place de l'`elevatedButtonTheme` inutilisé. Testé (`app_theme_test.dart`). Les boutons qui forcent
+  encore leur forme (Valider de la caisse) restent identiques ; non vérifié dans l'app lancée.
 - [ ] **14. Snackbars en trois styles** : `AppSnackBar` sur `bgElevated` `#F1F5F9`, presque invisible
   sur le fond `#F8FAFC` ; `snackBarTheme` prévoit un fond foncé ; la connexion en a un troisième.
 - [ ] **15. Styles hors tokens** : 88 `TextStyle(` et 92 `fontSize:` en dur hors `cores/themes`
