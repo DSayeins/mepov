@@ -1,0 +1,48 @@
+# Composant AppTable — reste à faire
+
+État au 2026-11-03, après audit de `lib/cores/widgets/app_table.dart` et de ses 9 usages (clients,
+crédits, dépenses, catégories de dépense, journal, mouvements, historique des ventes, articles de la
+caisse, destinations de transfert). L'application n'a pas été lancée.
+
+Ordre conseillé : d'abord le rechargement (1) et le clavier (2), qui touchent directement la caisse, puis
+l'erreur (3) et la sélection (4), puis le reste.
+
+## 🔴 Comportement
+
+- [ ] **1. La liste se vide à chaque rechargement** : `isLoading` remplace tout le corps par un spinner.
+  Sur la caisse, chaque vente relance le chargement des articles (`SaleScreen` → `LoadProductsRequested`
+  → `ProductLoading`) : la liste disparaît puis revient en haut, la position est perdue. Même défaut sur
+  les 9 tableaux à chaque rafraîchissement. Garder les lignes sous une barre de progression, comme l'écran
+  Caisse et le tableau de bord.
+- [ ] **2. Lignes inaccessibles au clavier** : `GestureDetector` seul ; ni focus, ni flèches, ni Entrée.
+  Impossible de choisir un article de la caisse sans souris. Seuls les boutons d'action
+  (`AppTableAction`) prennent le focus, un par un, ligne après ligne.
+- [ ] **3. Pas d'état d'erreur** : ni `error` ni `onRetry` ; les écrans passent une liste vide en cas
+  d'échec et le tableau affiche « Aucune donnée » (point 3 de `ui-ux-audit.md`).
+- [ ] **4. Sélection confondue avec le survol, comparée par égalité** : même fond et même barre accent
+  pour une ligne sélectionnée et une ligne survolée ; dans l'historique des ventes, on ne sait plus quelle
+  vente est ouverte quand la souris passe sur d'autres lignes. `selectedItem == items[i]` compare l'objet
+  entier (Equatable) : une vente modifiée (paiement ajouté) n'est plus reconnue alors que le panneau reste
+  ouvert. Comparer par identifiant.
+
+## 🟠 Mise en page
+
+- [ ] **5. Montants alignés à gauche** : `AppTableColumn` n'a pas d'alignement ; les montants se
+  comparent mieux alignés à droite. Deux écrans le contournent chacun par un `Align`.
+- [ ] **6. Hauteur de ligne fixe** (`rowHeight`, 50 par défaut) : une cellule sur deux lignes est
+  rognée.
+- [ ] **7. États vides non différenciés** : titre par défaut « Aucune donnée » ; rien ne distingue « aucun
+  élément » de « aucun résultat pour cette recherche ou ce filtre », chaque écran doit penser à passer
+  `emptyTitle`.
+- [ ] **8. Pas de tri par colonne** (point 25 de `ui-ux-audit.md`).
+
+## 🧹 Code
+
+- [ ] **9. Style d'en-tête en dur** : `TextStyle(fontSize: 10, w700, letterSpacing 0.8)`, identique au
+  libellé d'`AppStatCard` ; en faire un token commun.
+- [ ] **10. Tableaux hétérogènes** : articles et utilisateurs en listes de cartes maison ; les panneaux de
+  détail (vente, crédit) recomposent leurs propres en-têtes de colonnes.
+- [ ] **11. Accessibilité** : aucune `Semantics` ; les lignes cliquables ne sont pas annoncées comme des
+  boutons.
+- [ ] **12. Tests** : seul `AppTableAction` est testé (`app_table_action_test.dart`) ; rien sur `AppTable`
+  (chargement, vide, sélection, clic sur une ligne).
