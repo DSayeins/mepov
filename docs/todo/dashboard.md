@@ -17,9 +17,11 @@ chiffres faux (1 à 4), puis l'interface et le code.
   (sortie de caisse) ne sont pas déduits.
   — Corrigé : paiements de la journée (une seule fois) moins les remboursements de la journée (dépenses
   liées à une vente), comme `CashierEntry.payment` et `refund`. Test SQLite.
-- [ ] **2. « Chiffre d'affaires » ajoute les remboursements** : `SUM(total)` sur toutes les ventes, et le
+- [x] **2. « Chiffre d'affaires » ajoute les remboursements** : `SUM(total)` sur toutes les ventes, et le
   total d'un remboursement est positif ; vendu 10 000 puis remboursé 10 000 donne 20 000 au lieu de 0. Même
   défaut dans le graphique mensuel (`_monthlyStats`).
+  — Corrigé : remboursements comptés en négatif (`_signedTotal`) dans la carte et le graphique. Test
+  SQLite.
 - [ ] **3. « Ventes » compte les remboursements** : `COUNT(*)` sur toute la table `sales` (crédits
   compris, ce qui se défend ; remboursements, non).
 - [ ] **4. « Stock faible » différent de « En alerte » des statistiques articles** : le tableau de bord

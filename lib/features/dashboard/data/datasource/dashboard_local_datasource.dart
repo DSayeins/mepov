@@ -16,7 +16,7 @@ class DashboardLocalDatasource {
     final salesCount     = await _count('sales', where: today.sql('created_at'), args: today.args);
     final clientsCount   = await _count('clients', where: 'deleted_at IS NULL');
     final ca             = await _sum(
-      'SELECT COALESCE(SUM(total), 0) AS v FROM sales WHERE ${today.sql('created_at')}',
+      'SELECT COALESCE(SUM($_signedTotal), 0) AS v FROM sales WHERE ${today.sql('created_at')}',
       today.args,
     );
     final totalEncaisse  = await _totalEncaisse(today);
@@ -28,7 +28,7 @@ class DashboardLocalDatasource {
     );
     final topProducts    = await _topProducts(now: now);
     final recentSales    = await _recentSales();
-    final stats          = await _monthlyStats();
+    final stats          = await _monthlyStats(now: now);
 
     return DashboardData(
       salesCount:    salesCount,
@@ -47,6 +47,10 @@ class DashboardLocalDatasource {
   // ─────────────────────────────────────────────
   //  HELPERS
   // ─────────────────────────────────────────────
+
+  /// Montant d'une vente dans le chiffre d'affaires : ventes et crédits en positif, remboursements en
+  /// négatif (leur total est enregistré positif).
+  static const _signedTotal = "CASE WHEN type = 'refund' THEN -total ELSE total END";
 
   Future<int> _count(String table, {String? where, List<Object?> args = const []}) async {
     final sql = where != null
@@ -113,11 +117,11 @@ class DashboardLocalDatasource {
   }
 
   /// CA par mois pour l'année en cours — clé : numéro du mois (1–12).
-  Future<Map<int, int>> _monthlyStats() async {
-    final year = DateTime.now().year.toString();
+  Future<Map<int, int>> _monthlyStats({DateTime? now}) async {
+    final year = (now ?? DateTime.now()).year.toString();
     final rows = await _db.rawQuery('''
       SELECT CAST(strftime('%m', created_at) AS INTEGER) AS month,
-             COALESCE(SUM(total), 0) AS ca
+             COALESCE(SUM($_signedTotal), 0) AS ca
       FROM sales
       WHERE strftime('%Y', created_at) = ?
       GROUP BY month

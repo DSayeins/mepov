@@ -59,6 +59,16 @@ void main() {
     expect(data.ca, 5000);
   });
 
+  test("chiffre d'affaires : les remboursements sont déduits, carte et graphique mensuel", () async {
+    await sale('s1', at: now, total: 10000);
+    await sale('c1', type: 'credit', at: now, total: 4000);
+    await sale('r1', type: 'refund', at: now, total: 10000);
+
+    final data = await datasource.get(now: now);
+    expect(data.ca, 4000);
+    expect(data.stats[now.month], 4000);
+  });
+
   test('encaissé du jour : paiements de la journée, une seule fois, moins les remboursements', () async {
     Future<void> payment(String id, String saleId, int amount, {DateTime? at}) => db.insert('payments', {
       'id': id, 'sale_id': saleId, 'amount': amount, 'payment_method': 'cash',
