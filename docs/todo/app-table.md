@@ -9,11 +9,14 @@ l'erreur (3) et la sélection (4), puis le reste.
 
 ## 🔴 Comportement
 
-- [ ] **1. La liste se vide à chaque rechargement** : `isLoading` remplace tout le corps par un spinner.
+- [x] **1. La liste se vide à chaque rechargement** : `isLoading` remplace tout le corps par un spinner.
   Sur la caisse, chaque vente relance le chargement des articles (`SaleScreen` → `LoadProductsRequested`
   → `ProductLoading`) : la liste disparaît puis revient en haut, la position est perdue. Même défaut sur
   les 9 tableaux à chaque rafraîchissement. Garder les lignes sous une barre de progression, comme l'écran
   Caisse et le tableau de bord.
+  — Corrigé : la table garde les dernières lignes reçues hors chargement et les affiche sous une barre de
+  progression (les écrans n'ont rien à changer, même s'ils passent une liste vide) ; même arbre avec ou
+  sans barre, la position de défilement est conservée ; spinner au premier chargement seulement. Testé.
 - [ ] **2. Lignes inaccessibles au clavier** : `GestureDetector` seul ; ni focus, ni flèches, ni Entrée.
   Impossible de choisir un article de la caisse sans souris. Seuls les boutons d'action
   (`AppTableAction`) prennent le focus, un par un, ligne après ligne.

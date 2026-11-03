@@ -181,6 +181,10 @@ class _AppTableState<T> extends State<AppTable<T>> {
   Map<int, double> _measured = const {};
   final Map<int, GlobalKey> _measureKeys = {};
 
+  // Dernières lignes reçues hors chargement : restent affichées pendant un rechargement (les écrans
+  // passent souvent une liste vide tant que leur état est « chargement »).
+  List<T>? _lastLoaded;
+
   List<int> get _intrinsicIndexes => [
     for (var i = 0; i < widget.columns.length; i++)
       if (widget.columns[i].width is AppIntrinsicColumnWidth) i,
@@ -201,6 +205,11 @@ class _AppTableState<T> extends State<AppTable<T>> {
   @override
   Widget build(BuildContext context) {
     final w = widget;
+    if (!w.isLoading) _lastLoaded = w.items;
+    final previous = _lastLoaded;
+    // Rechargement : lignes précédentes sous une barre de progression ; premier chargement : spinner.
+    final refreshing = w.isLoading && previous != null && previous.isNotEmpty;
+    final items = refreshing ? previous : w.items;
     final intrinsic = _intrinsicIndexes;
     _measureKeys.removeWhere((i, _) => !intrinsic.contains(i));
     if (intrinsic.isNotEmpty) WidgetsBinding.instance.addPostFrameCallback((_) => _readMeasures());
@@ -250,8 +259,9 @@ class _AppTableState<T> extends State<AppTable<T>> {
                   child: _AppTableBody<T>(
                     columns: columns,
                     widths: widths,
-                    items: w.items,
-                    isLoading: w.isLoading,
+                    items: items,
+                    isLoading: w.isLoading && !refreshing,
+                    refreshing: refreshing,
                     emptyIcon: w.emptyIcon,
                     emptyTitle: w.emptyTitle,
                     emptySubtitle: w.emptySubtitle,
@@ -291,7 +301,7 @@ class _AppTableState<T> extends State<AppTable<T>> {
 
   /// Colonnes intrinsèques rendues hors écran, sans contrainte de largeur : en-tête et premières lignes.
   Widget _buildMeasure(List<int> intrinsic) {
-    final sample = widget.items.take(AppTable.intrinsicSampleSize);
+    final sample = (widget.isLoading ? _lastLoaded ?? widget.items : widget.items).take(AppTable.intrinsicSampleSize);
     // Enfant positionné de la pile : contraintes illimitées dans les deux sens.
     return Offstage(
       child: Row(
@@ -386,6 +396,7 @@ class _AppTableBody<T> extends StatelessWidget {
     required this.widths,
     required this.items,
     required this.isLoading,
+    required this.refreshing,
     required this.emptyIcon,
     required this.actionsWidth,
     required this.rowHeight,
@@ -401,6 +412,9 @@ class _AppTableBody<T> extends StatelessWidget {
   final List<double> widths;
   final List<T> items;
   final bool isLoading;
+
+  /// Rechargement : [items] (les précédentes) restent affichées sous une barre de progression.
+  final bool refreshing;
   final IconData emptyIcon;
   final String? emptyTitle;
   final String? emptySubtitle;
@@ -426,19 +440,27 @@ class _AppTableBody<T> extends StatelessWidget {
       );
     }
 
-    return ListView.separated(
-      itemCount: items.length,
-      separatorBuilder: (_, _) => const Divider(height: 1, thickness: 1),
-      itemBuilder: (_, i) => _AppTableRow<T>(
-        item: items[i],
-        columns: columns,
-        widths: widths,
-        actionsBuilder: actionsBuilder,
-        actionsWidth: actionsWidth,
-        rowHeight: rowHeight,
-        onTap: onRowTap != null ? () => onRowTap!(items[i]) : null,
-        isSelected: selectedItem == items[i],
-      ),
+    // Même arbre avec ou sans barre : la liste n'est pas recréée, sa position de défilement reste.
+    return Column(
+      children: [
+        SizedBox(height: 2, child: refreshing ? const LinearProgressIndicator() : null),
+        Expanded(
+          child: ListView.separated(
+            itemCount: items.length,
+            separatorBuilder: (_, _) => const Divider(height: 1, thickness: 1),
+            itemBuilder: (_, i) => _AppTableRow<T>(
+              item: items[i],
+              columns: columns,
+              widths: widths,
+              actionsBuilder: actionsBuilder,
+              actionsWidth: actionsWidth,
+              rowHeight: rowHeight,
+              onTap: onRowTap != null ? () => onRowTap!(items[i]) : null,
+              isSelected: selectedItem == items[i],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

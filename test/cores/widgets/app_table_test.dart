@@ -91,6 +91,58 @@ void main() {
       expect(tester.getTopLeft(find.text('nom-une-valeur-tres-tres-longue')).dx - codeRow, 60 + 8);
     });
 
+    testWidgets('rechargement : lignes gardées sous une barre de progression, défilement conservé', (tester) async {
+      final items = [for (var i = 0; i < 40; i++) 'ligne-$i'];
+      final columns = [AppTableColumn<String>(label: 'Nom', flex: 1, cellBuilder: cell)];
+      Future<void> show(List<String> rows, {required bool loading}) => tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SizedBox(
+              width: 800,
+              height: 400,
+              child: AppTable<String>(columns: columns, items: rows, isLoading: loading),
+            ),
+          ),
+        ),
+      );
+
+      await show(items, loading: false);
+      await tester.drag(find.byType(ListView), const Offset(0, -500));
+      await tester.pumpAndSettle();
+      final offset = tester.state<ScrollableState>(find.byType(Scrollable)).position.pixels;
+      expect(offset, greaterThan(0));
+
+      // L'écran passe une liste vide pendant le chargement : la table garde les lignes précédentes.
+      await show(const [], loading: true);
+      await tester.pump();
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(tester.state<ScrollableState>(find.byType(Scrollable)).position.pixels, offset);
+
+      await show(items, loading: false);
+      await tester.pump();
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+    });
+
+    testWidgets('premier chargement, sans lignes précédentes : spinner', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SizedBox(
+              width: 800,
+              height: 400,
+              child: AppTable<String>(
+                columns: [AppTableColumn<String>(label: 'Nom', flex: 1, cellBuilder: cell)],
+                items: const [],
+                isLoading: true,
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    });
+
     testWidgets('colonne fixe : largeur exacte, quelle que soit la largeur de la table', (tester) async {
       await pump(
         tester,
