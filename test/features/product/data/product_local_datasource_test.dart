@@ -76,6 +76,30 @@ void main() {
       final stats = await datasource.getSalesByProduct();
       expect(stats.map((s) => s.productId), ['p1']);
     });
+
+    test('moins vendus : un article jamais vendu arrive en tête, à 0', () async {
+      await sale('s1');
+      await saleItem('i1', 's1', 'p1', 2);
+
+      final stats = await datasource.getSalesByProduct(ascending: true);
+      expect(stats.map((s) => (s.productId, s.quantitySold)), [('p2', 0), ('p1', 2)]);
+    });
+
+    test('plus vendus : un article jamais vendu n\'apparaît pas', () async {
+      await sale('s1');
+      await saleItem('i1', 's1', 'p1', 2);
+
+      final stats = await datasource.getSalesByProduct();
+      expect(stats.map((s) => s.productId), ['p1']);
+    });
+
+    test('un remboursement seul ne compte pas comme une vente', () async {
+      await sale('r1', type: 'refund');
+      await saleItem('i1', 'r1', 'p1', 2);
+
+      final stats = await datasource.getSalesByProduct(ascending: true);
+      expect(stats.map((s) => (s.productId, s.quantitySold)), [('p1', 0), ('p2', 0)]);
+    });
   });
 
   // Le repository refuse la suppression d'un produit qui a des mouvements : pas de mouvement orphelin.

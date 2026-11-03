@@ -15,8 +15,10 @@ rend le reste testable, puis l'interface.
   supprimés restent classés.
   — Corrigé : regroupement par `product_id`, nom actuel lu dans `products`, articles supprimés exclus ;
   `ProductSalesStat` porte l'identifiant de l'article. Tests SQLite (renommé, homonymes, supprimé).
-- [ ] **2. « Moins vendus » ignore les articles jamais vendus** : la requête part des lignes de vente ;
+- [x] **2. « Moins vendus » ignore les articles jamais vendus** : la requête part des lignes de vente ;
   un article sans aucune vente, le vrai « moins vendu », n'apparaît pas.
+  — Corrigé : la requête part de `products` (jointures externes) ; « Moins vendus » inclut les articles
+  à 0, « Plus vendus » ne garde que les articles vendus au moins une fois. Tests SQLite.
 - [ ] **3. Remboursements non déduits** : `s.type != 'refund'` écarte les remboursements au lieu de
   retrancher leurs quantités ; un article vendu 10 fois puis remboursé 10 fois reste « 10 vendus ».
 - [ ] **4. Aucune période** : classements calculés sur tout l'historique depuis l'installation. Ajouter

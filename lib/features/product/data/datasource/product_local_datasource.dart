@@ -76,16 +76,20 @@ class ProductLocalDatasource {
     );
   }
 
-  /// Produits les plus ou moins vendus hors remboursements, triés par quantité vendue.
+  /// Produits les plus ou moins vendus hors remboursements, triés par quantité vendue. Part des
+  /// articles : les moins vendus comprennent ceux qui n'ont jamais été vendus (0), les plus vendus
+  /// seulement ceux qui l'ont été.
   Future<List<ProductSalesStat>> getSalesByProduct({bool ascending = false, int limit = 5}) async {
     final order = ascending ? 'ASC' : 'DESC';
     final rows = await _db.rawQuery('''
-      SELECT p.id AS product_id, p.name AS product_name, SUM(si.quantity) AS quantity_sold
-      FROM sale_items si
-      JOIN sales s ON s.id = si.sale_id
-      JOIN products p ON p.id = si.product_id
-      WHERE s.type != 'refund' AND p.deleted_at IS NULL
+      SELECT p.id AS product_id, p.name AS product_name,
+             COALESCE(SUM(CASE WHEN s.id IS NOT NULL THEN si.quantity END), 0) AS quantity_sold
+      FROM products p
+      LEFT JOIN sale_items si ON si.product_id = p.id
+      LEFT JOIN sales s ON s.id = si.sale_id AND s.type != 'refund'
+      WHERE p.deleted_at IS NULL
       GROUP BY p.id
+      ${ascending ? '' : 'HAVING quantity_sold > 0'}
       ORDER BY quantity_sold $order, p.name
       LIMIT ?
     ''', [limit]);
