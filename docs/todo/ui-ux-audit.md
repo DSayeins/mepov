@@ -18,11 +18,13 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
   warning `#B45309`, danger `#DC2626`, textMuted `#64748B` (toutes ≥ 4,5:1 avec le blanc) ; fonds
   « soft » inchangés. Test de contraste (`app_colors_test.dart`). `info` (`#5F8EF7`, icône du snackbar
   d'information) n'a pas été modifié. Rendu non vérifié dans l'app lancée.
-- [ ] **2. Blocage de clôture sans explication** : avec une caisse de la veille non clôturée,
+- [x] **2. Blocage de clôture sans explication** : avec une caisse de la veille non clôturée,
   `appRedirect` (`app_router.dart`) renvoie toute route vers `/closure`, mais aucun texte ne dit
   pourquoi (rien sur « la veille » dans `AppTexts`). Les clics dans la barre latérale semblent sans
   effet. Ajouter un bandeau explicatif sur l'écran de clôture et, idéalement, griser les autres
-  entrées.
+  entrées. — Corrigé : bandeau « Clôture de la veille à faire » en tête de l'écran de clôture, tant que
+  `ClosureGuard.pending` est vrai (il disparaît à la validation). Testé. Pas fait : griser les autres
+  entrées de la barre latérale.
 - [ ] **3. Échec de chargement affiché comme une liste vide** : sur `ProductFailure`, le tableau reçoit
   `[]` et affiche « Aucune donnée » (`sale_product_panel.dart`) ; seul un snackbar passager signale
   l'erreur. « Réessayer » n'existe que sur 5 écrans (tableau de bord, clôture, historique caisse,

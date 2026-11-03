@@ -388,6 +388,10 @@ class AppTexts {
   static String closureLogJust(int number) => 'Z n°$number · Juste';
   static String closureLogGap(int number, String gap) => 'Z n°$number · Écart $gap';
   static const String closureTitle = 'Clôture de caisse';
+  static const String closurePendingTitle = 'Clôture de la veille à faire';
+  static const String closurePendingMessage =
+      'La caisse d\'un jour précédent n\'est pas clôturée. Les ventes et les autres écrans restent '
+      'bloqués jusqu\'à sa clôture : comptez les espèces puis validez ci-dessous.';
   static String closureSince(String dateTime) => 'Caisse en cours depuis $dateTime';
   static const String closurePaymentsByMethod = 'Encaissements par mode';
   static const String closurePaymentsTotal = 'Total encaissé';

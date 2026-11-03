@@ -123,6 +123,13 @@ class _ClosureViewState extends State<ClosureView> {
           children: [
             Text(AppTexts.closureTitle, style: AppTextStyles.h1),
             const SizedBox(height: AppSpacing.lg),
+            // Le routeur renvoie ici tant que la caisse de la veille n'est pas clôturée : on dit pourquoi.
+            ListenableBuilder(
+              listenable: sl<ClosureGuard>(),
+              builder: (context, _) => sl<ClosureGuard>().pending
+                  ? const Padding(padding: EdgeInsets.only(bottom: AppSpacing.lg), child: _PendingClosureBanner())
+                  : const SizedBox.shrink(),
+            ),
             Expanded(child: _buildBody()),
           ],
         ),
@@ -184,6 +191,49 @@ class _ClosureViewState extends State<ClosureView> {
           const SizedBox(height: AppSpacing.lg),
           FilledButton(onPressed: _load, child: const Text(AppTexts.retry)),
         ],
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+//  PENDING CLOSURE BANNER
+// ─────────────────────────────────────────────
+
+/// Caisse d'un jour précédent non clôturée : les autres écrans sont bloqués jusqu'à sa clôture.
+class _PendingClosureBanner extends StatelessWidget {
+  const _PendingClosureBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 560),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: AppColors.warningSoft,
+          borderRadius: AppRadius.medium,
+          border: Border.all(color: AppColors.warning),
+        ),
+        child: const Padding(
+          padding: EdgeInsets.all(AppSpacing.lg),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.lock_clock_outlined, size: 20, color: AppColors.warning),
+              SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(AppTexts.closurePendingTitle, style: AppTextStyles.bodyMedium),
+                    SizedBox(height: AppSpacing.xs),
+                    Text(AppTexts.closurePendingMessage, style: AppTextStyles.bodySm),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

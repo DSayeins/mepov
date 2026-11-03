@@ -65,6 +65,7 @@ void main() {
     bloc = _MockClosureBloc();
     closureGuard = _MockClosureGuard();
     when(() => closureGuard.refresh()).thenAnswer((_) async {});
+    when(() => closureGuard.pending).thenReturn(false);
     sl.registerSingleton<ClosureGuard>(closureGuard);
   });
 
@@ -86,6 +87,19 @@ void main() {
   }
 
   Finder countedField() => find.byKey(const Key('closure-counted'));
+
+  testWidgets('clôture de la veille en attente : bandeau qui explique le blocage', (tester) async {
+    when(() => closureGuard.pending).thenReturn(true);
+    await pumpView(tester, ClosureReady(register));
+
+    expect(find.text(AppTexts.closurePendingTitle), findsOneWidget);
+    expect(find.text(AppTexts.closurePendingMessage), findsOneWidget);
+  });
+
+  testWidgets('pas de clôture en attente : pas de bandeau', (tester) async {
+    await pumpView(tester, ClosureReady(register));
+    expect(find.text(AppTexts.closurePendingTitle), findsNothing);
+  });
 
   testWidgets('caisse en cours : période, encaissements par mode et espèces attendues', (tester) async {
     await pumpView(tester, ClosureReady(register));
