@@ -24,6 +24,13 @@ import '../../helpers/sqlite_test_helper.dart';
 
 class _MockPromotion extends Mock implements GetActivePromotionForProduct {}
 
+/// Envoie [event] puis attend l'état final : un délai fixe ne suffit pas quand
+/// SQLite FFI répond lentement (suite complète en parallèle).
+Future<void> _addAndSettle(CartBloc bloc, CartEvent event) {
+  bloc.add(event);
+  return bloc.stream.firstWhere((state) => state is CartReady || state is CartFailure);
+}
+
 void main() {
   setUpAll(initSqliteFfi);
 
@@ -73,8 +80,7 @@ void main() {
       await repository.updateDiscount(1000);
     },
     build: buildBloc,
-    act: (bloc) => bloc.add(const CartLoaded()),
-    wait: const Duration(milliseconds: 300),
+    act: (bloc) => _addAndSettle(bloc, const CartLoaded()),
     expect: () => [CartLoading(), const CartReady([rice], discount: 1000)],
   );
 
@@ -82,8 +88,7 @@ void main() {
     'la remise globale est enregistrée',
     setUp: () => repository.addItem(rice),
     build: buildBloc,
-    act: (bloc) => bloc.add(const CartDiscountUpdated(500)),
-    wait: const Duration(milliseconds: 300),
+    act: (bloc) => _addAndSettle(bloc, const CartDiscountUpdated(500)),
     expect: () => [CartLoading(), const CartReady([rice], discount: 500)],
     verify: (_) async => expect((await repository.getDiscount()).getOrElse(() => -1), 500),
   );
@@ -95,8 +100,7 @@ void main() {
       await repository.updateDiscount(1000);
     },
     build: buildBloc,
-    act: (bloc) => bloc.add(const CartCleared()),
-    wait: const Duration(milliseconds: 300),
+    act: (bloc) => _addAndSettle(bloc, const CartCleared()),
     expect: () => [const CartReady([])],
     verify: (_) async => expect((await repository.getDiscount()).getOrElse(() => -1), 0),
   );
