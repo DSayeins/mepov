@@ -1,0 +1,60 @@
+# Tableau de bord — reste à faire
+
+État au 2026-11-03, après audit du tableau de bord : requêtes dans
+`lib/features/dashboard/data/datasource/dashboard_local_datasource.dart`, dépôt, modèle `DashboardData`
+(`lib/cores/models/dashboard_data.dart`) et écran `lib/features/dashboard/presentation/views/dashboard_screen.dart`,
+comparés au schéma SQLite et à la création des ventes (`sale_local_datasource.dart`). L'application n'a
+pas été lancée.
+
+Ordre conseillé : d'abord la décision sur la période (5), qui touche toutes les requêtes, puis les
+chiffres faux (1 à 4), puis l'interface et le code.
+
+## 🔴 Chiffres faux ou trompeurs
+
+- [ ] **1. « Encaissé » compte deux fois chaque vente au comptant** : `_totalEncaisse` additionne le
+  `total` des ventes `type = 'sale'` et toute la table `payments`, alors que chaque vente au comptant crée
+  déjà son paiement (depuis `108bfbd`). Une vente de 10 000 donne 20 000 encaissés. Les remboursements
+  (sortie de caisse) ne sont pas déduits.
+- [ ] **2. « Chiffre d'affaires » ajoute les remboursements** : `SUM(total)` sur toutes les ventes, et le
+  total d'un remboursement est positif ; vendu 10 000 puis remboursé 10 000 donne 20 000 au lieu de 0. Même
+  défaut dans le graphique mensuel (`_monthlyStats`).
+- [ ] **3. « Ventes » compte les remboursements** : `COUNT(*)` sur toute la table `sales` (crédits
+  compris, ce qui se défend ; remboursements, non).
+- [ ] **4. « Stock faible » différent de « En alerte » des statistiques articles** : le tableau de bord
+  exige `alert_threshold > 0`, `Product.isLowStock` compte aussi un article à stock nul ou négatif avec un
+  seuil de 0. Deux nombres pour la même notion.
+- [ ] **5. Date du jour sur des chiffres de tout l'historique** : l'en-tête affiche la date du jour, mais
+  toutes les cartes et les dernières ventes portent sur tout l'historique depuis l'installation (seules
+  les « Meilleures ventes » sont sur le mois en cours). Choisir : chiffres du jour, ou filtre de période
+  comme ailleurs (décision à prendre).
+
+## 🟠 Interface
+
+- [ ] **6. Client jamais affiché dans « Dernières ventes »** : `_recentSales` lit la table `sales` seule,
+  `sale.client` est toujours `null` ; la branche qui affiche le nom ne sert jamais.
+- [ ] **7. Trous dans la grille** : pour un non-administrateur, CA et Encaissé sont remplacés par deux
+  emplacements vides ; la deuxième ligne a toujours deux emplacements vides.
+- [ ] **8. Cartes non cliquables** : « Stock faible » pourrait ouvrir les articles filtrés sur les
+  alertes, « Crédits en attente » l'écran Crédits, une dernière vente son détail.
+- [ ] **9. Graphique non identifié** : même titre « Statistiques » que la section du dessus ; ni ce qu'il
+  mesure (CA mensuel), ni l'année, ni axe de valeurs.
+- [ ] **10. Rafraîchissement et erreur** : tout l'écran passe au spinner pendant le rechargement ; le
+  dépôt transforme une erreur SQLite en `UnknownFailure` (message générique) au lieu de
+  `DatabaseFailure` comme les autres dépôts.
+
+## 🧹 Code
+
+- [ ] **11. `_StatCard` duplique `AppStatCard`** à l'identique.
+- [ ] **12. Textes en dur** : `'crédit${…}'`, `'article${…}'`, mois du graphique (`'Jan'`, `'Fév'`…).
+- [ ] **13. Styles hors tokens** : six `TextStyle(` en dur, couleurs du podium or / argent / bronze (déjà
+  relevé au point 16 de `ui-ux-audit.md`).
+- [ ] **14. Tests** : aucun test du BLoC, de l'écran ni des cartes ; seule la requête des meilleures
+  ventes est testée (`dashboard_local_datasource_test.dart`). Les erreurs 1 à 3 se seraient vues avec une
+  vente et un remboursement de test.
+
+## Ce qui a été mal fait
+
+- **Indicateurs écrits table par table, sans définition des notions.** Chaque carte a son SQL, sans
+  définition commune de « vente », « chiffre d'affaires », « encaissé ». L'écran Caisse et la clôture ont
+  ces définitions, testées ; le tableau de bord ne les reprend pas.
+- **Aucune période dès le départ**, comme les statistiques des articles avant leur correction.
