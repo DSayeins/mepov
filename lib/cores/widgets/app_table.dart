@@ -134,6 +134,7 @@ class AppTable<T> extends StatefulWidget {
     this.actionsBuilder,
     this.onRowTap,
     this.selectedItem,
+    this.itemKey,
     this.actionsWidth = 72.0,
     this.rowHeight = 50.0,
   });
@@ -174,6 +175,10 @@ class AppTable<T> extends StatefulWidget {
 
   /// Élément actuellement sélectionné — sa ligne reste mise en évidence.
   final T? selectedItem;
+
+  /// Identifiant d'un élément (ex. `(s) => s.id`) : la sélection est reconnue même si l'élément a changé
+  /// (paiement ajouté…). Sans lui, comparaison par égalité.
+  final Object? Function(T item)? itemKey;
 
   /// Largeur réservée à la colonne d'actions. Défaut : 72.
   final double actionsWidth;
@@ -286,6 +291,7 @@ class _AppTableState<T> extends State<AppTable<T>> {
                     rowHeight: w.rowHeight,
                     onRowTap: w.onRowTap,
                     selectedItem: w.selectedItem,
+                    itemKey: w.itemKey,
                   ),
                 ),
               ],
@@ -423,6 +429,7 @@ class _AppTableBody<T> extends StatelessWidget {
     this.actionsBuilder,
     this.onRowTap,
     this.selectedItem,
+    this.itemKey,
   });
 
   final List<AppTableColumn<T>> columns;
@@ -445,6 +452,14 @@ class _AppTableBody<T> extends StatelessWidget {
   final double rowHeight;
   final void Function(T item)? onRowTap;
   final T? selectedItem;
+  final Object? Function(T item)? itemKey;
+
+  bool _isSelected(T item) {
+    final selected = selectedItem;
+    if (selected == null) return false;
+    final key = itemKey;
+    return key == null ? selected == item : key(selected) == key(item);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -481,7 +496,7 @@ class _AppTableBody<T> extends StatelessWidget {
               actionsWidth: actionsWidth,
               rowHeight: rowHeight,
               onTap: onRowTap != null ? () => onRowTap!(items[i]) : null,
-              isSelected: selectedItem == items[i],
+              isSelected: _isSelected(items[i]),
             ),
           ),
         ),
@@ -527,7 +542,17 @@ class _AppTableRowState<T> extends State<_AppTableRow<T>> {
   Widget build(BuildContext context) {
     final actions = widget.actionsBuilder?.call(widget.item);
     final onTap = widget.onTap;
-    final highlighted = widget.isSelected || _hovered || _focused;
+    final selected = widget.isSelected;
+    // Sélection : fond accent et barre, toujours visibles ; survol et focus : fond éclairci (le focus a
+    // en plus son contour) — la ligne ouverte reste reconnaissable quand la souris passe sur d'autres.
+    final Color background;
+    if (selected) {
+      background = AppColors.accentSoft;
+    } else if (_hovered || _focused) {
+      background = AppColors.bgElevated;
+    } else {
+      background = AppColors.bgSurface;
+    }
 
     // Ligne cliquable focusable : Tab pour le focus, flèches haut / bas d'une ligne à l'autre
     // (déplacement directionnel), Entrée ou Espace pour l'activer.
@@ -547,7 +572,7 @@ class _AppTableRowState<T> extends State<_AppTableRow<T>> {
               AnimatedContainer(
                 duration: const Duration(milliseconds: 140),
                 height: widget.rowHeight,
-                color: highlighted ? AppColors.bgElevated : AppColors.bgSurface,
+                color: background,
                 padding: _rowPadding,
                 child: Row(
                   children: [
@@ -571,7 +596,7 @@ class _AppTableRowState<T> extends State<_AppTableRow<T>> {
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 140),
                   width: 3,
-                  color: highlighted ? AppColors.accent : Colors.transparent,
+                  color: selected ? AppColors.accent : Colors.transparent,
                 ),
               ),
               // Focus clavier : contour accent, pour le distinguer du survol.

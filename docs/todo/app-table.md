@@ -31,11 +31,14 @@ l'erreur (3) et la sélection (4), puis le reste.
   Puis historique des ventes et crédits, qui avaient le même spinner sans fin sur un échec du premier
   chargement. Les historiques de transferts n'utilisent pas `AppTable` (tableau maison, point 10). Testé
   (composant, historique des ventes).
-- [ ] **4. Sélection confondue avec le survol, comparée par égalité** : même fond et même barre accent
+- [x] **4. Sélection confondue avec le survol, comparée par égalité** : même fond et même barre accent
   pour une ligne sélectionnée et une ligne survolée ; dans l'historique des ventes, on ne sait plus quelle
   vente est ouverte quand la souris passe sur d'autres lignes. `selectedItem == items[i]` compare l'objet
   entier (Equatable) : une vente modifiée (paiement ajouté) n'est plus reconnue alors que le panneau reste
   ouvert. Comparer par identifiant.
+  — Corrigé : ligne sélectionnée en fond accent clair avec la barre, survol et focus en fond éclairci (le
+  focus garde son contour) ; `itemKey` reconnaît la sélection par identifiant, utilisé par l'historique des
+  ventes (`s.id`) et les crédits (`c.id`). Testé.
 
 ## 🟠 Mise en page
 

@@ -201,6 +201,7 @@ class _SaleHistoryViewState extends State<SaleHistoryView> {
       onRetry: _load,
       items: _filtered,
       selectedItem: _selectedSale,
+      itemKey: (s) => s.id,
       emptyIcon: Icons.receipt_long_outlined,
       emptyTitle: AppTexts.noData,
       rowHeight: 52,

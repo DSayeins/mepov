@@ -165,6 +165,7 @@ class _CreditViewState extends State<_CreditView> {
       onRetry: () => context.read<CreditBloc>().add(const LoadCreditsRequested()),
       items: _clients,
       selectedItem: _selectedClient,
+      itemKey: (c) => c.id,
       emptyIcon: Icons.account_balance_wallet_outlined,
       emptyTitle: AppTexts.noData,
       rowHeight: 56,

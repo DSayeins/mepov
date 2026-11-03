@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
+import 'package:mepov/cores/themes/app_colors.dart';
 import 'package:mepov/cores/widgets/app_table.dart';
 
 void main() {
@@ -217,6 +218,36 @@ void main() {
       await show(const [], error: 'Création refusée');
       expect(find.text('a'), findsOneWidget);
       expect(find.text('Création refusée'), findsNothing);
+    });
+
+    testWidgets('sélection : reconnue par identifiant, fond distinct de celui des autres lignes', (tester) async {
+      Color? rowColor(String text) {
+        final container = tester.widget<AnimatedContainer>(
+          find.ancestor(of: find.text(text), matching: find.byType(AnimatedContainer)).first,
+        );
+        return (container.decoration as BoxDecoration?)?.color;
+      }
+
+      // L'élément sélectionné a changé (nouvelle instance, libellé différent) : même identifiant « 1 ».
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SizedBox(
+              width: 800,
+              height: 400,
+              child: AppTable<(String, String)>(
+                columns: [AppTableColumn<(String, String)>(label: 'Nom', flex: 1, cellBuilder: (r) => cell(r.$2))],
+                items: const [('1', 'vente 1 payée'), ('2', 'vente 2')],
+                selectedItem: ('1', 'vente 1'),
+                itemKey: (r) => r.$1,
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(rowColor('vente 1 payée'), AppColors.accentSoft);
+      expect(rowColor('vente 2'), AppColors.bgSurface);
     });
 
     testWidgets('premier chargement, sans lignes précédentes : spinner', (tester) async {
