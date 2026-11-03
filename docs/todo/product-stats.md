@@ -19,8 +19,10 @@ rend le reste testable, puis l'interface.
   un article sans aucune vente, le vrai « moins vendu », n'apparaît pas.
   — Corrigé : la requête part de `products` (jointures externes) ; « Moins vendus » inclut les articles
   à 0, « Plus vendus » ne garde que les articles vendus au moins une fois. Tests SQLite.
-- [ ] **3. Remboursements non déduits** : `s.type != 'refund'` écarte les remboursements au lieu de
+- [x] **3. Remboursements non déduits** : `s.type != 'refund'` écarte les remboursements au lieu de
   retrancher leurs quantités ; un article vendu 10 fois puis remboursé 10 fois reste « 10 vendus ».
+  — Corrigé : quantité nette = ventes et crédits − remboursements ; un article à 0 net sort des « Plus
+  vendus ». Tests SQLite.
 - [ ] **4. Aucune période** : classements calculés sur tout l'historique depuis l'installation. Ajouter
   le filtre de dates commun (`AppDateFilterBar`, « Ce mois-ci » par défaut), comme l'historique des
   ventes et la caisse.
@@ -45,6 +47,8 @@ rend le reste testable, puis l'interface.
 - [ ] **9. Pas de rafraîchissement** : listes calculées une seule fois à l'ouverture de l'onglet, pas de
   bouton « Rafraîchir ».
 - [ ] **10. Classement par quantité seulement** : pas de chiffre d'affaires par article.
+  Décidé : chiffre d'affaires de la ligne = sous-total de la ligne − part de la remise globale de la vente
+  (`sales.discount`) au prorata, remboursements déduits ; la somme par article égale le total des ventes.
 - [ ] **11. « Prix moyen »** : moyenne simple des prix catalogue, peu exploitable.
 
 ## 🧹 Code

@@ -93,12 +93,20 @@ void main() {
       expect(stats.map((s) => s.productId), ['p1']);
     });
 
-    test('un remboursement seul ne compte pas comme une vente', () async {
+    test('les remboursements sont déduits : vendu 10, remboursé 10 → 0, hors des plus vendus', () async {
+      await sale('s1');
+      await saleItem('i1', 's1', 'p1', 10);
       await sale('r1', type: 'refund');
-      await saleItem('i1', 'r1', 'p1', 2);
+      await saleItem('i2', 'r1', 'p1', 10);
+      await sale('s2', type: 'credit');
+      await saleItem('i3', 's2', 'p2', 3);
+      await sale('r2', type: 'refund');
+      await saleItem('i4', 'r2', 'p2', 1);
 
-      final stats = await datasource.getSalesByProduct(ascending: true);
-      expect(stats.map((s) => (s.productId, s.quantitySold)), [('p1', 0), ('p2', 0)]);
+      final best = await datasource.getSalesByProduct();
+      expect(best.map((s) => (s.productId, s.quantitySold)), [('p2', 2)]);
+      final worst = await datasource.getSalesByProduct(ascending: true);
+      expect(worst.map((s) => (s.productId, s.quantitySold)), [('p1', 0), ('p2', 2)]);
     });
   });
 
