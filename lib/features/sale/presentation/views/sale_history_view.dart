@@ -204,6 +204,15 @@ class _SaleHistoryViewState extends State<SaleHistoryView> {
       itemKey: (s) => s.id,
       emptyIcon: Icons.receipt_long_outlined,
       emptyTitle: AppTexts.noData,
+      // Ventes de la période masquées par la recherche ou les filtres de type et de statut.
+      isFiltered: _sales.isNotEmpty && (_query.isNotEmpty || _typeFilter != null || _statusFilter != null),
+      // Le bouton efface les filtres de type et de statut (la recherche a son propre champ).
+      onClearFilters: _typeFilter != null || _statusFilter != null
+          ? () => setState(() {
+              _typeFilter = null;
+              _statusFilter = null;
+            })
+          : null,
       rowHeight: 52,
       onRowTap: _selectSale,
       columns: [

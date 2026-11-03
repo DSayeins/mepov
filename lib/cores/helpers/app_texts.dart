@@ -27,6 +27,9 @@ class AppTexts {
   static const String success = 'Succès';
   static const String error = 'Erreur';
   static const String noData = 'Aucune donnée';
+  static const String tableNoResults = 'Aucun résultat';
+  static const String tableNoResultsHint = 'Aucun élément ne correspond à la recherche ou aux filtres';
+  static const String tableClearFilters = 'Effacer les filtres';
   static const String currency = 'XOF';
   static const String confirm = 'Confirmer';
   static const String cancel = 'Annuler';

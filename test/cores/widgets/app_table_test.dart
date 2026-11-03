@@ -311,6 +311,32 @@ void main() {
       expect(rowHeight('l1'), greaterThan(50));
     });
 
+    testWidgets('filtre sans résultat : « Aucun résultat » et bouton pour effacer, pas l\'état vide', (tester) async {
+      var cleared = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SizedBox(
+              width: 800,
+              height: 400,
+              child: AppTable<String>(
+                columns: [AppTableColumn<String>(label: 'Nom', flex: 1, cellBuilder: cell)],
+                items: const [],
+                emptyTitle: 'Aucun client',
+                isFiltered: true,
+                onClearFilters: () => cleared++,
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text(AppTexts.tableNoResults), findsOneWidget);
+      expect(find.text('Aucun client'), findsNothing);
+      await tester.tap(find.text(AppTexts.tableClearFilters));
+      expect(cleared, 1);
+    });
+
     testWidgets('colonne fixe : largeur exacte, quelle que soit la largeur de la table', (tester) async {
       await pump(
         tester,

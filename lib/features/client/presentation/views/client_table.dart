@@ -28,38 +28,22 @@ class _ClientContent extends StatelessWidget {
                   )
                   .toList();
 
-        final noResults = searchQuery.isNotEmpty && items.isEmpty && all.isNotEmpty;
-
-        final empty = noResults
-            ? (
-                icon: Icons.search_off_rounded,
-                title: AppTexts.noData,
-                subtitle: '"$searchQuery" — aucun résultat',
-                action: null as Widget?,
-              )
-            : (
-                icon: Icons.people_outline_rounded,
-                title: AppTexts.clientEmptyTitle,
-                subtitle: AppTexts.clientEmptySubtitle,
-                action:
-                    FilledButton.icon(
-                          onPressed: () => ClientFormDialog.show(context),
-                          icon: const Icon(Icons.add_rounded, size: 18),
-                          label: const Text(AppTexts.add),
-                        )
-                        as Widget?,
-              );
-
         return AppTable<Client>(
           columns: _clientColumns,
           items: items,
           isLoading: isLoading,
           error: state is ClientFailure ? state.message : null,
           onRetry: () => context.read<ClientBloc>().add(const LoadClientsRequested()),
-          emptyIcon: empty.icon,
-          emptyTitle: empty.title,
-          emptySubtitle: empty.subtitle,
-          emptyAction: empty.action,
+          emptyIcon: Icons.people_outline_rounded,
+          emptyTitle: AppTexts.clientEmptyTitle,
+          emptySubtitle: AppTexts.clientEmptySubtitle,
+          emptyAction: FilledButton.icon(
+            onPressed: () => ClientFormDialog.show(context),
+            icon: const Icon(Icons.add_rounded, size: 18),
+            label: const Text(AppTexts.add),
+          ),
+          // Recherche sans résultat parmi des clients existants : « Aucun résultat », pas « aucun client ».
+          isFiltered: searchQuery.isNotEmpty && all.isNotEmpty,
           actionsWidth: 72,
           actionsBuilder: (c) => [
             AppTableAction(

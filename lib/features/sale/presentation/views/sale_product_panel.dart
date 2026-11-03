@@ -152,6 +152,7 @@ class _SaleProductPanelState extends State<SaleProductPanel> {
               items: products,
               emptyIcon: Icons.inventory_2_outlined,
               emptyTitle: AppTexts.noData,
+              isFiltered: _query.isNotEmpty && all.isNotEmpty,
               rowHeight: 52,
               onRowTap: (p) => _addProduct(p),
               columns: [

@@ -51,9 +51,12 @@ l'erreur (3) et la sélection (4), puis le reste.
   rognée. — Corrigé : `rowHeight` est une hauteur minimale, une cellule plus haute agrandit la ligne ;
   les cellules intrinsèques sont libérées en largeur seulement (`UnconstrainedBox`), le surplus coupé.
   Testé.
-- [ ] **7. États vides non différenciés** : titre par défaut « Aucune donnée » ; rien ne distingue « aucun
+- [x] **7. États vides non différenciés** : titre par défaut « Aucune donnée » ; rien ne distingue « aucun
   élément » de « aucun résultat pour cette recherche ou ce filtre », chaque écran doit penser à passer
-  `emptyTitle`.
+  `emptyTitle`. — Corrigé : `isFiltered` (« Aucun résultat », icône de recherche) et `onClearFilters`
+  (bouton « Effacer les filtres ») ; branché sur la caisse (recherche), les clients (remplace un état
+  maison avec un texte en dur) et l'historique des ventes (recherche, type, statut). Reste à brancher :
+  dépenses (catégories, période), journal, mouvements. Testé (composant, caisse, historique).
 - [ ] **8. Pas de tri par colonne** (point 25 de `ui-ux-audit.md`).
 - [x] **13. Largeur des colonnes : proportion (`flex`) seulement** : une date, un statut ou un montant
   prend une part de la largeur au lieu de la place dont il a besoin. Décidé : trois modes,

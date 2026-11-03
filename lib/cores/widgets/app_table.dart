@@ -141,6 +141,8 @@ class AppTable<T> extends StatefulWidget {
     this.emptyTitle,
     this.emptySubtitle,
     this.emptyAction,
+    this.isFiltered = false,
+    this.onClearFilters,
     this.actionsBuilder,
     this.onRowTap,
     this.selectedItem,
@@ -176,6 +178,11 @@ class AppTable<T> extends StatefulWidget {
 
   /// Widget d'action affiché sous le message vide (ex : bouton "Ajouter").
   final Widget? emptyAction;
+
+  /// Une recherche ou un filtre est actif : une liste vide affiche « Aucun résultat » (et non l'état vide
+  /// de [emptyTitle]), avec [onClearFilters] en bouton s'il est renseigné.
+  final bool isFiltered;
+  final VoidCallback? onClearFilters;
 
   /// Builder renvoyant les widgets d'action de fin de ligne ([AppTableAction]).
   final List<Widget> Function(T item)? actionsBuilder;
@@ -301,6 +308,8 @@ class _AppTableState<T> extends State<AppTable<T>> {
                     emptyTitle: w.emptyTitle,
                     emptySubtitle: w.emptySubtitle,
                     emptyAction: w.emptyAction,
+                    isFiltered: w.isFiltered,
+                    onClearFilters: w.onClearFilters,
                     actionsBuilder: w.actionsBuilder,
                     actionsWidth: w.actionsWidth,
                     rowHeight: w.rowHeight,
@@ -450,6 +459,8 @@ class _AppTableBody<T> extends StatelessWidget {
     this.emptyTitle,
     this.emptySubtitle,
     this.emptyAction,
+    this.isFiltered = false,
+    this.onClearFilters,
     this.actionsBuilder,
     this.onRowTap,
     this.selectedItem,
@@ -471,6 +482,8 @@ class _AppTableBody<T> extends StatelessWidget {
   final String? emptyTitle;
   final String? emptySubtitle;
   final Widget? emptyAction;
+  final bool isFiltered;
+  final VoidCallback? onClearFilters;
   final List<Widget> Function(T item)? actionsBuilder;
   final double actionsWidth;
   final double rowHeight;
@@ -493,6 +506,16 @@ class _AppTableBody<T> extends StatelessWidget {
 
     if (error case final message?) {
       return _AppTableErrorState(message: message, onRetry: onRetry);
+    }
+
+    if (items.isEmpty && isFiltered) {
+      final clear = onClearFilters;
+      return _AppTableEmptyState(
+        icon: Icons.search_off_rounded,
+        title: AppTexts.tableNoResults,
+        subtitle: AppTexts.tableNoResultsHint,
+        action: clear == null ? null : TextButton(onPressed: clear, child: const Text(AppTexts.tableClearFilters)),
+      );
     }
 
     if (items.isEmpty) {
