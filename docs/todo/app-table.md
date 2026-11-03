@@ -35,11 +35,15 @@ l'erreur (3) et la sélection (4), puis le reste.
   élément » de « aucun résultat pour cette recherche ou ce filtre », chaque écran doit penser à passer
   `emptyTitle`.
 - [ ] **8. Pas de tri par colonne** (point 25 de `ui-ux-audit.md`).
-- [ ] **13. Largeur des colonnes : proportion (`flex`) seulement** : une date, un statut ou un montant
+- [x] **13. Largeur des colonnes : proportion (`flex`) seulement** : une date, un statut ou un montant
   prend une part de la largeur au lieu de la place dont il a besoin. Décidé : trois modes,
   `AppColumnWidth.fixed(px)`, `.intrinsic(min, max)` (contenu le plus large, mesuré sur l'en-tête et les
   50 premières lignes, borné par `max`, coupé avec « … » au-delà) et `.flex(n)` (part du reste) ; les
   colonnes flexibles rétrécissent les premières ; `flex:` reste accepté comme raccourci.
+  — Corrigé : `AppColumnWidth` dans `app_table.dart` (testé : répartition, bornes, alignement en-tête /
+  lignes). Tableaux migrés : dates, statuts, types, nombres et montants en intrinsèque (montants
+  `min: 80, max: 160`), textes libres en flexible ; « Reste » des crédits (barre de progression) et le
+  tableau des destinations (une colonne) restent flexibles.
 
 ## 🧹 Code
 

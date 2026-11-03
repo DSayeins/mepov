@@ -54,10 +54,10 @@ class _MovementListState extends State<_MovementList> {
               const SizedBox(width: AppTableAction.size),
           ],
           columns: [
-            AppTableColumn(label: AppTexts.movementType, flex: 3, cellBuilder: (m) => _TypeCell(m.type)),
+            AppTableColumn(label: AppTexts.movementType, width: const AppColumnWidth.intrinsic(), cellBuilder: (m) => _TypeCell(m.type)),
             AppTableColumn(
               label: AppTexts.productQuantity,
-              flex: 2,
+              width: const AppColumnWidth.intrinsic(),
               cellBuilder: (m) => _QuantityDisplay(type: m.type, quantity: m.quantity),
             ),
             AppTableColumn(
@@ -67,7 +67,7 @@ class _MovementListState extends State<_MovementList> {
             ),
             AppTableColumn(
               label: AppTexts.movementDate,
-              flex: 3,
+              width: const AppColumnWidth.intrinsic(),
               cellBuilder: (m) => Text(
                 Convert.dateTimeToDisplay(m.createdAt),
                 style: AppTextStyles.caption.copyWith(color: AppColors.textMuted),

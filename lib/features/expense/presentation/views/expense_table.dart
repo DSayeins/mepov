@@ -70,7 +70,7 @@ class _ExpenseContent extends StatelessWidget {
 final _expenseColumns = <AppTableColumn<Expense>>[
   AppTableColumn(
     label: AppTexts.expenseDate,
-    flex: 2,
+    width: const AppColumnWidth.intrinsic(),
     cellBuilder: (e) => Text(
       DateFormat('dd/MM/yyyy', 'fr_FR').format(e.createdAt),
       style: AppTextStyles.body,
@@ -78,7 +78,7 @@ final _expenseColumns = <AppTableColumn<Expense>>[
   ),
   AppTableColumn(
     label: AppTexts.expenseCategory,
-    flex: 2,
+    width: const AppColumnWidth.intrinsic(max: 200),
     cellBuilder: (e) => Align(
       alignment: Alignment.centerLeft,
       child: Container(
@@ -112,12 +112,12 @@ final _expenseColumns = <AppTableColumn<Expense>>[
   ),
   AppTableColumn(
     label: AppTexts.expensePaymentMethod,
-    flex: 2,
+    width: const AppColumnWidth.intrinsic(),
     cellBuilder: (e) => Text(e.paymentMethod.label, style: AppTextStyles.body),
   ),
   AppTableColumn(
     label: AppTexts.expenseAmount,
-    flex: 2,
+    width: const AppColumnWidth.intrinsic(min: 80, max: 160),
     cellBuilder: (e) => Text(
       Convert.numberToDisplay(e.amount),
       style: AppTextStyles.amount.copyWith(color: AppColors.danger),

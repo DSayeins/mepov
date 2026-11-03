@@ -194,27 +194,27 @@ class _SaleHistoryViewState extends State<SaleHistoryView> {
       columns: [
         AppTableColumn(
           label: AppTexts.saleDate,
-          flex: 3,
+          width: const AppColumnWidth.intrinsic(),
           cellBuilder: (s) => Text(_formatDate(s.createdAt), style: AppTextStyles.body),
         ),
         AppTableColumn(
           label: AppTexts.saleTotal,
-          flex: 2,
+          width: const AppColumnWidth.intrinsic(min: 80, max: 160),
           cellBuilder: (s) => Text(Convert.numberToDisplay(s.total), style: AppTextStyles.amount),
         ),
         AppTableColumn(
           label: AppTexts.saleType,
-          flex: 2,
+          width: const AppColumnWidth.intrinsic(),
           cellBuilder: (s) => SaleTypeBadge(type: s.type),
         ),
         AppTableColumn(
           label: AppTexts.saleStatus,
-          flex: 2,
+          width: const AppColumnWidth.intrinsic(),
           cellBuilder: (s) => SaleStatusBadge(status: s.status),
         ),
         AppTableColumn(
           label: AppTexts.saleItemsCount,
-          flex: 2,
+          width: const AppColumnWidth.intrinsic(),
           cellBuilder: (s) => _ItemsCountBadge(count: s.items?.length),
         ),
         AppTableColumn(

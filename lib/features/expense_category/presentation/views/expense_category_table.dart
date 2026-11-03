@@ -110,7 +110,7 @@ final _categoryColumns = <AppTableColumn<ExpenseCategory>>[
   ),
   AppTableColumn(
     label: AppTexts.expenseDate,
-    flex: 2,
+    width: const AppColumnWidth.intrinsic(),
     cellBuilder: (c) => Text(
       DateFormat('dd/MM/yyyy', 'fr_FR').format(c.createdAt),
       style: AppTextStyles.body,

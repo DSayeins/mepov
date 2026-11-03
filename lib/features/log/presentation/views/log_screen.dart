@@ -103,7 +103,7 @@ final _logColumns = <AppTableColumn<ActivityLog>>[
   ),
   AppTableColumn(
     label: AppTexts.logColUser,
-    flex: 2,
+    width: const AppColumnWidth.intrinsic(max: 180),
     cellBuilder: (log) => Text(
       log.username ?? '—',
       style: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
@@ -117,7 +117,7 @@ final _logColumns = <AppTableColumn<ActivityLog>>[
   ),
   AppTableColumn(
     label: AppTexts.logColDate,
-    flex: 2,
+    width: const AppColumnWidth.intrinsic(),
     cellBuilder: (log) => Text(Convert.dateTimeToDisplay(log.createdAt), style: AppTextStyles.caption),
   ),
 ];

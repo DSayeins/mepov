@@ -166,12 +166,12 @@ class _SaleProductPanelState extends State<SaleProductPanel> {
                 ),
                 AppTableColumn(
                   label: AppTexts.productPrice,
-                  flex: 2,
+                  width: const AppColumnWidth.intrinsic(min: 80, max: 160),
                   cellBuilder: (p) => _SalePriceCell(price: p.price, dimmed: p.isOutOfStock),
                 ),
                 AppTableColumn(
                   label: AppTexts.productQuantity,
-                  flex: 1,
+                  width: const AppColumnWidth.intrinsic(),
                   cellBuilder: (p) => _SaleStockCell(product: p),
                 ),
               ],

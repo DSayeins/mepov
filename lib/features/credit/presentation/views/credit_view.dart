@@ -183,17 +183,17 @@ class _CreditViewState extends State<_CreditView> {
         ),
         AppTableColumn(
           label: AppTexts.creditCount,
-          flex: 1,
+          width: const AppColumnWidth.intrinsic(),
           cellBuilder: (c) => _CreditCountBadge(count: c.sales?.length),
         ),
         AppTableColumn(
           label: AppTexts.saleTotal,
-          flex: 2,
+          width: const AppColumnWidth.intrinsic(min: 80, max: 160),
           cellBuilder: (c) => Text(Convert.numberToDisplay(_total(c)), style: AppTextStyles.amount),
         ),
         AppTableColumn(
           label: AppTexts.creditPaid,
-          flex: 2,
+          width: const AppColumnWidth.intrinsic(min: 80, max: 160),
           cellBuilder: (c) => Text(
             Convert.numberToDisplay(_paid(c)),
             style: AppTextStyles.amount.copyWith(color: AppColors.success),

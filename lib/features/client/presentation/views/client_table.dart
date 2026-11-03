@@ -119,7 +119,7 @@ final _clientColumns = <AppTableColumn<Client>>[
   ),
   AppTableColumn(
     label: AppTexts.clientPhone,
-    flex: 3,
+    width: const AppColumnWidth.intrinsic(),
     cellBuilder: (c) => Text(
       c.phone ?? '—',
       style: c.phone != null
