@@ -57,7 +57,9 @@ rend le reste testable, puis l'interface.
   sans message. Le paramètre `loading` d'`AppStatsPanel` n'est jamais utilisé (liste nulle = liste vide).
   — Corrigé par le point 12 : chargement affiché, échec affiché avec « Réessayer ». Le paramètre
   `loading` reste inutilisé (le chargement est géré au-dessus des panneaux).
-- [ ] **8. Pas d'état vide** : sans ventes ni alerte, quatre cartes puis un grand vide.
+- [x] **8. Pas d'état vide** : sans ventes ni alerte, quatre cartes puis un grand vide.
+  — Corrigé : les quatre panneaux restent affichés ; vides, ils le disent (« Aucune vente sur la
+  période », « Aucun article en alerte de stock »…) via `AppStatsPanel.emptyMessage` (testé).
 - [ ] **9. Pas de rafraîchissement** : listes calculées une seule fois à l'ouverture de l'onglet, pas de
   bouton « Rafraîchir ».
 - [ ] **10. Classement par quantité seulement** : pas de chiffre d'affaires par article.

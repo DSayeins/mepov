@@ -254,6 +254,10 @@ class AppTexts {
       'Moins de $maxMovements mouvements en $days jours (articles créés depuis plus de $days jours)';
   static const String productStatsBestSellers   = 'Plus vendus';
   static const String productStatsWorstSellers  = 'Moins vendus';
+  static const String productStatsNoSales       = 'Aucune vente sur la période';
+  static const String productStatsNoProducts    = 'Aucun article';
+  static const String productStatsNoLowStock    = 'Aucun article en alerte de stock';
+  static const String productStatsNoLowMovement = 'Aucun article peu mouvementé';
 
   static const String clientTitle = 'Clients';
   static const String clientSelect = 'Sélectionner un client';

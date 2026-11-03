@@ -14,6 +14,7 @@ class AppStatsPanel<T> extends StatelessWidget {
     required this.itemBuilder,
     this.loading = false,
     this.subtitle,
+    this.emptyMessage,
   });
 
   final String title;
@@ -25,6 +26,9 @@ class AppStatsPanel<T> extends StatelessWidget {
 
   /// Précision sous le titre (ex. : critère de sélection des éléments).
   final String? subtitle;
+
+  /// Message affiché à la place de la liste quand [items] est vide ; sans lui, la liste reste vide.
+  final String? emptyMessage;
 
   @override
   Widget build(BuildContext context) {
@@ -59,6 +63,15 @@ class AppStatsPanel<T> extends StatelessWidget {
             const Padding(
               padding: EdgeInsets.all(AppSpacing.lg),
               child: Center(child: CircularProgressIndicator()),
+            )
+          else if (items.isEmpty && emptyMessage != null)
+            Expanded(
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  child: Text(emptyMessage!, style: AppTextStyles.bodySm, textAlign: TextAlign.center),
+                ),
+              ),
             )
           else
             Expanded(

@@ -120,7 +120,8 @@ class _ProductStatsContentState extends State<_ProductStatsContent> {
 //  STATS PANELS
 // ─────────────────────────────────────────────
 
-/// Classements des ventes, puis articles en alerte et peu mouvementés ; un panneau vide est masqué.
+/// Classements des ventes, puis articles en alerte et peu mouvementés. Les quatre panneaux restent
+/// affichés : un panneau vide le dit, la mise en page ne change pas d'une période à l'autre.
 class _StatsPanels extends StatelessWidget {
   const _StatsPanels({required this.stats, required this.lowStock});
 
@@ -138,57 +139,56 @@ class _StatsPanels extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (best.isNotEmpty)
-                Expanded(child: AppStatsPanel<ProductSalesStat>(
-                  title: AppTexts.productStatsBestSellers,
-                  icon: Icons.trending_up_rounded,
-                  color: AppColors.success,
-                  items: best,
-                  itemBuilder: (stat) => _SalesStatRow(stat: stat),
-                )),
-              if (best.isNotEmpty && worst.isNotEmpty) const SizedBox(width: AppSpacing.lg),
-              if (worst.isNotEmpty)
-                Expanded(child: AppStatsPanel<ProductSalesStat>(
-                  title: AppTexts.productStatsWorstSellers,
-                  icon: Icons.trending_down_rounded,
-                  color: AppColors.danger,
-                  items: worst,
-                  itemBuilder: (stat) => _SalesStatRow(stat: stat),
-                )),
+              Expanded(child: AppStatsPanel<ProductSalesStat>(
+                title: AppTexts.productStatsBestSellers,
+                icon: Icons.trending_up_rounded,
+                color: AppColors.success,
+                items: best,
+                emptyMessage: AppTexts.productStatsNoSales,
+                itemBuilder: (stat) => _SalesStatRow(stat: stat),
+              )),
+              const SizedBox(width: AppSpacing.lg),
+              // Vide seulement sans aucun article : les articles non vendus y figurent à 0.
+              Expanded(child: AppStatsPanel<ProductSalesStat>(
+                title: AppTexts.productStatsWorstSellers,
+                icon: Icons.trending_down_rounded,
+                color: AppColors.danger,
+                items: worst,
+                emptyMessage: AppTexts.productStatsNoProducts,
+                itemBuilder: (stat) => _SalesStatRow(stat: stat),
+              )),
             ],
           ),
         ),
-        if (lowStock.isNotEmpty || lowMovement.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.lg),
-          Expanded(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (lowStock.isNotEmpty)
-                  Expanded(child: AppStatsPanel<Product>(
-                    title: AppTexts.productStatsLowStockList,
-                    icon: Icons.warning_amber_rounded,
-                    color: AppColors.warning,
-                    items: lowStock,
-                    itemBuilder: (p) => _ProductStatRow(product: p),
-                  )),
-                if (lowStock.isNotEmpty && lowMovement.isNotEmpty) const SizedBox(width: AppSpacing.lg),
-                if (lowMovement.isNotEmpty)
-                  Expanded(child: AppStatsPanel<Product>(
-                    title: AppTexts.productStatsLowMovement,
-                    subtitle: AppTexts.productStatsLowMovementHint(
-                      ProductStats.lowMovementMaxMovements,
-                      ProductStats.lowMovementDays,
-                    ),
-                    icon: Icons.trending_down_rounded,
-                    color: AppColors.textMuted,
-                    items: lowMovement,
-                    itemBuilder: (p) => _ProductStatRow(product: p),
-                  )),
-              ],
-            ),
+        const SizedBox(height: AppSpacing.lg),
+        Expanded(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: AppStatsPanel<Product>(
+                title: AppTexts.productStatsLowStockList,
+                icon: Icons.warning_amber_rounded,
+                color: AppColors.warning,
+                items: lowStock,
+                emptyMessage: AppTexts.productStatsNoLowStock,
+                itemBuilder: (p) => _ProductStatRow(product: p),
+              )),
+              const SizedBox(width: AppSpacing.lg),
+              Expanded(child: AppStatsPanel<Product>(
+                title: AppTexts.productStatsLowMovement,
+                subtitle: AppTexts.productStatsLowMovementHint(
+                  ProductStats.lowMovementMaxMovements,
+                  ProductStats.lowMovementDays,
+                ),
+                icon: Icons.trending_down_rounded,
+                color: AppColors.textMuted,
+                items: lowMovement,
+                emptyMessage: AppTexts.productStatsNoLowMovement,
+                itemBuilder: (p) => _ProductStatRow(product: p),
+              )),
+            ],
           ),
-        ],
+        ),
       ],
     );
   }
