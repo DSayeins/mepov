@@ -11,10 +11,12 @@ chiffres faux (1 à 4), puis l'interface et le code.
 
 ## 🔴 Chiffres faux ou trompeurs
 
-- [ ] **1. « Encaissé » compte deux fois chaque vente au comptant** : `_totalEncaisse` additionne le
+- [x] **1. « Encaissé » compte deux fois chaque vente au comptant** : `_totalEncaisse` additionne le
   `total` des ventes `type = 'sale'` et toute la table `payments`, alors que chaque vente au comptant crée
   déjà son paiement (depuis `108bfbd`). Une vente de 10 000 donne 20 000 encaissés. Les remboursements
   (sortie de caisse) ne sont pas déduits.
+  — Corrigé : paiements de la journée (une seule fois) moins les remboursements de la journée (dépenses
+  liées à une vente), comme `CashierEntry.payment` et `refund`. Test SQLite.
 - [ ] **2. « Chiffre d'affaires » ajoute les remboursements** : `SUM(total)` sur toutes les ventes, et le
   total d'un remboursement est positif ; vendu 10 000 puis remboursé 10 000 donne 20 000 au lieu de 0. Même
   défaut dans le graphique mensuel (`_monthlyStats`).

@@ -59,6 +59,30 @@ void main() {
     expect(data.ca, 5000);
   });
 
+  test('encaissé du jour : paiements de la journée, une seule fois, moins les remboursements', () async {
+    Future<void> payment(String id, String saleId, int amount, {DateTime? at}) => db.insert('payments', {
+      'id': id, 'sale_id': saleId, 'amount': amount, 'payment_method': 'cash',
+      'created_at': (at ?? now).toIso8601String(),
+    });
+
+    // Vente comptant du jour et son paiement : 10 000 encaissés, pas 20 000.
+    await sale('s1', at: now, total: 10000);
+    await payment('pay1', 's1', 10000);
+    // Règlement aujourd'hui d'un crédit plus ancien.
+    await sale('cr', type: 'credit', at: DateTime(2026, 10, 1), total: 5000);
+    await payment('pay2', 'cr', 2000);
+    // Paiement d'hier : hors journée.
+    await payment('pay3', 'cr', 1000, at: DateTime(2026, 11, 14, 18));
+    // Remboursement du jour : dépense liée à la vente.
+    await sale('r1', type: 'refund', at: now, total: 3000);
+    await db.insert('expenses', {
+      'id': 'e1', 'amount': 3000, 'category': 'Remboursement', 'created_at': now.toIso8601String(),
+      'sale_id': 'r1', 'payment_method': 'cash',
+    });
+
+    expect((await datasource.get(now: now)).totalEncaisse, 10000 + 2000 - 3000);
+  });
+
   test('états : clients, crédits en attente et stock faible ne dépendent pas de la journée', () async {
     await db.insert('clients', {'id': 'c1', 'name': 'Awa', 'created_at': DateTime(2026, 1).toIso8601String()});
     await db.insert('sales', {

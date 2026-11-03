@@ -61,12 +61,14 @@ class DashboardLocalDatasource {
     return (rows.first['v'] as num).toInt();
   }
 
-  /// Ventes directes (type='sale') + paiements reçus, sur la journée.
+  /// Paiements reçus sur la journée (ventes comptant, acomptes et règlements de crédits : chaque vente
+  /// comptant a déjà son paiement), moins les remboursements de la journée (dépenses liées à une vente).
+  /// Mêmes définitions que la caisse (`CashierEntry.payment` et `refund`).
   Future<int> _totalEncaisse(_Day day) async {
     final rows = await _db.rawQuery('''
       SELECT
-        COALESCE((SELECT SUM(total)  FROM sales    WHERE type = 'sale' AND ${day.sql('created_at')}), 0) +
-        COALESCE((SELECT SUM(amount) FROM payments WHERE ${day.sql('created_at')}), 0) AS v
+        COALESCE((SELECT SUM(amount) FROM payments WHERE ${day.sql('created_at')}), 0) -
+        COALESCE((SELECT SUM(amount) FROM expenses WHERE sale_id IS NOT NULL AND ${day.sql('created_at')}), 0) AS v
     ''', [...day.args, ...day.args]);
     return (rows.first['v'] as num).toInt();
   }
