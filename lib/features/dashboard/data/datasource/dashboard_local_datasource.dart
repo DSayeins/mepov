@@ -8,12 +8,18 @@ class DashboardLocalDatasource {
 
   final Database _db;
 
-  /// Indicateurs du tableau de bord ; [now] : instant de référence du mois en cours (tests).
+  /// Indicateurs du tableau de bord. Les flux (ventes, chiffre d'affaires, encaissé) portent sur la
+  /// journée de [now] ; les états (clients, crédits en attente, stock faible) sont les valeurs actuelles.
+  /// [now] : instant de référence (tests).
   Future<DashboardData> get({DateTime? now}) async {
-    final salesCount     = await _count('sales');
+    final today          = _Day(DatePreset.today.range(now: now));
+    final salesCount     = await _count('sales', where: today.sql('created_at'), args: today.args);
     final clientsCount   = await _count('clients', where: 'deleted_at IS NULL');
-    final ca             = await _sum('SELECT COALESCE(SUM(total), 0) AS v FROM sales');
-    final totalEncaisse  = await _totalEncaisse();
+    final ca             = await _sum(
+      'SELECT COALESCE(SUM(total), 0) AS v FROM sales WHERE ${today.sql('created_at')}',
+      today.args,
+    );
+    final totalEncaisse  = await _totalEncaisse(today);
     final creditsCount   = await _count('sales', where: "type = 'credit' AND status = 'deferred'");
     final creditsAmount  = await _creditsAmount();
     final lowStockCount  = await _count(
@@ -42,26 +48,26 @@ class DashboardLocalDatasource {
   //  HELPERS
   // ─────────────────────────────────────────────
 
-  Future<int> _count(String table, {String? where}) async {
+  Future<int> _count(String table, {String? where, List<Object?> args = const []}) async {
     final sql = where != null
         ? 'SELECT COUNT(*) AS v FROM $table WHERE $where'
         : 'SELECT COUNT(*) AS v FROM $table';
-    final rows = await _db.rawQuery(sql);
+    final rows = await _db.rawQuery(sql, args);
     return (rows.first['v'] as num).toInt();
   }
 
-  Future<int> _sum(String sql) async {
-    final rows = await _db.rawQuery(sql);
+  Future<int> _sum(String sql, [List<Object?> args = const []]) async {
+    final rows = await _db.rawQuery(sql, args);
     return (rows.first['v'] as num).toInt();
   }
 
-  /// Ventes directes (type='sale') + paiements reçus sur crédits.
-  Future<int> _totalEncaisse() async {
+  /// Ventes directes (type='sale') + paiements reçus, sur la journée.
+  Future<int> _totalEncaisse(_Day day) async {
     final rows = await _db.rawQuery('''
       SELECT
-        COALESCE((SELECT SUM(total)  FROM sales    WHERE type = 'sale'), 0) +
-        COALESCE((SELECT SUM(amount) FROM payments), 0) AS v
-    ''');
+        COALESCE((SELECT SUM(total)  FROM sales    WHERE type = 'sale' AND ${day.sql('created_at')}), 0) +
+        COALESCE((SELECT SUM(amount) FROM payments WHERE ${day.sql('created_at')}), 0) AS v
+    ''', [...day.args, ...day.args]);
     return (rows.first['v'] as num).toInt();
   }
 
@@ -117,4 +123,13 @@ class DashboardLocalDatasource {
 
     return {for (final r in rows) (r['month'] as num).toInt(): (r['ca'] as num).toInt()};
   }
+}
+
+/// Journée de référence : début inclus, fin exclue ; dates comparées au format enregistré.
+class _Day {
+  _Day((DateTime, DateTime) range) : args = [range.$1.toIso8601String(), range.$2.toIso8601String()];
+
+  final List<Object?> args;
+
+  String sql(String column) => '$column >= ? AND $column < ?';
 }

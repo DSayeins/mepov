@@ -22,8 +22,8 @@ void main() {
     'deleted_at': deletedAt,
   });
 
-  Future<void> sale(String id, {String type = 'sale', DateTime? at}) => db.insert('sales', {
-    'id': id, 'type': type, 'status': 'completed', 'total': 0,
+  Future<void> sale(String id, {String type = 'sale', DateTime? at, int total = 0}) => db.insert('sales', {
+    'id': id, 'type': type, 'status': 'completed', 'total': total,
     'created_at': (at ?? DateTime(2026, 11, 10)).toIso8601String(),
   });
 
@@ -47,6 +47,30 @@ void main() {
   });
 
   Future<List<TopProduct>> top() async => (await datasource.get(now: now)).topProducts;
+
+  test('ventes et chiffre d\'affaires : seulement la journée de référence', () async {
+    await sale('hier', at: DateTime(2026, 11, 14, 23, 59), total: 7000);
+    await sale('matin', at: DateTime(2026, 11, 15, 0, 0), total: 3000);
+    await sale('soir', at: DateTime(2026, 11, 15, 23, 59), total: 2000);
+    await sale('demain', at: DateTime(2026, 11, 16), total: 9000);
+
+    final data = await datasource.get(now: now);
+    expect(data.salesCount, 2);
+    expect(data.ca, 5000);
+  });
+
+  test('états : clients, crédits en attente et stock faible ne dépendent pas de la journée', () async {
+    await db.insert('clients', {'id': 'c1', 'name': 'Awa', 'created_at': DateTime(2026, 1).toIso8601String()});
+    await db.insert('sales', {
+      'id': 'cr', 'type': 'credit', 'status': 'deferred', 'total': 4000, 'client_id': 'c1',
+      'created_at': DateTime(2026, 10, 1).toIso8601String(),
+    });
+
+    final data = await datasource.get(now: now);
+    expect(data.clientsCount, 1);
+    expect(data.creditsCount, 1);
+    expect(data.creditsAmount, 4000);
+  });
 
   test('regroupe par article sous son nom actuel, homonymes séparés', () async {
     await db.update('products', {'name': 'Riz'});

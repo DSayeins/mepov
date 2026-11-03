@@ -23,10 +23,15 @@ chiffres faux (1 à 4), puis l'interface et le code.
 - [ ] **4. « Stock faible » différent de « En alerte » des statistiques articles** : le tableau de bord
   exige `alert_threshold > 0`, `Product.isLowStock` compte aussi un article à stock nul ou négatif avec un
   seuil de 0. Deux nombres pour la même notion.
-- [ ] **5. Date du jour sur des chiffres de tout l'historique** : l'en-tête affiche la date du jour, mais
+- [x] **5. Date du jour sur des chiffres de tout l'historique** : l'en-tête affiche la date du jour, mais
   toutes les cartes et les dernières ventes portent sur tout l'historique depuis l'installation (seules
   les « Meilleures ventes » sont sur le mois en cours). Choisir : chiffres du jour, ou filtre de période
   comme ailleurs (décision à prendre).
+  — Décidé : chiffres du jour. Corrigé : les flux (« Ventes du jour », « CA du jour », « Encaissé du
+  jour ») portent sur la journée (`DatePreset.today`) ; les états (clients, crédits en attente, stock
+  faible) restent les valeurs actuelles ; « Meilleures ventes » reste sur le mois en cours (libellé) et
+  « Dernières ventes » sur les cinq dernières. Formules inchangées (points 1 à 3). Tests SQLite des bornes
+  du jour.
 
 ## 🟠 Interface
 
