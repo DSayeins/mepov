@@ -117,6 +117,23 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
         _SaleMode.remboursement => _method != null,
       };
 
+  /// Ce qui empêche de valider, affiché au-dessus du bouton grisé ; null si rien ne manque (ou panier
+  /// vide : l'état vide du panier le dit déjà).
+  String? _missingReason({required bool isEmpty, required int total}) {
+    if (isEmpty) return null;
+    return switch (_mode) {
+      _SaleMode.caisse when _split => switch (total - _splitTotal) {
+        > 0 && final rest => AppTexts.saleMissingSplitRest(Convert.numberToDisplay(rest)),
+        < 0 && final excess => AppTexts.saleMissingSplitExcess(Convert.numberToDisplay(-excess)),
+        _ => _parts.any((p) => p.amount <= 0) ? AppTexts.saleMissingSplitAmount : null,
+      },
+      _SaleMode.caisse || _SaleMode.remboursement => _method == null ? AppTexts.saleMissingMethod : null,
+      _SaleMode.credit => _selectedClient == null
+          ? AppTexts.saleMissingClient
+          : ((_downPayment?.amount ?? 0) >= total ? AppTexts.saleMissingDownPayment : null),
+    };
+  }
+
   void _onPrintTicketChanged(bool value) {
     setState(() => _printTicket = value);
     sl<SaleTicketSettings>().setPrintAfterSale(value);
@@ -362,6 +379,15 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
           const SizedBox(height: AppSpacing.xs),
           _PrintTicketToggle(value: _printTicket, onChanged: _onPrintTicketChanged),
           const SizedBox(height: AppSpacing.xs),
+          if (_missingReason(isEmpty: isEmpty, total: total) case final reason?) ...[
+            Text(
+              reason,
+              key: const Key('sale-missing-reason'),
+              style: AppTextStyles.caption.copyWith(color: AppColors.warning),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: AppSpacing.xs),
+          ],
           _buildConfirmButton(context, isEmpty, total),
         ],
       ),

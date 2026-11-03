@@ -236,4 +236,13 @@ void main() {
 
     verifyNever(() => saleBloc.add(any(that: isA<CreateSaleRequested>())));
   });
+
+  testWidgets('Valider grisé : la raison est affichée, et disparaît une fois le mode choisi', (tester) async {
+    await pumpPanel(tester);
+    expect(find.text(AppTexts.saleMissingMethod), findsOneWidget);
+
+    await tester.tap(find.text(PaymentMethod.cash.label));
+    await tester.pump();
+    expect(find.byKey(const Key('sale-missing-reason')), findsNothing);
+  });
 }

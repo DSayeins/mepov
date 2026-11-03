@@ -43,8 +43,10 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
 
 ## 🟠 UX
 
-- [ ] **5. Bouton « Valider » grisé sans raison affichée** : mode de paiement non choisi, client
-  manquant en crédit, parts différentes du total. Afficher ce qui manque au-dessus du bouton.
+- [x] **5. Bouton « Valider » grisé sans raison affichée** : mode de paiement non choisi, client
+  manquant en crédit, parts différentes du total. Afficher ce qui manque au-dessus du bouton. — Corrigé :
+  raison affichée au-dessus du bouton (mode de paiement, client, acompte trop élevé, reste à répartir ou
+  excédent des parts, part sans montant) ; rien quand le panier est vide. Testé.
 - [ ] **6. Remboursement validé par F12 sans confirmation**, alors qu'il remet du stock et sort des
   espèces.
 - [ ] **7. Liste d'articles de la caisse inaccessible au clavier** : les lignes d'`AppTable` ne

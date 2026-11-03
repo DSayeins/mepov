@@ -324,6 +324,12 @@ class AppTexts {
   static String saleMovementReason(String saleId) => 'vente #$saleId';
   static String refundMovementReason(String saleId) => 'remboursement #$saleId';
   static const String saleConfirmShortcut = 'Valider (F12)';
+  static const String saleMissingMethod = 'Choisissez un mode de paiement';
+  static const String saleMissingClient = 'Choisissez un client pour la vente à crédit';
+  static const String saleMissingDownPayment = 'L\'acompte doit être inférieur au total';
+  static const String saleMissingSplitAmount = 'Chaque part doit avoir un montant';
+  static String saleMissingSplitRest(String amount) => 'Reste à répartir : $amount';
+  static String saleMissingSplitExcess(String amount) => 'Les parts dépassent le total de $amount';
   static const String saleHistorySearchHint = 'Client, article ou montant';
   static String saleHistoryCount(int count) => '$count vente${count > 1 ? 's' : ''}';
   static String saleHistorySold(String amount) => 'Vendu $amount';
