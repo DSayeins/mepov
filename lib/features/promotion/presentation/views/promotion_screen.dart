@@ -268,6 +268,8 @@ class _PromotionFormDialog extends StatefulWidget {
       productBloc.add(const LoadProductsRequested());
     }
     showDialog<void>(
+      // Formulaire : un clic à côté ne ferme pas (saisie perdue) ; Échap non plus, seul Annuler ferme.
+      barrierDismissible: false,
       context: context,
       builder: (dialogCtx) => MultiBlocProvider(
         providers: [

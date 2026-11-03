@@ -9,6 +9,8 @@ class _ServerDialog extends StatefulWidget {
 
   static void show(BuildContext context, {Server? server}) {
     showDialog(
+      // Formulaire : un clic à côté ne ferme pas (saisie perdue) ; Échap non plus, seul Annuler ferme.
+      barrierDismissible: false,
       context: context,
       builder: (_) => BlocProvider.value(
         value: context.read<ServerBloc>(),

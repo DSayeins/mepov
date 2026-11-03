@@ -16,6 +16,8 @@ void showSaleDiscountDialog({
   required ValueChanged<int> onConfirm,
 }) {
   showDialog<void>(
+    // Formulaire : un clic à côté ne ferme pas (saisie perdue) ; Échap non plus, seul Annuler ferme.
+    barrierDismissible: false,
     context: context,
     builder: (_) => SaleDiscountDialog(title: title, base: base, current: current, onConfirm: onConfirm),
   );

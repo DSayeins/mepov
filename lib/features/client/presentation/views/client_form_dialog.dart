@@ -19,6 +19,8 @@ class ClientFormDialog extends StatefulWidget {
 
   static Future<Client?> show(BuildContext context, {Client? client}) {
     return showDialog<Client>(
+      // Formulaire : un clic à côté ne ferme pas (saisie perdue) ; Échap non plus, seul Annuler ferme.
+      barrierDismissible: false,
       context: context,
       builder: (_) => BlocProvider.value(
         value: context.read<ClientBloc>(),

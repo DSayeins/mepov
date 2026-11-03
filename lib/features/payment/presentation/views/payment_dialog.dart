@@ -21,6 +21,8 @@ import 'package:mepov/features/payment/presentation/bloc/payment_bloc.dart';
 
 void showPaymentDialog({required BuildContext context, required Client client, VoidCallback? onSuccess}) {
   showDialog(
+    // Formulaire : un clic à côté ne ferme pas (saisie perdue) ; Échap non plus, seul Annuler ferme.
+    barrierDismissible: false,
     context: context,
     builder: (_) => BlocProvider(
       create: (_) => sl<PaymentBloc>(),

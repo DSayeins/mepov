@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/helpers/convert.dart';
@@ -41,6 +42,38 @@ void main() {
     expect(find.text(AppTexts.saleDiscountPercentOf('10', Convert.numberToDisplay(900))), findsOneWidget);
     await tester.tap(find.text(AppTexts.confirm));
     expect(confirmed, 900);
+  });
+
+  testWidgets('ouverte par showSaleDiscountDialog : ni un clic à côté ni Échap ne ferment', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showSaleDiscountDialog(
+                context: context,
+                title: AppTexts.saleGlobalDiscount,
+                base: 9000,
+                current: 0,
+                onConfirm: (_) {},
+              ),
+              child: const Text('ouvrir'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('ouvrir'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SaleDiscountDialog), findsOneWidget);
+
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+    expect(find.byType(SaleDiscountDialog), findsOneWidget);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.byType(SaleDiscountDialog), findsOneWidget);
   });
 
   testWidgets('la remise ne dépasse pas la base', (tester) async {

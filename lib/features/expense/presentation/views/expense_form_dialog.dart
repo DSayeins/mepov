@@ -7,6 +7,8 @@ class _ExpenseFormDialog extends StatefulWidget {
 
   static void show(BuildContext context, {Expense? expense}) {
     showDialog(
+      // Formulaire : un clic à côté ne ferme pas (saisie perdue) ; Échap non plus, seul Annuler ferme.
+      barrierDismissible: false,
       context: context,
       builder: (_) => MultiBlocProvider(
         providers: [

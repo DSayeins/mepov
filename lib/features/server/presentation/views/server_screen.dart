@@ -310,7 +310,7 @@ class _TokenDialog extends StatefulWidget {
   const _TokenDialog();
 
   static Future<String?> show(BuildContext context) =>
-      showDialog<String>(context: context, builder: (_) => const _TokenDialog());
+      showDialog<String>(context: context, barrierDismissible: false, builder: (_) => const _TokenDialog());
 
   @override
   State<_TokenDialog> createState() => _TokenDialogState();

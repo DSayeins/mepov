@@ -20,6 +20,8 @@ class UserFormDialog extends StatefulWidget {
 
   static void show(BuildContext context, {User? user}) {
     showDialog(
+      // Formulaire : un clic à côté ne ferme pas (saisie perdue) ; Échap non plus, seul Annuler ferme.
+      barrierDismissible: false,
       context: context,
       builder: (_) => BlocProvider.value(
         value: context.read<UserBloc>(),

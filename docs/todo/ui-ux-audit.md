@@ -32,9 +32,13 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
   En partie fait (point 3 de `app-table.md`) : erreur et « Réessayer » dans `AppTable`, branchés sur la
   caisse, les clients, les dépenses, les catégories, le journal, l'historique des ventes et les crédits.
   Restent les écrans sans `AppTable` (liste des articles, transferts).
-- [ ] **4. Formulaires fermés par un clic hors du dialog** : aucun `barrierDismissible: false` ni
+- [x] **4. Formulaires fermés par un clic hors du dialog** : aucun `barrierDismissible: false` ni
   `PopScope` dans le projet ; un clic à côté d'un formulaire (article, dépense, transfert, paiement)
-  perd la saisie sans avertissement.
+  perd la saisie sans avertissement. — Corrigé : `barrierDismissible: false` sur les 12 fenêtres de
+  saisie (client, dépense, catégorie, mouvement, paiement, article, promotion, remise, serveur, jeton,
+  envoi de transfert, utilisateur) ; les sélecteurs (client, articles) et le détail de vente restent
+  fermables d'un clic. Constaté par un test : Échap ne ferme plus ces fenêtres non plus, seul Annuler
+  les ferme (à rétablir si souhaité, par un raccourci Échap qui ferme sans confirmation).
 
 ## 🟠 UX
 
