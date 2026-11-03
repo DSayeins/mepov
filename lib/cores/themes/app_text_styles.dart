@@ -161,6 +161,15 @@ class AppTextStyles {
   /// Pastille et petit libellé (type de vente, mois d'un axe) ; couleur selon l'usage.
   static const TextStyle badge = TextStyle(fontSize: 10, fontWeight: FontWeight.w600);
 
+  /// Libellé en capitales d'un en-tête de tableau ou d'une carte d'indicateur (texte passé en majuscules
+  /// par l'appelant).
+  static const TextStyle columnLabel = TextStyle(
+    fontSize: 10,
+    fontWeight: FontWeight.w700,
+    color: AppColors.textMuted,
+    letterSpacing: 0.8,
+  );
+
   static const TextStyle overline = TextStyle(
     fontSize: 11,
     fontWeight: FontWeight.w600,

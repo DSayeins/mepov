@@ -79,12 +79,7 @@ class _AppStatCardState extends State<AppStatCard> {
               children: [
                 Text(
                   w.label.toUpperCase(),
-                  style: const TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textMuted,
-                    letterSpacing: 0.8,
-                  ),
+                  style: AppTextStyles.columnLabel,
                 ),
                 const SizedBox(height: 4),
                 Text(

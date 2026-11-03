@@ -434,7 +434,7 @@ class _HeaderLabel extends StatelessWidget {
       label.toUpperCase(),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: color, letterSpacing: 0.8),
+      style: AppTextStyles.columnLabel.copyWith(color: color),
     );
   }
 }

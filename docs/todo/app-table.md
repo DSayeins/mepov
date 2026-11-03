@@ -73,8 +73,9 @@ l'erreur (3) et la sélection (4), puis le reste.
 
 ## 🧹 Code
 
-- [ ] **9. Style d'en-tête en dur** : `TextStyle(fontSize: 10, w700, letterSpacing 0.8)`, identique au
-  libellé d'`AppStatCard` ; en faire un token commun.
+- [x] **9. Style d'en-tête en dur** : `TextStyle(fontSize: 10, w700, letterSpacing 0.8)`, identique au
+  libellé d'`AppStatCard` ; en faire un token commun. — Corrigé : `AppTextStyles.columnLabel`, utilisé par
+  l'en-tête d'`AppTable` (couleur accent pour le tri) et le libellé d'`AppStatCard`.
 - [ ] **10. Tableaux hétérogènes** : articles et utilisateurs en listes de cartes maison ; les panneaux de
   détail (vente, crédit) recomposent leurs propres en-têtes de colonnes.
 - [ ] **11. Accessibilité** : aucune `Semantics` ; les lignes cliquables ne sont pas annoncées comme des
