@@ -6,17 +6,98 @@ import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
 
 // ─────────────────────────────────────────────
+//  COLUMN WIDTH
+// ─────────────────────────────────────────────
+
+/// Largeur d'une colonne : fixe, ajustée au contenu, ou part de la largeur restante.
+///
+/// Répartition : les colonnes fixes, puis les intrinsèques (mesurées), puis le reste partagé entre les
+/// flexibles selon leur poids. Sur un écran trop étroit, seules les flexibles rétrécissent (jusqu'à 0).
+sealed class AppColumnWidth {
+  const AppColumnWidth();
+
+  /// Largeur fixe en pixels (statut, date, quantité).
+  const factory AppColumnWidth.fixed(double width) = AppFixedColumnWidth;
+
+  /// Largeur du contenu le plus large (en-tête et [AppTable.intrinsicSampleSize] premières lignes),
+  /// bornée par [min] et [max] ; au-delà de [max], le contenu est coupé. Les cellules d'une telle
+  /// colonne ne doivent pas utiliser `Expanded` : elles sont mesurées sans contrainte de largeur.
+  const factory AppColumnWidth.intrinsic({double min, double? max}) = AppIntrinsicColumnWidth;
+
+  /// Part de la largeur restante, proportionnelle à [flex] (nom, description).
+  const factory AppColumnWidth.flex([int flex]) = AppFlexColumnWidth;
+}
+
+final class AppFixedColumnWidth extends AppColumnWidth {
+  const AppFixedColumnWidth(this.width);
+
+  final double width;
+}
+
+final class AppIntrinsicColumnWidth extends AppColumnWidth {
+  const AppIntrinsicColumnWidth({this.min = 0, this.max});
+
+  final double min;
+  final double? max;
+
+  double clamp(double measured) {
+    final upper = max;
+    return upper == null ? (measured < min ? min : measured) : measured.clamp(min, upper);
+  }
+}
+
+final class AppFlexColumnWidth extends AppColumnWidth {
+  const AppFlexColumnWidth([this.flex = 1]);
+
+  final int flex;
+}
+
+// ─────────────────────────────────────────────
 //  APP TABLE COLUMN
 // ─────────────────────────────────────────────
 
-/// Définit une colonne : label affiché en en-tête, proportion flex,
-/// et builder qui construit la cellule pour chaque élément.
+/// Définit une colonne : label affiché en en-tête, largeur, et builder qui construit la cellule pour
+/// chaque élément. [flex] est un raccourci de `width: AppColumnWidth.flex(flex)` (l'un ou l'autre).
 class AppTableColumn<T> {
-  const AppTableColumn({required this.label, required this.flex, required this.cellBuilder});
+  const AppTableColumn({required this.label, required this.cellBuilder, int? flex, AppColumnWidth? width})
+    : assert(flex == null || width == null, 'flex ou width, pas les deux'),
+      _flex = flex,
+      _width = width;
 
   final String label;
-  final int flex;
   final Widget Function(T item) cellBuilder;
+  final int? _flex;
+  final AppColumnWidth? _width;
+
+  AppColumnWidth get width => _width ?? AppColumnWidth.flex(_flex ?? 1);
+}
+
+/// Largeurs en pixels des colonnes, dans l'ordre, pour une largeur de contenu [available] (hors
+/// marges, espaces entre colonnes et colonne d'actions). [measured] : largeur mesurée de chaque colonne
+/// intrinsèque (index → largeur), 0 tant qu'elle n'est pas mesurée.
+List<double> resolveColumnWidths(List<AppColumnWidth> widths, double available, Map<int, double> measured) {
+  final resolved = List<double>.filled(widths.length, 0);
+  var used = 0.0;
+  var totalFlex = 0;
+  for (var i = 0; i < widths.length; i++) {
+    switch (widths[i]) {
+      case AppFixedColumnWidth(:final width):
+        resolved[i] = width;
+        used += width;
+      case final AppIntrinsicColumnWidth w:
+        resolved[i] = w.clamp(measured[i] ?? 0);
+        used += resolved[i];
+      case AppFlexColumnWidth(:final flex):
+        totalFlex += flex;
+    }
+  }
+  final remaining = available - used > 0 ? available - used : 0.0;
+  for (var i = 0; i < widths.length; i++) {
+    if (widths[i] case AppFlexColumnWidth(:final flex)) {
+      resolved[i] = totalFlex == 0 ? 0 : remaining * flex / totalFlex;
+    }
+  }
+  return resolved;
 }
 
 // ─────────────────────────────────────────────
@@ -29,8 +110,8 @@ class AppTableColumn<T> {
 /// ```dart
 /// AppTable<Product>(
 ///   columns: [
-///     AppTableColumn(label: 'Nom', flex: 4, cellBuilder: (p) => Text(p.name)),
-///     AppTableColumn(label: 'Prix', flex: 2, cellBuilder: (p) => Text('${p.price}')),
+///     AppTableColumn(label: 'Nom', width: AppColumnWidth.flex(4), cellBuilder: (p) => Text(p.name)),
+///     AppTableColumn(label: 'Prix', width: AppColumnWidth.intrinsic(max: 160), cellBuilder: (p) => Text('${p.price}')),
 ///   ],
 ///   items: products,
 ///   actionsBuilder: (p) => [
@@ -38,7 +119,7 @@ class AppTableColumn<T> {
 ///   ],
 /// )
 /// ```
-class AppTable<T> extends StatelessWidget {
+class AppTable<T> extends StatefulWidget {
   const AppTable({
     super.key,
     required this.columns,
@@ -54,6 +135,9 @@ class AppTable<T> extends StatelessWidget {
     this.actionsWidth = 72.0,
     this.rowHeight = 50.0,
   });
+
+  /// Lignes mesurées pour les colonnes intrinsèques (avec l'en-tête).
+  static const int intrinsicSampleSize = 50;
 
   final List<AppTableColumn<T>> columns;
   final List<T> items;
@@ -89,8 +173,39 @@ class AppTable<T> extends StatelessWidget {
   final double rowHeight;
 
   @override
+  State<AppTable<T>> createState() => _AppTableState<T>();
+}
+
+class _AppTableState<T> extends State<AppTable<T>> {
+  // Largeur mesurée de chaque colonne intrinsèque (index → largeur), relue après chaque image.
+  Map<int, double> _measured = const {};
+  final Map<int, GlobalKey> _measureKeys = {};
+
+  List<int> get _intrinsicIndexes => [
+    for (var i = 0; i < widget.columns.length; i++)
+      if (widget.columns[i].width is AppIntrinsicColumnWidth) i,
+  ];
+
+  /// Relit la largeur des colonnes intrinsèques une fois l'image dessinée ; ne reconstruit que si elle a
+  /// changé (pas de boucle).
+  void _readMeasures() {
+    if (!mounted) return;
+    final next = <int, double>{
+      for (final MapEntry(key: i, value: key) in _measureKeys.entries)
+        if (key.currentContext?.size case final size?) i: size.width,
+    };
+    final changed = next.length != _measured.length || next.entries.any((e) => _measured[e.key] != e.value);
+    if (changed) setState(() => _measured = next);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Container(
+    final w = widget;
+    final intrinsic = _intrinsicIndexes;
+    _measureKeys.removeWhere((i, _) => !intrinsic.contains(i));
+    if (intrinsic.isNotEmpty) WidgetsBinding.instance.addPostFrameCallback((_) => _readMeasures());
+
+    final table = Container(
       decoration: BoxDecoration(
         color: AppColors.bgSurface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
@@ -99,26 +214,82 @@ class AppTable<T> extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        child: Column(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final widths = _widthsFor(constraints.maxWidth);
+            return Column(
+              children: [
+                _AppTableHeader<T>(
+                  columns: w.columns,
+                  widths: widths,
+                  actionsWidth: w.actionsWidth,
+                  hasActions: w.actionsBuilder != null,
+                ),
+                const Divider(height: 1, thickness: 1),
+                Expanded(
+                  child: _AppTableBody<T>(
+                    columns: w.columns,
+                    widths: widths,
+                    items: w.items,
+                    isLoading: w.isLoading,
+                    emptyIcon: w.emptyIcon,
+                    emptyTitle: w.emptyTitle,
+                    emptySubtitle: w.emptySubtitle,
+                    emptyAction: w.emptyAction,
+                    actionsBuilder: w.actionsBuilder,
+                    actionsWidth: w.actionsWidth,
+                    rowHeight: w.rowHeight,
+                    onRowTap: w.onRowTap,
+                    selectedItem: w.selectedItem,
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+
+    if (intrinsic.isEmpty) return table;
+    return Stack(children: [_buildMeasure(intrinsic), Positioned.fill(child: table)]);
+  }
+
+  /// Largeurs des colonnes pour une table de largeur [tableWidth] : retire les marges des lignes, les
+  /// espaces entre colonnes et la colonne d'actions.
+  List<double> _widthsFor(double tableWidth) {
+    final w = widget;
+    final gaps = w.columns.length > 1 ? (w.columns.length - 1) * AppSpacing.sm : 0.0;
+    final actions = w.actionsBuilder != null ? w.actionsWidth : 0.0;
+    final available = tableWidth - _rowPadding.horizontal - gaps - actions;
+    return resolveColumnWidths([for (final c in w.columns) c.width], available, _measured);
+  }
+
+  /// Colonnes intrinsèques rendues hors écran, sans contrainte de largeur : en-tête et premières lignes.
+  Widget _buildMeasure(List<int> intrinsic) {
+    final sample = widget.items.take(AppTable.intrinsicSampleSize);
+    return Offstage(
+      child: OverflowBox(
+        alignment: Alignment.topLeft,
+        minWidth: 0,
+        maxWidth: double.infinity,
+        minHeight: 0,
+        maxHeight: double.infinity,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _AppTableHeader<T>(columns: columns, actionsWidth: actionsWidth, hasActions: actionsBuilder != null),
-            const Divider(height: 1, thickness: 1),
-            Expanded(
-              child: _AppTableBody<T>(
-                columns: columns,
-                items: items,
-                isLoading: isLoading,
-                emptyIcon: emptyIcon,
-                emptyTitle: emptyTitle,
-                emptySubtitle: emptySubtitle,
-                emptyAction: emptyAction,
-                actionsBuilder: actionsBuilder,
-                actionsWidth: actionsWidth,
-                rowHeight: rowHeight,
-                onRowTap: onRowTap,
-                selectedItem: selectedItem,
+            for (final i in intrinsic)
+              IntrinsicWidth(
+                key: _measureKeys.putIfAbsent(i, GlobalKey.new),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _HeaderLabel(widget.columns[i].label),
+                    for (final item in sample) widget.columns[i].cellBuilder(item),
+                  ],
+                ),
               ),
-            ),
           ],
         ),
       ),
@@ -126,14 +297,47 @@ class AppTable<T> extends StatelessWidget {
   }
 }
 
+/// Marges horizontales de l'en-tête et des lignes : +3 à gauche pour la barre d'accent de 3px.
+const _rowPadding = EdgeInsets.only(left: AppSpacing.lg + 3, right: AppSpacing.lg);
+
+/// Cellules d'une ligne (ou de l'en-tête) aux largeurs [widths], coupées au-delà de leur largeur.
+List<Widget> _cells(List<Widget> cells, List<double> widths) => [
+  for (var i = 0; i < cells.length; i++) ...[
+    if (i > 0) const SizedBox(width: AppSpacing.sm),
+    SizedBox(width: widths[i], child: ClipRect(child: cells[i])),
+  ],
+];
+
 // ─────────────────────────────────────────────
 //  HEADER
 // ─────────────────────────────────────────────
 
+class _HeaderLabel extends StatelessWidget {
+  const _HeaderLabel(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      label.toUpperCase(),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.textMuted, letterSpacing: 0.8),
+    );
+  }
+}
+
 class _AppTableHeader<T> extends StatelessWidget {
-  const _AppTableHeader({required this.columns, required this.actionsWidth, required this.hasActions});
+  const _AppTableHeader({
+    required this.columns,
+    required this.widths,
+    required this.actionsWidth,
+    required this.hasActions,
+  });
 
   final List<AppTableColumn<T>> columns;
+  final List<double> widths;
   final double actionsWidth;
   final bool hasActions;
 
@@ -142,25 +346,10 @@ class _AppTableHeader<T> extends StatelessWidget {
     return Container(
       height: 40,
       color: AppColors.bgElevated,
-      // +3 pour aligner avec la barre d'accent de 3px des lignes
-      padding: const EdgeInsets.only(left: AppSpacing.lg + 3, right: AppSpacing.lg),
+      padding: _rowPadding,
       child: Row(
         children: [
-          for (int i = 0; i < columns.length; i++) ...[
-            if (i > 0 && columns.length > 1) const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              flex: columns[i].flex,
-              child: Text(
-                columns[i].label.toUpperCase(),
-                style: const TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textMuted,
-                  letterSpacing: 0.8,
-                ),
-              ),
-            ),
-          ],
+          ..._cells([for (final c in columns) _HeaderLabel(c.label)], widths),
           if (hasActions) SizedBox(width: actionsWidth),
         ],
       ),
@@ -175,6 +364,7 @@ class _AppTableHeader<T> extends StatelessWidget {
 class _AppTableBody<T> extends StatelessWidget {
   const _AppTableBody({
     required this.columns,
+    required this.widths,
     required this.items,
     required this.isLoading,
     required this.emptyIcon,
@@ -189,6 +379,7 @@ class _AppTableBody<T> extends StatelessWidget {
   });
 
   final List<AppTableColumn<T>> columns;
+  final List<double> widths;
   final List<T> items;
   final bool isLoading;
   final IconData emptyIcon;
@@ -222,6 +413,7 @@ class _AppTableBody<T> extends StatelessWidget {
       itemBuilder: (_, i) => _AppTableRow<T>(
         item: items[i],
         columns: columns,
+        widths: widths,
         actionsBuilder: actionsBuilder,
         actionsWidth: actionsWidth,
         rowHeight: rowHeight,
@@ -240,6 +432,7 @@ class _AppTableRow<T> extends StatefulWidget {
   const _AppTableRow({
     required this.item,
     required this.columns,
+    required this.widths,
     required this.actionsWidth,
     required this.rowHeight,
     this.actionsBuilder,
@@ -249,6 +442,7 @@ class _AppTableRow<T> extends StatefulWidget {
 
   final T item;
   final List<AppTableColumn<T>> columns;
+  final List<double> widths;
   final List<Widget> Function(T item)? actionsBuilder;
   final double actionsWidth;
   final double rowHeight;
@@ -278,13 +472,13 @@ class _AppTableRowState<T> extends State<_AppTableRow<T>> {
               duration: const Duration(milliseconds: 140),
               height: widget.rowHeight,
               color: (widget.isSelected || _hovered) ? AppColors.bgElevated : AppColors.bgSurface,
-              padding: const EdgeInsets.only(left: AppSpacing.lg + 3, right: AppSpacing.lg),
+              padding: _rowPadding,
               child: Row(
                 children: [
-                  for (int i = 0; i < widget.columns.length; i++) ...[
-                    if (i > 0 && widget.columns.length > 1) const SizedBox(width: AppSpacing.sm),
-                    Expanded(flex: widget.columns[i].flex, child: widget.columns[i].cellBuilder(widget.item)),
-                  ],
+                  ..._cells(
+                    [for (final c in widget.columns) c.cellBuilder(widget.item)],
+                    widget.widths,
+                  ),
                   if (actions != null)
                     SizedBox(
                       width: widget.actionsWidth,
