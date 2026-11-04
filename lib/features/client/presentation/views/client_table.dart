@@ -93,7 +93,7 @@ final _clientColumns = <AppTableColumn<Client>>[
           alignment: Alignment.center,
           child: Text(
             c.initial,
-            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.accent),
+            style: AppTextStyles.captionMedium.copyWith(fontWeight: FontWeight.w700, color: AppColors.accent),
           ),
         ),
         const SizedBox(width: AppSpacing.sm),

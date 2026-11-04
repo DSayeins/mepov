@@ -118,7 +118,7 @@ class _UserCardState extends State<_UserCard> {
       alignment: Alignment.center,
       child: Text(
         u.name.isNotEmpty ? u.name[0].toUpperCase() : '?',
-        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: color),
+        style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w700, color: color),
       ),
     );
   }
@@ -195,7 +195,7 @@ class UserRoleBadge extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color),
+        style: AppTextStyles.captionMedium.copyWith(fontWeight: FontWeight.w600, color: color),
       ),
     );
   }

@@ -95,11 +95,7 @@ final _expenseColumns = <AppTableColumn<Expense>>[
         ),
         child: Text(
           e.category,
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
-            color: AppColors.textSecondary,
-          ),
+          style: AppTextStyles.captionMedium.copyWith(fontWeight: FontWeight.w500, color: AppColors.textSecondary),
         ),
       ),
     ),

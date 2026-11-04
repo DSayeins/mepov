@@ -104,11 +104,7 @@ class _StockCell extends StatelessWidget {
             ],
             Text(
               '$quantity',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: isLow ? FontWeight.w600 : FontWeight.w400,
-                color: textColor,
-              ),
+              style: AppTextStyles.label.copyWith(fontWeight: isLow ? FontWeight.w600 : FontWeight.w400, color: textColor),
             ),
           ],
         ),

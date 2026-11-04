@@ -188,11 +188,7 @@ class _RoleChip extends StatelessWidget {
           child: Text(
             label,
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: active ? AppColors.accent : AppColors.textMuted,
-            ),
+            style: AppTextStyles.captionMedium.copyWith(fontWeight: FontWeight.w600, color: active ? AppColors.accent : AppColors.textMuted),
           ),
         ),
       ),

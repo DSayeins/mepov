@@ -26,7 +26,7 @@ class _TypeCell extends StatelessWidget {
         const SizedBox(width: AppSpacing.sm),
         Text(
           type.label,
-          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: type.color),
+          style: AppTextStyles.label.copyWith(fontWeight: FontWeight.w500, color: type.color),
         ),
       ],
     );
@@ -57,22 +57,11 @@ class _QuantityDisplay extends StatelessWidget {
         children: [
           TextSpan(
             text: prefix,
-            style: TextStyle(
-              fontFamily: 'JetBrainsMono',
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-              color: color.withValues(alpha: 0.55),
-            ),
+            style: AppTextStyles.amountXs.copyWith(fontWeight: FontWeight.w500, color: color.withValues(alpha: 0.55)),
           ),
           TextSpan(
             text: ' ${Convert.numberToDisplay(quantity)}',
-            style: TextStyle(
-              fontFamily: 'JetBrainsMono',
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
-              color: color,
-              letterSpacing: -0.3,
-            ),
+            style: AppTextStyles.amount.copyWith(fontWeight: FontWeight.w700, color: color, letterSpacing: -0.3),
           ),
         ],
       ),

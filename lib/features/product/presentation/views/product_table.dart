@@ -260,11 +260,7 @@ class _ProductFilterChip extends StatelessWidget {
               const SizedBox(width: AppSpacing.xs),
               Text(
                 label,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: active ? color : AppColors.textMuted,
-                ),
+                style: AppTextStyles.captionMedium.copyWith(fontWeight: FontWeight.w600, color: active ? color : AppColors.textMuted),
               ),
               const SizedBox(width: AppSpacing.xs),
               Container(
@@ -276,11 +272,7 @@ class _ProductFilterChip extends StatelessWidget {
                 ),
                 child: Text(
                   '$count',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: active ? color : AppColors.textSecondary,
-                  ),
+                  style: AppTextStyles.captionMedium.copyWith(fontWeight: FontWeight.w700, color: active ? color : AppColors.textSecondary),
                 ),
               ),
             ],

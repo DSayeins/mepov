@@ -110,7 +110,7 @@ class _CreditDetailPanel extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           Text(
             '${(_progress * 100).toStringAsFixed(0)} % réglé',
-            style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+            style: AppTextStyles.captionMedium.copyWith(color: AppColors.textMuted),
           ),
         ],
       ),
@@ -137,7 +137,7 @@ class _CreditDetailPanel extends StatelessWidget {
   }
 
   Widget _buildListHeader() {
-    const style = TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.textMuted, letterSpacing: 0.8);
+    final style = AppTextStyles.columnLabel.copyWith(fontWeight: FontWeight.w700, color: AppColors.textMuted, letterSpacing: 0.8);
     return Container(
       height: 36,
       color: AppColors.bgElevated,
@@ -182,7 +182,7 @@ class _PanelStat extends StatelessWidget {
       children: [
         Text(
           label.toUpperCase(),
-          style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: AppColors.textMuted, letterSpacing: 0.6),
+          style: AppTextStyles.columnLabel.copyWith(fontWeight: FontWeight.w700, color: AppColors.textMuted, letterSpacing: 0.6),
         ),
         const SizedBox(height: 2),
         Text(Convert.numberToDisplay(value), style: AppTextStyles.amount.copyWith(color: color)),
@@ -396,7 +396,7 @@ class _StatusBadge extends StatelessWidget {
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.sm)),
       child: Text(
         label,
-        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: color),
+        style: AppTextStyles.captionMedium.copyWith(fontWeight: FontWeight.w600, color: color),
       ),
     );
   }

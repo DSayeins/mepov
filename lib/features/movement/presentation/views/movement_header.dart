@@ -198,7 +198,7 @@ class _StatChip extends StatelessWidget {
       decoration: BoxDecoration(color: type.softColor, borderRadius: BorderRadius.circular(AppRadius.sm)),
       child: Text(
         '$count ${type.label}',
-        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: type.color, height: 1.4),
+        style: AppTextStyles.captionMedium.copyWith(fontWeight: FontWeight.w600, color: type.color, height: 1.4),
       ),
     );
   }

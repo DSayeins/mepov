@@ -257,7 +257,7 @@ class _SummaryTile extends StatelessWidget {
         children: [
           Text(
             label.toUpperCase(),
-            style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: color.withValues(alpha: 0.7), letterSpacing: 0.8),
+            style: AppTextStyles.columnLabel.copyWith(fontWeight: FontWeight.w700, color: color.withValues(alpha: 0.7), letterSpacing: 0.8),
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(Convert.numberToDisplay(value), style: AppTextStyles.amount.copyWith(color: color)),
@@ -325,7 +325,7 @@ class _CreditCountBadge extends StatelessWidget {
         ),
         child: Text(
           '$count',
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.warning),
+          style: AppTextStyles.captionMedium.copyWith(fontWeight: FontWeight.w600, color: AppColors.warning),
         ),
       ),
     );

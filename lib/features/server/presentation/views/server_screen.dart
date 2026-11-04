@@ -237,9 +237,9 @@ class _ServerCardState extends State<_ServerCard> {
                   color: AppColors.successSoft,
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
-                child: const Text(
+                child: Text(
                   AppTexts.serverActive,
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.success),
+                  style: AppTextStyles.captionMedium.copyWith(fontWeight: FontWeight.w600, color: AppColors.success),
                 ),
               ),
           ],

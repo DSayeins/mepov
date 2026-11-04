@@ -250,7 +250,7 @@ class _StatusBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.sm),
         border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
-      child: Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: color)),
+      child: Text(label, style: AppTextStyles.captionMedium.copyWith(fontWeight: FontWeight.w600, color: color)),
     );
   }
 }
@@ -501,7 +501,7 @@ class _ProductMultiSelectField extends StatelessWidget {
               if (field.hasError)
                 Padding(
                   padding: const EdgeInsets.only(top: 4, left: 4),
-                  child: Text(field.errorText!, style: TextStyle(fontSize: 12, color: AppColors.danger)),
+                  child: Text(field.errorText!, style: AppTextStyles.captionMedium.copyWith(color: AppColors.danger)),
                 ),
             ],
           ),

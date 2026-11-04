@@ -140,11 +140,7 @@ class _TabButton extends StatelessWidget {
               const SizedBox(width: AppSpacing.xs),
               Text(
                 label,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: active ? FontWeight.w600 : FontWeight.w400,
-                  color: active ? AppColors.accent : AppColors.textSecondary,
-                ),
+                style: AppTextStyles.label.copyWith(fontWeight: active ? FontWeight.w600 : FontWeight.w400, color: active ? AppColors.accent : AppColors.textSecondary),
               ),
             ],
           ),

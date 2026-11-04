@@ -319,11 +319,7 @@ class _MethodButtonState extends State<_MethodButton> {
               const SizedBox(width: AppSpacing.xs),
               Text(
                 widget.label,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: active ? AppColors.accent : AppColors.textSecondary,
-                ),
+                style: AppTextStyles.captionMedium.copyWith(fontWeight: FontWeight.w600, color: active ? AppColors.accent : AppColors.textSecondary),
               ),
             ],
           ),

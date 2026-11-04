@@ -264,12 +264,7 @@ class _SectionHeader extends StatelessWidget {
             children: [
               Text(
                 title.toUpperCase(),
-                style: const TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textMuted,
-                  letterSpacing: 0.8,
-                ),
+                style: AppTextStyles.columnLabel.copyWith(fontWeight: FontWeight.w700, color: AppColors.textMuted, letterSpacing: 0.8),
               ),
               const SizedBox(width: AppSpacing.sm),
               DecoratedBox(
@@ -282,11 +277,7 @@ class _SectionHeader extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                   child: Text(
                     '$count',
-                    style: const TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textSecondary,
-                    ),
+                    style: AppTextStyles.badge.copyWith(fontWeight: FontWeight.w600, color: AppColors.textSecondary),
                   ),
                 ),
               ),
