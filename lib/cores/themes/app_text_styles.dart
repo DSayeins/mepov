@@ -41,15 +41,16 @@ class AppTextStyles {
   //  TITRES
   // ─────────────────────────────────────────────
 
+  // Échelle des titres 24 / 20 / 16 (rapport ≈ 1,2) : titre d'écran, de section, de panneau.
   static const TextStyle h1 = TextStyle(
-    fontSize: 20,
+    fontSize: 24,
     fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,
     height: 1.3,
   );
 
   static const TextStyle h2 = TextStyle(
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: FontWeight.w600,
     color: AppColors.textPrimary,
     height: 1.3,

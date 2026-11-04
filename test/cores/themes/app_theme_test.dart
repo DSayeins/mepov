@@ -29,6 +29,12 @@ void main() {
     expect(material.color, AppColors.accent);
   });
 
+  test('échelle des titres : h1 > h2 > h3, rapport d\'au moins 1,2 entre deux niveaux', () {
+    expect([AppTextStyles.h1.fontSize, AppTextStyles.h2.fontSize, AppTextStyles.h3.fontSize], [24, 20, 16]);
+    expect(AppTextStyles.h1.fontSize! / AppTextStyles.h2.fontSize!, greaterThanOrEqualTo(1.2));
+    expect(AppTextStyles.h2.fontSize! / AppTextStyles.h3.fontSize!, greaterThanOrEqualTo(1.2));
+  });
+
   testWidgets('un texte sans police explicite s\'affiche en Sora', (tester) async {
     await tester.pumpWidget(
       MaterialApp(theme: AppTheme.light, home: const Scaffold(body: Text('Mepov', style: AppTextStyles.body))),

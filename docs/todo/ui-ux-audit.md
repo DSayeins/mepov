@@ -107,8 +107,10 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
   `Color(0xFF080C12)` dans `first_setup_screen.dart`, doublon de `AppColors.sidebarBg`.
   Podium : fait (`AppColors.rank*`, point 13 de `dashboard.md`) ; `first_setup_screen.dart` : fait
   (`AppColors.sidebarBg`, lot 3 du point 15).
-- [ ] **17. Échelle typographique trop serrée** : h1 / h2 / h3 = 20 / 18 / 16, hiérarchie à peine
-  perceptible.
+- [x] **17. Échelle typographique trop serrée** : h1 / h2 / h3 = 20 / 18 / 16, hiérarchie à peine
+  perceptible. — Corrigé : 24 / 20 / 16 (rapport ≈ 1,2), testé (`app_theme_test.dart`). Touche les titres
+  de 32 fichiers ; leur mise en page (titres plus grands dans les en-têtes et panneaux étroits) n'a été
+  vérifiée ni par leurs tests ni dans l'app lancée.
 - [ ] **18. Composants dupliqués** : trois champs de recherche (`AppSearchField`, `_SaleSearchField`,
   champs locaux) qui redéfinissent toutes les bordures ; `AppFormField` redéfinit la décoration du
   thème avec un autre remplissage (`bgSurface` au lieu de `bgElevated`) ; cartes réécrites localement
