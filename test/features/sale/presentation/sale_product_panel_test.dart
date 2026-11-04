@@ -52,6 +52,13 @@ void main() {
     );
   }
 
+  testWidgets("titre de panneau « Articles » (h3), pas le titre de l'écran Articles", (tester) async {
+    await pumpPanel(tester, refund: false);
+    expect(find.text(AppTexts.productTitle), findsNothing);
+    final title = tester.widget<Text>(find.text(AppTexts.saleProductsTitle));
+    expect(title.style?.fontSize, 16);
+  });
+
   testWidgets('vente : un article sans stock ne peut pas être ajouté', (tester) async {
     await pumpPanel(tester, refund: false);
     expect(find.byIcon(Icons.add_rounded), findsNothing);

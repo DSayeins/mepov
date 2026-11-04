@@ -62,7 +62,8 @@ class _SaleProductPanelState extends State<SaleProductPanel> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(AppTexts.productTitle, style: AppTextStyles.h1),
+            // Titre de panneau : le titre de l'écran est porté par le fil d'Ariane (« Vente »).
+            Text(AppTexts.saleProductsTitle, style: AppTextStyles.h3),
             const SizedBox(height: AppSpacing.xs),
             BlocBuilder<ProductBloc, ProductState>(
               buildWhen: (_, curr) => curr is ProductLoaded || curr is ProductLoading,

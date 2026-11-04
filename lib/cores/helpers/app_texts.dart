@@ -320,6 +320,7 @@ class AppTexts {
   static const String saleExportClientPhone = 'Tél. client';
   static const String saleRefundExpenseCategory = 'Remboursement';
   static String saleUnitPrice(String price) => '$price / unité';
+  static const String saleProductsTitle = 'Articles';
   static String saleProductCount(int count) => '$count article${count > 1 ? 's' : ''}';
   // Motifs des mouvements de stock : la migration v13 reconnaît ces préfixes (« vente # », « remboursement # »).
   static String saleMovementReason(String saleId) => 'vente #$saleId';

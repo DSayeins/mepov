@@ -122,8 +122,12 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
   de 38 à 36). Les dialogues de promotion et de transfert n'ont pas de test et n'ont pas été vérifiés dans
   l'app lancée. Non retenus pour l'instant : décoration d'`AppFormField` alignée sur le thème, cartes
   locales.
-- [ ] **19. Titres incohérents** : fil d'Ariane « Mepov / Ventes » puis h1 « Articles » dans le panneau
+- [x] **19. Titres incohérents** : fil d'Ariane « Mepov / Ventes » puis h1 « Articles » dans le panneau
   produits de la caisse ; le titre ne correspond pas à l'entrée de menu.
+  Constat à jour : fil d'Ariane « Vente », puis h1 « Gestion des articles » (titre de l'écran Articles
+  réutilisé). Corrigé : titre de panneau « Articles » en h3 (`AppTexts.saleProductsTitle`), le titre
+  d'écran reste porté par le fil d'Ariane ; testé (`sale_product_panel_test.dart`). Anomalie vue, non
+  traitée : `AppTexts.saleTitle` (« Ventes ») n'est plus utilisé.
 - [ ] **20. Texte en dur** : `'Stock : ${p.quantity}'` dans `promotion_screen.dart`.
 - [ ] **21. Titres de section de la barre latérale illisibles** : 9 px, blanc à 25 % sur fond quasi
   noir.
