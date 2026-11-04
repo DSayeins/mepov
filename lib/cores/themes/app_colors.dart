@@ -49,7 +49,7 @@ class AppColors {
   static const Color sidebarDots = Color(0x08FFFFFF); // 3 %
   static const Color sidebarDivider = Color(0x0FFFFFFF); // 6 %
   static const Color sidebarHover = Color(0x12FFFFFF); // 7 %
-  static const Color sidebarSectionTitle = Color(0x40FFFFFF); // 25 %
+  static const Color sidebarSectionTitle = Color(0x80FFFFFF); // 50 % : contraste 5,3:1 sur sidebarBg
   static const Color sidebarLogout = Color(0x59FFFFFF); // 35 %
   static const Color sidebarIcon = Color(0x73FFFFFF); // 45 %
   static const Color sidebarText = Color(0x8CFFFFFF); // 55 %

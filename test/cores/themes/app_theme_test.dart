@@ -35,6 +35,13 @@ void main() {
     expect(AppTextStyles.h2.fontSize! / AppTextStyles.h3.fontSize!, greaterThanOrEqualTo(1.2));
   });
 
+  test('titres de section de la barre latérale : 11 px, contraste AA (4,5:1) sur le fond sombre', () {
+    final fg = Color.alphaBlend(AppColors.sidebarSectionTitle, AppColors.sidebarBg).computeLuminance();
+    final bg = AppColors.sidebarBg.computeLuminance();
+    expect(AppTextStyles.navSection.fontSize, 11);
+    expect((fg + 0.05) / (bg + 0.05), greaterThanOrEqualTo(4.5));
+  });
+
   testWidgets('un texte sans police explicite s\'affiche en Sora', (tester) async {
     await tester.pumpWidget(
       MaterialApp(theme: AppTheme.light, home: const Scaffold(body: Text('Mepov', style: AppTextStyles.body))),

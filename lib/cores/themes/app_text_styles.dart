@@ -243,7 +243,7 @@ class AppTextStyles {
   );
 
   static const TextStyle navSection = TextStyle(
-    fontSize: 9,
+    fontSize: 11,
     fontWeight: FontWeight.w700,
     color: AppColors.sidebarSectionTitle,
     letterSpacing: 1.5,

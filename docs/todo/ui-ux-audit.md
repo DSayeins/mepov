@@ -132,8 +132,12 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
   Corrigé : `AppTexts.promotionProductStock` (pas de test sur cet écran, analyse propre). Vu en
   passant et corrigé aussi : `'Max 100 %'` de la validation du pourcentage, devenu
   `AppTexts.promotionPercentageMax`.
-- [ ] **21. Titres de section de la barre latérale illisibles** : 9 px, blanc à 25 % sur fond quasi
+- [x] **21. Titres de section de la barre latérale illisibles** : 9 px, blanc à 25 % sur fond quasi
   noir.
+  Corrigé : 11 px, blanc à 50 % (contraste 2,2:1 → 5,3:1 ; les entrées restent au-dessus, 13 px à 55 %),
+  testé (`app_theme_test.dart`, `app_sidebar_test.dart`). Effet de bord : `AppColors.sidebarSectionTitle`
+  sert aussi au copyright de la première configuration, qui passe de 25 à 50 % ; mise en page de la barre
+  non vérifiée dans l'app lancée.
 
 ## ⚪ Mineur
 
