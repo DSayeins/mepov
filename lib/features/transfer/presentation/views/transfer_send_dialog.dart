@@ -12,6 +12,7 @@ import 'package:mepov/cores/themes/app_text_styles.dart';
 import 'package:mepov/cores/widgets/app_form_field.dart';
 import 'package:mepov/cores/widgets/app_snack_bar.dart';
 import 'package:mepov/cores/widgets/app_form_dialog.dart';
+import 'package:mepov/cores/widgets/app_search_field.dart';
 import 'package:mepov/features/product/presentation/bloc/product_bloc.dart';
 import 'package:mepov/features/transfer/presentation/bloc/destination_bloc.dart';
 import 'package:mepov/features/transfer/presentation/bloc/transfer_bloc.dart';
@@ -267,29 +268,21 @@ class _ProductPickerDialog extends StatefulWidget {
 }
 
 class _ProductPickerDialogState extends State<_ProductPickerDialog> {
-  final _searchCtrl = TextEditingController();
   List<Product> _filtered = [];
 
   @override
   void initState() {
     super.initState();
     _filtered = widget.products;
-    _searchCtrl.addListener(_onSearch);
   }
 
-  void _onSearch() {
-    final q = _searchCtrl.text.toLowerCase();
+  void _onSearch(String query) {
+    final q = query.toLowerCase();
     setState(() {
       _filtered = q.isEmpty
           ? widget.products
           : widget.products.where((p) => p.name.toLowerCase().contains(q)).toList();
     });
-  }
-
-  @override
-  void dispose() {
-    _searchCtrl.dispose();
-    super.dispose();
   }
 
   @override
@@ -308,22 +301,7 @@ class _ProductPickerDialogState extends State<_ProductPickerDialog> {
                 children: [
                   Text(AppTexts.transferSelectProduct, style: AppTextStyles.h2),
                   const SizedBox(height: AppSpacing.md),
-                  TextField(
-                    controller: _searchCtrl,
-                    autofocus: true,
-                    style: AppTextStyles.input,
-                    decoration: InputDecoration(
-                      hintText: AppTexts.search,
-                      hintStyle: AppTextStyles.inputHint,
-                      prefixIcon: const Icon(Icons.search_rounded, size: 18, color: AppColors.textMuted),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-                      border: OutlineInputBorder(borderRadius: AppRadius.small, borderSide: const BorderSide(color: AppColors.border)),
-                      enabledBorder: OutlineInputBorder(borderRadius: AppRadius.small, borderSide: const BorderSide(color: AppColors.border)),
-                      focusedBorder: OutlineInputBorder(borderRadius: AppRadius.small, borderSide: const BorderSide(color: AppColors.accent, width: 1.5)),
-                      filled: true,
-                      fillColor: AppColors.bgSurface,
-                    ),
-                  ),
+                  AppSearchField(width: null, autofocus: true, onChanged: _onSearch),
                 ],
               ),
             ),

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/helpers/convert.dart';
@@ -12,6 +11,7 @@ import 'package:mepov/cores/themes/app_text_styles.dart';
 import 'package:mepov/cores/widgets/app_refresh_button.dart';
 import 'package:mepov/cores/widgets/app_snack_bar.dart';
 import 'package:mepov/cores/widgets/app_table.dart';
+import 'package:mepov/cores/widgets/app_search_field.dart';
 import 'package:mepov/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:mepov/features/product/presentation/bloc/product_bloc.dart';
 
@@ -80,8 +80,11 @@ class _SaleProductPanelState extends State<SaleProductPanel> {
   }
 
   Widget _buildSearch() {
-    return _SaleSearchField(
+    return AppSearchField(
       query: _query,
+      width: null,
+      hint: AppTexts.saleSearchHint,
+      autofocus: true,
       onChanged: (q) => setState(() => _query = q),
       onSubmitted: _onSubmitted,
     );
@@ -190,98 +193,6 @@ class _SaleProductPanelState extends State<SaleProductPanel> {
           },
         );
       },
-    );
-  }
-}
-
-// ─────────────────────────────────────────────
-//  SEARCH FIELD
-// ─────────────────────────────────────────────
-
-class _SaleSearchField extends StatefulWidget {
-  const _SaleSearchField({required this.query, required this.onChanged, required this.onSubmitted});
-
-  final String query;
-  final ValueChanged<String> onChanged;
-
-  /// Retourne vrai si la recherche doit être vidée (article ajouté).
-  final bool Function(String) onSubmitted;
-
-  @override
-  State<_SaleSearchField> createState() => _SaleSearchFieldState();
-}
-
-class _SaleSearchFieldState extends State<_SaleSearchField> {
-  late final TextEditingController _ctrl;
-
-  @override
-  void initState() {
-    super.initState();
-    _ctrl = TextEditingController(text: widget.query);
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  void _clear() {
-    _ctrl.clear();
-    widget.onChanged('');
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    // Échap vide la recherche (le focus reste dans le champ, prêt pour le code suivant).
-    return CallbackShortcuts(
-      bindings: {const SingleActivator(LogicalKeyboardKey.escape): _clear},
-      child: SizedBox(
-        height: 38,
-        child: TextField(
-          controller: _ctrl,
-          autofocus: true,
-          onChanged: widget.onChanged,
-          onSubmitted: (q) {
-            if (widget.onSubmitted(q)) {
-              _ctrl.clear();
-              widget.onChanged('');
-            }
-          },
-          // Garde le focus après Entrée : la douchette enchaîne les codes.
-          onEditingComplete: () {},
-          style: AppTextStyles.bodySm.copyWith(color: AppColors.textPrimary),
-          decoration: InputDecoration(
-            hintText: AppTexts.saleSearchHint,
-            hintStyle: AppTextStyles.bodySm.copyWith(color: AppColors.textMuted),
-            prefixIcon: const Icon(Icons.search_rounded, size: 16, color: AppColors.textMuted),
-            // Bouton : atteignable au clavier (Tab, Entrée), avec son info-bulle.
-            suffixIcon: widget.query.isNotEmpty
-                ? IconButton(
-                    onPressed: _clear,
-                    tooltip: AppTexts.searchClear,
-                    visualDensity: VisualDensity.compact,
-                    icon: const Icon(Icons.close_rounded, size: 14, color: AppColors.textMuted),
-                  )
-                : null,
-            contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            border: OutlineInputBorder(
-              borderRadius: AppRadius.small,
-              borderSide: const BorderSide(color: AppColors.border),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: AppRadius.small,
-              borderSide: const BorderSide(color: AppColors.border),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: AppRadius.small,
-              borderSide: const BorderSide(color: AppColors.accent, width: 1.5),
-            ),
-            filled: true,
-            fillColor: AppColors.bgSurface,
-          ),
-        ),
-      ),
     );
   }
 }

@@ -14,6 +14,7 @@ import 'package:mepov/cores/widgets/app_form_field.dart';
 import 'package:mepov/cores/widgets/app_list_tile.dart';
 import 'package:mepov/cores/widgets/app_snack_bar.dart';
 import 'package:mepov/cores/widgets/app_form_dialog.dart';
+import 'package:mepov/cores/widgets/app_search_field.dart';
 import 'package:mepov/features/product/presentation/bloc/product_bloc.dart';
 import 'package:mepov/features/promotion/domain/models/promotion.dart';
 import 'package:mepov/features/promotion/presentation/bloc/promotion_bloc.dart';
@@ -524,7 +525,6 @@ class _ProductMultiPickerDialog extends StatefulWidget {
 }
 
 class _ProductMultiPickerDialogState extends State<_ProductMultiPickerDialog> {
-  final _ctrl = TextEditingController();
   late List<Product> _filtered;
   late Set<String>   _selectedIds;
 
@@ -533,18 +533,16 @@ class _ProductMultiPickerDialogState extends State<_ProductMultiPickerDialog> {
     super.initState();
     _filtered     = widget.products;
     _selectedIds  = widget.selected.map((p) => p.id).toSet();
-    _ctrl.addListener(() {
-      final q = _ctrl.text.toLowerCase();
-      setState(() {
-        _filtered = q.isEmpty
-            ? widget.products
-            : widget.products.where((p) => p.name.toLowerCase().contains(q)).toList();
-      });
-    });
   }
 
-  @override
-  void dispose() { _ctrl.dispose(); super.dispose(); }
+  void _onSearch(String query) {
+    final q = query.toLowerCase();
+    setState(() {
+      _filtered = q.isEmpty
+          ? widget.products
+          : widget.products.where((p) => p.name.toLowerCase().contains(q)).toList();
+    });
+  }
 
   void _confirm() {
     final result = widget.products.where((p) => _selectedIds.contains(p.id)).toList();
@@ -567,22 +565,7 @@ class _ProductMultiPickerDialogState extends State<_ProductMultiPickerDialog> {
                 children: [
                   Text(AppTexts.promotionProductLabel, style: AppTextStyles.h2),
                   const SizedBox(height: AppSpacing.md),
-                  TextField(
-                    controller: _ctrl,
-                    autofocus: true,
-                    style: AppTextStyles.input,
-                    decoration: InputDecoration(
-                      hintText: AppTexts.search,
-                      hintStyle: AppTextStyles.inputHint,
-                      prefixIcon: const Icon(Icons.search_rounded, size: 18, color: AppColors.textMuted),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-                      border: OutlineInputBorder(borderRadius: AppRadius.small, borderSide: const BorderSide(color: AppColors.border)),
-                      enabledBorder: OutlineInputBorder(borderRadius: AppRadius.small, borderSide: const BorderSide(color: AppColors.border)),
-                      focusedBorder: OutlineInputBorder(borderRadius: AppRadius.small, borderSide: const BorderSide(color: AppColors.accent, width: 1.5)),
-                      filled: true,
-                      fillColor: AppColors.bgSurface,
-                    ),
-                  ),
+                  AppSearchField(width: null, autofocus: true, onChanged: _onSearch),
                 ],
               ),
             ),

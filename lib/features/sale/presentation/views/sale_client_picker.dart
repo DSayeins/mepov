@@ -139,22 +139,9 @@ class _ClientPickerDialogState extends State<_ClientPickerDialog> {
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-              child: TextField(
+              child: AppSearchField(
+                width: null,
                 autofocus: true,
-                decoration: InputDecoration(
-                  hintText: AppTexts.search,
-                  prefixIcon: const Icon(Icons.search_rounded, size: 18),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
-                    borderSide: const BorderSide(color: AppColors.border),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
-                    borderSide: const BorderSide(color: AppColors.accent, width: 1.5),
-                  ),
-                  isDense: true,
-                  contentPadding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                ),
                 onChanged: (v) => setState(() => _search = v.toLowerCase()),
               ),
             ),

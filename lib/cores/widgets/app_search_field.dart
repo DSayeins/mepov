@@ -1,21 +1,37 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/themes/app_colors.dart';
 import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
 
+/// Champ de recherche commun : écrans de liste, caisse et dialogues de choix.
+///
+/// Échap vide la recherche (sans effet sur un champ vide : Échap ferme alors le dialogue parent).
 class AppSearchField extends StatefulWidget {
   const AppSearchField({
     super.key,
     required this.onChanged,
     this.query = '',
     this.width = 260,
+    this.hint = AppTexts.search,
+    this.autofocus = false,
+    this.onSubmitted,
   });
 
+  /// Valeur initiale.
   final String query;
   final ValueChanged<String> onChanged;
-  final double width;
+
+  /// Largeur fixe ; `null` occupe toute la largeur disponible.
+  final double? width;
+  final String hint;
+  final bool autofocus;
+
+  /// Entrée (ou douchette : code puis Entrée) ; retourne vrai si la recherche doit être vidée. Le focus
+  /// reste dans le champ pour enchaîner les codes.
+  final bool Function(String)? onSubmitted;
 
   @override
   State<AppSearchField> createState() => _AppSearchFieldState();
@@ -23,11 +39,18 @@ class AppSearchField extends StatefulWidget {
 
 class _AppSearchFieldState extends State<AppSearchField> {
   late final TextEditingController _ctrl;
+  late bool _hasText;
 
   @override
   void initState() {
     super.initState();
     _ctrl = TextEditingController(text: widget.query);
+    _hasText = widget.query.isNotEmpty;
+    _ctrl.addListener(_onText);
+  }
+
+  void _onText() {
+    if (_ctrl.text.isNotEmpty != _hasText) setState(() => _hasText = !_hasText);
   }
 
   @override
@@ -36,46 +59,70 @@ class _AppSearchFieldState extends State<AppSearchField> {
     super.dispose();
   }
 
+  void _clear() {
+    _ctrl.clear();
+    widget.onChanged('');
+  }
+
+  KeyEventResult _onKey(FocusNode _, KeyEvent event) {
+    if (event is! KeyDownEvent || event.logicalKey != LogicalKeyboardKey.escape || _ctrl.text.isEmpty) {
+      return KeyEventResult.ignored;
+    }
+    _clear();
+    return KeyEventResult.handled;
+  }
+
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: widget.width,
-      height: 36,
-      child: TextField(
-        controller: _ctrl,
-        onChanged: widget.onChanged,
-        style: AppTextStyles.bodySm.copyWith(color: AppColors.textPrimary),
-        decoration: InputDecoration(
-          hintText: AppTexts.search,
-          hintStyle: AppTextStyles.bodySm.copyWith(color: AppColors.textMuted),
-          prefixIcon: const Icon(Icons.search_rounded, size: 16, color: AppColors.textMuted),
-          // Bouton : atteignable au clavier (Tab, Entrée), avec son info-bulle.
-          suffixIcon: widget.query.isNotEmpty
-              ? IconButton(
-                  onPressed: () {
-                    _ctrl.clear();
-                    widget.onChanged('');
-                  },
-                  tooltip: AppTexts.searchClear,
-                  visualDensity: VisualDensity.compact,
-                  icon: const Icon(Icons.close_rounded, size: 14, color: AppColors.textMuted),
-                )
-              : null,
-          contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-          border: OutlineInputBorder(
-            borderRadius: AppRadius.small,
-            borderSide: const BorderSide(color: AppColors.border),
+    final onSubmitted = widget.onSubmitted;
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      onKeyEvent: _onKey,
+      child: SizedBox(
+        width: widget.width,
+        height: 36,
+        child: TextField(
+          controller: _ctrl,
+          autofocus: widget.autofocus,
+          onChanged: widget.onChanged,
+          onSubmitted: onSubmitted == null
+              ? null
+              : (q) {
+                  if (onSubmitted(q)) _clear();
+                },
+          // Garde le focus après Entrée : la douchette enchaîne les codes.
+          onEditingComplete: onSubmitted == null ? null : () {},
+          style: AppTextStyles.bodySm.copyWith(color: AppColors.textPrimary),
+          decoration: InputDecoration(
+            hintText: widget.hint,
+            hintStyle: AppTextStyles.bodySm.copyWith(color: AppColors.textMuted),
+            prefixIcon: const Icon(Icons.search_rounded, size: 16, color: AppColors.textMuted),
+            // Bouton : atteignable au clavier (Tab, Entrée), avec son info-bulle.
+            suffixIcon: _hasText
+                ? IconButton(
+                    onPressed: _clear,
+                    tooltip: AppTexts.searchClear,
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(Icons.close_rounded, size: 14, color: AppColors.textMuted),
+                  )
+                : null,
+            contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            border: OutlineInputBorder(
+              borderRadius: AppRadius.small,
+              borderSide: const BorderSide(color: AppColors.border),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: AppRadius.small,
+              borderSide: const BorderSide(color: AppColors.border),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: AppRadius.small,
+              borderSide: const BorderSide(color: AppColors.accent, width: 1.5),
+            ),
+            filled: true,
+            fillColor: AppColors.bgSurface,
           ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: AppRadius.small,
-            borderSide: const BorderSide(color: AppColors.border),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: AppRadius.small,
-            borderSide: const BorderSide(color: AppColors.accent, width: 1.5),
-          ),
-          filled: true,
-          fillColor: AppColors.bgSurface,
         ),
       ),
     );

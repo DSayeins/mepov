@@ -115,6 +115,13 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
   champs locaux) qui redéfinissent toutes les bordures ; `AppFormField` redéfinit la décoration du
   thème avec un autre remplissage (`bgSurface` au lieu de `bgElevated`) ; cartes réécrites localement
   (`_Card`, `_StatCard`, `_ServerCard`…).
+  Partiel. Champ de recherche : fait, `AppSearchField` est le seul champ (autofocus, Entrée pour la
+  douchette avec focus conservé, Échap qui vide la recherche puis ferme le dialogue si le champ est vide,
+  largeur libre), testé (`app_search_field_test.dart`) ; caisse, choix des articles d'une promotion,
+  choix du client et choix de l'article d'un transfert l'utilisent (hauteur 36 partout : la caisse passe
+  de 38 à 36). Les dialogues de promotion et de transfert n'ont pas de test et n'ont pas été vérifiés dans
+  l'app lancée. Non retenus pour l'instant : décoration d'`AppFormField` alignée sur le thème, cartes
+  locales.
 - [ ] **19. Titres incohérents** : fil d'Ariane « Mepov / Ventes » puis h1 « Articles » dans le panneau
   produits de la caisse ; le titre ne correspond pas à l'entrée de menu.
 - [ ] **20. Texte en dur** : `'Stock : ${p.quantity}'` dans `promotion_screen.dart`.
