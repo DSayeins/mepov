@@ -77,7 +77,7 @@ class _LeftPanel extends StatelessWidget {
         children: [
           Positioned.fill(child: CustomPaint(painter: _DotGridPainter())),
           Padding(
-            padding: const EdgeInsets.all(48),
+            padding: const EdgeInsets.all(AppSpacing.h2),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -236,7 +236,7 @@ class _RightPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       color: AppColors.bgBase,
-      padding: const EdgeInsets.all(48),
+      padding: const EdgeInsets.all(AppSpacing.h2),
       child: AnimatedSwitcher(
         duration: const Duration(milliseconds: 250),
         child: switch (step) {

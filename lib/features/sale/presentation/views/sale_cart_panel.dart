@@ -328,7 +328,7 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
   Widget _buildFooter(BuildContext context, bool isEmpty, int total) {
     final scale = _s(context);
     return Padding(
-      padding: EdgeInsets.all(12 * scale),
+      padding: EdgeInsets.all(AppSpacing.md * scale),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

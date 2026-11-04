@@ -89,7 +89,7 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
   Corrigé : un seul style, fond blanc, bordure et icône de la couleur du type, ombre ; `snackBarTheme`
   aligné (fond blanc, texte principal) ; la connexion passe par `context.showSnackBar` (point 12). Testé
   (`app_snack_bar_test.dart`). La bordure du type « info » (`#5F8EF7`) reste claire (≈ 3:1).
-- [ ] **15. Styles hors tokens** : 88 `TextStyle(` et 92 `fontSize:` en dur hors `cores/themes`
+- [x] **15. Styles hors tokens** : 88 `TextStyle(` et 92 `fontSize:` en dur hors `cores/themes`
   (surtout `sale_detail_panel`, `first_setup_screen`, `dashboard_screen`) ; rayons en dur (6, 2, 3,
   14) ; 18 `EdgeInsets` à valeurs brutes.
   Recensé le 2026-11-03 : 59 `TextStyle(` d'interface restants (les 13 des tickets PDF, `pw.TextStyle`,
@@ -98,9 +98,11 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
   recherche). Lot 2 fait : caisse et historique des ventes (jeton `amountTotal`, extension `scaled`
   pour le facteur d'échelle de la caisse). Lot 3 fait : première configuration et lancement (jeton
   `displayHero`, opacités nommées de la barre latérale ; filigrane de 520 px gardé tel quel). Lot 4 fait :
-  les 17 autres écrans (28 styles). Plus aucun `TextStyle(` d'interface hors du thème. Restent : 6 rayons
-  `BorderRadius.circular(n)` et 17 `EdgeInsets` à valeurs brutes ; quelques `copyWith` répètent des valeurs
-  déjà portées par leur jeton (sans effet sur le rendu).
+  les 17 autres écrans (28 styles). Plus aucun `TextStyle(` d'interface hors du thème. Puis rayons et
+  marges : 6 rayons et 17 `EdgeInsets` bruts passés aux jetons (nouveaux `AppRadius.xs` = 2 pour les
+  barres fines, `AppSpacing.xxs` = 2 pour les décalages fins ; thème compris). Plus aucun rayon ni
+  `EdgeInsets` en valeurs brutes. Reste sans effet : quelques `copyWith` répètent des valeurs déjà portées
+  par leur jeton.
 - [x] **16. Couleurs en dur** : podium or / argent / bronze dans `dashboard_screen.dart` ;
   `Color(0xFF080C12)` dans `first_setup_screen.dart`, doublon de `AppColors.sidebarBg`.
   Podium : fait (`AppColors.rank*`, point 13 de `dashboard.md`) ; `first_setup_screen.dart` : fait

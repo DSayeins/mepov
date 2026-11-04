@@ -151,7 +151,7 @@ class _NavTileState extends State<_NavTile> {
 
     // Au clavier : Tab pour le focus, Entrée ou Espace pour ouvrir ; bordure accent au focus.
     final tile = Padding(
-      padding: const EdgeInsets.only(bottom: 2),
+      padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
       child: FocusableActionDetector(
         mouseCursor: SystemMouseCursors.click,
         onShowHoverHighlight: (v) => setState(() => _hovered = v),
@@ -189,7 +189,7 @@ class _NavTileState extends State<_NavTile> {
                 ),
                 if (widget.item.badge != null && widget.item.badge! > 0)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xxs),
                     decoration: BoxDecoration(
                       color: AppColors.warning,
                       borderRadius: BorderRadius.circular(AppRadius.sm),

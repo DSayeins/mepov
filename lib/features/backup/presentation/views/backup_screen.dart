@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:mepov/cores/di/service_locator.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/themes/app_colors.dart';
+import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
 import 'package:mepov/cores/widgets/app_snack_bar.dart';
@@ -112,11 +113,11 @@ class _AutoBackupList extends StatelessWidget {
         return DecoratedBox(
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: AppRadius.medium,
             border: Border.all(color: AppColors.border),
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: AppRadius.medium,
             child: ListView.separated(
               itemCount: state.backups.length,
               separatorBuilder: (_, _) => const Divider(height: 1, color: AppColors.border),

@@ -500,7 +500,7 @@ class _ProductMultiSelectField extends StatelessWidget {
               ),
               if (field.hasError)
                 Padding(
-                  padding: const EdgeInsets.only(top: 4, left: 4),
+                  padding: const EdgeInsets.only(top: AppSpacing.xs, left: AppSpacing.xs),
                   child: Text(field.errorText!, style: AppTextStyles.captionMedium.copyWith(color: AppColors.danger)),
                 ),
             ],

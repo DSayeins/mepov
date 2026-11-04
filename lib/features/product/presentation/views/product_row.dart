@@ -111,7 +111,7 @@ class _StockCell extends StatelessWidget {
         if (alertThreshold > 0) ...[
           const SizedBox(height: 4),
           ClipRRect(
-            borderRadius: BorderRadius.circular(2),
+            borderRadius: BorderRadius.circular(AppRadius.xs),
             child: SizedBox(
               height: 3,
               child: Stack(

@@ -264,7 +264,7 @@ class _ProductFilterChip extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.xs),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xxs),
                 decoration: BoxDecoration(
                   color: active ? color.withValues(alpha: 0.15) : AppColors.bgSurface,
                   borderRadius: BorderRadius.circular(AppRadius.sm),

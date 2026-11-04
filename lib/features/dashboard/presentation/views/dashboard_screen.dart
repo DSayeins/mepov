@@ -563,7 +563,7 @@ class _MonthlyStatsChart extends StatelessWidget {
                       getTitlesWidget: (value, _) {
                         final month = value.toInt() + 1;
                         return Padding(
-                          padding: const EdgeInsets.only(top: 6),
+                          padding: const EdgeInsets.only(top: AppSpacing.xs),
                           child: Text(
                             AppTexts.clockMonths[value.toInt()],
                             style: AppTextStyles.badge.copyWith(

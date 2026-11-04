@@ -274,7 +274,7 @@ class _SectionHeader extends StatelessWidget {
                   border: Border.all(color: AppColors.border),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xxs),
                   child: Text(
                     '$count',
                     style: AppTextStyles.badge.copyWith(fontWeight: FontWeight.w600, color: AppColors.textSecondary),
@@ -381,7 +381,7 @@ class _SaleItemSubRow extends StatelessWidget {
           ),
           if (item.reduction > 0)
             Padding(
-              padding: const EdgeInsets.only(top: 2),
+              padding: const EdgeInsets.only(top: AppSpacing.xxs),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [

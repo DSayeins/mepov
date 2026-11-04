@@ -132,7 +132,7 @@ class _ReductionButtonState extends State<_ReductionButton> {
           children: [
             if (widget.locked)
               Padding(
-                padding: const EdgeInsets.only(right: 2),
+                padding: const EdgeInsets.only(right: AppSpacing.xxs),
                 child: Icon(Icons.lock_outline_rounded, size: 10, color: AppColors.accent.withValues(alpha: 0.6)),
               ),
             Text(

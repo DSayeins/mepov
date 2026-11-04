@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mepov/cores/themes/app_colors.dart';
+import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
 
@@ -46,7 +47,7 @@ class AppTheme {
       fillColor: AppColors.bgElevated,
       hintStyle: AppTextStyles.inputHint,
       labelStyle: AppTextStyles.inputLabel,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
       border: OutlineInputBorder(
         borderRadius: AppRadius.small,
         borderSide: const BorderSide(color: AppColors.border),
@@ -86,7 +87,7 @@ class AppTheme {
       style: TextButton.styleFrom(
         foregroundColor: AppColors.accent,
         textStyle: AppTextStyles.bodyMedium,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
         shape: RoundedRectangleBorder(borderRadius: AppRadius.small),
       ),
     ),
@@ -97,7 +98,7 @@ class AppTheme {
         foregroundColor: AppColors.accent,
         textStyle: AppTextStyles.button,
         side: const BorderSide(color: AppColors.border),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: AppSpacing.md),
         shape: RoundedRectangleBorder(borderRadius: AppRadius.small),
       ),
     ),
@@ -110,7 +111,7 @@ class AppTheme {
       tileColor: AppColors.bgSurface,
       textColor: AppColors.textPrimary,
       iconColor: AppColors.textSecondary,
-      contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      contentPadding: EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
     ),
 
     // ── Chip ──
@@ -119,7 +120,7 @@ class AppTheme {
       labelStyle: AppTextStyles.caption,
       side: const BorderSide(color: AppColors.border),
       shape: RoundedRectangleBorder(borderRadius: AppRadius.pill),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
     ),
 
     // ── Dialog ──

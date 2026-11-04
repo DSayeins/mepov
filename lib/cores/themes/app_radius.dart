@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 class AppRadius {
   AppRadius._();
 
+  /// Barres fines (jauges, progression).
+  static const double xs = 2;
   static const double sm = 8;
   static const double md = 12;
   static const double lg = 16;
