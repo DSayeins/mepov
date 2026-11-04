@@ -129,8 +129,9 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
   d'écran reste porté par le fil d'Ariane ; testé (`sale_product_panel_test.dart`). Anomalie vue, non
   traitée : `AppTexts.saleTitle` (« Ventes ») n'est plus utilisé.
 - [x] **20. Texte en dur** : `'Stock : ${p.quantity}'` dans `promotion_screen.dart`.
-  Corrigé : `AppTexts.promotionProductStock` (pas de test sur cet écran, analyse propre). Anomalie vue,
-  non traitée : `'Max 100 %'` en dur dans la validation du pourcentage du même fichier.
+  Corrigé : `AppTexts.promotionProductStock` (pas de test sur cet écran, analyse propre). Vu en
+  passant et corrigé aussi : `'Max 100 %'` de la validation du pourcentage, devenu
+  `AppTexts.promotionPercentageMax`.
 - [ ] **21. Titres de section de la barre latérale illisibles** : 9 px, blanc à 25 % sur fond quasi
   noir.
 

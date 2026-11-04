@@ -386,7 +386,7 @@ class _PromotionFormDialogState extends State<_PromotionFormDialog> {
                   validator: (v) {
                     final n = int.tryParse(v ?? '');
                     if (n == null || n <= 0) return AppTexts.emptyField;
-                    if (_type == DiscountType.percentage && n > 100) return 'Max 100 %';
+                    if (_type == DiscountType.percentage && n > 100) return AppTexts.promotionPercentageMax;
                     return null;
                   },
                 ),

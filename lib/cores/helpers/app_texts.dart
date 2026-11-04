@@ -222,6 +222,7 @@ class AppTexts {
   static const String promotionStatusActive      = 'Active';
   static const String promotionStatusExpired     = 'Expirée';
   static const String promotionStatusUpcoming    = 'À venir';
+  static const String promotionPercentageMax     = 'Max 100 %';
   static String promotionProductStock(int quantity) => 'Stock : $quantity';
 
   static const String productTitle = 'Gestion des articles';
