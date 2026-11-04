@@ -582,7 +582,7 @@ class _ProductMultiPickerDialogState extends State<_ProductMultiPickerDialog> {
                           value: checked,
                           activeColor: AppColors.accent,
                           title: Text(p.name, style: AppTextStyles.bodyMedium),
-                          subtitle: Text('Stock : ${p.quantity}', style: AppTextStyles.caption.copyWith(color: AppColors.textMuted)),
+                          subtitle: Text(AppTexts.promotionProductStock(p.quantity), style: AppTextStyles.caption.copyWith(color: AppColors.textMuted)),
                           onChanged: (_) => setState(() {
                             if (checked) {
                               _selectedIds.remove(p.id);

@@ -128,7 +128,9 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
   réutilisé). Corrigé : titre de panneau « Articles » en h3 (`AppTexts.saleProductsTitle`), le titre
   d'écran reste porté par le fil d'Ariane ; testé (`sale_product_panel_test.dart`). Anomalie vue, non
   traitée : `AppTexts.saleTitle` (« Ventes ») n'est plus utilisé.
-- [ ] **20. Texte en dur** : `'Stock : ${p.quantity}'` dans `promotion_screen.dart`.
+- [x] **20. Texte en dur** : `'Stock : ${p.quantity}'` dans `promotion_screen.dart`.
+  Corrigé : `AppTexts.promotionProductStock` (pas de test sur cet écran, analyse propre). Anomalie vue,
+  non traitée : `'Max 100 %'` en dur dans la validation du pourcentage du même fichier.
 - [ ] **21. Titres de section de la barre latérale illisibles** : 9 px, blanc à 25 % sur fond quasi
   noir.
 
