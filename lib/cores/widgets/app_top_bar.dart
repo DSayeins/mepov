@@ -1,7 +1,10 @@
 part of 'app_shell.dart';
 
 class AppTopBar extends StatelessWidget {
-  const AppTopBar({super.key});
+  const AppTopBar({super.key, this.now = DateTime.now});
+
+  /// Heure de l'horloge (remplacée dans les tests).
+  final DateTime Function() now;
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +33,7 @@ class AppTopBar extends StatelessWidget {
                   const SizedBox(width: AppSpacing.lg),
                   const _SyncButton(),
                   const SizedBox(width: AppSpacing.lg),
-                  const _ClockSection(),
+                  _ClockSection(now: now),
                 ],
               ),
             ),
@@ -251,22 +254,33 @@ class _TopBarActionState extends State<_TopBarAction> {
   }
 }
 
-/// Horloge : seul widget redessiné chaque seconde (le reste de la barre ne dépend que de la route).
+/// Horloge à la minute, sans mouvement permanent à l'écran ; seul widget redessiné à son changement (le
+/// reste de la barre ne dépend que de la route).
 class _ClockSection extends StatefulWidget {
-  const _ClockSection();
+  const _ClockSection({required this.now});
+
+  final DateTime Function() now;
 
   @override
   State<_ClockSection> createState() => _ClockSectionState();
 }
 
 class _ClockSectionState extends State<_ClockSection> {
-  DateTime now = DateTime.now();
+  late DateTime now = widget.now();
   Timer? _timer;
 
   @override
   void initState() {
     super.initState();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) => setState(() => now = DateTime.now()));
+    // Vérifiée chaque seconde, pour rester juste après une veille ou un changement d'heure du poste.
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+  }
+
+  /// Ne redessine que si la minute affichée (ou la date) a changé.
+  void _tick() {
+    final current = widget.now();
+    if (DateUtils.isSameDay(current, now) && current.hour == now.hour && current.minute == now.minute) return;
+    setState(() => now = current);
   }
 
   @override
@@ -275,11 +289,9 @@ class _ClockSectionState extends State<_ClockSection> {
     super.dispose();
   }
 
-
   String get _time =>
       '${now.hour.toString().padLeft(2, '0')}:'
-      '${now.minute.toString().padLeft(2, '0')}:'
-      '${now.second.toString().padLeft(2, '0')}';
+      '${now.minute.toString().padLeft(2, '0')}';
 
   String get _date =>
       '${AppTexts.clockWeekdays[now.weekday - 1]} ${now.day} ${AppTexts.clockMonths[now.month - 1]} ${now.year}';

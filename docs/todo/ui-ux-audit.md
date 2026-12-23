@@ -160,7 +160,9 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
 - [ ] **24. Pas de mise en page adaptative** (2 `MediaQuery` / `LayoutBuilder` en tout, le facteur
   `_s()` de la caisse mis à part) ; barre latérale fixe de 224 px, non repliable.
 - [x] **25. Pas de tri par colonne** dans `AppTable`. — Fait : point 8 de `app-table.md`.
-- [ ] **26. Horloge à la seconde** : redessin permanent dans le champ de vision.
+- [x] **26. Horloge à la seconde** : redessin permanent dans le champ de vision. — Corrigé : heure sans
+  les secondes, redessinée seulement quand la minute ou la date change (contrôle chaque seconde, pour
+  rester juste après une veille du poste). Testé (`app_top_bar_test.dart`).
 - [x] **27. Sélecteur de mode de la caisse qui déborde à 1366 × 720** : dans `sale_cart_controls.dart`
   (bouton de mode, `Row` icône + libellé), « Remboursement » ne tient pas dans un tiers du panneau du
   panier (≈ 514 px) : débordement de 19 px, libellé coupé. Trouvé en testant le point 9 ; antérieur à

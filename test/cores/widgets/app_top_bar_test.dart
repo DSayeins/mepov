@@ -32,7 +32,7 @@ void main() {
 
   tearDown(() => sl.reset());
 
-  Future<GoRouter> pumpBar(WidgetTester tester) async {
+  Future<GoRouter> pumpBar(WidgetTester tester, {DateTime Function() now = DateTime.now}) async {
     tester.view.physicalSize = const Size(1366, 400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -41,7 +41,7 @@ void main() {
     final router = GoRouter(
       initialLocation: AppRoutes.home,
       routes: [
-        GoRoute(path: AppRoutes.home, builder: (_, _) => const Scaffold(body: AppTopBar())),
+        GoRoute(path: AppRoutes.home, builder: (_, _) => Scaffold(body: AppTopBar(now: now))),
         GoRoute(path: AppRoutes.transfers, builder: (_, _) => page('transferts')),
         GoRoute(path: AppRoutes.serverConfig, builder: (_, _) => page('serveurs')),
       ],
@@ -78,13 +78,28 @@ void main() {
     expect(find.text('serveurs'), findsOneWidget);
   });
 
-  testWidgets('horloge : le tic de chaque seconde ne reconstruit pas le reste de la barre', (tester) async {
-    await pumpBar(tester);
+  testWidgets('horloge à la minute : rien n\'est redessiné dans la même minute', (tester) async {
+    var now = DateTime(2026, 11, 2, 9, 5, 10);
+    await pumpBar(tester, now: () => now);
+    final before = tester.widget<Text>(find.text('09:05'));
+
+    now = DateTime(2026, 11, 2, 9, 5, 59);
+    await tester.pump(const Duration(seconds: 3));
+
+    expect(identical(tester.widget<Text>(find.text('09:05')), before), isTrue);
+  });
+
+  testWidgets('horloge : nouvelle minute et nouveau jour affichés, sans reconstruire la barre', (tester) async {
+    var now = DateTime(2026, 11, 2, 23, 59, 58);
+    await pumpBar(tester, now: () => now);
     // Texte du fil d'Ariane : une reconstruction de la barre en créerait une nouvelle instance.
     final before = tester.widget<Text>(find.text(AppTexts.navDashboard));
 
-    await tester.pump(const Duration(seconds: 3));
+    now = DateTime(2026, 11, 3);
+    await tester.pump(const Duration(seconds: 1));
 
+    expect(find.text('00:00'), findsOneWidget);
+    expect(find.textContaining(' 3 '), findsOneWidget);
     expect(identical(tester.widget<Text>(find.text(AppTexts.navDashboard)), before), isTrue);
   });
 
