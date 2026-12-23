@@ -157,8 +157,13 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
   le contenu par un spinner. En partie fait : le tableau de bord (point 10 de `dashboard.md`) et les
   tableaux (point 1 de `app-table.md`) gardent leur contenu sous une barre de progression ; pas de
   squelettes.
-- [ ] **24. Pas de mise en page adaptative** (2 `MediaQuery` / `LayoutBuilder` en tout, le facteur
-  `_s()` de la caisse mis à part) ; barre latérale fixe de 224 px, non repliable.
+- [x] **24. Pas de mise en page adaptative** (2 `MediaQuery` / `LayoutBuilder` en tout, le facteur
+  `_s()` de la caisse mis à part) ; barre latérale fixe de 224 px, non repliable. — Barre
+  repliable par un bouton (224 → 64 px : icônes, noms en info-bulle, badge des crédits) ; choix gardé sur
+  le poste (`SidebarSettings`), pas de repli automatique. Panneaux de détail (ventes, crédits, historique
+  de caisse) vérifiés à 1366 × 720, plus petite fenêtre permise, menu déplié : rien ne déborde, largeur
+  de 460 px gardée ; seul « Remboursement », coupé en plein mot dans le détail de caisse, est corrigé.
+  Testé (`app_sidebar_test.dart`, `detail_panel_narrow_test.dart`) ; pas vérifié dans l'app lancée.
 - [x] **25. Pas de tri par colonne** dans `AppTable`. — Fait : point 8 de `app-table.md`.
 - [x] **26. Horloge à la seconde** : redessin permanent dans le champ de vision. — Corrigé : heure sans
   les secondes, redessinée seulement quand la minute ou la date change (contrôle chaque seconde, pour

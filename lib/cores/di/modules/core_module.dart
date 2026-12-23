@@ -9,6 +9,7 @@ import 'package:mepov/cores/network/dio_interceptor.dart';
 import 'package:mepov/cores/network/trusted_roots.dart';
 import 'package:mepov/cores/services/network_log_service.dart';
 import 'package:mepov/cores/services/shop_service.dart';
+import 'package:mepov/cores/services/sidebar_settings.dart';
 import 'package:mepov/cores/services/token_storage_service.dart';
 import 'package:mepov/cores/services/user_service.dart';
 import 'package:mepov/cores/sync/sync_status_service.dart';
@@ -20,6 +21,8 @@ void registerCore(GetIt sl, {required dynamic db}) {
   sl.registerLazySingleton<FlutterSecureStorage>(() => const FlutterSecureStorage());
 
   sl.registerLazySingleton<TokenStorageService>(() => TokenStorageService(sl()));
+
+  sl.registerLazySingleton<SidebarSettings>(() => SidebarSettings(sl()));
 
   sl.registerLazySingleton<NetworkLogService>(() => NetworkLogService());
 

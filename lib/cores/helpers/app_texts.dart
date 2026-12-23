@@ -147,7 +147,12 @@ class AppTexts {
   static const String navLogs = 'Journal';
   static const String navBackup = 'Sauvegarde';
 
+  static const String navCollapse = 'Réduire le menu';
+  static const String navExpand = 'Agrandir le menu';
   static String navShortcut(int number) => 'Ctrl+$number';
+
+  /// Info-bulle d'une entrée du menu réduit : « Vente (Ctrl+3) ».
+  static String navLabelWithShortcut(String label, String shortcut) => '$label ($shortcut)';
   static const String navSectionPrincipal = 'Principal';
   static const String navSectionFinances = 'Finances';
   static const String navSectionAdmin = 'Admin';

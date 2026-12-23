@@ -2,11 +2,13 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mepov/cores/di/service_locator.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/models/user.dart';
+import 'package:mepov/cores/services/sidebar_settings.dart';
 import 'package:mepov/cores/services/user_service.dart';
 import 'package:mepov/cores/widgets/app_shell.dart';
 import 'package:mepov/cores/router/app_routes.dart';
@@ -26,6 +28,8 @@ void main() {
   setUp(() {
     userService = UserService();
     sl.registerSingleton<UserService>(userService);
+    FlutterSecureStorage.setMockInitialValues({});
+    sl.registerSingleton<SidebarSettings>(SidebarSettings(const FlutterSecureStorage()));
     creditCount = _MockCreditCount();
     when(() => creditCount.state).thenReturn(0);
     authBloc = _MockAuthBloc();
@@ -95,8 +99,8 @@ void main() {
     userService.set('Awa', UserRole.cashier);
     await pumpSidebar(tester, '/products/p1/movements');
 
-    // Caissier : 5 entrées principales, 4 finances (dont la clôture), Serveur, puis Déconnexion.
-    for (var i = 0; i < 11; i++) {
+    // Caissier : 5 entrées principales, 4 finances (dont la clôture), Réduire, Serveur, puis Déconnexion.
+    for (var i = 0; i < 12; i++) {
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pump();
     }
@@ -124,5 +128,48 @@ void main() {
     expect(find.text(AppTexts.navSectionAdmin.toUpperCase()), findsOneWidget);
     expect(find.text(AppTexts.navUsers), findsOneWidget);
     expect(find.text(AppTexts.navCashierHistory), findsOneWidget);
+  });
+
+  double barWidth(WidgetTester tester) => tester.getSize(find.byType(AppSidebar)).width;
+
+  testWidgets('réduite : icônes seules, noms en info-bulle, badge des crédits visible', (tester) async {
+    userService.set('Admin', UserRole.admin);
+    when(() => creditCount.state).thenReturn(128);
+    await pumpSidebar(tester, '/products/p1/movements');
+    expect(barWidth(tester), AppSidebar.width);
+
+    await tester.tap(find.text(AppTexts.navCollapse));
+    await tester.pumpAndSettle();
+
+    expect(barWidth(tester), AppSidebar.collapsedWidth);
+    expect(find.text(AppTexts.navSales), findsNothing);
+    expect(find.text(AppTexts.navSectionAdmin.toUpperCase()), findsNothing);
+    expect(find.byTooltip(AppTexts.navLabelWithShortcut(AppTexts.navSales, AppTexts.navShortcut(3))), findsOneWidget);
+    expect(find.byTooltip(AppTexts.navLogout), findsOneWidget);
+    expect(find.text('128'), findsOneWidget);
+
+    await tester.tap(find.byTooltip(AppTexts.navExpand));
+    await tester.pumpAndSettle();
+    expect(barWidth(tester), AppSidebar.width);
+    expect(find.text(AppTexts.navSales), findsOneWidget);
+  });
+
+  testWidgets('réduite : une icône ouvre sa section', (tester) async {
+    userService.set('Awa', UserRole.cashier);
+    sl<SidebarSettings>().collapsed.value = true;
+    await pumpSidebar(tester, '/products/p1/movements');
+
+    await tester.tap(find.byTooltip(AppTexts.navLabelWithShortcut(AppTexts.navDashboard, AppTexts.navShortcut(1))));
+    await tester.pumpAndSettle();
+
+    expect(find.text('accueil'), findsOneWidget);
+  });
+
+  test('menu réduit : choix retrouvé au lancement suivant', () async {
+    await sl<SidebarSettings>().toggle();
+
+    final nextLaunch = SidebarSettings(const FlutterSecureStorage());
+    await nextLaunch.load();
+    expect(nextLaunch.collapsed.value, isTrue);
   });
 }

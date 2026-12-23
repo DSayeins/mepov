@@ -3,6 +3,9 @@ part of 'app_shell.dart';
 class AppSidebar extends StatelessWidget {
   const AppSidebar({super.key});
 
+  static const double width = 224;
+  static const double collapsedWidth = 64;
+
   @override
   Widget build(BuildContext context) {
     final location = GoRouterState.of(context).uri.path;
@@ -30,26 +33,33 @@ class AppSidebar extends StatelessWidget {
         if (d.section == section && (!d.adminOnly || isAdmin)) itemOf(d),
     ];
 
+    return ValueListenableBuilder<bool>(
+      valueListenable: sl<SidebarSettings>().collapsed,
+      builder: (_, collapsed, _) => _buildBar(itemsOf, activeRoute, collapsed),
+    );
+  }
+
+  Widget _buildBar(List<_NavItem> Function(NavSection) itemsOf, String? activeRoute, bool collapsed) {
     return Container(
-      width: 224,
+      width: collapsed ? collapsedWidth : width,
       color: AppColors.sidebarBg,
       child: Stack(
         children: [
           Positioned.fill(child: CustomPaint(painter: _SidebarDotPainter())),
           Column(
             children: [
-              _buildHeader(),
+              _buildHeader(collapsed),
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
                   children: [
                     for (final section in NavSection.values)
                       if (section.title != null && itemsOf(section).isNotEmpty)
-                        _buildSection(section.title!, itemsOf(section), activeRoute),
+                        _buildSection(section, itemsOf(section), activeRoute, collapsed),
                   ],
                 ),
               ),
-              _buildFooter(itemsOf(NavSection.footer), activeRoute),
+              _buildFooter(itemsOf(NavSection.footer), activeRoute, collapsed),
             ],
           ),
         ],
@@ -57,7 +67,7 @@ class AppSidebar extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(bool collapsed) {
     return Container(
       height: 54,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
@@ -65,6 +75,7 @@ class AppSidebar extends StatelessWidget {
         border: Border(bottom: BorderSide(color: AppColors.sidebarDivider)),
       ),
       child: Row(
+        mainAxisAlignment: collapsed ? MainAxisAlignment.center : MainAxisAlignment.start,
         children: [
           Container(
             width: 28,
@@ -80,38 +91,53 @@ class AppSidebar extends StatelessWidget {
             alignment: Alignment.center,
             child: const Text(AppTexts.appInitial, style: AppTextStyles.navLogo),
           ),
-          const SizedBox(width: AppSpacing.sm),
-          Text(AppTexts.appName.toUpperCase(), style: AppTextStyles.navBrand),
+          if (!collapsed) ...[
+            const SizedBox(width: AppSpacing.sm),
+            Text(AppTexts.appName.toUpperCase(), style: AppTextStyles.navBrand),
+          ],
         ],
       ),
     );
   }
 
-  Widget _buildSection(String title, List<_NavItem> items, String? activeRoute) {
+  /// Réduite, la barre remplace les titres de section par un trait.
+  Widget _buildSection(NavSection section, List<_NavItem> items, String? activeRoute, bool collapsed) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.lg, AppSpacing.sm, AppSpacing.xs),
-          child: Text(title.toUpperCase(), style: AppTextStyles.navSection),
-        ),
-        ...items.map((item) => _NavTile(item: item, isActive: activeRoute == item.route)),
+        if (!collapsed)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.lg, AppSpacing.sm, AppSpacing.xs),
+            child: Text(section.title!.toUpperCase(), style: AppTextStyles.navSection),
+          )
+        else if (section != NavSection.values.first)
+          const Divider(height: AppSpacing.lg, color: AppColors.sidebarDivider),
+        ...items.map((item) => _NavTile(item: item, isActive: activeRoute == item.route, collapsed: collapsed)),
       ],
     );
   }
 
-  /// Bas de la barre : destinations sans titre (Serveur), puis déconnexion.
-  Widget _buildFooter(List<_NavItem> items, String? activeRoute) {
+  /// Bas de la barre : réduire le menu, destinations sans titre (Serveur), puis déconnexion.
+  Widget _buildFooter(List<_NavItem> items, String? activeRoute, bool collapsed) {
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: EdgeInsets.all(collapsed ? AppSpacing.sm : AppSpacing.md),
       decoration: const BoxDecoration(
         border: Border(top: BorderSide(color: AppColors.sidebarDivider)),
       ),
       child: Column(
         children: [
-          for (final item in items) _NavTile(item: item, isActive: activeRoute == item.route),
-          const SizedBox(height: 2),
-          _LogoutTile(),
+          _FooterAction(
+            icon: collapsed ? Icons.keyboard_double_arrow_right_rounded : Icons.keyboard_double_arrow_left_rounded,
+            label: collapsed ? AppTexts.navExpand : AppTexts.navCollapse,
+            hoverColor: AppColors.sidebarTextActive,
+            hoverBackground: AppColors.sidebarHover,
+            collapsed: collapsed,
+            onTap: () => sl<SidebarSettings>().toggle(),
+          ),
+          const SizedBox(height: AppSpacing.xxs),
+          for (final item in items) _NavTile(item: item, isActive: activeRoute == item.route, collapsed: collapsed),
+          const SizedBox(height: AppSpacing.xxs),
+          _LogoutTile(collapsed: collapsed),
         ],
       ),
     );
@@ -121,10 +147,13 @@ class AppSidebar extends StatelessWidget {
 // ─── Nav Tile ─────────────────────────────────────────────────────────────────
 
 class _NavTile extends StatefulWidget {
-  const _NavTile({required this.item, required this.isActive});
+  const _NavTile({required this.item, required this.isActive, required this.collapsed});
 
   final _NavItem item;
   final bool isActive;
+
+  /// Icône seule ; libellé en info-bulle.
+  final bool collapsed;
 
   @override
   State<_NavTile> createState() => _NavTileState();
@@ -169,68 +198,93 @@ class _NavTileState extends State<_NavTile> {
               border: Border.all(color: _focused ? AppColors.accent : Colors.transparent),
             ),
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-            child: Row(
-              children: [
-                Icon(
-                  widget.item.icon,
-                  size: 16,
-                  color: isActive ? AppColors.accent : AppColors.sidebarIcon,
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Text(
-                    widget.item.label,
-                    style: AppTextStyles.navItem.copyWith(
-                      fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
-                      color: isActive ? AppColors.sidebarTextActive : AppColors.sidebarText,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                if (widget.item.badge != null && widget.item.badge! > 0)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xxs),
-                    decoration: BoxDecoration(
-                      color: AppColors.warning,
-                      borderRadius: BorderRadius.circular(AppRadius.sm),
-                    ),
-                    child: Text(
-                      '${widget.item.badge}',
-                      style: AppTextStyles.navBadge,
-                    ),
-                  )
-                else if (isActive)
-                  Container(
-                    width: 4,
-                    height: 4,
-                    decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.accent),
-                  ),
-              ],
-            ),
+            child: widget.collapsed ? _buildIcon() : _buildLabelled(),
           ),
         ),
       ),
     );
 
-    final shortcut = widget.item.shortcut;
-    return shortcut == null ? tile : Tooltip(message: shortcut, waitDuration: const Duration(milliseconds: 600), child: tile);
+    final item = widget.item;
+    final message = switch (item.shortcut) {
+      final shortcut? when widget.collapsed => AppTexts.navLabelWithShortcut(item.label, shortcut),
+      null when widget.collapsed => item.label,
+      final shortcut => shortcut,
+    };
+    if (message == null) return tile;
+    // Réduite, l'info-bulle porte le nom : elle s'affiche sans attendre.
+    return Tooltip(
+      message: message,
+      waitDuration: widget.collapsed ? Duration.zero : const Duration(milliseconds: 600),
+      child: tile,
+    );
+  }
+
+  Widget _buildIcon() {
+    final icon = Icon(
+      widget.item.icon,
+      size: 16,
+      color: widget.isActive ? AppColors.accent : AppColors.sidebarIcon,
+      semanticLabel: widget.collapsed ? widget.item.label : null,
+    );
+    if (!widget.collapsed) return icon;
+    return Center(
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          icon,
+          if (_hasBadge) Positioned(left: 10, top: -8, child: _buildBadge()),
+        ],
+      ),
+    );
+  }
+
+  bool get _hasBadge => (widget.item.badge ?? 0) > 0;
+
+  Widget _buildBadge() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xxs),
+      decoration: BoxDecoration(color: AppColors.warning, borderRadius: BorderRadius.circular(AppRadius.sm)),
+      child: Text('${widget.item.badge}', style: AppTextStyles.navBadge),
+    );
+  }
+
+  Widget _buildLabelled() {
+    final isActive = widget.isActive;
+    return Row(
+      children: [
+        _buildIcon(),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          child: Text(
+            widget.item.label,
+            style: AppTextStyles.navItem.copyWith(
+              fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
+              color: isActive ? AppColors.sidebarTextActive : AppColors.sidebarText,
+            ),
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        if (_hasBadge)
+          _buildBadge()
+        else if (isActive)
+          Container(
+            width: 4,
+            height: 4,
+            decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.accent),
+          ),
+      ],
+    );
   }
 }
 
-// ─── Logout Tile ──────────────────────────────────────────────────────────────
+// ─── Actions du bas ───────────────────────────────────────────────────────────
 
-class _LogoutTile extends StatefulWidget {
-  const _LogoutTile();
+class _LogoutTile extends StatelessWidget {
+  const _LogoutTile({required this.collapsed});
 
-  @override
-  State<_LogoutTile> createState() => _LogoutTileState();
-}
+  final bool collapsed;
 
-class _LogoutTileState extends State<_LogoutTile> {
-  bool _hovered = false;
-  bool _focused = false;
-
-  void _confirmLogout() {
+  void _confirmLogout(BuildContext context) {
     final authBloc = context.read<AuthBloc>();
     showConfirmDialog(
       context: context,
@@ -246,43 +300,84 @@ class _LogoutTileState extends State<_LogoutTile> {
 
   @override
   Widget build(BuildContext context) {
-    return FocusableActionDetector(
+    return _FooterAction(
+      icon: Icons.logout_rounded,
+      label: AppTexts.navLogout,
+      hoverColor: AppColors.danger,
+      hoverBackground: AppColors.danger.withValues(alpha: 0.12),
+      collapsed: collapsed,
+      onTap: () => _confirmLogout(context),
+    );
+  }
+}
+
+/// Action qui n'ouvre pas de section : réduire le menu, se déconnecter.
+class _FooterAction extends StatefulWidget {
+  const _FooterAction({
+    required this.icon,
+    required this.label,
+    required this.hoverColor,
+    required this.hoverBackground,
+    required this.collapsed,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color hoverColor;
+  final Color hoverBackground;
+  final bool collapsed;
+  final VoidCallback onTap;
+
+  @override
+  State<_FooterAction> createState() => _FooterActionState();
+}
+
+class _FooterActionState extends State<_FooterAction> {
+  bool _hovered = false;
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = _hovered ? widget.hoverColor : AppColors.sidebarLogout;
+    final icon = Icon(widget.icon, size: 16, color: color, semanticLabel: widget.collapsed ? widget.label : null);
+
+    final tile = FocusableActionDetector(
       mouseCursor: SystemMouseCursors.click,
       onShowHoverHighlight: (v) => setState(() => _hovered = v),
       onShowFocusHighlight: (v) => setState(() => _focused = v),
-      actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => _confirmLogout())},
+      actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => widget.onTap())},
       child: GestureDetector(
-        onTap: _confirmLogout,
+        onTap: widget.onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 140),
           height: 36,
           decoration: BoxDecoration(
-            color: _hovered ? AppColors.danger.withValues(alpha: 0.12) : Colors.transparent,
+            color: _hovered ? widget.hoverBackground : Colors.transparent,
             borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(color: _focused ? AppColors.accent : Colors.transparent),
           ),
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-          child: Row(
-            children: [
-              Icon(
-                Icons.logout_rounded,
-                size: 16,
-                color: _hovered ? AppColors.danger : AppColors.sidebarLogout,
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              // Remplace le style ambiant en entier : on part de lui pour garder la police du thème.
-              AnimatedDefaultTextStyle(
-                duration: const Duration(milliseconds: 140),
-                style: DefaultTextStyle.of(context).style.merge(
-                  AppTextStyles.navItem.copyWith(color: _hovered ? AppColors.danger : AppColors.sidebarLogout),
+          child: widget.collapsed
+              ? Center(child: icon)
+              : Row(
+                  children: [
+                    icon,
+                    const SizedBox(width: AppSpacing.sm),
+                    // Remplace le style ambiant en entier : on part de lui pour garder la police du thème.
+                    Expanded(
+                      child: AnimatedDefaultTextStyle(
+                        duration: const Duration(milliseconds: 140),
+                        style: DefaultTextStyle.of(context).style.merge(AppTextStyles.navItem.copyWith(color: color)),
+                        child: Text(widget.label, overflow: TextOverflow.ellipsis),
+                      ),
+                    ),
+                  ],
                 ),
-                child: const Text(AppTexts.navLogout),
-              ),
-            ],
-          ),
         ),
       ),
     );
+    return widget.collapsed ? Tooltip(message: widget.label, child: tile) : tile;
   }
 }
 

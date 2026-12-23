@@ -2,12 +2,14 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mepov/cores/di/service_locator.dart';
 import 'package:mepov/cores/models/user.dart';
 import 'package:mepov/cores/router/app_routes.dart';
 import 'package:mepov/cores/services/shop_service.dart';
+import 'package:mepov/cores/services/sidebar_settings.dart';
 import 'package:mepov/cores/services/user_service.dart';
 import 'package:mepov/cores/sync/sync_status_service.dart';
 import 'package:mepov/cores/widgets/app_shell.dart';
@@ -35,6 +37,8 @@ void main() {
     sl.registerSingleton<ClosureGuard>(closureGuard);
     sl.registerSingleton<UserService>(userService);
     sl.registerSingleton<ShopService>(ShopService());
+    FlutterSecureStorage.setMockInitialValues({});
+    sl.registerSingleton<SidebarSettings>(SidebarSettings(const FlutterSecureStorage()));
     sl.registerSingleton<SyncStatusService>(SyncStatusService());
   });
 

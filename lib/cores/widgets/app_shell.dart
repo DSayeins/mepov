@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/services/shop_service.dart';
 import 'package:mepov/cores/models/user.dart';
+import 'package:mepov/cores/services/sidebar_settings.dart';
 import 'package:mepov/cores/services/user_service.dart';
 import 'package:mepov/cores/sync/sync_issue.dart';
 import 'package:mepov/cores/sync/sync_status_service.dart';
@@ -45,6 +46,7 @@ class _AppShellState extends State<AppShell> {
     context.read<CreditCountCubit>().load();
     // Surveillance de la clôture de la veille tant qu'une session est ouverte.
     sl<ClosureGuard>().start();
+    sl<SidebarSettings>().load();
   }
 
   @override

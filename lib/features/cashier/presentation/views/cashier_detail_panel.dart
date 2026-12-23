@@ -201,7 +201,11 @@ class _SummaryChip extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: AppTextStyles.caption.copyWith(color: color)),
+              // « Remboursement » est un peu trop long : réduit plutôt que coupé en plein mot.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(label, style: AppTextStyles.caption.copyWith(color: color)),
+              ),
               const SizedBox(height: 2),
               Text(
                 Convert.numberToDisplay(value),

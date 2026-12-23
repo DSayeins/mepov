@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -14,6 +15,7 @@ import 'package:mepov/cores/models/product.dart';
 import 'package:mepov/cores/models/user.dart';
 import 'package:mepov/cores/router/app_routes.dart';
 import 'package:mepov/cores/services/shop_service.dart';
+import 'package:mepov/cores/services/sidebar_settings.dart';
 import 'package:mepov/cores/services/user_service.dart';
 import 'package:mepov/cores/sync/sync_issue.dart';
 import 'package:mepov/cores/sync/sync_status_service.dart';
@@ -93,6 +95,7 @@ void main() {
 
   setUp(() {
     syncStatus = SyncStatusService();
+    FlutterSecureStorage.setMockInitialValues({});
     productBloc = _MockProductBloc();
     transferBloc = _MockTransferBloc();
     categoryBloc = _MockCategoryBloc();
@@ -118,6 +121,7 @@ void main() {
       ..registerSingleton<ClosureGuard>(_MockClosureGuard())
       ..registerSingleton<UserService>(UserService()..set('Admin', UserRole.admin))
       ..registerSingleton<ShopService>(ShopService())
+      ..registerSingleton<SidebarSettings>(SidebarSettings(const FlutterSecureStorage()))
       ..registerSingleton<SyncStatusService>(syncStatus)
       ..registerFactory<ProductStatsBloc>(() => statsBloc)
       ..registerFactory<SaleBloc>(() => saleBloc)
