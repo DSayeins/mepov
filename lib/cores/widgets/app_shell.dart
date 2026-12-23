@@ -11,6 +11,7 @@ import 'package:mepov/cores/services/user_service.dart';
 import 'package:mepov/cores/sync/sync_issue.dart';
 import 'package:mepov/cores/sync/sync_status_service.dart';
 import 'package:mepov/cores/widgets/app_confirm_dialog.dart';
+import 'package:mepov/cores/widgets/section_memory.dart';
 import 'package:mepov/cores/router/app_destinations.dart';
 import 'package:mepov/cores/router/app_routes.dart';
 import 'package:mepov/cores/themes/app_colors.dart';
@@ -36,6 +37,8 @@ class AppShell extends StatefulWidget {
 }
 
 class _AppShellState extends State<AppShell> {
+  final Map<String, Object?> _sectionValues = {};
+
   @override
   void initState() {
     super.initState();
@@ -58,7 +61,10 @@ class _AppShellState extends State<AppShell> {
       child: CallbackShortcuts(
         bindings: _sectionShortcuts(context),
         // Focus par défaut : sans lui, les raccourcis ne sont pas captés tant que rien n'a le focus.
-        child: Focus(autofocus: true, child: _buildScaffold()),
+        child: Focus(
+          autofocus: true,
+          child: SectionMemory(values: _sectionValues, child: _buildScaffold()),
+        ),
       ),
     );
   }

@@ -8,6 +8,7 @@ import 'package:mepov/cores/themes/app_colors.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/widgets/app_snack_bar.dart';
 import 'package:mepov/cores/widgets/app_tab_button.dart';
+import 'package:mepov/cores/widgets/section_memory.dart';
 import 'package:mepov/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:mepov/features/product/presentation/bloc/product_bloc.dart';
 import 'package:mepov/features/sale/presentation/bloc/sale_bloc.dart';
@@ -26,8 +27,9 @@ class SaleScreen extends StatefulWidget {
   State<SaleScreen> createState() => _SaleScreenState();
 }
 
-class _SaleScreenState extends State<SaleScreen> {
-  bool _showHistory = false;
+class _SaleScreenState extends State<SaleScreen> with SectionMemoryMixin {
+  bool get _showHistory => recall('sales.history', false);
+  set _showHistory(bool value) => remember('sales.history', value);
 
   @override
   Widget build(BuildContext context) {

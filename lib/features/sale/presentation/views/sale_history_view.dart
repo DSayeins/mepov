@@ -16,6 +16,7 @@ import 'package:mepov/cores/widgets/app_refresh_button.dart';
 import 'package:mepov/cores/widgets/app_search_field.dart';
 import 'package:mepov/cores/widgets/app_snack_bar.dart';
 import 'package:mepov/cores/widgets/app_table.dart';
+import 'package:mepov/cores/widgets/section_memory.dart';
 import 'package:mepov/features/sale/presentation/bloc/sale_bloc.dart';
 import 'sale_detail_panel.dart';
 
@@ -30,17 +31,22 @@ class SaleHistoryView extends StatefulWidget {
   State<SaleHistoryView> createState() => _SaleHistoryViewState();
 }
 
-class _SaleHistoryViewState extends State<SaleHistoryView> {
+class _SaleHistoryViewState extends State<SaleHistoryView> with SectionMemoryMixin {
   List<Sale> _sales = [];
   bool _salesLoading = true;
   // Échec du chargement : affiché par la table avec « Réessayer » (sans lui, spinner sans fin).
   String? _salesError;
   bool _isExporting  = false;
   Sale? _selectedSale;
-  SaleType?    _typeFilter;
-  SaleStatus?  _statusFilter;
-  DateFilter _dateFilter = const DateFilter.preset(DatePreset.thisMonth);
-  String _query = '';
+
+  SaleType? get _typeFilter => recall('sales.history.type', null);
+  set _typeFilter(SaleType? value) => remember('sales.history.type', value);
+  SaleStatus? get _statusFilter => recall('sales.history.status', null);
+  set _statusFilter(SaleStatus? value) => remember('sales.history.status', value);
+  DateFilter get _dateFilter => recall('sales.history.period', const DateFilter.preset(DatePreset.thisMonth));
+  set _dateFilter(DateFilter value) => remember('sales.history.period', value);
+  String get _query => recall('sales.history.query', '');
+  set _query(String value) => remember('sales.history.query', value);
 
   List<Sale> get _filtered => _sales.where((s) {
     if (_typeFilter   != null && s.type   != _typeFilter)   return false;

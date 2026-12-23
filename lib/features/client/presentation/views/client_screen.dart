@@ -10,6 +10,7 @@ import 'package:mepov/cores/widgets/app_refresh_button.dart';
 import 'package:mepov/cores/widgets/app_search_field.dart';
 import 'package:mepov/cores/widgets/app_snack_bar.dart';
 import 'package:mepov/cores/widgets/app_table.dart';
+import 'package:mepov/cores/widgets/section_memory.dart';
 import 'package:mepov/features/client/presentation/bloc/client_bloc.dart';
 import 'package:mepov/features/client/presentation/views/client_form_dialog.dart';
 
@@ -59,8 +60,9 @@ class _ClientView extends StatefulWidget {
   State<_ClientView> createState() => _ClientViewState();
 }
 
-class _ClientViewState extends State<_ClientView> {
-  String _searchQuery = '';
+class _ClientViewState extends State<_ClientView> with SectionMemoryMixin {
+  String get _searchQuery => recall('clients.query', '');
+  set _searchQuery(String value) => remember('clients.query', value);
 
   @override
   Widget build(BuildContext context) {

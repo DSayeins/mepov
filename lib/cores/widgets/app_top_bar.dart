@@ -145,6 +145,8 @@ class _SyncButton extends StatelessWidget {
         context.go(AppRoutes.serverConfig);
       case SyncTransferRejected():
         sl<SyncStatusService>().dismiss();
+        // Le transfert refusé est parmi les envoyés, onglet par défaut.
+        SectionMemory.maybeOf(context)?.remove(SectionMemory.transferTab);
         context.go(AppRoutes.transfers);
       default:
         context.read<SyncBloc>().add(const SyncRequested());

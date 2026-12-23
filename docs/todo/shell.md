@@ -46,9 +46,19 @@ règle 4 à 6, puis le clavier (12, 13), puis le reste.
   — Décision : ajouter, activer, modifier et supprimer un serveur sont réservés aux administrateurs ;
   tout le monde garde l'écran et « Se connecter » (coller un nouveau jeton), sinon un caissier serait
   bloqué après une connexion expirée. Liste vide : « Demandez à un administrateur… » (testés).
-- [ ] **9. État des sections perdu** : `ShellRoute` recrée l'écran à chaque changement de section
+- [x] **9. État des sections perdu** : `ShellRoute` recrée l'écran à chaque changement de section
   (filtres, défilement, onglets). Piste : `StatefulShellRoute.indexedStack`, avec rechargement à
   l'affichage pour les écrans qui doivent rester à jour (tableau de bord).
+  — Corrigé autrement : `SectionMemory`, portée par `AppShell`, retient les réglages jusqu'à la
+  déconnexion ; les écrans restent recréés, donc à jour. La piste `indexedStack` est écartée : la caisse,
+  gardée en arrière-plan, aurait validé une vente sur F12 depuis une autre section. Conservés : onglets
+  (articles, vente, dépenses, transferts), recherches (articles, clients, historique des ventes), filtres
+  et périodes (stock faible, statistiques, historique des ventes, dépenses, historique de caisse). Non
+  conservés, par choix : recherche de la caisse (la douchette écrirait à la suite), règlement en cours,
+  défilement, élément sélectionné. Le lien « stock faible » du tableau de bord et l'alerte d'un transfert
+  refusé priment sur les réglages retenus. Un filtre retenu devenu sans objet (plus d'alerte de stock,
+  catégorie supprimée) reste affiché pour pouvoir le retirer. Testé (`section_memory_test.dart`) ; pas
+  vérifié dans l'app lancée.
 
 ## 🟡 Confort
 

@@ -14,6 +14,7 @@ import 'package:mepov/cores/widgets/app_refresh_button.dart';
 import 'package:mepov/cores/widgets/app_snack_bar.dart';
 import 'package:mepov/cores/models/shop.dart';
 import 'package:mepov/cores/widgets/app_table.dart';
+import 'package:mepov/cores/widgets/section_memory.dart';
 import 'package:mepov/features/transfer/presentation/bloc/destination_bloc.dart';
 import 'package:mepov/features/transfer/presentation/bloc/transfer_bloc.dart';
 import 'package:mepov/features/transfer/presentation/views/transfer_send_dialog.dart';
@@ -27,9 +28,14 @@ class TransferScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Onglet conservé : charge la liste qu'il affiche.
+    final showsReceived = SectionMemory.maybeOf(context)?[SectionMemory.transferTab] == _TransferTab.received;
     return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (_) => sl<TransferBloc>()..add(const LoadHistoryRequested())),
+        BlocProvider(
+          create: (_) => sl<TransferBloc>()
+            ..add(showsReceived ? const LoadPendingRequested() : const LoadHistoryRequested()),
+        ),
         BlocProvider(create: (_) => sl<DestinationBloc>()..add(const LoadDestinationsRequested())),
       ],
       child: BlocListener<TransferBloc, TransferState>(
@@ -58,8 +64,9 @@ class _TransferTabs extends StatefulWidget {
 
 enum _TransferTab { sent, received, shops }
 
-class _TransferTabsState extends State<_TransferTabs> {
-  _TransferTab _tab = _TransferTab.sent;
+class _TransferTabsState extends State<_TransferTabs> with SectionMemoryMixin {
+  _TransferTab get _tab => recall(SectionMemory.transferTab, _TransferTab.sent);
+  set _tab(_TransferTab value) => remember(SectionMemory.transferTab, value);
 
   @override
   Widget build(BuildContext context) {

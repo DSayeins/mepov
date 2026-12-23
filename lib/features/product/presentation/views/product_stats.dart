@@ -23,10 +23,12 @@ class _ProductStatsContent extends StatefulWidget {
   State<_ProductStatsContent> createState() => _ProductStatsContentState();
 }
 
-class _ProductStatsContentState extends State<_ProductStatsContent> {
+class _ProductStatsContentState extends State<_ProductStatsContent> with SectionMemoryMixin {
   // Période des classements de ventes ; « Ce mois-ci » par défaut, comme l'historique des ventes.
-  DateFilter _dateFilter = const DateFilter.preset(DatePreset.thisMonth);
-  ProductSalesSort _sort = ProductSalesSort.quantity;
+  DateFilter get _dateFilter => recall('products.stats.period', const DateFilter.preset(DatePreset.thisMonth));
+  set _dateFilter(DateFilter value) => remember('products.stats.period', value);
+  ProductSalesSort get _sort => recall('products.stats.sort', ProductSalesSort.quantity);
+  set _sort(ProductSalesSort value) => remember('products.stats.sort', value);
 
   @override
   void initState() {

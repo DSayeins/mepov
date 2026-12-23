@@ -22,6 +22,7 @@ import 'package:mepov/cores/widgets/app_refresh_button.dart';
 import 'package:mepov/cores/widgets/app_snack_bar.dart';
 import 'package:mepov/cores/widgets/app_table.dart';
 import 'package:mepov/cores/widgets/app_form_dialog.dart';
+import 'package:mepov/cores/widgets/section_memory.dart';
 import 'package:mepov/features/expense/presentation/bloc/expense_bloc.dart';
 import 'package:mepov/features/expense_category/presentation/bloc/expense_category_bloc.dart';
 import 'package:mepov/features/expense_category/presentation/views/expense_category_table.dart';
@@ -69,8 +70,9 @@ class _ExpenseTabs extends StatefulWidget {
   State<_ExpenseTabs> createState() => _ExpenseTabsState();
 }
 
-class _ExpenseTabsState extends State<_ExpenseTabs> {
-  bool _showCategories = false;
+class _ExpenseTabsState extends State<_ExpenseTabs> with SectionMemoryMixin {
+  bool get _showCategories => recall('expenses.categories', false);
+  set _showCategories(bool value) => remember('expenses.categories', value);
 
   @override
   Widget build(BuildContext context) {
@@ -161,9 +163,11 @@ class _ExpenseView extends StatefulWidget {
   State<_ExpenseView> createState() => _ExpenseViewState();
 }
 
-class _ExpenseViewState extends State<_ExpenseView> {
-  DateFilter _dateFilter = const DateFilter.none();
-  String? _categoryFilter;
+class _ExpenseViewState extends State<_ExpenseView> with SectionMemoryMixin {
+  DateFilter get _dateFilter => recall('expenses.period', const DateFilter.none());
+  set _dateFilter(DateFilter value) => remember('expenses.period', value);
+  String? get _categoryFilter => recall('expenses.category', null);
+  set _categoryFilter(String? value) => remember('expenses.category', value);
 
   /// Dernière liste chargée, conservée à l'écran après un échec.
   List<Expense> _lastExpenses = const [];
@@ -271,16 +275,18 @@ class _ExpenseViewState extends State<_ExpenseView> {
     return BlocBuilder<ExpenseCategoryBloc, ExpenseCategoryState>(
       builder: (context, state) {
         final categories = state is ExpenseCategoryLoaded ? state.categories : <ExpenseCategory>[];
-        if (categories.isEmpty) return const SizedBox.shrink();
+        // Filtre conservé dont la catégorie a été renommée ou supprimée : affiché, pour pouvoir le retirer.
+        final names = {...categories.map((c) => c.name), ?_categoryFilter};
+        if (names.isEmpty) return const SizedBox.shrink();
         return Wrap(
           spacing: AppSpacing.sm,
           runSpacing: AppSpacing.xs,
-          children: categories.map((c) {
-            final active = _categoryFilter == c.name;
+          children: names.map((name) {
+            final active = _categoryFilter == name;
             return AppFilterChip(
-              label: c.name,
+              label: name,
               active: active,
-              onTap: () => setState(() => _categoryFilter = active ? null : c.name),
+              onTap: () => setState(() => _categoryFilter = active ? null : name),
             );
           }).toList(),
         );

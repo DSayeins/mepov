@@ -12,6 +12,7 @@ import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
 import 'package:mepov/cores/widgets/app_date_filter_bar.dart';
 import 'package:mepov/cores/widgets/app_snack_bar.dart';
+import 'package:mepov/cores/widgets/section_memory.dart';
 import 'package:mepov/features/cashier/domain/models/cashier_history.dart';
 import 'package:mepov/features/cashier/presentation/bloc/cashier_bloc.dart';
 import 'package:mepov/features/cashier/presentation/views/cashier_card.dart';
@@ -51,9 +52,11 @@ class _CashierView extends StatefulWidget {
   State<_CashierView> createState() => _CashierViewState();
 }
 
-class _CashierViewState extends State<_CashierView> {
+class _CashierViewState extends State<_CashierView> with SectionMemoryMixin {
   // Le mois en cours par défaut, pour ne pas charger tout l'historique au premier affichage.
-  DateFilter _dateFilter = const DateFilter.preset(DatePreset.thisMonth);
+  DateFilter get _dateFilter => recall('cashier.period', const DateFilter.preset(DatePreset.thisMonth));
+  set _dateFilter(DateFilter value) => remember('cashier.period', value);
+
   CashierEntry? _selected;
 
   /// Dernier historique chargé ; null avant le premier chargement et après un échec.

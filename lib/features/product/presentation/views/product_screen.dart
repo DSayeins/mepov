@@ -27,6 +27,7 @@ import 'package:mepov/cores/widgets/app_list_tile.dart';
 import 'package:mepov/cores/widgets/app_stats_panel.dart';
 import 'package:mepov/cores/widgets/app_tab_button.dart';
 import 'package:mepov/cores/widgets/app_form_dialog.dart';
+import 'package:mepov/cores/widgets/section_memory.dart';
 import 'package:mepov/features/product/domain/models/product_sales_stat.dart';
 import 'package:mepov/features/product/domain/models/product_stats.dart';
 import 'package:mepov/features/product/domain/models/stock_value.dart';
@@ -53,12 +54,17 @@ class ProductScreen extends StatefulWidget {
   State<ProductScreen> createState() => _ProductScreenState();
 }
 
-class _ProductScreenState extends State<ProductScreen> {
-  bool _showStats = false;
+class _ProductScreenState extends State<ProductScreen> with SectionMemoryMixin {
+  bool get _showStats => recall('products.stats', false);
+  set _showStats(bool value) => remember('products.stats', value);
+
+  // Lien du tableau de bord : appliqué à l'ouverture seulement, pas au retour des statistiques.
+  late bool _openLowStock = widget.lowStockOnly;
 
   @override
   void initState() {
     super.initState();
+    if (widget.lowStockOnly) _showStats = false;
     context.read<ProductBloc>().add(const LoadProductsRequested());
   }
 
@@ -79,7 +85,7 @@ class _ProductScreenState extends State<ProductScreen> {
           Expanded(
             child: _showStats && sl<UserService>().isAdmin
                 ? const _ProductStatsView()
-                : _ProductView(lowStockOnly: widget.lowStockOnly),
+                : _ProductView(lowStockOnly: _openLowStock),
           ),
         ],
       ),
@@ -106,7 +112,10 @@ class _ProductScreenState extends State<ProductScreen> {
               label: AppTexts.productTabStats,
               icon: Icons.bar_chart_rounded,
               active: _showStats,
-              onTap: () => setState(() => _showStats = true),
+              onTap: () => setState(() {
+                _showStats = true;
+                _openLowStock = false;
+              }),
             ),
           ],
         ],
@@ -120,18 +129,29 @@ class _ProductScreenState extends State<ProductScreen> {
 // ─────────────────────────────────────────────
 
 class _ProductView extends StatefulWidget {
-  const _ProductView({this.lowStockOnly = false});
+  const _ProductView({required this.lowStockOnly});
 
+  /// Ouvre la liste en stock faible, quels que soient les réglages conservés.
   final bool lowStockOnly;
 
   @override
   State<_ProductView> createState() => _ProductViewState();
 }
 
-class _ProductViewState extends State<_ProductView> {
-  String _searchQuery = '';
-  late bool _lowStockOnly = widget.lowStockOnly;
+class _ProductViewState extends State<_ProductView> with SectionMemoryMixin {
+  String get _searchQuery => recall('products.query', '');
+  set _searchQuery(String value) => remember('products.query', value);
+  bool get _lowStockOnly => recall('products.lowStock', false);
+  set _lowStockOnly(bool value) => remember('products.lowStock', value);
   List<Product> _products = [];
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.lowStockOnly) return;
+    _searchQuery = '';
+    _lowStockOnly = true;
+  }
 
   void _onProductsUpdated(List<Product> products) {
     setState(() => _products = products);
@@ -152,7 +172,8 @@ class _ProductViewState extends State<_ProductView> {
             onSearchChanged: (q) => setState(() => _searchQuery = q),
           ),
           const SizedBox(height: AppSpacing.md),
-          if (lowStockCount > 0)
+          // Filtre actif : toujours affiché, pour pouvoir le retirer quand plus rien n'est en alerte.
+          if (lowStockCount > 0 || _lowStockOnly)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.md),
               child: _ProductFilterChip(
