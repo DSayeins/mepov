@@ -7,6 +7,7 @@ import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
 import 'package:mepov/cores/widgets/app_confirm_dialog.dart';
+import 'package:mepov/cores/widgets/app_error_state.dart';
 import 'package:mepov/cores/widgets/app_list_tile.dart';
 import 'package:mepov/features/user/presentation/bloc/user_bloc.dart';
 import 'package:mepov/features/user/presentation/views/user_form_dialog.dart';
@@ -36,6 +37,13 @@ class UserContent extends StatelessWidget {
 
         if (isLoading) {
           return const Center(child: CircularProgressIndicator());
+        }
+
+        if (state is UserFailure && users.isEmpty) {
+          return AppErrorState(
+            message: state.message,
+            onRetry: () => context.read<UserBloc>().add(const LoadUsersRequested()),
+          );
         }
 
         if (users.isEmpty) {

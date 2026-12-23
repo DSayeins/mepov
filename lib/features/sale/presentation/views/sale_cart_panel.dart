@@ -17,6 +17,7 @@ import 'package:mepov/cores/themes/app_text_styles.dart';
 import 'package:mepov/cores/widgets/app_confirm_dialog.dart';
 import 'package:mepov/cores/widgets/app_snack_bar.dart';
 import 'package:mepov/cores/widgets/app_table.dart';
+import 'package:mepov/cores/widgets/app_error_state.dart';
 import 'package:mepov/cores/widgets/app_search_field.dart';
 import 'package:mepov/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:mepov/features/client/presentation/bloc/client_bloc.dart';

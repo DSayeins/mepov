@@ -4,6 +4,7 @@ import 'package:mepov/cores/themes/app_colors.dart';
 import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
+import 'package:mepov/cores/widgets/app_error_state.dart';
 
 // ─────────────────────────────────────────────
 //  COLUMN WIDTH
@@ -621,7 +622,7 @@ class _AppTableBody<T> extends StatelessWidget {
     }
 
     if (error case final message?) {
-      return _AppTableErrorState(message: message, onRetry: onRetry);
+      return AppErrorState(message: message, onRetry: onRetry);
     }
 
     if (items.isEmpty && isFiltered) {
@@ -779,36 +780,6 @@ class _AppTableRowState<T> extends State<_AppTableRow<T>> {
 
     // Lecteur d'écran : une ligne, annoncée comme bouton si elle est cliquable, et sélectionnée.
     return Semantics(container: true, button: onTap != null, selected: selected, child: row);
-  }
-}
-
-// ─────────────────────────────────────────────
-//  ERROR STATE
-// ─────────────────────────────────────────────
-
-class _AppTableErrorState extends StatelessWidget {
-  const _AppTableErrorState({required this.message, this.onRetry});
-
-  final String message;
-  final VoidCallback? onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final retry = onRetry;
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.error_outline_rounded, size: 32, color: AppColors.danger),
-          const SizedBox(height: AppSpacing.md),
-          Text(message, style: AppTextStyles.body, textAlign: TextAlign.center),
-          if (retry != null) ...[
-            const SizedBox(height: AppSpacing.lg),
-            FilledButton(onPressed: retry, child: const Text(AppTexts.retry)),
-          ],
-        ],
-      ),
-    );
   }
 }
 

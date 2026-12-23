@@ -25,13 +25,20 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
   entrées. — Corrigé : bandeau « Clôture de la veille à faire » en tête de l'écran de clôture, tant que
   `ClosureGuard.pending` est vrai (il disparaît à la validation). Testé. Pas fait : griser les autres
   entrées de la barre latérale.
-- [ ] **3. Échec de chargement affiché comme une liste vide** : sur `ProductFailure`, le tableau reçoit
+- [x] **3. Échec de chargement affiché comme une liste vide** : sur `ProductFailure`, le tableau reçoit
   `[]` et affiche « Aucune donnée » (`sale_product_panel.dart`) ; seul un snackbar passager signale
   l'erreur. « Réessayer » n'existe que sur 5 écrans (tableau de bord, clôture, historique caisse,
   lancement, mouvements) : manque sur articles, clients, dépenses, transferts, etc.
   En partie fait (point 3 de `app-table.md`) : erreur et « Réessayer » dans `AppTable`, branchés sur la
   caisse, les clients, les dépenses, les catégories, le journal, l'historique des ventes et les crédits.
-  Restent les écrans sans `AppTable` (liste des articles, transferts).
+  Puis les écrans sans `AppTable` : `AppErrorState` (extrait d'`AppTable`) sur les articles, les
+  promotions, les utilisateurs, les serveurs, les sauvegardes, les transferts (envoyés, reçus, boutiques)
+  et le choix du client de la caisse. Les serveurs restaient bloqués sur le chargement après un échec.
+  Articles, promotions, serveurs et choix du client gardent leur liste si une autre opération échoue.
+  Testé (`load_failure_test.dart`, `sale_cart_panel_test.dart`) ; pas vérifié dans l'app lancée.
+  Anomalies vues, non traitées : dans les formulaires d'envoi de transfert et de promotion, les listes de
+  choix (boutiques, articles) restent vides sans message si leur chargement échoue ; un transfert reçu
+  pendant que l'onglet « Envoyés » est ouvert remplace l'état et vide cet onglet.
 - [x] **4. Formulaires fermés par un clic hors du dialog** : aucun `barrierDismissible: false` ni
   `PopScope` dans le projet ; un clic à côté d'un formulaire (article, dépense, transfert, paiement)
   perd la saisie sans avertissement. — Corrigé : `barrierDismissible: false` sur les 12 fenêtres de

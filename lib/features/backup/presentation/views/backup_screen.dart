@@ -7,6 +7,7 @@ import 'package:mepov/cores/themes/app_colors.dart';
 import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
+import 'package:mepov/cores/widgets/app_error_state.dart';
 import 'package:mepov/cores/widgets/app_snack_bar.dart';
 import 'package:mepov/features/backup/domain/models/backup_file.dart';
 import 'package:mepov/features/backup/presentation/bloc/backup_bloc.dart';
@@ -104,7 +105,10 @@ class _AutoBackupList extends StatelessWidget {
       buildWhen: (_, s) => s is BackupLoading || s is BackupLoaded || s is BackupLoadFailure,
       builder: (context, state) {
         if (state is BackupLoadFailure) {
-          return Center(child: Text(state.message, style: AppTextStyles.body));
+          return AppErrorState(
+            message: state.message,
+            onRetry: () => context.read<BackupBloc>().add(const LoadAutoBackupsRequested()),
+          );
         }
         if (state is! BackupLoaded) {
           return const Center(child: CircularProgressIndicator());

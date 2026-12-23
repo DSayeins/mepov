@@ -1,0 +1,32 @@
+import 'package:flutter/material.dart';
+import 'package:mepov/cores/helpers/app_texts.dart';
+import 'package:mepov/cores/themes/app_colors.dart';
+import 'package:mepov/cores/themes/app_spacing.dart';
+import 'package:mepov/cores/themes/app_text_styles.dart';
+
+/// Échec de chargement affiché à la place d'une liste, avec « Réessayer » si [onRetry] est renseigné.
+class AppErrorState extends StatelessWidget {
+  const AppErrorState({super.key, required this.message, this.onRetry});
+
+  final String message;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final retry = onRetry;
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.error_outline_rounded, size: 32, color: AppColors.danger),
+          const SizedBox(height: AppSpacing.md),
+          Text(message, style: AppTextStyles.body, textAlign: TextAlign.center),
+          if (retry != null) ...[
+            const SizedBox(height: AppSpacing.lg),
+            FilledButton(onPressed: retry, child: const Text(AppTexts.retry)),
+          ],
+        ],
+      ),
+    );
+  }
+}

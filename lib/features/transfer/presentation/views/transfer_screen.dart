@@ -8,6 +8,7 @@ import 'package:mepov/cores/themes/app_colors.dart';
 import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
+import 'package:mepov/cores/widgets/app_error_state.dart';
 import 'package:mepov/cores/widgets/app_list_tile.dart';
 import 'package:mepov/cores/widgets/app_refresh_button.dart';
 import 'package:mepov/cores/widgets/app_snack_bar.dart';
@@ -196,6 +197,8 @@ class _TransferSentView extends StatelessWidget {
                 child: _TransferTable(
                   items: items,
                   isLoading: isLoading,
+                  error: state is TransferFailure ? state.message : null,
+                  onRetry: () => context.read<TransferBloc>().add(const LoadHistoryRequested()),
                   emptyTitle: AppTexts.transferEmptyHistory,
                   showFromShop: false,
                 ),
@@ -240,6 +243,8 @@ class _TransferReceivedView extends StatelessWidget {
                 child: _TransferTable(
                   items: items,
                   isLoading: isLoading,
+                  error: state is TransferFailure ? state.message : null,
+                  onRetry: () => context.read<TransferBloc>().add(const LoadPendingRequested()),
                   emptyTitle: AppTexts.transferEmptyReceived,
                   showFromShop: true,
                 ),
@@ -260,12 +265,18 @@ class _TransferTable extends StatelessWidget {
   const _TransferTable({
     required this.items,
     required this.isLoading,
+    this.error,
+    required this.onRetry,
     required this.emptyTitle,
     required this.showFromShop,
   });
 
   final List<Transfer> items;
   final bool isLoading;
+
+  /// Message d'un échec de chargement, affiché à la place de la liste.
+  final String? error;
+  final VoidCallback onRetry;
   final String emptyTitle;
   final bool showFromShop;
 
@@ -274,6 +285,8 @@ class _TransferTable extends StatelessWidget {
     if (isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
+
+    if (error case final message?) return AppErrorState(message: message, onRetry: onRetry);
 
     if (items.isEmpty) {
       return Center(
@@ -440,7 +453,10 @@ class _ShopList extends StatelessWidget {
     return BlocBuilder<DestinationBloc, DestinationState>(
       builder: (context, state) {
         if (state is DestinationFailure) {
-          return Center(child: Text(state.message, style: AppTextStyles.body));
+          return AppErrorState(
+            message: state.message,
+            onRetry: () => context.read<DestinationBloc>().add(const LoadDestinationsRequested()),
+          );
         }
         return AppTable<Shop>(
           columns: [

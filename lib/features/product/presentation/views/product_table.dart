@@ -50,6 +50,14 @@ class _ProductContentState extends State<_ProductContent> {
 
         if (isLoading) return const Center(child: CircularProgressIndicator());
 
+        // Échec sans liste chargée : message et relance ; sinon la liste reste (snackbar de l'écran).
+        if (state is ProductFailure && _products.isEmpty) {
+          return AppErrorState(
+            message: state.message,
+            onRetry: () => context.read<ProductBloc>().add(const LoadProductsRequested()),
+          );
+        }
+
         var items = widget.searchQuery.isEmpty
             ? _products
             : _products.where((p) => p.name.toLowerCase().contains(widget.searchQuery.toLowerCase())).toList();

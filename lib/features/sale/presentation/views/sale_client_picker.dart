@@ -90,6 +90,9 @@ class _ClientPickerDialog extends StatefulWidget {
 class _ClientPickerDialogState extends State<_ClientPickerDialog> {
   String _search = '';
 
+  // Dernière liste chargée : reste affichée si la création d'un client échoue.
+  List<Client>? _lastClients;
+
   // Client créé depuis cette fenêtre, sélectionné une fois son enregistrement confirmé.
   Client? _created;
 
@@ -153,7 +156,14 @@ class _ClientPickerDialogState extends State<_ClientPickerDialog> {
                   if (state is ClientLoading || state is ClientInitial) {
                     return const Center(child: CircularProgressIndicator());
                   }
-                  final clients = state is ClientLoaded ? state.clients : <Client>[];
+                  if (state is ClientLoaded) _lastClients = state.clients;
+                  if (state is ClientFailure && _lastClients == null) {
+                    return AppErrorState(
+                      message: state.message,
+                      onRetry: () => context.read<ClientBloc>().add(const LoadClientsRequested()),
+                    );
+                  }
+                  final clients = _lastClients ?? <Client>[];
                   final filtered = _search.isEmpty
                       ? clients
                       : clients

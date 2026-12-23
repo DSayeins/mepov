@@ -10,6 +10,7 @@ import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
 import 'package:mepov/cores/widgets/app_confirm_dialog.dart';
+import 'package:mepov/cores/widgets/app_error_state.dart';
 import 'package:mepov/cores/widgets/app_form_field.dart';
 import 'package:mepov/cores/widgets/app_list_tile.dart';
 import 'package:mepov/cores/widgets/app_snack_bar.dart';
@@ -72,7 +73,15 @@ class _PromotionContent extends StatelessWidget {
 //  LIST
 // ─────────────────────────────────────────────
 
-class _PromotionList extends StatelessWidget {
+class _PromotionList extends StatefulWidget {
+  @override
+  State<_PromotionList> createState() => _PromotionListState();
+}
+
+class _PromotionListState extends State<_PromotionList> {
+  // Dernière liste chargée : reste affichée si une création ou une suppression échoue.
+  List<Promotion>? _lastPromotions;
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<PromotionBloc, PromotionState>(
@@ -81,7 +90,15 @@ class _PromotionList extends StatelessWidget {
           return const Center(child: CircularProgressIndicator());
         }
 
-        final promotions = state is PromotionLoaded ? state.promotions : <Promotion>[];
+        if (state is PromotionLoaded) _lastPromotions = state.promotions;
+        if (state is PromotionFailure && _lastPromotions == null) {
+          return AppErrorState(
+            message: state.message,
+            onRetry: () => context.read<PromotionBloc>().add(const LoadPromotionsRequested()),
+          );
+        }
+
+        final promotions = _lastPromotions ?? <Promotion>[];
 
         if (promotions.isEmpty) {
           return Center(

@@ -10,6 +10,7 @@ import 'package:mepov/cores/themes/app_text_styles.dart';
 import 'package:mepov/cores/services/token_storage_service.dart';
 import 'package:mepov/cores/services/user_service.dart';
 import 'package:mepov/cores/widgets/app_confirm_dialog.dart';
+import 'package:mepov/cores/widgets/app_error_state.dart';
 import 'package:mepov/cores/widgets/app_refresh_button.dart';
 import 'package:mepov/cores/sync/sync_status_service.dart';
 import 'package:mepov/cores/widgets/app_snack_bar.dart';
@@ -100,19 +101,35 @@ bool get _canManageServers => sl<UserService>().isAdmin;
 //  LIST
 // ─────────────────────────────────────────────
 
-class _ServerList extends StatelessWidget {
+class _ServerList extends StatefulWidget {
   const _ServerList();
+
+  @override
+  State<_ServerList> createState() => _ServerListState();
+}
+
+class _ServerListState extends State<_ServerList> {
+  // Dernière liste chargée : reste affichée si une opération (ajout, activation…) échoue.
+  List<Server>? _lastServers;
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<ServerBloc, ServerState>(
-      buildWhen: (_, curr) => curr is ServerLoading || curr is ServerLoaded,
+      buildWhen: (_, curr) => curr is ServerLoading || curr is ServerLoaded || curr is ServerFailure,
       builder: (context, state) {
         if (state is ServerLoading) {
           return const Center(child: CircularProgressIndicator());
         }
 
-        final servers = state is ServerLoaded ? state.servers : <Server>[];
+        if (state is ServerLoaded) _lastServers = state.servers;
+        if (state is ServerFailure && _lastServers == null) {
+          return AppErrorState(
+            message: state.message,
+            onRetry: () => context.read<ServerBloc>().add(const LoadServersRequested()),
+          );
+        }
+
+        final servers = _lastServers ?? <Server>[];
 
         if (servers.isEmpty) {
           return Center(

@@ -204,6 +204,20 @@ void main() {
     expect(find.text('Awa Diop'), findsNothing);
   });
 
+  testWidgets('crédit : clients non chargés, message et relance dans la fenêtre de choix', (tester) async {
+    when(() => clientBloc.state).thenReturn(const ClientFailure('Panne'));
+    await pumpPanel(tester);
+    await tester.tap(find.text(AppTexts.saleCredit));
+    await tester.pump();
+    await tester.tap(find.text(AppTexts.clientSelect));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Panne'), findsOneWidget);
+    clearInteractions(clientBloc);
+    await tester.tap(find.text(AppTexts.retry));
+    verify(() => clientBloc.add(const LoadClientsRequested())).called(1);
+  });
+
   testWidgets('le dernier mode de paiement est conservé pour la vente suivante', (tester) async {
     final saleStates = StreamController<SaleState>.broadcast();
     addTearDown(saleStates.close);
