@@ -34,9 +34,13 @@ class TransferBloc extends Bloc<TransferEvent, TransferState> {
     on<LoadHistoryRequested>(_onLoadHistory);
 
     _pendingSub = transferWorker.onPendingReceived.listen((_) {
-      add(const LoadPendingRequested());
+      // Seulement si les transferts reçus sont affichés : sinon ils remplaceraient les envoyés.
+      if (_showsPending) add(const LoadPendingRequested());
     });
   }
+
+  /// Dernière liste demandée : reçus (vrai) ou envoyés.
+  bool _showsPending = false;
 
   late final StreamSubscription<void> _pendingSub;
 
@@ -53,6 +57,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState> {
   final ActivityLogService _activityLogService;
 
   Future<void> _onLoadPending(LoadPendingRequested event, Emitter<TransferState> emit) async {
+    _showsPending = true;
     emit(TransferLoading());
     final shop = _shopService.shopName ?? '';
     final result = await _getPending(shop);
@@ -81,6 +86,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState> {
   }
 
   Future<void> _onLoadHistory(LoadHistoryRequested event, Emitter<TransferState> emit) async {
+    _showsPending = false;
     emit(TransferLoading());
     final result = await _getHistory();
     result.fold(

@@ -208,4 +208,59 @@ void main() {
     await retry(tester);
     verify(() => destinations.add(const LoadDestinationsRequested())).called(1);
   });
+
+  group('formulaires : choix non chargés, message et relance sous le champ', () {
+    late _MockProductBloc products;
+    setUp(() {
+      products = _MockProductBloc();
+      when(() => products.state).thenReturn(const ProductFailure('Panne articles'));
+    });
+
+    Future<void> pumpForm(WidgetTester tester, Widget screen) async {
+      tester.view.physicalSize = const Size(1366, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      // Comme dans main.dart : ProductBloc est au-dessus de MaterialApp, visible des fenêtres.
+      await tester.pumpWidget(
+        BlocProvider<ProductBloc>.value(value: products, child: MaterialApp(home: Scaffold(body: screen))),
+      );
+      await tester.pump();
+    }
+
+    testWidgets('envoi de transfert : boutiques et articles', (tester) async {
+      final transfers = _MockTransferBloc();
+      final destinations = _MockDestinationBloc();
+      sl
+        ..registerFactory<TransferBloc>(() => transfers)
+        ..registerFactory<DestinationBloc>(() => destinations);
+      when(() => transfers.state).thenReturn(const HistoryLoaded([]));
+      when(() => destinations.state).thenReturn(const DestinationFailure('Panne boutiques'));
+      await pumpForm(tester, const TransferScreen());
+      await tester.tap(find.text(AppTexts.transferSend));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Panne boutiques'), findsOneWidget);
+      expect(find.text('Panne articles'), findsOneWidget);
+      clearInteractions(destinations);
+      clearInteractions(products);
+      await tester.tap(find.text(AppTexts.retry).first);
+      await tester.tap(find.text(AppTexts.retry).last);
+      verify(() => destinations.add(const LoadDestinationsRequested())).called(1);
+      verify(() => products.add(const LoadProductsRequested())).called(1);
+    });
+
+    testWidgets('promotion : articles', (tester) async {
+      final promotions = _MockPromotionBloc();
+      sl.registerFactory<PromotionBloc>(() => promotions);
+      when(() => promotions.state).thenReturn(const PromotionLoaded([]));
+      await pumpForm(tester, const PromotionScreen());
+      await tester.tap(find.text(AppTexts.promotionAdd).first);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Panne articles'), findsOneWidget);
+      clearInteractions(products);
+      await tester.tap(find.text(AppTexts.retry));
+      verify(() => products.add(const LoadProductsRequested())).called(1);
+    });
+  });
 }

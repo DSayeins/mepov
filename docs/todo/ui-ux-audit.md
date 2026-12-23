@@ -36,9 +36,12 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
   et le choix du client de la caisse. Les serveurs restaient bloqués sur le chargement après un échec.
   Articles, promotions, serveurs et choix du client gardent leur liste si une autre opération échoue.
   Testé (`load_failure_test.dart`, `sale_cart_panel_test.dart`) ; pas vérifié dans l'app lancée.
-  Anomalies vues, non traitées : dans les formulaires d'envoi de transfert et de promotion, les listes de
-  choix (boutiques, articles) restent vides sans message si leur chargement échoue ; un transfert reçu
-  pendant que l'onglet « Envoyés » est ouvert remplace l'état et vide cet onglet.
+  Deux anomalies vues en passant, corrigées ensuite et testées (`load_failure_test.dart`,
+  `transfer_bloc_test.dart`) : message et « Réessayer » sous les champs de choix des formulaires d'envoi de
+  transfert et de promotion (`AppFieldLoadError`) ; un transfert reçu ne vide plus l'onglet « Envoyés »
+  (les reçus ne se rechargent seuls que s'ils sont affichés).
+  Anomalie vue, non traitée : en changeant très vite d'onglet dans les transferts, la réponse de l'onglet
+  quitté peut arriver en dernier et vider l'onglet affiché.
 - [x] **4. Formulaires fermés par un clic hors du dialog** : aucun `barrierDismissible: false` ni
   `PopScope` dans le projet ; un clic à côté d'un formulaire (article, dépense, transfert, paiement)
   perd la saisie sans avertissement. — Corrigé : `barrierDismissible: false` sur les 12 fenêtres de

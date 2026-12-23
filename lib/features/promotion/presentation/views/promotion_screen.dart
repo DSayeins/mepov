@@ -521,6 +521,11 @@ class _ProductMultiSelectField extends StatelessWidget {
                   padding: const EdgeInsets.only(top: AppSpacing.xs, left: AppSpacing.xs),
                   child: Text(field.errorText!, style: AppTextStyles.captionMedium.copyWith(color: AppColors.danger)),
                 ),
+              if (state is ProductFailure)
+                AppFieldLoadError(
+                  message: state.message,
+                  onRetry: () => context.read<ProductBloc>().add(const LoadProductsRequested()),
+                ),
             ],
           ),
         );

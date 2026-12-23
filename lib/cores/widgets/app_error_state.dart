@@ -30,3 +30,21 @@ class AppErrorState extends StatelessWidget {
     );
   }
 }
+
+/// Variante d'une ligne, sous un champ de choix dont les valeurs n'ont pas pu être chargées.
+class AppFieldLoadError extends StatelessWidget {
+  const AppFieldLoadError({super.key, required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(child: Text(message, style: AppTextStyles.captionMedium.copyWith(color: AppColors.danger))),
+        TextButton(onPressed: onRetry, child: const Text(AppTexts.retry)),
+      ],
+    );
+  }
+}

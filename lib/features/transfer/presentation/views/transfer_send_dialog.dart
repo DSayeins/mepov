@@ -9,6 +9,7 @@ import 'package:mepov/cores/themes/app_colors.dart';
 import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
+import 'package:mepov/cores/widgets/app_error_state.dart';
 import 'package:mepov/cores/widgets/app_form_field.dart';
 import 'package:mepov/cores/widgets/app_snack_bar.dart';
 import 'package:mepov/cores/widgets/app_form_dialog.dart';
@@ -194,6 +195,11 @@ class _DestinationDropdown extends StatelessWidget {
               onChanged: onChanged,
               decoration: _dropdownDecoration(),
             ),
+            if (state is DestinationFailure)
+              AppFieldLoadError(
+                message: state.message,
+                onRetry: () => context.read<DestinationBloc>().add(const LoadDestinationsRequested()),
+              ),
           ],
         );
       },
@@ -239,6 +245,11 @@ class _ProductSearchField extends StatelessWidget {
                 if (result != null) onChanged(result);
               },
             ),
+            if (state is ProductFailure)
+              AppFieldLoadError(
+                message: state.message,
+                onRetry: () => context.read<ProductBloc>().add(const LoadProductsRequested()),
+              ),
           ],
         );
       },
