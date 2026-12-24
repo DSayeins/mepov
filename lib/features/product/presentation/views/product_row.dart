@@ -99,7 +99,12 @@ class _StockCell extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (isLow) ...[
-              Icon(Icons.warning_amber_rounded, size: 11, color: isOut ? AppColors.danger : AppColors.warning),
+              Icon(
+                Icons.warning_amber_rounded,
+                size: 11,
+                color: isOut ? AppColors.danger : AppColors.warning,
+                semanticLabel: AppTexts.productStatsLowStock,
+              ),
               const SizedBox(width: 3),
             ],
             Text(

@@ -125,19 +125,22 @@ class _ClosureFormState extends State<ClosureForm> {
       children: [
         Text(AppTexts.closureReason, style: AppTextStyles.inputLabel),
         const SizedBox(height: AppSpacing.xs),
-        DropdownButtonFormField<ClosureReason?>(
-          key: const Key('closure-reason'),
-          initialValue: _reason,
-          isExpanded: true,
-          items: [
-            DropdownMenuItem<ClosureReason?>(child: Text(AppTexts.closureReasonHint, style: AppTextStyles.inputHint)),
-            for (final reason in ClosureReason.values)
-              DropdownMenuItem<ClosureReason?>(
-                value: reason,
-                child: Text(reason.label, style: AppTextStyles.input),
-              ),
-          ],
-          onChanged: widget.submitting ? null : (reason) => setState(() => _reason = reason),
+        Semantics(
+          label: AppTexts.closureReason,
+          child: DropdownButtonFormField<ClosureReason?>(
+            key: const Key('closure-reason'),
+            initialValue: _reason,
+            isExpanded: true,
+            items: [
+              DropdownMenuItem<ClosureReason?>(child: Text(AppTexts.closureReasonHint, style: AppTextStyles.inputHint)),
+              for (final reason in ClosureReason.values)
+                DropdownMenuItem<ClosureReason?>(
+                  value: reason,
+                  child: Text(reason.label, style: AppTextStyles.input),
+                ),
+            ],
+            onChanged: widget.submitting ? null : (reason) => setState(() => _reason = reason),
+          ),
         ),
       ],
     );

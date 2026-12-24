@@ -82,46 +82,50 @@ class _AppSearchFieldState extends State<AppSearchField> {
       child: SizedBox(
         width: widget.width,
         height: 36,
-        child: TextField(
-          controller: _ctrl,
-          autofocus: widget.autofocus,
-          onChanged: widget.onChanged,
-          onSubmitted: onSubmitted == null
-              ? null
-              : (q) {
-                  if (onSubmitted(q)) _clear();
-                },
-          // Garde le focus après Entrée : la douchette enchaîne les codes.
-          onEditingComplete: onSubmitted == null ? null : () {},
-          style: AppTextStyles.bodySm.copyWith(color: AppColors.textPrimary),
-          decoration: InputDecoration(
-            hintText: widget.hint,
-            hintStyle: AppTextStyles.bodySm.copyWith(color: AppColors.textMuted),
-            prefixIcon: const Icon(Icons.search_rounded, size: 16, color: AppColors.textMuted),
-            // Bouton : atteignable au clavier (Tab, Entrée), avec son info-bulle.
-            suffixIcon: _hasText
-                ? IconButton(
-                    onPressed: _clear,
-                    tooltip: AppTexts.searchClear,
-                    visualDensity: VisualDensity.compact,
-                    icon: const Icon(Icons.close_rounded, size: 14, color: AppColors.textMuted),
-                  )
-                : null,
-            contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            border: OutlineInputBorder(
-              borderRadius: AppRadius.small,
-              borderSide: const BorderSide(color: AppColors.border),
+        child: Semantics(
+          // Champ vide : l'indication, identique, est déjà lue.
+          label: _hasText ? widget.hint : null,
+          child: TextField(
+            controller: _ctrl,
+            autofocus: widget.autofocus,
+            onChanged: widget.onChanged,
+            onSubmitted: onSubmitted == null
+                ? null
+                : (q) {
+                    if (onSubmitted(q)) _clear();
+                  },
+            // Garde le focus après Entrée : la douchette enchaîne les codes.
+            onEditingComplete: onSubmitted == null ? null : () {},
+            style: AppTextStyles.bodySm.copyWith(color: AppColors.textPrimary),
+            decoration: InputDecoration(
+              hintText: widget.hint,
+              hintStyle: AppTextStyles.bodySm.copyWith(color: AppColors.textMuted),
+              prefixIcon: const Icon(Icons.search_rounded, size: 16, color: AppColors.textMuted),
+              // Bouton : atteignable au clavier (Tab, Entrée), avec son info-bulle.
+              suffixIcon: _hasText
+                  ? IconButton(
+                      onPressed: _clear,
+                      tooltip: AppTexts.searchClear,
+                      visualDensity: VisualDensity.compact,
+                      icon: const Icon(Icons.close_rounded, size: 14, color: AppColors.textMuted),
+                    )
+                  : null,
+              contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              border: OutlineInputBorder(
+                borderRadius: AppRadius.small,
+                borderSide: const BorderSide(color: AppColors.border),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: AppRadius.small,
+                borderSide: const BorderSide(color: AppColors.border),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: AppRadius.small,
+                borderSide: const BorderSide(color: AppColors.accent, width: 1.5),
+              ),
+              filled: true,
+              fillColor: AppColors.bgSurface,
             ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: AppRadius.small,
-              borderSide: const BorderSide(color: AppColors.border),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: AppRadius.small,
-              borderSide: const BorderSide(color: AppColors.accent, width: 1.5),
-            ),
-            filled: true,
-            fillColor: AppColors.bgSurface,
           ),
         ),
       ),

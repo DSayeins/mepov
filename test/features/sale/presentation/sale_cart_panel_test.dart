@@ -105,6 +105,22 @@ void main() {
     verify(() => cartBloc.add(const CartCleared())).called(1);
   });
 
+  testWidgets("lecteur d'écran : boutons du panier nommés, mode de paiement choisi annoncé", (tester) async {
+    await pumpPanel(tester);
+
+    for (final name in [AppTexts.saleQuantityIncrease, AppTexts.saleQuantityDecrease, AppTexts.saleCartRemove]) {
+      expect(find.bySemanticsLabel(name), findsOneWidget, reason: name);
+      expect(tester.getSemantics(find.bySemanticsLabel(name)), isSemantics(isButton: true), reason: name);
+    }
+    expect(find.bySemanticsLabel('${AppTexts.productQuantity}\n1'), findsOneWidget);
+
+    await tester.tap(find.text(AppTexts.saleCash));
+    await tester.pumpAndSettle();
+    isChoice(bool checked) => isSemantics(isInMutuallyExclusiveGroup: true, hasCheckedState: true, isChecked: checked);
+    expect(tester.getSemantics(find.text(AppTexts.saleCash)), isChoice(true));
+    expect(tester.getSemantics(find.text(AppTexts.saleCard)), isChoice(false));
+  });
+
   testWidgets('la case « Imprimer le ticket » est mémorisée', (tester) async {
     await pumpPanel(tester);
 

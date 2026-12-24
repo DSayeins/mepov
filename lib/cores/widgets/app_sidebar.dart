@@ -210,12 +210,15 @@ class _NavTileState extends State<_NavTile> {
       null when widget.collapsed => item.label,
       final shortcut => shortcut,
     };
-    if (message == null) return tile;
+    // Lecteur d'écran : nom et section active ; l'info-bulle ne ferait que les répéter.
+    final button = Semantics(container: true, button: true, selected: widget.isActive, child: tile);
+    if (message == null) return button;
     // Réduite, l'info-bulle porte le nom : elle s'affiche sans attendre.
     return Tooltip(
       message: message,
+      excludeFromSemantics: true,
       waitDuration: widget.collapsed ? Duration.zero : const Duration(milliseconds: 600),
-      child: tile,
+      child: button,
     );
   }
 
@@ -377,7 +380,8 @@ class _FooterActionState extends State<_FooterAction> {
         ),
       ),
     );
-    return widget.collapsed ? Tooltip(message: widget.label, child: tile) : tile;
+    final button = Semantics(container: true, button: true, child: tile);
+    return widget.collapsed ? Tooltip(message: widget.label, excludeFromSemantics: true, child: button) : button;
   }
 }
 

@@ -225,38 +225,41 @@ class _FormField extends StatelessWidget {
       children: [
         Text(label, style: AppTextStyles.inputLabel),
         const SizedBox(height: AppSpacing.xs),
-        TextFormField(
-          controller: controller,
-          keyboardType: keyboardType,
-          inputFormatters: inputFormatters,
-          validator: validator,
-          style: AppTextStyles.input,
-          decoration: InputDecoration(
-            hintText: hint,
-            hintStyle: AppTextStyles.inputHint,
-            contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-            border: OutlineInputBorder(
-              borderRadius: AppRadius.small,
-              borderSide: const BorderSide(color: AppColors.border),
+        Semantics(
+          label: label,
+          child: TextFormField(
+            controller: controller,
+            keyboardType: keyboardType,
+            inputFormatters: inputFormatters,
+            validator: validator,
+            style: AppTextStyles.input,
+            decoration: InputDecoration(
+              hintText: hint,
+              hintStyle: AppTextStyles.inputHint,
+              contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+              border: OutlineInputBorder(
+                borderRadius: AppRadius.small,
+                borderSide: const BorderSide(color: AppColors.border),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: AppRadius.small,
+                borderSide: const BorderSide(color: AppColors.border),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: AppRadius.small,
+                borderSide: const BorderSide(color: AppColors.accent, width: 1.5),
+              ),
+              errorBorder: OutlineInputBorder(
+                borderRadius: AppRadius.small,
+                borderSide: const BorderSide(color: AppColors.danger),
+              ),
+              focusedErrorBorder: OutlineInputBorder(
+                borderRadius: AppRadius.small,
+                borderSide: const BorderSide(color: AppColors.danger, width: 1.5),
+              ),
+              filled: true,
+              fillColor: AppColors.bgSurface,
             ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: AppRadius.small,
-              borderSide: const BorderSide(color: AppColors.border),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: AppRadius.small,
-              borderSide: const BorderSide(color: AppColors.accent, width: 1.5),
-            ),
-            errorBorder: OutlineInputBorder(
-              borderRadius: AppRadius.small,
-              borderSide: const BorderSide(color: AppColors.danger),
-            ),
-            focusedErrorBorder: OutlineInputBorder(
-              borderRadius: AppRadius.small,
-              borderSide: const BorderSide(color: AppColors.danger, width: 1.5),
-            ),
-            filled: true,
-            fillColor: AppColors.bgSurface,
           ),
         ),
       ],

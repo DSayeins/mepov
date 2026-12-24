@@ -118,7 +118,7 @@ class _ServerListState extends State<_ServerList> {
       buildWhen: (_, curr) => curr is ServerLoading || curr is ServerLoaded || curr is ServerFailure,
       builder: (context, state) {
         if (state is ServerLoading) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(child: CircularProgressIndicator(semanticsLabel: AppTexts.loading));
         }
 
         if (state is ServerLoaded) _lastServers = state.servers;
@@ -356,18 +356,21 @@ class _TokenDialogState extends State<_TokenDialog> {
           children: [
             Text(AppTexts.serverTokenLabel, style: AppTextStyles.bodySm),
             const SizedBox(height: AppSpacing.md),
-            TextField(
-              controller: _ctrl,
-              autofocus: true,
-              maxLines: 4,
-              style: AppTextStyles.inputMono,
-              decoration: InputDecoration(
-                hintText: AppTexts.serverTokenHint,
-                hintStyle: AppTextStyles.inputHint,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.sm)),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                  borderSide: const BorderSide(color: AppColors.accent, width: 1.5),
+            Semantics(
+              label: AppTexts.serverTokenLabel,
+              child: TextField(
+                controller: _ctrl,
+                autofocus: true,
+                maxLines: 4,
+                style: AppTextStyles.inputMono,
+                decoration: InputDecoration(
+                  hintText: AppTexts.serverTokenHint,
+                  hintStyle: AppTextStyles.inputHint,
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.sm)),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                    borderSide: const BorderSide(color: AppColors.accent, width: 1.5),
+                  ),
                 ),
               ),
             ),

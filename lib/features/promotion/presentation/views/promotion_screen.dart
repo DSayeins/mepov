@@ -87,7 +87,7 @@ class _PromotionListState extends State<_PromotionList> {
     return BlocBuilder<PromotionBloc, PromotionState>(
       builder: (context, state) {
         if (state is PromotionLoading || state is PromotionInitial) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(child: CircularProgressIndicator(semanticsLabel: AppTexts.loading));
         }
 
         if (state is PromotionLoaded) _lastPromotions = state.promotions;
@@ -476,43 +476,47 @@ class _ProductMultiSelectField extends StatelessWidget {
           builder: (field) => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              GestureDetector(
-                onTap: () async {
-                  final result = await showDialog<List<Product>>(
-                    context: context,
-                    builder: (_) => _ProductMultiPickerDialog(
-                      products: products,
-                      selected: selected,
-                    ),
-                  );
-                  if (result != null) {
-                    onChanged(result);
-                    field.didChange(result);
-                  }
-                },
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-                  decoration: BoxDecoration(
-                    color: AppColors.bgSurface,
-                    borderRadius: AppRadius.small,
-                    border: Border.all(
-                      color: field.hasError ? AppColors.danger : AppColors.border,
-                      width: field.hasError ? 1.5 : 1,
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          _displayText.isEmpty ? AppTexts.transferSelectProduct : _displayText,
-                          style: _displayText.isEmpty
-                              ? AppTextStyles.inputHint
-                              : AppTextStyles.input,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+              Semantics(
+                container: true,
+                button: true,
+                child: GestureDetector(
+                  onTap: () async {
+                    final result = await showDialog<List<Product>>(
+                      context: context,
+                      builder: (_) => _ProductMultiPickerDialog(
+                        products: products,
+                        selected: selected,
                       ),
-                      const Icon(Icons.arrow_drop_down, color: AppColors.textMuted),
-                    ],
+                    );
+                    if (result != null) {
+                      onChanged(result);
+                      field.didChange(result);
+                    }
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+                    decoration: BoxDecoration(
+                      color: AppColors.bgSurface,
+                      borderRadius: AppRadius.small,
+                      border: Border.all(
+                        color: field.hasError ? AppColors.danger : AppColors.border,
+                        width: field.hasError ? 1.5 : 1,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            _displayText.isEmpty ? AppTexts.transferSelectProduct : _displayText,
+                            style: _displayText.isEmpty
+                                ? AppTextStyles.inputHint
+                                : AppTextStyles.input,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const Icon(Icons.arrow_drop_down, color: AppColors.textMuted),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -662,25 +666,28 @@ class _DateField extends StatelessWidget {
       children: [
         Text(label, style: AppTextStyles.inputLabel),
         const SizedBox(height: AppSpacing.xs),
-        TextFormField(
-          readOnly: true,
-          controller: TextEditingController(text: value ?? ''),
-          style: AppTextStyles.input,
-          validator: validator,
-          decoration: InputDecoration(
-            hintText: 'jj/mm/aaaa',
-            hintStyle: AppTextStyles.inputHint,
-            suffixIcon: const Icon(Icons.calendar_today_outlined, size: 16, color: AppColors.textMuted),
-            contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-            border: OutlineInputBorder(borderRadius: AppRadius.small, borderSide: const BorderSide(color: AppColors.border)),
-            enabledBorder: OutlineInputBorder(borderRadius: AppRadius.small, borderSide: const BorderSide(color: AppColors.border)),
-            focusedBorder: OutlineInputBorder(borderRadius: AppRadius.small, borderSide: const BorderSide(color: AppColors.accent, width: 1.5)),
-            errorBorder: OutlineInputBorder(borderRadius: AppRadius.small, borderSide: const BorderSide(color: AppColors.danger)),
-            focusedErrorBorder: OutlineInputBorder(borderRadius: AppRadius.small, borderSide: const BorderSide(color: AppColors.danger, width: 1.5)),
-            filled: true,
-            fillColor: AppColors.bgSurface,
+        Semantics(
+          label: label,
+          child: TextFormField(
+            readOnly: true,
+            controller: TextEditingController(text: value ?? ''),
+            style: AppTextStyles.input,
+            validator: validator,
+            decoration: InputDecoration(
+              hintText: 'jj/mm/aaaa',
+              hintStyle: AppTextStyles.inputHint,
+              suffixIcon: const Icon(Icons.calendar_today_outlined, size: 16, color: AppColors.textMuted),
+              contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+              border: OutlineInputBorder(borderRadius: AppRadius.small, borderSide: const BorderSide(color: AppColors.border)),
+              enabledBorder: OutlineInputBorder(borderRadius: AppRadius.small, borderSide: const BorderSide(color: AppColors.border)),
+              focusedBorder: OutlineInputBorder(borderRadius: AppRadius.small, borderSide: const BorderSide(color: AppColors.accent, width: 1.5)),
+              errorBorder: OutlineInputBorder(borderRadius: AppRadius.small, borderSide: const BorderSide(color: AppColors.danger)),
+              focusedErrorBorder: OutlineInputBorder(borderRadius: AppRadius.small, borderSide: const BorderSide(color: AppColors.danger, width: 1.5)),
+              filled: true,
+              fillColor: AppColors.bgSurface,
+            ),
+            onTap: onTap,
           ),
-          onTap: onTap,
         ),
       ],
     );

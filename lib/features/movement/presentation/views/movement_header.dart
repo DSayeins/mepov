@@ -160,21 +160,26 @@ class _BackButtonState extends State<_BackButton> {
 
   @override
   Widget build(BuildContext context) {
-    return FocusableActionDetector(
-      mouseCursor: SystemMouseCursors.click,
-      onShowFocusHighlight: (v) => setState(() => _focused = v),
-      actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => _back())},
-      child: GestureDetector(
-        onTap: _back,
-        child: Container(
-          width: 32,
-          height: 32,
-          decoration: BoxDecoration(
-            color: AppColors.bgElevated,
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-            border: Border.all(color: _focused ? AppColors.accent : AppColors.border),
+    return Semantics(
+      container: true,
+      button: true,
+      label: AppTexts.back,
+      child: FocusableActionDetector(
+        mouseCursor: SystemMouseCursors.click,
+        onShowFocusHighlight: (v) => setState(() => _focused = v),
+        actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => _back())},
+        child: GestureDetector(
+          onTap: _back,
+          child: Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: AppColors.bgElevated,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              border: Border.all(color: _focused ? AppColors.accent : AppColors.border),
+            ),
+            child: const Icon(Icons.arrow_back_rounded, size: 16, color: AppColors.textSecondary),
           ),
-          child: const Icon(Icons.arrow_back_rounded, size: 16, color: AppColors.textSecondary),
         ),
       ),
     );

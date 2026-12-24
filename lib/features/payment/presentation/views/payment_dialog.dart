@@ -137,6 +137,7 @@ class _PaymentDialogState extends State<_PaymentDialog> {
         Expanded(child: Text(AppTexts.creditPayment, style: AppTextStyles.h2)),
         IconButton(
           onPressed: () => Navigator.of(context).pop(),
+          tooltip: AppTexts.close,
           icon: const Icon(Icons.close_rounded, size: 18),
           color: AppColors.textMuted,
           padding: EdgeInsets.zero,
@@ -294,34 +295,40 @@ class _MethodButtonState extends State<_MethodButton> {
   @override
   Widget build(BuildContext context) {
     final active = widget.selected;
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: GestureDetector(
-        onTap: widget.onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 120),
-          height: 44,
-          decoration: BoxDecoration(
-            color: active
-                ? AppColors.accentSoft
-                : _hovered
-                ? AppColors.bgHover
-                : AppColors.bgElevated,
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-            border: Border.all(color: active ? AppColors.accent : AppColors.border, width: active ? 1.5 : 1),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(widget.icon, size: 15, color: active ? AppColors.accent : AppColors.textMuted),
-              const SizedBox(width: AppSpacing.xs),
-              Text(
-                widget.label,
-                style: AppTextStyles.captionMedium.copyWith(fontWeight: FontWeight.w600, color: active ? AppColors.accent : AppColors.textSecondary),
-              ),
-            ],
+    return Semantics(
+      // Lecteur d'écran : choix exclusif, annoncé comme bouton radio.
+      container: true,
+      inMutuallyExclusiveGroup: true,
+      checked: active,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: GestureDetector(
+          onTap: widget.onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 120),
+            height: 44,
+            decoration: BoxDecoration(
+              color: active
+                  ? AppColors.accentSoft
+                  : _hovered
+                  ? AppColors.bgHover
+                  : AppColors.bgElevated,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              border: Border.all(color: active ? AppColors.accent : AppColors.border, width: active ? 1.5 : 1),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(widget.icon, size: 15, color: active ? AppColors.accent : AppColors.textMuted),
+                const SizedBox(width: AppSpacing.xs),
+                Text(
+                  widget.label,
+                  style: AppTextStyles.captionMedium.copyWith(fontWeight: FontWeight.w600, color: active ? AppColors.accent : AppColors.textSecondary),
+                ),
+              ],
+            ),
           ),
         ),
       ),

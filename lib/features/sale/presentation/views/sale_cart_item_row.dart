@@ -75,7 +75,12 @@ class _CartItemRowState extends State<_CartItemRow> {
               textAlign: TextAlign.right,
             ),
           ),
-          AppTableAction(icon: Icons.close_rounded, hoverColor: AppColors.danger, onTap: widget.onRemove),
+          AppTableAction(
+            icon: Icons.close_rounded,
+            hoverColor: AppColors.danger,
+            tooltip: AppTexts.saleCartRemove,
+            onTap: widget.onRemove,
+          ),
         ],
       ),
     );
@@ -122,6 +127,7 @@ class _ReductionButtonState extends State<_ReductionButton> {
     final canEdit = !widget.locked;
 
     return _Pressable(
+      label: AppTexts.saleDiscount,
       onTap: canEdit ? () => _openDialog(context) : null,
       builder: (focused) => Container(
         width: 68,
@@ -227,27 +233,31 @@ class _QuantityControlsState extends State<_QuantityControls> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _QtyButton(icon: Icons.remove_rounded, onTap: widget.onDecrease),
+          _QtyButton(icon: Icons.remove_rounded, label: AppTexts.saleQuantityDecrease, onTap: widget.onDecrease),
           if (_editing)
             SizedBox(
               width: 36 * scale,
-              child: TextField(
-                controller: _ctrl,
-                focusNode: _focus,
-                textAlign: TextAlign.center,
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                style: AppTextStyles.amountXs.copyWith(fontWeight: FontWeight.w600).scaled(scale),
-                decoration: const InputDecoration(
-                  border: InputBorder.none,
-                  isDense: true,
-                  contentPadding: EdgeInsets.zero,
+              child: Semantics(
+                label: AppTexts.productQuantity,
+                child: TextField(
+                  controller: _ctrl,
+                  focusNode: _focus,
+                  textAlign: TextAlign.center,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  style: AppTextStyles.amountXs.copyWith(fontWeight: FontWeight.w600).scaled(scale),
+                  decoration: const InputDecoration(
+                    border: InputBorder.none,
+                    isDense: true,
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                  onSubmitted: (_) => _commit(),
                 ),
-                onSubmitted: (_) => _commit(),
               ),
             )
           else
             _Pressable(
+              label: AppTexts.productQuantity,
               onTap: _startEditing,
               cursor: SystemMouseCursors.text,
               builder: (focused) => Container(
@@ -260,7 +270,11 @@ class _QuantityControlsState extends State<_QuantityControls> {
                 ),
               ),
             ),
-          _QtyButton(icon: Icons.add_rounded, onTap: widget.canIncrease ? widget.onIncrease : null),
+          _QtyButton(
+            icon: Icons.add_rounded,
+            label: AppTexts.saleQuantityIncrease,
+            onTap: widget.canIncrease ? widget.onIncrease : null,
+          ),
         ],
       ),
     );
@@ -268,9 +282,12 @@ class _QuantityControlsState extends State<_QuantityControls> {
 }
 
 class _QtyButton extends StatelessWidget {
-  const _QtyButton({required this.icon, this.onTap});
+  const _QtyButton({required this.icon, required this.label, this.onTap});
 
   final IconData icon;
+
+  /// Nom lu par le lecteur d'écran.
+  final String label;
   final VoidCallback? onTap;
 
   @override
@@ -278,6 +295,7 @@ class _QtyButton extends StatelessWidget {
     final scale = _s(context);
     final enabled = onTap != null;
     return _Pressable(
+      label: label,
       onTap: onTap,
       builder: (focused) => Container(
         width: 26 * scale,

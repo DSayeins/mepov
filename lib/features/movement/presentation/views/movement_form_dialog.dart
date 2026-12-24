@@ -314,31 +314,38 @@ class _TypeOptionState extends State<_TypeOption> {
         ? color
         : AppColors.border;
 
-    return FocusableActionDetector(
+    return Semantics(
+      // Lecteur d'écran : choix exclusif, annoncé comme bouton radio.
+      container: true,
+      inMutuallyExclusiveGroup: true,
+      checked: selected,
       enabled: widget.enabled,
-      mouseCursor: SystemMouseCursors.click,
-      onShowFocusHighlight: (v) => setState(() => _focused = v),
-      actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => widget.onTap())},
-      child: GestureDetector(
-        onTap: widget.onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: AppSpacing.xs),
-          decoration: BoxDecoration(
-            color: selected ? softColor : AppColors.bgElevated,
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-            border: Border.all(color: border, width: selected || _focused ? 1.5 : 1),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 16, color: selected ? color : AppColors.textMuted),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                label,
-                style: AppTextStyles.captionMedium.copyWith(fontWeight: selected ? FontWeight.w600 : FontWeight.w400, color: selected ? color : AppColors.textMuted),
-              ),
-            ],
+      child: FocusableActionDetector(
+        enabled: widget.enabled,
+        mouseCursor: SystemMouseCursors.click,
+        onShowFocusHighlight: (v) => setState(() => _focused = v),
+        actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => widget.onTap())},
+        child: GestureDetector(
+          onTap: widget.onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 150),
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: AppSpacing.xs),
+            decoration: BoxDecoration(
+              color: selected ? softColor : AppColors.bgElevated,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              border: Border.all(color: border, width: selected || _focused ? 1.5 : 1),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 16, color: selected ? color : AppColors.textMuted),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  label,
+                  style: AppTextStyles.captionMedium.copyWith(fontWeight: selected ? FontWeight.w600 : FontWeight.w400, color: selected ? color : AppColors.textMuted),
+                ),
+              ],
+            ),
           ),
         ),
       ),

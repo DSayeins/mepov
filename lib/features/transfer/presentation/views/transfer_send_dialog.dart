@@ -184,16 +184,19 @@ class _DestinationDropdown extends StatelessWidget {
           children: [
             Text(AppTexts.transferToShopLabel, style: AppTextStyles.inputLabel),
             const SizedBox(height: AppSpacing.xs),
-            DropdownButtonFormField<Shop>(
-              initialValue: null,
-              hint: Text(AppTexts.transferSelectShop, style: AppTextStyles.inputHint),
-              isExpanded: true,
-              validator: (v) => v == null ? AppTexts.emptyField : null,
-              items: shops
-                  .map((s) => DropdownMenuItem(value: s, child: Text(s.name, style: AppTextStyles.input)))
-                  .toList(),
-              onChanged: onChanged,
-              decoration: _dropdownDecoration(),
+            Semantics(
+              label: AppTexts.transferToShopLabel,
+              child: DropdownButtonFormField<Shop>(
+                initialValue: null,
+                hint: Text(AppTexts.transferSelectShop, style: AppTextStyles.inputHint),
+                isExpanded: true,
+                validator: (v) => v == null ? AppTexts.emptyField : null,
+                items: shops
+                    .map((s) => DropdownMenuItem(value: s, child: Text(s.name, style: AppTextStyles.input)))
+                    .toList(),
+                onChanged: onChanged,
+                decoration: _dropdownDecoration(),
+              ),
             ),
             if (state is DestinationFailure)
               AppFieldLoadError(
@@ -230,20 +233,23 @@ class _ProductSearchField extends StatelessWidget {
           children: [
             Text(AppTexts.transferProductLabel, style: AppTextStyles.inputLabel),
             const SizedBox(height: AppSpacing.xs),
-            TextFormField(
-              readOnly: true,
-              controller: TextEditingController(text: selected?.name ?? ''),
-              style: AppTextStyles.input,
-              validator: (_) => selected == null ? AppTexts.emptyField : null,
-              decoration: _dropdownDecoration().copyWith(
-                hintText: AppTexts.transferSelectProduct,
-                hintStyle: AppTextStyles.inputHint,
-                suffixIcon: const Icon(Icons.arrow_drop_down, color: AppColors.textMuted),
+            Semantics(
+              label: AppTexts.transferProductLabel,
+              child: TextFormField(
+                readOnly: true,
+                controller: TextEditingController(text: selected?.name ?? ''),
+                style: AppTextStyles.input,
+                validator: (_) => selected == null ? AppTexts.emptyField : null,
+                decoration: _dropdownDecoration().copyWith(
+                  hintText: AppTexts.transferSelectProduct,
+                  hintStyle: AppTextStyles.inputHint,
+                  suffixIcon: const Icon(Icons.arrow_drop_down, color: AppColors.textMuted),
+                ),
+                onTap: () async {
+                  final result = await _showProductPicker(context, products, selected);
+                  if (result != null) onChanged(result);
+                },
               ),
-              onTap: () async {
-                final result = await _showProductPicker(context, products, selected);
-                if (result != null) onChanged(result);
-              },
             ),
             if (state is ProductFailure)
               AppFieldLoadError(

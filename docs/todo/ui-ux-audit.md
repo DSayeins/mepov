@@ -151,8 +151,14 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
 
 ## ⚪ Mineur
 
-- [ ] **22. Aucune `Semantics`** dans le projet (lecteurs d'écran). En partie fait (point 11 de
-  `app-table.md`) : lignes et en-têtes d'`AppTable`, `AppListTile` ; reste le reste de l'interface.
+- [x] **22. Aucune `Semantics`** dans le projet (lecteurs d'écran). Lignes et en-têtes d'`AppTable`,
+  `AppListTile` : point 11 de `app-table.md`. — Le reste : boutons à icône seule nommés (fermer,
+  rafraîchir, retour, quantité et retrait du panier) ; onglets, modes de vente et de paiement, type de
+  mouvement, rôle annoncés comme choix cochés ou non ; puces de filtre comme cases ; menu avec la section
+  active ; champs et listes portant le libellé affiché à côté ; chargements et échecs annoncés ; graphique
+  du tableau de bord lu mois par mois. Testé sur l'arbre lu par les lecteurs d'écran
+  (`app_semantics_test.dart`) ; pas essayé avec le Narrateur de Windows. Titres d'écran non signalés comme
+  titres.
 - [ ] **23. Chargements** : spinners uniquement ; le rafraîchissement du tableau de bord remplace tout
   le contenu par un spinner. En partie fait : le tableau de bord (point 10 de `dashboard.md`) et les
   tableaux (point 1 de `app-table.md`) gardent leur contenu sous une barre de progression ; pas de
@@ -174,3 +180,7 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
   ce point. Piste : libellé en `Flexible` avec « … », ou libellés plus courts. — Corrigé : libellé en
   `Flexible` coupé avec « … », libellé complet en info-bulle. Test du panneau du panier à 1366 × 720,
   sans débordement.
+- [ ] **28. Commandes encore inaccessibles au clavier** (vu au point 22) : `GestureDetector` sans focus, donc
+  ni Tab ni Entrée. Onglets (articles, vente, dépenses, transferts), `AppRefreshButton`, puce « En alerte »
+  des articles, mode de paiement d'un crédit (`payment_dialog.dart`), rôle d'un utilisateur, choix des
+  articles d'une promotion, dépliage d'une vente dans le détail d'un crédit.

@@ -161,7 +161,9 @@ class _SyncButton extends StatelessWidget {
   Widget _buildIssue(BuildContext context, SyncIssue issue) {
     return Tooltip(
       message: issue.message,
+      excludeFromSemantics: true,
       child: _TopBarAction(
+        description: issue.message,
         onTap: () => _onIssueTap(context, issue),
         background: AppColors.dangerSoft,
         child: Row(
@@ -189,9 +191,18 @@ class _SyncButton extends StatelessWidget {
             SyncInProgress() => const SizedBox(
               width: 18,
               height: 18,
-              child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.accent),
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: AppColors.accent,
+                semanticsLabel: AppTexts.syncInProgress,
+              ),
             ),
-            SyncSuccess() => const Icon(Icons.check_circle_outline_rounded, size: 18, color: AppColors.success),
+            SyncSuccess() => const Icon(
+              Icons.check_circle_outline_rounded,
+              size: 18,
+              color: AppColors.success,
+              semanticLabel: AppTexts.syncSuccess,
+            ),
             SyncFailure(:final message) => Tooltip(
               message: message,
               child: const Icon(Icons.error_outline_rounded, size: 18, color: AppColors.danger),
@@ -218,11 +229,19 @@ class _SyncButton extends StatelessWidget {
 /// Action cliquable de la barre du haut, accessible au clavier : Tab pour le focus, Entrée ou Espace
 /// pour déclencher, bordure accent au focus.
 class _TopBarAction extends StatefulWidget {
-  const _TopBarAction({required this.onTap, required this.child, this.background = Colors.transparent});
+  const _TopBarAction({
+    required this.onTap,
+    required this.child,
+    this.background = Colors.transparent,
+    this.description,
+  });
 
   final VoidCallback onTap;
   final Widget child;
   final Color background;
+
+  /// Précision pour le lecteur d'écran (détail affiché en info-bulle).
+  final String? description;
 
   @override
   State<_TopBarAction> createState() => _TopBarActionState();
@@ -233,21 +252,26 @@ class _TopBarActionState extends State<_TopBarAction> {
 
   @override
   Widget build(BuildContext context) {
-    return FocusableActionDetector(
-      mouseCursor: SystemMouseCursors.click,
-      onShowFocusHighlight: (v) => setState(() => _focused = v),
-      actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => widget.onTap())},
-      child: GestureDetector(
-        onTap: widget.onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
-          decoration: BoxDecoration(
-            color: widget.background,
-            borderRadius: AppRadius.small,
-            // Bordure transparente hors focus : la taille ne change pas.
-            border: Border.all(color: _focused ? AppColors.accent : Colors.transparent),
+    return Semantics(
+      container: true,
+      button: true,
+      hint: widget.description,
+      child: FocusableActionDetector(
+        mouseCursor: SystemMouseCursors.click,
+        onShowFocusHighlight: (v) => setState(() => _focused = v),
+        actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => widget.onTap())},
+        child: GestureDetector(
+          onTap: widget.onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
+            decoration: BoxDecoration(
+              color: widget.background,
+              borderRadius: AppRadius.small,
+              // Bordure transparente hors focus : la taille ne change pas.
+              border: Border.all(color: _focused ? AppColors.accent : Colors.transparent),
+            ),
+            child: widget.child,
           ),
-          child: widget.child,
         ),
       ),
     );

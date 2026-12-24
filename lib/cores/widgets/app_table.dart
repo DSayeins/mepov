@@ -618,7 +618,7 @@ class _AppTableBody<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: CircularProgressIndicator(semanticsLabel: AppTexts.loading));
     }
 
     if (error case final message?) {
@@ -647,7 +647,7 @@ class _AppTableBody<T> extends StatelessWidget {
     // Même arbre avec ou sans barre : la liste n'est pas recréée, sa position de défilement reste.
     return Column(
       children: [
-        SizedBox(height: 2, child: refreshing ? const LinearProgressIndicator() : null),
+        SizedBox(height: 2, child: refreshing ? const LinearProgressIndicator(semanticsLabel: AppTexts.loading) : null),
         Expanded(
           child: ListView.separated(
             itemCount: items.length,
@@ -886,9 +886,11 @@ class _AppTableActionState extends State<AppTableAction> {
       ),
     );
 
+    // Lecteur d'écran : le nom sur le bouton même ; l'info-bulle le mettrait sur un élément à part.
+    final button = Semantics(container: true, button: true, label: widget.tooltip, child: btn);
     if (widget.tooltip != null) {
-      return Tooltip(message: widget.tooltip!, child: btn);
+      return Tooltip(message: widget.tooltip!, excludeFromSemantics: true, child: button);
     }
-    return btn;
+    return button;
   }
 }

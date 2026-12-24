@@ -95,7 +95,7 @@ class _DashboardViewState extends State<_DashboardView> {
   Widget _buildBody(BuildContext context, DashboardState state) {
     final last = _last;
     if (state is DashboardLoading || state is DashboardInitial) {
-      if (last == null) return const Center(child: CircularProgressIndicator());
+      if (last == null) return const Center(child: CircularProgressIndicator(semanticsLabel: AppTexts.loading));
       // Rafraîchissement : les chiffres précédents restent affichés sous une barre de progression.
       return Column(
         children: [
@@ -426,13 +426,17 @@ class _RecentSaleCardState extends State<_RecentSaleCard> {
   Widget build(BuildContext context) {
     final onTap = widget.onTap;
     final card = _buildCard();
-    if (onTap == null) return card;
-    return FocusableActionDetector(
-      mouseCursor: SystemMouseCursors.click,
-      onShowHoverHighlight: (v) => setState(() => _highlighted = v),
-      onShowFocusHighlight: (v) => setState(() => _highlighted = v),
-      actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => onTap())},
-      child: GestureDetector(onTap: onTap, child: card),
+    if (onTap == null) return Semantics(container: true, child: card);
+    return Semantics(
+      container: true,
+      button: true,
+      child: FocusableActionDetector(
+        mouseCursor: SystemMouseCursors.click,
+        onShowHoverHighlight: (v) => setState(() => _highlighted = v),
+        onShowFocusHighlight: (v) => setState(() => _highlighted = v),
+        actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => onTap())},
+        child: GestureDetector(onTap: onTap, child: card),
+      ),
     );
   }
 
@@ -513,6 +517,15 @@ class _MonthlyStatsChart extends StatelessWidget {
   /// Année des montants (celle de la requête : l'année en cours).
   final int year;
 
+  String get _spokenStats {
+    final months = [
+      for (var month = 1; month <= 12; month++)
+        if (stats[month] case final amount? when amount != 0)
+          '${AppTexts.clockMonths[month - 1]} : ${Convert.numberToDisplay(amount)}',
+    ];
+    return months.isEmpty ? AppTexts.noData : months.join(', ');
+  }
+
   @override
   Widget build(BuildContext context) {
     final currentMonth = DateTime.now().month;
@@ -532,71 +545,77 @@ class _MonthlyStatsChart extends StatelessWidget {
         children: [
           _PanelHeader(title: AppTexts.dashboardMonthlyRevenue(year), icon: Icons.bar_chart_rounded),
           const SizedBox(height: AppSpacing.md),
-          SizedBox(
-            height: 180,
-            child: BarChart(
-              BarChartData(
-                maxY: maxY,
-                gridData: FlGridData(
-                  show: true,
-                  drawVerticalLine: false,
-                  getDrawingHorizontalLine: (_) => FlLine(color: AppColors.border, strokeWidth: 1, dashArray: [4, 4]),
-                ),
-                borderData: FlBorderData(show: false),
-                titlesData: FlTitlesData(
-                  // Axe des montants : quatre graduations, sans la valeur du haut (marge de 20 %).
-                  leftTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      reservedSize: 72,
-                      interval: maxY / 4,
-                      getTitlesWidget: (value, meta) => value >= meta.max
-                          ? const SizedBox.shrink()
-                          : Text(Convert.numberToDisplay(value.toInt()), style: AppTextStyles.caption),
-                    ),
+          // Lecteur d'écran : les montants par mois, à la place du dessin.
+          Semantics(
+            container: true,
+            label: _spokenStats,
+            excludeSemantics: true,
+            child: SizedBox(
+              height: 180,
+              child: BarChart(
+                BarChartData(
+                  maxY: maxY,
+                  gridData: FlGridData(
+                    show: true,
+                    drawVerticalLine: false,
+                    getDrawingHorizontalLine: (_) => FlLine(color: AppColors.border, strokeWidth: 1, dashArray: [4, 4]),
                   ),
-                  rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  bottomTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      getTitlesWidget: (value, _) {
-                        final month = value.toInt() + 1;
-                        return Padding(
-                          padding: const EdgeInsets.only(top: AppSpacing.xs),
-                          child: Text(
-                            AppTexts.clockMonths[value.toInt()],
-                            style: AppTextStyles.badge.copyWith(
-                              color: month == currentMonth ? AppColors.accent : AppColors.textMuted,
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-                barGroups: List.generate(12, (i) {
-                  final month = i + 1;
-                  final value = stats[month] ?? 0;
-                  final active = month == currentMonth;
-                  return BarChartGroupData(
-                    x: i,
-                    barRods: [
-                      BarChartRodData(
-                        toY: value.toDouble(),
-                        width: 18,
-                        borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
-                        color: active ? AppColors.accent : AppColors.accentSoft,
+                  borderData: FlBorderData(show: false),
+                  titlesData: FlTitlesData(
+                    // Axe des montants : quatre graduations, sans la valeur du haut (marge de 20 %).
+                    leftTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        reservedSize: 72,
+                        interval: maxY / 4,
+                        getTitlesWidget: (value, meta) => value >= meta.max
+                            ? const SizedBox.shrink()
+                            : Text(Convert.numberToDisplay(value.toInt()), style: AppTextStyles.caption),
                       ),
-                    ],
-                  );
-                }),
-                barTouchData: BarTouchData(
-                  touchTooltipData: BarTouchTooltipData(
-                    getTooltipColor: (_) => AppColors.bgElevated,
-                    getTooltipItem: (group, _, rod, _) => BarTooltipItem(
-                      Convert.numberToDisplay(rod.toY.toInt()),
-                      AppTextStyles.amountXs,
+                    ),
+                    rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                    topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                    bottomTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        getTitlesWidget: (value, _) {
+                          final month = value.toInt() + 1;
+                          return Padding(
+                            padding: const EdgeInsets.only(top: AppSpacing.xs),
+                            child: Text(
+                              AppTexts.clockMonths[value.toInt()],
+                              style: AppTextStyles.badge.copyWith(
+                                color: month == currentMonth ? AppColors.accent : AppColors.textMuted,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                  barGroups: List.generate(12, (i) {
+                    final month = i + 1;
+                    final value = stats[month] ?? 0;
+                    final active = month == currentMonth;
+                    return BarChartGroupData(
+                      x: i,
+                      barRods: [
+                        BarChartRodData(
+                          toY: value.toDouble(),
+                          width: 18,
+                          borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                          color: active ? AppColors.accent : AppColors.accentSoft,
+                        ),
+                      ],
+                    );
+                  }),
+                  barTouchData: BarTouchData(
+                    touchTooltipData: BarTouchTooltipData(
+                      getTooltipColor: (_) => AppColors.bgElevated,
+                      getTooltipItem: (group, _, rod, _) => BarTooltipItem(
+                        Convert.numberToDisplay(rod.toY.toInt()),
+                        AppTextStyles.amountXs,
+                      ),
                     ),
                   ),
                 ),

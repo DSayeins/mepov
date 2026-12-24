@@ -43,78 +43,83 @@ class _CashierCardState extends State<CashierCard> {
     final e = widget.entry;
 
     // Focusable au clavier : Tab pour le focus, Entrée ou Espace pour sélectionner.
-    return FocusableActionDetector(
-      mouseCursor: SystemMouseCursors.click,
-      onShowHoverHighlight: (v) => setState(() => _hovered = v),
-      onShowFocusHighlight: (v) => setState(() => _focused = v),
-      actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => widget.onTap())},
-      child: GestureDetector(
-        onTap: widget.onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 140),
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          decoration: BoxDecoration(
-            color: AppColors.bgSurface,
-            borderRadius: BorderRadius.circular(AppRadius.lg),
-            border: Border.all(
-              color: _focused
-                  ? AppColors.accent
-                  : widget.selected
-                  ? AppColors.accent.withValues(alpha: 0.5)
-                  : _hovered
-                  ? AppColors.border.withValues(alpha: 0.8)
-                  : AppColors.border,
+    return Semantics(
+      container: true,
+      button: true,
+      selected: widget.selected,
+      child: FocusableActionDetector(
+        mouseCursor: SystemMouseCursors.click,
+        onShowHoverHighlight: (v) => setState(() => _hovered = v),
+        onShowFocusHighlight: (v) => setState(() => _focused = v),
+        actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => widget.onTap())},
+        child: GestureDetector(
+          onTap: widget.onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 140),
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            decoration: BoxDecoration(
+              color: AppColors.bgSurface,
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+              border: Border.all(
+                color: _focused
+                    ? AppColors.accent
+                    : widget.selected
+                    ? AppColors.accent.withValues(alpha: 0.5)
+                    : _hovered
+                    ? AppColors.border.withValues(alpha: 0.8)
+                    : AppColors.border,
+              ),
             ),
-          ),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final date = _buildTitle();
-              final amounts = [
-                _Amount(label: AppTexts.cashierPayment, value: e.payment, color: AppColors.success),
-                _Amount(label: AppTexts.cashierExpense, value: e.expense, color: AppColors.danger),
-                _Amount(label: AppTexts.cashierRefund, value: e.refund, color: AppColors.warning),
-                _Amount(
-                  label: AppTexts.cashierTotal,
-                  value: e.net,
-                  color: e.net >= 0 ? AppColors.success : AppColors.danger,
-                ),
-                _Amount(
-                  label: AppTexts.cashierCardCash,
-                  value: e.cashBalance,
-                  color: e.cashBalance >= 0 ? AppColors.accent : AppColors.danger,
-                ),
-              ];
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final date = _buildTitle();
+                final amounts = [
+                  _Amount(label: AppTexts.cashierPayment, value: e.payment, color: AppColors.success),
+                  _Amount(label: AppTexts.cashierExpense, value: e.expense, color: AppColors.danger),
+                  _Amount(label: AppTexts.cashierRefund, value: e.refund, color: AppColors.warning),
+                  _Amount(
+                    label: AppTexts.cashierTotal,
+                    value: e.net,
+                    color: e.net >= 0 ? AppColors.success : AppColors.danger,
+                  ),
+                  _Amount(
+                    label: AppTexts.cashierCardCash,
+                    value: e.cashBalance,
+                    color: e.cashBalance >= 0 ? AppColors.accent : AppColors.danger,
+                  ),
+                ];
 
-              // Une ligne : la date puis des colonnes de largeur fixe, alignées d'une carte à l'autre.
-              if (constraints.maxWidth >= _minSingleLineWidth) {
-                return Row(
-                  children: [
-                    Expanded(child: date),
-                    for (final (i, amount) in amounts.indexed) ...[
-                      if (i > 0) const SizedBox(width: AppSpacing.xl),
-                      SizedBox(width: _amountWidth, child: amount),
-                    ],
-                  ],
-                );
-              }
-
-              // Trop étroit (panneau de détail ouvert) : la date au-dessus, les montants en dessous.
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  date,
-                  const SizedBox(height: AppSpacing.sm),
-                  Row(
+                // Une ligne : la date puis des colonnes de largeur fixe, alignées d'une carte à l'autre.
+                if (constraints.maxWidth >= _minSingleLineWidth) {
+                  return Row(
                     children: [
+                      Expanded(child: date),
                       for (final (i, amount) in amounts.indexed) ...[
-                        if (i > 0) const SizedBox(width: AppSpacing.sm),
-                        Expanded(child: amount),
+                        if (i > 0) const SizedBox(width: AppSpacing.xl),
+                        SizedBox(width: _amountWidth, child: amount),
                       ],
                     ],
-                  ),
-                ],
-              );
-            },
+                  );
+                }
+
+                // Trop étroit (panneau de détail ouvert) : la date au-dessus, les montants en dessous.
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    date,
+                    const SizedBox(height: AppSpacing.sm),
+                    Row(
+                      children: [
+                        for (final (i, amount) in amounts.indexed) ...[
+                          if (i > 0) const SizedBox(width: AppSpacing.sm),
+                          Expanded(child: amount),
+                        ],
+                      ],
+                    ),
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),

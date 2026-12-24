@@ -219,26 +219,32 @@ class _AddProductButtonState extends State<_AddProductButton> {
   Widget build(BuildContext context) {
     final highlighted = _hovered || _focused;
     // Au clavier : Tab pour le focus, Entrée ou Espace pour ajouter ; contour accent au focus.
-    return Tooltip(
-      message: AppTexts.saleAddProduct,
-      child: FocusableActionDetector(
-        mouseCursor: SystemMouseCursors.click,
-        onShowHoverHighlight: (v) => setState(() => _hovered = v),
-        onShowFocusHighlight: (v) => setState(() => _focused = v),
-        actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => widget.onTap())},
-        child: GestureDetector(
-          onTap: widget.onTap,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 120),
-            width: 28,
-            height: 28,
-            decoration: BoxDecoration(
-              color: highlighted ? AppColors.success : AppColors.successSoft,
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-              // Bordure transparente hors focus : la taille du bouton ne change pas.
-              border: Border.all(color: _focused ? AppColors.accent : Colors.transparent),
+    return Semantics(
+      container: true,
+      button: true,
+      label: AppTexts.saleAddProduct,
+      child: Tooltip(
+        message: AppTexts.saleAddProduct,
+        excludeFromSemantics: true,
+        child: FocusableActionDetector(
+          mouseCursor: SystemMouseCursors.click,
+          onShowHoverHighlight: (v) => setState(() => _hovered = v),
+          onShowFocusHighlight: (v) => setState(() => _focused = v),
+          actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => widget.onTap())},
+          child: GestureDetector(
+            onTap: widget.onTap,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 120),
+              width: 28,
+              height: 28,
+              decoration: BoxDecoration(
+                color: highlighted ? AppColors.success : AppColors.successSoft,
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+                // Bordure transparente hors focus : la taille du bouton ne change pas.
+                border: Border.all(color: _focused ? AppColors.accent : Colors.transparent),
+              ),
+              child: Icon(Icons.add_rounded, size: 14, color: highlighted ? Colors.white : AppColors.success),
             ),
-            child: Icon(Icons.add_rounded, size: 14, color: highlighted ? Colors.white : AppColors.success),
           ),
         ),
       ),
@@ -259,7 +265,12 @@ class _InCartIndicator extends StatelessWidget {
       width: 28,
       height: 28,
       decoration: BoxDecoration(color: AppColors.successSoft, borderRadius: BorderRadius.circular(AppRadius.sm)),
-      child: const Icon(Icons.check_rounded, size: 14, color: AppColors.success),
+      child: const Icon(
+        Icons.check_rounded,
+        size: 14,
+        color: AppColors.success,
+        semanticLabel: AppTexts.saleInCart,
+      ),
     );
   }
 }
@@ -326,7 +337,12 @@ class _SaleStockCell extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.warning_amber_rounded, size: 11, color: AppColors.warning),
+              const Icon(
+                Icons.warning_amber_rounded,
+                size: 11,
+                color: AppColors.warning,
+                semanticLabel: AppTexts.productStatsLowStock,
+              ),
               const SizedBox(width: 4),
               Text(
                 '${product.quantity}',

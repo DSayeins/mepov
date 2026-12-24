@@ -184,24 +184,27 @@ class _CategoryDropdownState extends State<_CategoryDropdown> {
           children: [
             Text(AppTexts.expenseCategory, style: AppTextStyles.inputLabel),
             const SizedBox(height: AppSpacing.xs),
-            DropdownButtonFormField<ExpenseCategory>(
-              initialValue: _value,
-              hint: Text(AppTexts.expenseCategorySelectHint, style: AppTextStyles.inputHint),
-              isExpanded: true,
-              validator: (v) => v == null ? AppTexts.emptyField : null,
-              items: categories
-                  .map(
-                    (c) => DropdownMenuItem(
-                      value: c,
-                      child: Text(c.name, style: AppTextStyles.input),
-                    ),
-                  )
-                  .toList(),
-              onChanged: (c) {
-                setState(() => _value = c);
-                widget.onChanged(c);
-              },
-              decoration: _dropdownDecoration(),
+            Semantics(
+              label: AppTexts.expenseCategory,
+              child: DropdownButtonFormField<ExpenseCategory>(
+                initialValue: _value,
+                hint: Text(AppTexts.expenseCategorySelectHint, style: AppTextStyles.inputHint),
+                isExpanded: true,
+                validator: (v) => v == null ? AppTexts.emptyField : null,
+                items: categories
+                    .map(
+                      (c) => DropdownMenuItem(
+                        value: c,
+                        child: Text(c.name, style: AppTextStyles.input),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (c) {
+                  setState(() => _value = c);
+                  widget.onChanged(c);
+                },
+                decoration: _dropdownDecoration(),
+              ),
             ),
           ],
         );
@@ -227,16 +230,19 @@ class _PaymentMethodDropdown extends StatelessWidget {
       children: [
         Text(AppTexts.expensePaymentMethod, style: AppTextStyles.inputLabel),
         const SizedBox(height: AppSpacing.xs),
-        DropdownButtonFormField<PaymentMethod>(
-          initialValue: value,
-          isExpanded: true,
-          items: PaymentMethod.values
-              .map((m) => DropdownMenuItem(value: m, child: Text(m.label, style: AppTextStyles.input)))
-              .toList(),
-          onChanged: (m) {
-            if (m != null) onChanged(m);
-          },
-          decoration: _dropdownDecoration(),
+        Semantics(
+          label: AppTexts.expensePaymentMethod,
+          child: DropdownButtonFormField<PaymentMethod>(
+            initialValue: value,
+            isExpanded: true,
+            items: PaymentMethod.values
+                .map((m) => DropdownMenuItem(value: m, child: Text(m.label, style: AppTextStyles.input)))
+                .toList(),
+            onChanged: (m) {
+              if (m != null) onChanged(m);
+            },
+            decoration: _dropdownDecoration(),
+          ),
         ),
       ],
     );

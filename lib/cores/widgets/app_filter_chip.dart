@@ -52,42 +52,53 @@ class _AppFilterChipState extends State<AppFilterChip> {
         ? w.color.withValues(alpha: 0.4)
         : AppColors.border;
 
-    return FocusableActionDetector(
-      mouseCursor: SystemMouseCursors.click,
-      onShowFocusHighlight: (v) => setState(() => _focused = v),
-      shortcuts: {
-        if (w.onClear != null) const SingleActivator(LogicalKeyboardKey.delete): const _ClearIntent(),
-      },
-      actions: {
-        ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => w.onTap()),
-        if (w.onClear != null) _ClearIntent: CallbackAction<_ClearIntent>(onInvoke: (_) => w.onClear!()),
-      },
-      child: GestureDetector(
-        onTap: w.onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 140),
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
-          decoration: BoxDecoration(
-            color: w.active ? w.bg : AppColors.bgElevated,
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-            border: Border.all(color: border),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (w.icon != null) ...[
-                Icon(w.icon, size: 14, color: fg),
-                const SizedBox(width: AppSpacing.xs),
+    return Semantics(
+      // Lecteur d'écran : case cochée ou non (la couleur seule n'est pas lue).
+      container: true,
+      checked: w.active,
+      child: FocusableActionDetector(
+        mouseCursor: SystemMouseCursors.click,
+        onShowFocusHighlight: (v) => setState(() => _focused = v),
+        shortcuts: {
+          if (w.onClear != null) const SingleActivator(LogicalKeyboardKey.delete): const _ClearIntent(),
+        },
+        actions: {
+          ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => w.onTap()),
+          if (w.onClear != null) _ClearIntent: CallbackAction<_ClearIntent>(onInvoke: (_) => w.onClear!()),
+        },
+        child: GestureDetector(
+          onTap: w.onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 140),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+            decoration: BoxDecoration(
+              color: w.active ? w.bg : AppColors.bgElevated,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              border: Border.all(color: border),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (w.icon != null) ...[
+                  Icon(w.icon, size: 14, color: fg),
+                  const SizedBox(width: AppSpacing.xs),
+                ],
+                Text(w.label, style: AppTextStyles.captionMedium.copyWith(fontWeight: FontWeight.w600, color: fg)),
+                if (w.onClear != null) ...[
+                  const SizedBox(width: AppSpacing.xs),
+                  Semantics(
+                    container: true,
+                    button: true,
+                    label: AppTexts.dateRangeClear,
+                    child: Tooltip(
+                      message: AppTexts.dateRangeClear,
+                      excludeFromSemantics: true,
+                      child: GestureDetector(onTap: w.onClear, child: Icon(Icons.close_rounded, size: 14, color: fg)),
+                    ),
+                  ),
+                ],
               ],
-              Text(w.label, style: AppTextStyles.captionMedium.copyWith(fontWeight: FontWeight.w600, color: fg)),
-              if (w.onClear != null) ...[
-                const SizedBox(width: AppSpacing.xs),
-                Tooltip(
-                  message: AppTexts.dateRangeClear,
-                  child: GestureDetector(onTap: w.onClear, child: Icon(Icons.close_rounded, size: 14, color: fg)),
-                ),
-              ],
-            ],
+            ),
           ),
         ),
       ),

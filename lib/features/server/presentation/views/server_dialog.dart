@@ -94,11 +94,14 @@ class _ServerDialogState extends State<_ServerDialog> {
       children: [
         Text(label, style: AppTextStyles.label),
         const SizedBox(height: AppSpacing.sm),
-        TextFormField(
-          controller: controller,
-          style: AppTextStyles.input,
-          decoration: InputDecoration(hintText: hint, hintStyle: AppTextStyles.inputHint),
-          validator: validator ?? (v) => (v == null || v.trim().isEmpty) ? AppTexts.emptyField : null,
+        Semantics(
+          label: label,
+          child: TextFormField(
+            controller: controller,
+            style: AppTextStyles.input,
+            decoration: InputDecoration(hintText: hint, hintStyle: AppTextStyles.inputHint),
+            validator: validator ?? (v) => (v == null || v.trim().isEmpty) ? AppTexts.emptyField : null,
+          ),
         ),
       ],
     );

@@ -148,6 +148,12 @@ void main() {
     expect(find.byTooltip(AppTexts.navLogout), findsOneWidget);
     expect(find.text('128'), findsOneWidget);
 
+    // Lecteur d'écran : l'icône porte le nom, et la section active est signalée.
+    expect(
+      tester.getSemantics(find.bySemanticsLabel(AppTexts.navProducts)),
+      isSemantics(isButton: true, hasSelectedState: true, isSelected: true, hasTapAction: true),
+    );
+
     await tester.tap(find.byTooltip(AppTexts.navExpand));
     await tester.pumpAndSettle();
     expect(barWidth(tester), AppSidebar.width);

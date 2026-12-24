@@ -154,7 +154,7 @@ class _ClientPickerDialogState extends State<_ClientPickerDialog> {
               child: BlocBuilder<ClientBloc, ClientState>(
                 builder: (context, state) {
                   if (state is ClientLoading || state is ClientInitial) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const Center(child: CircularProgressIndicator(semanticsLabel: AppTexts.loading));
                   }
                   if (state is ClientLoaded) _lastClients = state.clients;
                   if (state is ClientFailure && _lastClients == null) {

@@ -111,7 +111,7 @@ class _AutoBackupList extends StatelessWidget {
           );
         }
         if (state is! BackupLoaded) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(child: CircularProgressIndicator(semanticsLabel: AppTexts.loading));
         }
         if (state.backups.isEmpty) return const _EmptyList();
         return DecoratedBox(

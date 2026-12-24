@@ -64,7 +64,7 @@ class _ProductStatsContentState extends State<_ProductStatsContent> with Section
       buildWhen: (_, curr) => curr is ProductLoaded || curr is ProductLoading || curr is ProductInitial,
       builder: (context, state) {
         if (state is ProductLoading || state is ProductInitial) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(child: CircularProgressIndicator(semanticsLabel: AppTexts.loading));
         }
         if (state is! ProductLoaded) return const SizedBox.shrink();
 
@@ -135,7 +135,7 @@ class _ProductStatsContentState extends State<_ProductStatsContent> with Section
               Expanded(
                 child: BlocBuilder<ProductStatsBloc, ProductStatsState>(
                   builder: (context, statsState) => switch (statsState) {
-                    ProductStatsInitial() || ProductStatsLoading() => const Center(child: CircularProgressIndicator()),
+                    ProductStatsInitial() || ProductStatsLoading() => const Center(child: CircularProgressIndicator(semanticsLabel: AppTexts.loading)),
                     ProductStatsFailure(:final message) => _StatsFailure(message: message, onRetry: _load),
                     ProductStatsLoaded(:final stats) => _StatsPanels(stats: stats, lowStock: lowStock),
                   },

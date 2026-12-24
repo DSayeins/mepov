@@ -216,21 +216,24 @@ class SalePaymentLine extends StatelessWidget {
           flex: 2,
           child: SizedBox(
             height: 38,
-            child: DropdownButtonFormField<PaymentMethod>(
-              initialValue: method,
-              isDense: true,
-              style: AppTextStyles.body,
-              decoration: InputDecoration(
-                contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                enabledBorder: _border(AppColors.border),
-                focusedBorder: _border(AppColors.accent, 1.5),
-                filled: true,
-                fillColor: AppColors.bgSurface,
+            child: Semantics(
+              label: AppTexts.expensePaymentMethod,
+              child: DropdownButtonFormField<PaymentMethod>(
+                initialValue: method,
+                isDense: true,
+                style: AppTextStyles.body,
+                decoration: InputDecoration(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                  enabledBorder: _border(AppColors.border),
+                  focusedBorder: _border(AppColors.accent, 1.5),
+                  filled: true,
+                  fillColor: AppColors.bgSurface,
+                ),
+                items: [for (final m in PaymentMethod.values) DropdownMenuItem(value: m, child: Text(m.label))],
+                onChanged: (m) {
+                  if (m != null) onMethodChanged(m);
+                },
               ),
-              items: [for (final m in PaymentMethod.values) DropdownMenuItem(value: m, child: Text(m.label))],
-              onChanged: (m) {
-                if (m != null) onMethodChanged(m);
-              },
             ),
           ),
         ),
@@ -239,20 +242,24 @@ class SalePaymentLine extends StatelessWidget {
           flex: 3,
           child: SizedBox(
             height: 38,
-            child: TextField(
-              controller: controller,
-              onChanged: (_) => onAmountChanged(),
-              keyboardType: TextInputType.number,
-              inputFormatters: [CurrencyInputFormatter()],
-              style: AppTextStyles.inputMono,
-              decoration: InputDecoration(
-                hintText: AppTexts.saleAmount,
-                hintStyle: AppTextStyles.inputHint,
-                contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                enabledBorder: _border(AppColors.border),
-                focusedBorder: _border(AppColors.accent, 1.5),
-                filled: true,
-                fillColor: AppColors.bgSurface,
+            child: Semantics(
+              // Champ vide : l'indication, identique, est déjà lue.
+              label: controller.text.isEmpty ? null : AppTexts.saleAmount,
+              child: TextField(
+                controller: controller,
+                onChanged: (_) => onAmountChanged(),
+                keyboardType: TextInputType.number,
+                inputFormatters: [CurrencyInputFormatter()],
+                style: AppTextStyles.inputMono,
+                decoration: InputDecoration(
+                  hintText: AppTexts.saleAmount,
+                  hintStyle: AppTextStyles.inputHint,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                  enabledBorder: _border(AppColors.border),
+                  focusedBorder: _border(AppColors.accent, 1.5),
+                  filled: true,
+                  fillColor: AppColors.bgSurface,
+                ),
               ),
             ),
           ),

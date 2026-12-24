@@ -91,26 +91,29 @@ class _SaleDiscountDialogState extends State<SaleDiscountDialog> {
               onSelectionChanged: (s) => _setPercent(s.single),
             ),
             const SizedBox(height: 12),
-            TextField(
-              controller: _ctrl,
-              autofocus: true,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              style: AppTextStyles.amount,
-              onChanged: (_) => setState(() {}),
-              onSubmitted: (_) => _confirm(),
-              decoration: InputDecoration(
-                hintText: '0',
-                hintStyle: AppTextStyles.amount.copyWith(color: AppColors.textMuted),
-                suffixText: _percent ? AppTexts.percent : AppTexts.currency,
-                suffixStyle: AppTextStyles.bodySm,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                  borderSide: const BorderSide(color: AppColors.border),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                  borderSide: const BorderSide(color: AppColors.accent, width: 1.5),
+            Semantics(
+              label: widget.title,
+              child: TextField(
+                controller: _ctrl,
+                autofocus: true,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                style: AppTextStyles.amount,
+                onChanged: (_) => setState(() {}),
+                onSubmitted: (_) => _confirm(),
+                decoration: InputDecoration(
+                  hintText: '0',
+                  hintStyle: AppTextStyles.amount.copyWith(color: AppColors.textMuted),
+                  suffixText: _percent ? AppTexts.percent : AppTexts.currency,
+                  suffixStyle: AppTextStyles.bodySm,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                    borderSide: const BorderSide(color: AppColors.border),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                    borderSide: const BorderSide(color: AppColors.accent, width: 1.5),
+                  ),
                 ),
               ),
             ),

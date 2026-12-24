@@ -173,22 +173,28 @@ class _RoleChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 140),
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-          decoration: BoxDecoration(
-            color: active ? AppColors.accentSoft : AppColors.bgElevated,
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-            border: Border.all(color: active ? AppColors.accent.withValues(alpha: 0.4) : AppColors.border),
-          ),
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            style: AppTextStyles.captionMedium.copyWith(fontWeight: FontWeight.w600, color: active ? AppColors.accent : AppColors.textMuted),
+    return Semantics(
+      // Lecteur d'écran : choix exclusif, annoncé comme bouton radio.
+      container: true,
+      inMutuallyExclusiveGroup: true,
+      checked: active,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          onTap: onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 140),
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+            decoration: BoxDecoration(
+              color: active ? AppColors.accentSoft : AppColors.bgElevated,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              border: Border.all(color: active ? AppColors.accent.withValues(alpha: 0.4) : AppColors.border),
+            ),
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              style: AppTextStyles.captionMedium.copyWith(fontWeight: FontWeight.w600, color: active ? AppColors.accent : AppColors.textMuted),
+            ),
           ),
         ),
       ),

@@ -151,7 +151,7 @@ class _ClosureViewState extends State<ClosureView> {
     final error = _loadError;
     if (error != null) return _buildFailure(error);
     final register = _register;
-    if (register == null || _loading) return const Center(child: CircularProgressIndicator());
+    if (register == null || _loading) return const Center(child: CircularProgressIndicator(semanticsLabel: AppTexts.loading));
 
     return _scrollable(
       Column(

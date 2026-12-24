@@ -70,7 +70,12 @@ class CashierDetailPanel extends StatelessWidget {
               style: AppTextStyles.h3,
             ),
           ),
-          AppTableAction(icon: Icons.close_rounded, hoverColor: AppColors.textMuted, onTap: onClose),
+          AppTableAction(
+            icon: Icons.close_rounded,
+            hoverColor: AppColors.textMuted,
+            tooltip: AppTexts.close,
+            onTap: onClose,
+          ),
         ],
       ),
     );

@@ -27,6 +27,9 @@ class AppTexts {
   static const String success = 'Succès';
   static const String error = 'Erreur';
   static const String noData = 'Aucune donnée';
+  static const String close = 'Fermer';
+  static const String back = 'Retour';
+  static const String refresh = 'Rafraîchir';
   static const String tableNoResults = 'Aucun résultat';
   static const String tableNoResultsHint = 'Aucun élément ne correspond à la recherche ou aux filtres';
   static const String tableClearFilters = 'Effacer les filtres';
@@ -334,6 +337,10 @@ class AppTexts {
   static String refundMovementReason(String saleId) => 'remboursement #$saleId';
   static const String saleConfirmShortcut = 'Valider (F12)';
   static const String saleAddProduct = 'Ajouter au panier';
+  static const String saleInCart = 'Dans le panier';
+  static const String saleCartRemove = 'Retirer du panier';
+  static const String saleQuantityIncrease = 'Augmenter la quantité';
+  static const String saleQuantityDecrease = 'Diminuer la quantité';
   static const String saleConfirmKey = 'F12';
   static const String saleMissingMethod = 'Choisissez un mode de paiement';
   static const String saleMissingClient = 'Choisissez un client pour la vente à crédit';

@@ -36,7 +36,7 @@ class UserContent extends StatelessWidget {
         final users = usersFrom(state);
 
         if (isLoading) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(child: CircularProgressIndicator(semanticsLabel: AppTexts.loading));
         }
 
         if (state is UserFailure && users.isEmpty) {

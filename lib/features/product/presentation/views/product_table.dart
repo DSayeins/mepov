@@ -48,7 +48,7 @@ class _ProductContentState extends State<_ProductContent> {
       builder: (context, state) {
         final isLoading = state is ProductLoading || state is ProductInitial || state is ProductProcessing;
 
-        if (isLoading) return const Center(child: CircularProgressIndicator());
+        if (isLoading) return const Center(child: CircularProgressIndicator(semanticsLabel: AppTexts.loading));
 
         // Échec sans liste chargée : message et relance ; sinon la liste reste (snackbar de l'écran).
         if (state is ProductFailure && _products.isEmpty) {
@@ -249,41 +249,46 @@ class _ProductFilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 140),
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
-          decoration: BoxDecoration(
-            color: active ? color.withValues(alpha: 0.12) : AppColors.bgElevated,
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-            border: Border.all(color: active ? color.withValues(alpha: 0.5) : AppColors.border),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.warning_amber_rounded, size: 13, color: active ? color : AppColors.textMuted),
-              const SizedBox(width: AppSpacing.xs),
-              Text(
-                label,
-                style: AppTextStyles.captionMedium.copyWith(fontWeight: FontWeight.w600, color: active ? color : AppColors.textMuted),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xxs),
-                decoration: BoxDecoration(
-                  color: active ? color.withValues(alpha: 0.15) : AppColors.bgSurface,
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                  border: Border.all(color: active ? color.withValues(alpha: 0.3) : AppColors.border),
+    return Semantics(
+      // Lecteur d'écran : case cochée ou non.
+      container: true,
+      checked: active,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          onTap: onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 140),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+            decoration: BoxDecoration(
+              color: active ? color.withValues(alpha: 0.12) : AppColors.bgElevated,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              border: Border.all(color: active ? color.withValues(alpha: 0.5) : AppColors.border),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.warning_amber_rounded, size: 13, color: active ? color : AppColors.textMuted),
+                const SizedBox(width: AppSpacing.xs),
+                Text(
+                  label,
+                  style: AppTextStyles.captionMedium.copyWith(fontWeight: FontWeight.w600, color: active ? color : AppColors.textMuted),
                 ),
-                child: Text(
-                  '$count',
-                  style: AppTextStyles.captionMedium.copyWith(fontWeight: FontWeight.w700, color: active ? color : AppColors.textSecondary),
+                const SizedBox(width: AppSpacing.xs),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xxs),
+                  decoration: BoxDecoration(
+                    color: active ? color.withValues(alpha: 0.15) : AppColors.bgSurface,
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                    border: Border.all(color: active ? color.withValues(alpha: 0.3) : AppColors.border),
+                  ),
+                  child: Text(
+                    '$count',
+                    style: AppTextStyles.captionMedium.copyWith(fontWeight: FontWeight.w700, color: active ? color : AppColors.textSecondary),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

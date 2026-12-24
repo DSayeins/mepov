@@ -20,7 +20,11 @@ class AppErrorState extends StatelessWidget {
         children: [
           const Icon(Icons.error_outline_rounded, size: 32, color: AppColors.danger),
           const SizedBox(height: AppSpacing.md),
-          Text(message, style: AppTextStyles.body, textAlign: TextAlign.center),
+          // Annoncé par le lecteur d'écran dès son apparition.
+          Semantics(
+            liveRegion: true,
+            child: Text(message, style: AppTextStyles.body, textAlign: TextAlign.center),
+          ),
           if (retry != null) ...[
             const SizedBox(height: AppSpacing.lg),
             FilledButton(onPressed: retry, child: const Text(AppTexts.retry)),
@@ -42,7 +46,12 @@ class AppFieldLoadError extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Expanded(child: Text(message, style: AppTextStyles.captionMedium.copyWith(color: AppColors.danger))),
+        Expanded(
+          child: Semantics(
+            liveRegion: true,
+            child: Text(message, style: AppTextStyles.captionMedium.copyWith(color: AppColors.danger)),
+          ),
+        ),
         TextButton(onPressed: onRetry, child: const Text(AppTexts.retry)),
       ],
     );

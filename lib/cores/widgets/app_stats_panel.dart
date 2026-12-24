@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mepov/cores/helpers/app_texts.dart';
 import 'package:mepov/cores/themes/app_colors.dart';
 import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
@@ -62,7 +63,7 @@ class AppStatsPanel<T> extends StatelessWidget {
           if (loading)
             const Padding(
               padding: EdgeInsets.all(AppSpacing.lg),
-              child: Center(child: CircularProgressIndicator()),
+              child: Center(child: CircularProgressIndicator(semanticsLabel: AppTexts.loading)),
             )
           else if (items.isEmpty && emptyMessage != null)
             Expanded(

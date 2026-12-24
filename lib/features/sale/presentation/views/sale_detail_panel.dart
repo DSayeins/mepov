@@ -86,7 +86,12 @@ class SaleDetailPanel extends StatelessWidget {
             tooltip: AppTexts.saleTicketPrint,
             onTap: () => context.read<SaleBloc>().add(PrintSaleTicketRequested(sale)),
           ),
-          AppTableAction(icon: Icons.close_rounded, hoverColor: AppColors.textMuted, onTap: onClose),
+          AppTableAction(
+            icon: Icons.close_rounded,
+            hoverColor: AppColors.textMuted,
+            tooltip: AppTexts.close,
+            onTap: onClose,
+          ),
         ],
       ),
     );
@@ -94,7 +99,7 @@ class SaleDetailPanel extends StatelessWidget {
 
   Widget _buildItems() {
     final items = sale.items;
-    if (items == null) return const Center(child: CircularProgressIndicator());
+    if (items == null) return const Center(child: CircularProgressIndicator(semanticsLabel: AppTexts.loading));
     return _buildItemList(items);
   }
 

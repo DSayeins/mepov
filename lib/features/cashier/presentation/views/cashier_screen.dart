@@ -140,7 +140,7 @@ class _CashierViewState extends State<_CashierView> with SectionMemoryMixin {
 
         // Pendant un rafraîchissement, la dernière liste reste affichée sous une barre de progression.
         final history = _lastHistory;
-        if (history == null) return const Center(child: CircularProgressIndicator());
+        if (history == null) return const Center(child: CircularProgressIndicator(semanticsLabel: AppTexts.loading));
         final entries = history.entries;
         final refreshing = state is! CashierLoaded;
 

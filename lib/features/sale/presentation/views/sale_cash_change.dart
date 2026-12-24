@@ -38,30 +38,34 @@ class _SaleCashChangeState extends State<SaleCashChange> {
         Expanded(
           child: SizedBox(
             height: 38,
-            child: TextField(
-              controller: _ctrl,
-              onChanged: (_) => setState(() {}),
-              keyboardType: TextInputType.number,
-              inputFormatters: [CurrencyInputFormatter()],
-              style: AppTextStyles.inputMono,
-              decoration: InputDecoration(
-                hintText: AppTexts.saleCashReceived,
-                hintStyle: AppTextStyles.inputHint,
-                contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                border: OutlineInputBorder(
-                  borderRadius: AppRadius.small,
-                  borderSide: const BorderSide(color: AppColors.border),
+            child: Semantics(
+              // Champ vide : l'indication, identique, est déjà lue.
+              label: _ctrl.text.isEmpty ? null : AppTexts.saleCashReceived,
+              child: TextField(
+                controller: _ctrl,
+                onChanged: (_) => setState(() {}),
+                keyboardType: TextInputType.number,
+                inputFormatters: [CurrencyInputFormatter()],
+                style: AppTextStyles.inputMono,
+                decoration: InputDecoration(
+                  hintText: AppTexts.saleCashReceived,
+                  hintStyle: AppTextStyles.inputHint,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                  border: OutlineInputBorder(
+                    borderRadius: AppRadius.small,
+                    borderSide: const BorderSide(color: AppColors.border),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: AppRadius.small,
+                    borderSide: const BorderSide(color: AppColors.border),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: AppRadius.small,
+                    borderSide: const BorderSide(color: AppColors.success, width: 1.5),
+                  ),
+                  filled: true,
+                  fillColor: AppColors.bgSurface,
                 ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: AppRadius.small,
-                  borderSide: const BorderSide(color: AppColors.border),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: AppRadius.small,
-                  borderSide: const BorderSide(color: AppColors.success, width: 1.5),
-                ),
-                filled: true,
-                fillColor: AppColors.bgSurface,
               ),
             ),
           ),

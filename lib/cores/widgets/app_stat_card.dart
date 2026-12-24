@@ -42,13 +42,18 @@ class _AppStatCardState extends State<AppStatCard> {
   Widget build(BuildContext context) {
     final onTap = widget.onTap;
     final card = _buildCard();
-    if (onTap == null) return card;
-    return FocusableActionDetector(
-      mouseCursor: SystemMouseCursors.click,
-      onShowHoverHighlight: (v) => setState(() => _highlighted = v),
-      onShowFocusHighlight: (v) => setState(() => _highlighted = v),
-      actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => onTap())},
-      child: GestureDetector(onTap: onTap, child: card),
+    // Lecteur d'écran : libellé et valeur lus ensemble.
+    if (onTap == null) return Semantics(container: true, child: card);
+    return Semantics(
+      container: true,
+      button: true,
+      child: FocusableActionDetector(
+        mouseCursor: SystemMouseCursors.click,
+        onShowHoverHighlight: (v) => setState(() => _highlighted = v),
+        onShowFocusHighlight: (v) => setState(() => _highlighted = v),
+        actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => onTap())},
+        child: GestureDetector(onTap: onTap, child: card),
+      ),
     );
   }
 

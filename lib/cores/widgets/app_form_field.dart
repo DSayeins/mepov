@@ -55,65 +55,68 @@ class _AppFormFieldState extends State<AppFormField> {
       children: [
         Text(w.label, style: AppTextStyles.inputLabel),
         const SizedBox(height: AppSpacing.xs),
-        TextFormField(
-          controller: w.controller,
-          keyboardType: w.keyboardType,
-          inputFormatters: w.inputFormatters,
-          validator: w.validator,
-          enabled: w.enabled,
-          autofocus: w.autofocus,
-          maxLines: w.maxLines,
-          obscureText: _obscured,
-          onFieldSubmitted: w.onSubmitted,
-          textInputAction: w.textInputAction,
-          textAlignVertical: w.maxLines > 1 ? TextAlignVertical.top : TextAlignVertical.center,
-          style: AppTextStyles.input.copyWith(
-            color: w.enabled ? AppColors.textPrimary : AppColors.textMuted,
-          ),
-          decoration: InputDecoration(
-            hintText: w.hint,
-            hintStyle: AppTextStyles.inputHint,
-            suffixIcon: w.obscureText
-                ? IconButton(
-                    onPressed: () => setState(() => _obscured = !_obscured),
-                    tooltip: _obscured ? AppTexts.passwordShow : AppTexts.passwordHide,
-                    icon: Icon(
-                      _obscured ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                      size: 18,
-                      color: AppColors.textMuted,
-                    ),
-                  )
-                : null,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
+        Semantics(
+          label: w.label,
+          child: TextFormField(
+            controller: w.controller,
+            keyboardType: w.keyboardType,
+            inputFormatters: w.inputFormatters,
+            validator: w.validator,
+            enabled: w.enabled,
+            autofocus: w.autofocus,
+            maxLines: w.maxLines,
+            obscureText: _obscured,
+            onFieldSubmitted: w.onSubmitted,
+            textInputAction: w.textInputAction,
+            textAlignVertical: w.maxLines > 1 ? TextAlignVertical.top : TextAlignVertical.center,
+            style: AppTextStyles.input.copyWith(
+              color: w.enabled ? AppColors.textPrimary : AppColors.textMuted,
             ),
-            border: OutlineInputBorder(
-              borderRadius: AppRadius.small,
-              borderSide: const BorderSide(color: AppColors.border),
+            decoration: InputDecoration(
+              hintText: w.hint,
+              hintStyle: AppTextStyles.inputHint,
+              suffixIcon: w.obscureText
+                  ? IconButton(
+                      onPressed: () => setState(() => _obscured = !_obscured),
+                      tooltip: _obscured ? AppTexts.passwordShow : AppTexts.passwordHide,
+                      icon: Icon(
+                        _obscured ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                        size: 18,
+                        color: AppColors.textMuted,
+                      ),
+                    )
+                  : null,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: AppRadius.small,
+                borderSide: const BorderSide(color: AppColors.border),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: AppRadius.small,
+                borderSide: const BorderSide(color: AppColors.border),
+              ),
+              disabledBorder: OutlineInputBorder(
+                borderRadius: AppRadius.small,
+                borderSide: const BorderSide(color: AppColors.border),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: AppRadius.small,
+                borderSide: const BorderSide(color: AppColors.accent, width: 1.5),
+              ),
+              errorBorder: OutlineInputBorder(
+                borderRadius: AppRadius.small,
+                borderSide: const BorderSide(color: AppColors.danger),
+              ),
+              focusedErrorBorder: OutlineInputBorder(
+                borderRadius: AppRadius.small,
+                borderSide: const BorderSide(color: AppColors.danger, width: 1.5),
+              ),
+              filled: true,
+              fillColor: w.enabled ? AppColors.bgSurface : AppColors.bgElevated,
             ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: AppRadius.small,
-              borderSide: const BorderSide(color: AppColors.border),
-            ),
-            disabledBorder: OutlineInputBorder(
-              borderRadius: AppRadius.small,
-              borderSide: const BorderSide(color: AppColors.border),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: AppRadius.small,
-              borderSide: const BorderSide(color: AppColors.accent, width: 1.5),
-            ),
-            errorBorder: OutlineInputBorder(
-              borderRadius: AppRadius.small,
-              borderSide: const BorderSide(color: AppColors.danger),
-            ),
-            focusedErrorBorder: OutlineInputBorder(
-              borderRadius: AppRadius.small,
-              borderSide: const BorderSide(color: AppColors.danger, width: 1.5),
-            ),
-            filled: true,
-            fillColor: w.enabled ? AppColors.bgSurface : AppColors.bgElevated,
           ),
         ),
       ],

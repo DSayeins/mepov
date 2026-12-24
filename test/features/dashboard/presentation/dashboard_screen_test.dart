@@ -121,6 +121,8 @@ void main() {
     expect(find.text(AppTexts.dashboardMonthlyRevenue(DateTime.now().year)), findsOneWidget);
     // maxY = 48 000, graduations tous les 12 000.
     expect(find.text(Convert.numberToDisplay(12000)), findsOneWidget);
+    // Lecteur d'écran : les montants par mois, à la place du dessin.
+    expect(find.bySemanticsLabel('Jan : ${Convert.numberToDisplay(40000)}'), findsOneWidget);
   });
 
   testWidgets('rafraîchissement : les chiffres restent affichés sous une barre de progression', (tester) async {

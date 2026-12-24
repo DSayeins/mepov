@@ -13,21 +13,24 @@ class _PrintTicketToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () => onChanged(!value),
-      borderRadius: AppRadius.small,
-      child: Row(
-        children: [
-          Checkbox(
-            value: value,
-            onChanged: (v) => onChanged(v ?? false),
-            visualDensity: VisualDensity.compact,
-            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          ),
-          const Icon(Icons.print_outlined, size: 16, color: AppColors.textMuted),
-          const SizedBox(width: AppSpacing.xs),
-          Text(AppTexts.saleTicketPrint, style: AppTextStyles.bodySm),
-        ],
+    // Lecteur d'écran : case et libellé lus ensemble.
+    return MergeSemantics(
+      child: InkWell(
+        onTap: () => onChanged(!value),
+        borderRadius: AppRadius.small,
+        child: Row(
+          children: [
+            Checkbox(
+              value: value,
+              onChanged: (v) => onChanged(v ?? false),
+              visualDensity: VisualDensity.compact,
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            const Icon(Icons.print_outlined, size: 16, color: AppColors.textMuted),
+            const SizedBox(width: AppSpacing.xs),
+            Text(AppTexts.saleTicketPrint, style: AppTextStyles.bodySm),
+          ],
+        ),
       ),
     );
   }
@@ -118,6 +121,7 @@ class _ToggleBtnState extends State<_ToggleBtn> {
         onEnter: (_) => setState(() => _hovered = true),
         onExit: (_) => setState(() => _hovered = false),
         child: _Pressable(
+          chosen: widget.active,
           onTap: widget.onTap,
           builder: (focused) => AnimatedContainer(
             duration: const Duration(milliseconds: 130),
@@ -141,6 +145,7 @@ class _ToggleBtnState extends State<_ToggleBtn> {
                 Flexible(
                   child: Tooltip(
                     message: widget.label,
+                    excludeFromSemantics: true,
                     waitDuration: const Duration(milliseconds: 600),
                     child: Text(
                       widget.label,
@@ -255,6 +260,7 @@ class _PaymentButtonState extends State<_PaymentButton> {
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
       child: _Pressable(
+        chosen: widget.selected,
         onTap: widget.onTap,
         builder: (focused) => AnimatedContainer(
           duration: const Duration(milliseconds: 130),
@@ -294,11 +300,23 @@ class _PaymentButtonState extends State<_PaymentButton> {
 /// Zone cliquable accessible au clavier : Tab pour le focus, Entrée ou Espace pour activer.
 /// [builder] reçoit l'état de focus pour le mettre en évidence. Désactivée si [onTap] est null.
 class _Pressable extends StatefulWidget {
-  const _Pressable({required this.onTap, required this.builder, this.cursor = SystemMouseCursors.click});
+  const _Pressable({
+    required this.onTap,
+    required this.builder,
+    this.cursor = SystemMouseCursors.click,
+    this.label,
+    this.chosen,
+  });
 
   final VoidCallback? onTap;
   final Widget Function(bool focused) builder;
   final MouseCursor cursor;
+
+  /// Nom lu par le lecteur d'écran, avant le contenu ; inutile si le contenu se suffit.
+  final String? label;
+
+  /// Choix exclusif (mode de vente, de paiement) : annoncé comme bouton radio, coché ou non.
+  final bool? chosen;
 
   @override
   State<_Pressable> createState() => _PressableState();
@@ -310,12 +328,20 @@ class _PressableState extends State<_Pressable> {
   @override
   Widget build(BuildContext context) {
     final onTap = widget.onTap;
-    return FocusableActionDetector(
+    return Semantics(
+      container: true,
+      button: widget.chosen == null,
+      inMutuallyExclusiveGroup: widget.chosen != null,
+      checked: widget.chosen,
       enabled: onTap != null,
-      mouseCursor: onTap != null ? widget.cursor : MouseCursor.defer,
-      onShowFocusHighlight: (v) => setState(() => _focused = v),
-      actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => onTap?.call())},
-      child: GestureDetector(onTap: onTap, child: widget.builder(_focused)),
+      label: widget.label,
+      child: FocusableActionDetector(
+        enabled: onTap != null,
+        mouseCursor: onTap != null ? widget.cursor : MouseCursor.defer,
+        onShowFocusHighlight: (v) => setState(() => _focused = v),
+        actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => onTap?.call())},
+        child: GestureDetector(onTap: onTap, child: widget.builder(_focused)),
+      ),
     );
   }
 }
