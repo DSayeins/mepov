@@ -188,6 +188,13 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
   contour ou fond au focus. Les `_TabButton` des dépenses et des transferts, copies d'`AppTabButton`, sont
   remplacés par lui. Testé sur les vrais écrans (`keyboard_access_test.dart`) ; pas vérifié dans l'app
   lancée.
-- [ ] **29. Boutons sans la police Sora** (vu au point 28) : le `textStyle` des thèmes de `FilledButton`,
+- [x] **29. Boutons sans la police Sora** (vu au point 28) : le `textStyle` des thèmes de `FilledButton`,
   `OutlinedButton` et `TextButton` (`app_theme.dart`) remplace le style ambiant sans indiquer de police ;
-  leurs libellés s'affichent dans la police par défaut de Windows.
+  leurs libellés s'affichent dans la police par défaut de Windows. — Corrigé : police indiquée dans ces
+  trois thèmes et dans le choix du type de remise d'une promotion. Contrôlé avec la vraie police à
+  1366 × 720 (caisse, historiques, clôture, tableau de bord, mouvements, articles, crédits, transferts) :
+  aucun débordement. Testé (`app_theme_test.dart`) ; pas vérifié dans l'app lancée.
+- [ ] **30. Autres textes sans la police Sora** (vu au point 29, même cause, polices relevées par un essai) :
+  titre et texte des fenêtres `AlertDialog` (confirmations, réduction, serveur…), messages en bas d'écran
+  (`showSnackBar`), liste des modes de paiement de la caisse (`SalePaymentLine`). `AppBarTheme` est
+  concerné aussi, mais aucun écran n'a d'`AppBar`.

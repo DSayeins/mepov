@@ -42,6 +42,28 @@ void main() {
     expect((fg + 0.05) / (bg + 0.05), greaterThanOrEqualTo(4.5));
   });
 
+  testWidgets("libellés des boutons en Sora", (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: Column(
+            children: [
+              FilledButton(onPressed: () {}, child: const Text('Valider')),
+              OutlinedButton(onPressed: () {}, child: const Text('Exporter')),
+              TextButton(onPressed: () {}, child: const Text('Annuler')),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    for (final label in ['Valider', 'Exporter', 'Annuler']) {
+      final text = tester.widget<RichText>(find.descendant(of: find.text(label), matching: find.byType(RichText))).text;
+      expect(text.style?.fontFamily, 'Sora', reason: label);
+    }
+  });
+
   testWidgets('un texte sans police explicite s\'affiche en Sora', (tester) async {
     await tester.pumpWidget(
       MaterialApp(theme: AppTheme.light, home: const Scaffold(body: Text('Mepov', style: AppTextStyles.body))),

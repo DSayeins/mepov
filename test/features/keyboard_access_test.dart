@@ -15,6 +15,7 @@ import 'package:mepov/cores/models/sale.dart';
 import 'package:mepov/cores/models/sale_item.dart';
 import 'package:mepov/cores/models/user.dart';
 import 'package:mepov/cores/services/user_service.dart';
+import 'package:mepov/cores/themes/app_theme.dart';
 import 'package:mepov/cores/widgets/app_pressable.dart';
 import 'package:mepov/cores/widgets/app_refresh_button.dart';
 import 'package:mepov/features/credit/presentation/bloc/credit_bloc.dart';
@@ -94,7 +95,7 @@ void main() {
     await tester.pumpWidget(
       BlocProvider<ProductBloc>.value(
         value: productBloc,
-        child: MaterialApp(theme: ThemeData(fontFamily: 'Sora'), home: Scaffold(body: screen)),
+        child: MaterialApp(theme: AppTheme.light, home: Scaffold(body: screen)),
       ),
     );
     await tester.pumpAndSettle();

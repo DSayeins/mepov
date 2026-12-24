@@ -390,7 +390,12 @@ class _PromotionFormDialogState extends State<_PromotionFormDialog> {
                   ],
                   selected: {_type},
                   onSelectionChanged: (s) => setState(() => _type = s.first),
-                  style: ButtonStyle(textStyle: WidgetStatePropertyAll(AppTextStyles.bodySm)),
+                  style: ButtonStyle(
+                    // Remplace le style ambiant, police comprise.
+                    textStyle: WidgetStatePropertyAll(
+                      AppTextStyles.bodySm.copyWith(fontFamily: AppTextStyles.fontFamily),
+                    ),
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.md),
 

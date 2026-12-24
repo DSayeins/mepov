@@ -7,6 +7,9 @@ import 'package:mepov/cores/themes/app_text_styles.dart';
 class AppTheme {
   AppTheme._();
 
+  /// Le style d'un bouton remplace le style ambiant, police comprise : elle doit y être indiquée.
+  static TextStyle _withFont(TextStyle style) => style.copyWith(fontFamily: AppTextStyles.fontFamily);
+
   static ThemeData get light => ThemeData(
     useMaterial3: true,
     brightness: Brightness.light,
@@ -75,7 +78,7 @@ class AppTheme {
       style: FilledButton.styleFrom(
         backgroundColor: AppColors.accent,
         foregroundColor: AppColors.textInverse,
-        textStyle: AppTextStyles.button,
+        textStyle: _withFont(AppTextStyles.button),
         // Marges par défaut de Material 3 (pas de marge verticale) : les boutons de hauteur fixe, comme
         // Valider de la caisse (32 px sur petit écran), ne rognent pas leur libellé.
         shape: RoundedRectangleBorder(borderRadius: AppRadius.small),
@@ -86,7 +89,7 @@ class AppTheme {
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         foregroundColor: AppColors.accent,
-        textStyle: AppTextStyles.bodyMedium,
+        textStyle: _withFont(AppTextStyles.bodyMedium),
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
         shape: RoundedRectangleBorder(borderRadius: AppRadius.small),
       ),
@@ -96,7 +99,7 @@ class AppTheme {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: AppColors.accent,
-        textStyle: AppTextStyles.button,
+        textStyle: _withFont(AppTextStyles.button),
         side: const BorderSide(color: AppColors.border),
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: AppSpacing.md),
         shape: RoundedRectangleBorder(borderRadius: AppRadius.small),
