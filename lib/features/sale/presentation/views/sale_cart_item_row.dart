@@ -126,7 +126,7 @@ class _ReductionButtonState extends State<_ReductionButton> {
     final hasReduction = widget.reduction > 0;
     final canEdit = !widget.locked;
 
-    return _Pressable(
+    return AppPressable(
       label: AppTexts.saleDiscount,
       onTap: canEdit ? () => _openDialog(context) : null,
       builder: (focused) => Container(
@@ -256,7 +256,7 @@ class _QuantityControlsState extends State<_QuantityControls> {
               ),
             )
           else
-            _Pressable(
+            AppPressable(
               label: AppTexts.productQuantity,
               onTap: _startEditing,
               cursor: SystemMouseCursors.text,
@@ -294,7 +294,7 @@ class _QtyButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final scale = _s(context);
     final enabled = onTap != null;
-    return _Pressable(
+    return AppPressable(
       label: label,
       onTap: onTap,
       builder: (focused) => Container(

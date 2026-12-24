@@ -222,67 +222,66 @@ class _CreditSaleRowState extends State<_CreditSaleRow> {
   }
 
   Widget _buildHeader() {
-    return Semantics(
-      // Lecteur d'écran : la ligne, et si son détail est ouvert.
-      container: true,
-      button: _hasDetails,
-      expanded: _hasDetails ? _expanded : null,
-      child: MouseRegion(
-        cursor: _hasDetails ? SystemMouseCursors.click : MouseCursor.defer,
-        child: GestureDetector(
-          onTap: _hasDetails ? () => setState(() => _expanded = !_expanded) : null,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: AppSpacing.sm),
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 20,
-                  child: _hasDetails
-                      ? Icon(
-                          _expanded ? Icons.expand_less_rounded : Icons.expand_more_rounded,
-                          size: 16,
-                          color: AppColors.textMuted,
-                        )
-                      : const SizedBox.shrink(),
-                ),
-                const SizedBox(width: AppSpacing.xs),
-                Expanded(
-                  flex: 3,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [Text(_formatDate(widget.sale.createdAt), style: AppTextStyles.body)],
-                  ),
-                ),
-                SizedBox(
-                  width: 80,
-                  child: Text(
-                    Convert.numberToDisplay(widget.sale.total),
-                    style: AppTextStyles.amountXs,
-                    textAlign: TextAlign.right,
-                  ),
-                ),
-                SizedBox(
-                  width: 80,
-                  child: Text(
-                    Convert.numberToDisplay(widget.sale.remainingAmount),
-                    style: AppTextStyles.amountXs.copyWith(
-                      color: widget.sale.remainingAmount > 0 ? AppColors.warning : AppColors.success,
-                    ),
-                    textAlign: TextAlign.right,
-                  ),
-                ),
-                SizedBox(
-                  width: 80,
-                  child: Align(
-                    alignment: Alignment.centerRight,
-                    child: _StatusBadge(status: widget.sale.status),
-                  ),
-                ),
-              ],
+    if (!_hasDetails) return Semantics(container: true, child: _buildRow(focused: false));
+    // Lecteur d'écran : la ligne, et si son détail est ouvert.
+    return AppPressable(
+      expanded: _expanded,
+      onTap: () => setState(() => _expanded = !_expanded),
+      builder: (focused) => _buildRow(focused: focused),
+    );
+  }
+
+  Widget _buildRow({required bool focused}) {
+    return Container(
+      color: focused ? AppColors.bgHover : null,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: AppSpacing.sm),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 20,
+            child: _hasDetails
+                ? Icon(
+                    _expanded ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+                    size: 16,
+                    color: AppColors.textMuted,
+                  )
+                : const SizedBox.shrink(),
+          ),
+          const SizedBox(width: AppSpacing.xs),
+          Expanded(
+            flex: 3,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [Text(_formatDate(widget.sale.createdAt), style: AppTextStyles.body)],
             ),
           ),
-        ),
+          SizedBox(
+            width: 80,
+            child: Text(
+              Convert.numberToDisplay(widget.sale.total),
+              style: AppTextStyles.amountXs,
+              textAlign: TextAlign.right,
+            ),
+          ),
+          SizedBox(
+            width: 80,
+            child: Text(
+              Convert.numberToDisplay(widget.sale.remainingAmount),
+              style: AppTextStyles.amountXs.copyWith(
+                color: widget.sale.remainingAmount > 0 ? AppColors.warning : AppColors.success,
+              ),
+              textAlign: TextAlign.right,
+            ),
+          ),
+          SizedBox(
+            width: 80,
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: _StatusBadge(status: widget.sale.status),
+            ),
+          ),
+        ],
       ),
     );
   }

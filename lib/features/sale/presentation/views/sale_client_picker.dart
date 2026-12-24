@@ -31,7 +31,7 @@ class _ClientPickerState extends State<_ClientPicker> {
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
-      child: _Pressable(
+      child: AppPressable(
         onTap: _open,
         builder: (focused) => AnimatedContainer(
           duration: const Duration(milliseconds: 120),
@@ -211,7 +211,7 @@ class _ClientTileState extends State<_ClientTile> {
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
-      child: _Pressable(
+      child: AppPressable(
         onTap: widget.onTap,
         builder: (focused) => AnimatedContainer(
           duration: const Duration(milliseconds: 120),

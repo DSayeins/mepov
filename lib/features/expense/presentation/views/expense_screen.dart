@@ -20,6 +20,7 @@ import 'package:mepov/cores/widgets/app_confirm_dialog.dart';
 import 'package:mepov/cores/widgets/app_form_field.dart';
 import 'package:mepov/cores/widgets/app_refresh_button.dart';
 import 'package:mepov/cores/widgets/app_snack_bar.dart';
+import 'package:mepov/cores/widgets/app_tab_button.dart';
 import 'package:mepov/cores/widgets/app_table.dart';
 import 'package:mepov/cores/widgets/app_form_dialog.dart';
 import 'package:mepov/cores/widgets/section_memory.dart';
@@ -92,67 +93,20 @@ class _ExpenseTabsState extends State<_ExpenseTabs> with SectionMemoryMixin {
       color: AppColors.bgSurface,
       child: Row(
         children: [
-          _TabButton(
+          AppTabButton(
             label: AppTexts.expenseTitle,
             icon: Icons.receipt_outlined,
             active: !_showCategories,
             onTap: () => setState(() => _showCategories = false),
           ),
           const SizedBox(width: AppSpacing.xs),
-          _TabButton(
+          AppTabButton(
             label: AppTexts.expenseCategoryTab,
             icon: Icons.label_outline_rounded,
             active: _showCategories,
             onTap: () => setState(() => _showCategories = true),
           ),
         ],
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────
-//  TAB BUTTON
-// ─────────────────────────────────────────────
-
-class _TabButton extends StatelessWidget {
-  const _TabButton({required this.label, required this.icon, required this.active, required this.onTap});
-
-  final String label;
-  final IconData icon;
-  final bool active;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      // Lecteur d'écran : choix exclusif, annoncé comme bouton radio.
-      container: true,
-      inMutuallyExclusiveGroup: true,
-      checked: active,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        child: GestureDetector(
-          onTap: onTap,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
-            decoration: BoxDecoration(
-              color: active ? AppColors.accentSoft : Colors.transparent,
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: 14, color: active ? AppColors.accent : AppColors.textMuted),
-                const SizedBox(width: AppSpacing.xs),
-                Text(
-                  label,
-                  style: AppTextStyles.label.copyWith(fontWeight: active ? FontWeight.w600 : FontWeight.w400, color: active ? AppColors.accent : AppColors.textSecondary),
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }

@@ -249,47 +249,46 @@ class _ProductFilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      // Lecteur d'écran : case cochée ou non.
-      container: true,
+    return AppPressable(
       checked: active,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        child: GestureDetector(
-          onTap: onTap,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 140),
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
-            decoration: BoxDecoration(
-              color: active ? color.withValues(alpha: 0.12) : AppColors.bgElevated,
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-              border: Border.all(color: active ? color.withValues(alpha: 0.5) : AppColors.border),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.warning_amber_rounded, size: 13, color: active ? color : AppColors.textMuted),
-                const SizedBox(width: AppSpacing.xs),
-                Text(
-                  label,
-                  style: AppTextStyles.captionMedium.copyWith(fontWeight: FontWeight.w600, color: active ? color : AppColors.textMuted),
-                ),
-                const SizedBox(width: AppSpacing.xs),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xxs),
-                  decoration: BoxDecoration(
-                    color: active ? color.withValues(alpha: 0.15) : AppColors.bgSurface,
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
-                    border: Border.all(color: active ? color.withValues(alpha: 0.3) : AppColors.border),
-                  ),
-                  child: Text(
-                    '$count',
-                    style: AppTextStyles.captionMedium.copyWith(fontWeight: FontWeight.w700, color: active ? color : AppColors.textSecondary),
-                  ),
-                ),
-              ],
-            ),
+      onTap: onTap,
+      builder: (focused) => AnimatedContainer(
+        duration: const Duration(milliseconds: 140),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+        decoration: BoxDecoration(
+          color: active ? color.withValues(alpha: 0.12) : AppColors.bgElevated,
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+          border: Border.all(
+            color: focused
+                ? AppColors.accent
+                : active
+                ? color.withValues(alpha: 0.5)
+                : AppColors.border,
           ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.warning_amber_rounded, size: 13, color: active ? color : AppColors.textMuted),
+            const SizedBox(width: AppSpacing.xs),
+            Text(
+              label,
+              style: AppTextStyles.captionMedium.copyWith(fontWeight: FontWeight.w600, color: active ? color : AppColors.textMuted),
+            ),
+            const SizedBox(width: AppSpacing.xs),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xxs),
+              decoration: BoxDecoration(
+                color: active ? color.withValues(alpha: 0.15) : AppColors.bgSurface,
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+                border: Border.all(color: active ? color.withValues(alpha: 0.3) : AppColors.border),
+              ),
+              child: Text(
+                '$count',
+                style: AppTextStyles.captionMedium.copyWith(fontWeight: FontWeight.w700, color: active ? color : AppColors.textSecondary),
+              ),
+            ),
+          ],
         ),
       ),
     );

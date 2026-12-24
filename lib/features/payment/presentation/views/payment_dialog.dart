@@ -12,6 +12,7 @@ import 'package:mepov/cores/themes/app_radius.dart';
 import 'package:mepov/cores/themes/app_spacing.dart';
 import 'package:mepov/cores/themes/app_text_styles.dart';
 import 'package:mepov/cores/widgets/app_form_field.dart';
+import 'package:mepov/cores/widgets/app_pressable.dart';
 import 'package:mepov/cores/widgets/app_snack_bar.dart';
 import 'package:mepov/cores/widgets/app_form_dialog.dart';
 import 'package:mepov/features/payment/presentation/bloc/payment_bloc.dart';
@@ -295,40 +296,42 @@ class _MethodButtonState extends State<_MethodButton> {
   @override
   Widget build(BuildContext context) {
     final active = widget.selected;
-    return Semantics(
-      // Lecteur d'écran : choix exclusif, annoncé comme bouton radio.
-      container: true,
-      inMutuallyExclusiveGroup: true,
-      checked: active,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _hovered = true),
-        onExit: (_) => setState(() => _hovered = false),
-        child: GestureDetector(
-          onTap: widget.onTap,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 120),
-            height: 44,
-            decoration: BoxDecoration(
-              color: active
-                  ? AppColors.accentSoft
-                  : _hovered
-                  ? AppColors.bgHover
-                  : AppColors.bgElevated,
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-              border: Border.all(color: active ? AppColors.accent : AppColors.border, width: active ? 1.5 : 1),
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: AppPressable(
+        chosen: active,
+        onTap: widget.onTap,
+        builder: (focused) => AnimatedContainer(
+          duration: const Duration(milliseconds: 120),
+          height: 44,
+          decoration: BoxDecoration(
+            color: active
+                ? AppColors.accentSoft
+                : _hovered
+                ? AppColors.bgHover
+                : AppColors.bgElevated,
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+            // Focus plus épais : le mode choisi a déjà le contour accent.
+            border: Border.all(
+              color: active || focused ? AppColors.accent : AppColors.border,
+              width: focused
+                  ? 2
+                  : active
+                  ? 1.5
+                  : 1,
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(widget.icon, size: 15, color: active ? AppColors.accent : AppColors.textMuted),
-                const SizedBox(width: AppSpacing.xs),
-                Text(
-                  widget.label,
-                  style: AppTextStyles.captionMedium.copyWith(fontWeight: FontWeight.w600, color: active ? AppColors.accent : AppColors.textSecondary),
-                ),
-              ],
-            ),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(widget.icon, size: 15, color: active ? AppColors.accent : AppColors.textMuted),
+              const SizedBox(width: AppSpacing.xs),
+              Text(
+                widget.label,
+                style: AppTextStyles.captionMedium.copyWith(fontWeight: FontWeight.w600, color: active ? AppColors.accent : AppColors.textSecondary),
+              ),
+            ],
           ),
         ),
       ),

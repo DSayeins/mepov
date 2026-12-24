@@ -180,7 +180,14 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
   ce point. Piste : libellé en `Flexible` avec « … », ou libellés plus courts. — Corrigé : libellé en
   `Flexible` coupé avec « … », libellé complet en info-bulle. Test du panneau du panier à 1366 × 720,
   sans débordement.
-- [ ] **28. Commandes encore inaccessibles au clavier** (vu au point 22) : `GestureDetector` sans focus, donc
+- [x] **28. Commandes encore inaccessibles au clavier** (vu au point 22) : `GestureDetector` sans focus, donc
   ni Tab ni Entrée. Onglets (articles, vente, dépenses, transferts), `AppRefreshButton`, puce « En alerte »
   des articles, mode de paiement d'un crédit (`payment_dialog.dart`), rôle d'un utilisateur, choix des
-  articles d'une promotion, dépliage d'une vente dans le détail d'un crédit.
+  articles d'une promotion, dépliage d'une vente dans le détail d'un crédit. — Corrigé : `AppPressable`
+  (`cores/widgets`), tiré de la zone cliquable de la caisse, qui l'utilise aussi : Tab, Entrée ou Espace,
+  contour ou fond au focus. Les `_TabButton` des dépenses et des transferts, copies d'`AppTabButton`, sont
+  remplacés par lui. Testé sur les vrais écrans (`keyboard_access_test.dart`) ; pas vérifié dans l'app
+  lancée.
+- [ ] **29. Boutons sans la police Sora** (vu au point 28) : le `textStyle` des thèmes de `FilledButton`,
+  `OutlinedButton` et `TextButton` (`app_theme.dart`) remplace le style ambiant sans indiquer de police ;
+  leurs libellés s'affichent dans la police par défaut de Windows.

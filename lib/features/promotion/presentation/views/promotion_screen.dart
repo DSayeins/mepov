@@ -13,6 +13,7 @@ import 'package:mepov/cores/widgets/app_confirm_dialog.dart';
 import 'package:mepov/cores/widgets/app_error_state.dart';
 import 'package:mepov/cores/widgets/app_form_field.dart';
 import 'package:mepov/cores/widgets/app_list_tile.dart';
+import 'package:mepov/cores/widgets/app_pressable.dart';
 import 'package:mepov/cores/widgets/app_snack_bar.dart';
 import 'package:mepov/cores/widgets/app_form_dialog.dart';
 import 'package:mepov/cores/widgets/app_search_field.dart';
@@ -476,47 +477,47 @@ class _ProductMultiSelectField extends StatelessWidget {
           builder: (field) => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Semantics(
-                container: true,
-                button: true,
-                child: GestureDetector(
-                  onTap: () async {
-                    final result = await showDialog<List<Product>>(
-                      context: context,
-                      builder: (_) => _ProductMultiPickerDialog(
-                        products: products,
-                        selected: selected,
-                      ),
-                    );
-                    if (result != null) {
-                      onChanged(result);
-                      field.didChange(result);
-                    }
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-                    decoration: BoxDecoration(
-                      color: AppColors.bgSurface,
-                      borderRadius: AppRadius.small,
-                      border: Border.all(
-                        color: field.hasError ? AppColors.danger : AppColors.border,
-                        width: field.hasError ? 1.5 : 1,
-                      ),
+              AppPressable(
+                onTap: () async {
+                  final result = await showDialog<List<Product>>(
+                    context: context,
+                    builder: (_) => _ProductMultiPickerDialog(
+                      products: products,
+                      selected: selected,
                     ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            _displayText.isEmpty ? AppTexts.transferSelectProduct : _displayText,
-                            style: _displayText.isEmpty
-                                ? AppTextStyles.inputHint
-                                : AppTextStyles.input,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                  );
+                  if (result != null) {
+                    onChanged(result);
+                    field.didChange(result);
+                  }
+                },
+                builder: (focused) => Container(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+                  decoration: BoxDecoration(
+                    color: AppColors.bgSurface,
+                    borderRadius: AppRadius.small,
+                    border: Border.all(
+                      color: focused
+                          ? AppColors.accent
+                          : field.hasError
+                          ? AppColors.danger
+                          : AppColors.border,
+                      width: field.hasError ? 1.5 : 1,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          _displayText.isEmpty ? AppTexts.transferSelectProduct : _displayText,
+                          style: _displayText.isEmpty
+                              ? AppTextStyles.inputHint
+                              : AppTextStyles.input,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        const Icon(Icons.arrow_drop_down, color: AppColors.textMuted),
-                      ],
-                    ),
+                      ),
+                      const Icon(Icons.arrow_drop_down, color: AppColors.textMuted),
+                    ],
                   ),
                 ),
               ),

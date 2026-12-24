@@ -100,7 +100,8 @@ void main() {
 
   testWidgets("au clavier : Tab jusqu'à la carte, Entrée l'ouvre", (tester) async {
     await pumpRouted(tester);
-    // Ordre de tabulation : bouton Rafraîchir (non focusable), puis les cartes cliquables.
+    // Ordre de tabulation : bouton Rafraîchir, puis les cartes cliquables.
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
