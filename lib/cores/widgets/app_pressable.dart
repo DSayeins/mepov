@@ -13,6 +13,7 @@ class AppPressable extends StatefulWidget {
     this.chosen,
     this.checked,
     this.expanded,
+    this.autofocus = false,
   }) : assert(chosen == null || checked == null);
 
   final VoidCallback? onTap;
@@ -30,6 +31,9 @@ class AppPressable extends StatefulWidget {
 
   /// Contenu dépliable : annoncé ouvert ou fermé.
   final bool? expanded;
+
+  /// Prend le focus à l'ouverture de l'écran ou de la fenêtre.
+  final bool autofocus;
 
   @override
   State<AppPressable> createState() => _AppPressableState();
@@ -52,6 +56,7 @@ class _AppPressableState extends State<AppPressable> {
       label: w.label,
       child: FocusableActionDetector(
         enabled: onTap != null,
+        autofocus: w.autofocus,
         mouseCursor: onTap != null ? w.cursor : MouseCursor.defer,
         onShowFocusHighlight: (v) => setState(() => _focused = v),
         actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => onTap?.call())},

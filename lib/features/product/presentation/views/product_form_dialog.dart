@@ -134,6 +134,7 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                 controller: _name,
                 label: AppTexts.productName,
                 hint: 'Ex : Cahier 100 pages',
+                autofocus: true,
                 validator: (v) => v == null || v.trim().isEmpty ? AppTexts.emptyField : null,
               ),
             ),
@@ -209,6 +210,7 @@ class _FormField extends StatelessWidget {
     this.keyboardType,
     this.inputFormatters,
     this.validator,
+    this.autofocus = false,
   });
 
   final TextEditingController controller;
@@ -217,6 +219,7 @@ class _FormField extends StatelessWidget {
   final TextInputType? keyboardType;
   final List<TextInputFormatter>? inputFormatters;
   final String? Function(String?)? validator;
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context) {
@@ -232,6 +235,7 @@ class _FormField extends StatelessWidget {
             keyboardType: keyboardType,
             inputFormatters: inputFormatters,
             validator: validator,
+            autofocus: autofocus,
             style: AppTextStyles.input,
             decoration: InputDecoration(
               hintText: hint,

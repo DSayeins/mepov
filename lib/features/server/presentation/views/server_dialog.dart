@@ -55,6 +55,7 @@ class _ServerDialogState extends State<_ServerDialog> {
                 controller: _nameController,
                 label: AppTexts.serverNameLabel,
                 hint: AppTexts.serverNameHint,
+                autofocus: true,
               ),
               const SizedBox(height: AppSpacing.lg),
               _buildField(
@@ -88,6 +89,7 @@ class _ServerDialogState extends State<_ServerDialog> {
     required String label,
     required String hint,
     String? Function(String?)? validator,
+    bool autofocus = false,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -98,6 +100,7 @@ class _ServerDialogState extends State<_ServerDialog> {
           label: label,
           child: TextFormField(
             controller: controller,
+            autofocus: autofocus,
             style: AppTextStyles.input,
             decoration: InputDecoration(hintText: hint, hintStyle: AppTextStyles.inputHint),
             validator: validator ?? (v) => (v == null || v.trim().isEmpty) ? AppTexts.emptyField : null,

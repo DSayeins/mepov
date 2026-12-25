@@ -483,6 +483,7 @@ class _ProductMultiSelectField extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               AppPressable(
+                autofocus: true,
                 onTap: () async {
                   final result = await showDialog<List<Product>>(
                     context: context,

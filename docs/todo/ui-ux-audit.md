@@ -225,6 +225,12 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
   `showFormDialog` : le champ `autofocus` l'emporte, la fenêtre ne prend le focus que si personne ne l'a ;
   Échap marche aussi après un clic hors du champ. Testé (fenêtre commune, remise, encaissement) ; pas
   vérifié dans l'app lancée.
-- [ ] **34. Fenêtres sans curseur prévu au départ** (vu au point 33) : article, dépense, mouvement, envoi
+- [x] **34. Fenêtres sans curseur prévu au départ** (vu au point 33) : article, dépense, mouvement, envoi
   d'un transfert, promotion, utilisateur et ajout d'un serveur n'ont pas d'`autofocus` sur leur premier
-  champ.
+  champ. — Corrigé : nom (article, utilisateur, serveur), quantité (mouvement ; en modification, origine ou
+  destination, la première modifiable), liste des catégories, des boutiques ou choix des articles (dépense,
+  transfert, promotion), qu'Entrée ouvre. Testé (`form_dialogs_focus_test.dart`) ; pas vérifié dans l'app
+  lancée.
+- [ ] **35. Saisie en série — curseur perdu après « Ajouter »** (vu au point 34, à la lecture du code) :
+  les fenêtres article et dépense restent ouvertes et se vident après un ajout, mais rien ne ramène le
+  curseur au premier champ.

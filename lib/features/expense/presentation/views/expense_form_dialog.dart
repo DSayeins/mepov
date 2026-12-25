@@ -188,6 +188,7 @@ class _CategoryDropdownState extends State<_CategoryDropdown> {
               label: AppTexts.expenseCategory,
               child: DropdownButtonFormField<ExpenseCategory>(
                 initialValue: _value,
+                autofocus: true,
                 hint: Text(AppTexts.expenseCategorySelectHint, style: AppTextStyles.inputHint),
                 isExpanded: true,
                 validator: (v) => v == null ? AppTexts.emptyField : null,

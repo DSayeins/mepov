@@ -222,6 +222,7 @@ class _MovementFormDialogState extends State<_MovementFormDialog> {
       controller: _quantity,
       label: AppTexts.productQuantity,
       hint: AppTexts.movementQuantityHint,
+      autofocus: true,
       keyboardType: TextInputType.number,
       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
       validator: (v) {
@@ -238,6 +239,7 @@ class _MovementFormDialogState extends State<_MovementFormDialog> {
     );
   }
 
+  /// En modification, la quantité n'est pas affichée : le curseur va au premier champ modifiable.
   Widget _buildFlowFields() {
     return Row(
       children: [
@@ -247,6 +249,7 @@ class _MovementFormDialogState extends State<_MovementFormDialog> {
             label: AppTexts.movementOrigin,
             hint: AppTexts.movementOriginHint,
             enabled: _type != MovementType.stockOut,
+            autofocus: _isEdit && _type != MovementType.stockOut,
           ),
         ),
         const SizedBox(width: AppSpacing.md),
@@ -256,6 +259,7 @@ class _MovementFormDialogState extends State<_MovementFormDialog> {
             label: AppTexts.movementDestination,
             hint: AppTexts.movementDestinationHint,
             enabled: _type != MovementType.stockIn,
+            autofocus: _isEdit && _type == MovementType.stockOut,
           ),
         ),
       ],

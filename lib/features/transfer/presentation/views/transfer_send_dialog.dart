@@ -188,6 +188,7 @@ class _DestinationDropdown extends StatelessWidget {
               label: AppTexts.transferToShopLabel,
               child: DropdownButtonFormField<Shop>(
                 initialValue: null,
+                autofocus: true,
                 hint: Text(AppTexts.transferSelectShop, style: AppTextStyles.inputHint),
                 isExpanded: true,
                 validator: (v) => v == null ? AppTexts.emptyField : null,

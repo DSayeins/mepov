@@ -87,6 +87,7 @@ class _UserFormDialogState extends State<UserFormDialog> {
                 label: AppTexts.userNameLabel,
                 hint: AppTexts.userNameHint,
                 controller: _nameCtr,
+                autofocus: true,
                 validator: (v) => (v == null || v.trim().isEmpty) ? AppTexts.emptyField : null,
               ),
               const SizedBox(height: AppSpacing.md),
