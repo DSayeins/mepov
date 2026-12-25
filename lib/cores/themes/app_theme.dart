@@ -7,7 +7,8 @@ import 'package:mepov/cores/themes/app_text_styles.dart';
 class AppTheme {
   AppTheme._();
 
-  /// Le style d'un bouton remplace le style ambiant, police comprise : elle doit y être indiquée.
+  /// Boutons, fenêtres et messages : leur style remplace le style ambiant, police comprise ; elle doit y
+  /// être indiquée.
   static TextStyle _withFont(TextStyle style) => style.copyWith(fontFamily: AppTextStyles.fontFamily);
 
   static ThemeData get light => ThemeData(
@@ -28,12 +29,12 @@ class AppTheme {
     ),
 
     // ── AppBar ──
-    appBarTheme: const AppBarTheme(
+    appBarTheme: AppBarTheme(
       backgroundColor: AppColors.bgSurface,
       foregroundColor: AppColors.textPrimary,
       elevation: 0,
       surfaceTintColor: Colors.transparent,
-      titleTextStyle: AppTextStyles.h2,
+      titleTextStyle: _withFont(AppTextStyles.h2),
     ),
 
     // ── Card ──
@@ -131,15 +132,15 @@ class AppTheme {
       backgroundColor: AppColors.bgSurface,
       elevation: 4,
       shape: RoundedRectangleBorder(borderRadius: AppRadius.large),
-      titleTextStyle: AppTextStyles.h2,
-      contentTextStyle: AppTextStyles.body,
+      titleTextStyle: _withFont(AppTextStyles.h2),
+      contentTextStyle: _withFont(AppTextStyles.body),
     ),
 
     // ── SnackBar ──
     // Même base que `context.showSnackBar` (fond blanc, texte principal), pour une barre sans type.
     snackBarTheme: SnackBarThemeData(
       backgroundColor: AppColors.bgSurface,
-      contentTextStyle: AppTextStyles.bodySm.copyWith(color: AppColors.textPrimary),
+      contentTextStyle: _withFont(AppTextStyles.bodySm).copyWith(color: AppColors.textPrimary),
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: AppRadius.small),
     ),

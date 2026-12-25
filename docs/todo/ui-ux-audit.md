@@ -194,7 +194,10 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
   trois thèmes et dans le choix du type de remise d'une promotion. Contrôlé avec la vraie police à
   1366 × 720 (caisse, historiques, clôture, tableau de bord, mouvements, articles, crédits, transferts) :
   aucun débordement. Testé (`app_theme_test.dart`) ; pas vérifié dans l'app lancée.
-- [ ] **30. Autres textes sans la police Sora** (vu au point 29, même cause, polices relevées par un essai) :
+- [x] **30. Autres textes sans la police Sora** (vu au point 29, même cause, polices relevées par un essai) :
   titre et texte des fenêtres `AlertDialog` (confirmations, réduction, serveur…), messages en bas d'écran
   (`showSnackBar`), liste des modes de paiement de la caisse (`SalePaymentLine`). `AppBarTheme` est
-  concerné aussi, mais aucun écran n'a d'`AppBar`.
+  concerné aussi, mais aucun écran n'a d'`AppBar`. — Corrigé : police indiquée dans les thèmes de
+  fenêtre, de message et d'`AppBar`, et dans `SalePaymentLine`. Contrôlé avec la vraie police : aucun
+  débordement (panier, paiements, réduction, mouvements). Testé (`app_theme_test.dart`) ; pas vérifié dans
+  l'app lancée.

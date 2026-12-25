@@ -221,7 +221,8 @@ class SalePaymentLine extends StatelessWidget {
               child: DropdownButtonFormField<PaymentMethod>(
                 initialValue: method,
                 isDense: true,
-                style: AppTextStyles.body,
+                // Remplace le style ambiant, police comprise.
+              style: AppTextStyles.body.copyWith(fontFamily: AppTextStyles.fontFamily),
                 decoration: InputDecoration(
                   contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                   enabledBorder: _border(AppColors.border),
