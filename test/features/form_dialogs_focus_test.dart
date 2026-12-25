@@ -57,7 +57,15 @@ void main() {
   final windows = TargetPlatformVariant.only(TargetPlatform.windows);
   final rice = Product(id: 'p1', name: 'Riz', price: 4500, quantity: 50, createdAt: DateTime(2026));
 
+  final addInDialog = find.descendant(
+    of: find.byType(Dialog),
+    matching: find.widgetWithText(FilledButton, AppTexts.add),
+  );
+  late _MockProductBloc productBloc;
+
   setUpAll(() async {
+    registerFallbackValue(const LoadProductsRequested());
+    registerFallbackValue(const LoadExpensesRequested());
     await initializeDateFormatting('fr_FR');
     // Vraie police : celle des tests, plus large, fait déborder les dialogues.
     final sora = FontLoader('Sora')
@@ -73,7 +81,7 @@ void main() {
     tester.view.physicalSize = const Size(1600, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final productBloc = _MockProductBloc();
+    productBloc = _MockProductBloc();
     when(() => productBloc.state).thenReturn(ProductLoaded([rice]));
     await tester.pumpWidget(
       BlocProvider<ProductBloc>.value(
@@ -97,6 +105,16 @@ void main() {
 
   testWidgets('article : nom', (tester) async {
     await open(tester, const ProductScreen(), find.widgetWithIcon(FilledButton, Icons.add_rounded).first);
+    expectCursorIn(tester, AppTexts.productName);
+
+    // Saisie en série : « Ajouter » vide les champs et ramène le curseur au nom.
+    final fields = find.descendant(of: find.byType(Dialog), matching: find.byType(TextFormField));
+    await tester.enterText(fields.at(0), 'Sucre');
+    await tester.enterText(fields.at(1), '800');
+    await tester.tap(addInDialog, kind: PointerDeviceKind.mouse);
+    await tester.pumpAndSettle();
+    verify(() => productBloc.add(any(that: isA<CreateProductRequested>()))).called(1);
+    expect(find.text('Sucre'), findsNothing);
     expectCursorIn(tester, AppTexts.productName);
   }, variant: windows);
 
@@ -166,6 +184,19 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     expect(find.text('Transport').hitTestable(), findsOneWidget);
+    await tester.tap(find.text('Transport').hitTestable());
+    await tester.pumpAndSettle();
+
+    // Saisie en série : « Ajouter » garde la catégorie et y ramène le curseur.
+    await tester.enterText(find.descendant(of: find.byType(Dialog), matching: find.byType(TextFormField)).last, '500');
+    await tester.pump();
+    await tester.tap(addInDialog, kind: PointerDeviceKind.mouse);
+    await tester.pumpAndSettle();
+    verify(() => expenseBloc.add(any(that: isA<CreateExpenseRequested>()))).called(1);
+    final category = tester.element(find.byType(DropdownButtonFormField<ExpenseCategory>));
+    var inside = false;
+    primaryFocus!.context!.visitAncestorElements((e) => !(inside = e == category));
+    expect(inside, isTrue);
   }, variant: windows);
 
   testWidgets('envoi d\'un transfert : liste des boutiques, ouverte par Entrée', (tester) async {

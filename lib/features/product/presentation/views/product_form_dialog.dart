@@ -28,6 +28,7 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
   late final TextEditingController _alertThreshold;
   late final TextEditingController _description;
   late final TextEditingController _barcode;
+  final _nameFocus = FocusNode();
 
   bool get _isEdit => widget.product != null;
 
@@ -51,6 +52,7 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
     _alertThreshold.dispose();
     _description.dispose();
     _barcode.dispose();
+    _nameFocus.dispose();
     super.dispose();
   }
 
@@ -82,6 +84,8 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
       _alertThreshold.text = '0';
       _description.clear();
       _barcode.clear();
+      // Saisie en série : prêt pour l'article suivant.
+      _nameFocus.requestFocus();
     }
   }
 
@@ -135,6 +139,7 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                 label: AppTexts.productName,
                 hint: 'Ex : Cahier 100 pages',
                 autofocus: true,
+                focusNode: _nameFocus,
                 validator: (v) => v == null || v.trim().isEmpty ? AppTexts.emptyField : null,
               ),
             ),
@@ -211,6 +216,7 @@ class _FormField extends StatelessWidget {
     this.inputFormatters,
     this.validator,
     this.autofocus = false,
+    this.focusNode,
   });
 
   final TextEditingController controller;
@@ -220,6 +226,7 @@ class _FormField extends StatelessWidget {
   final List<TextInputFormatter>? inputFormatters;
   final String? Function(String?)? validator;
   final bool autofocus;
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) {
@@ -236,6 +243,7 @@ class _FormField extends StatelessWidget {
             inputFormatters: inputFormatters,
             validator: validator,
             autofocus: autofocus,
+            focusNode: focusNode,
             style: AppTextStyles.input,
             decoration: InputDecoration(
               hintText: hint,

@@ -231,6 +231,7 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
   destination, la première modifiable), liste des catégories, des boutiques ou choix des articles (dépense,
   transfert, promotion), qu'Entrée ouvre. Testé (`form_dialogs_focus_test.dart`) ; pas vérifié dans l'app
   lancée.
-- [ ] **35. Saisie en série — curseur perdu après « Ajouter »** (vu au point 34, à la lecture du code) :
+- [x] **35. Saisie en série — curseur perdu après « Ajouter »** (vu au point 34, à la lecture du code) :
   les fenêtres article et dépense restent ouvertes et se vident après un ajout, mais rien ne ramène le
-  curseur au premier champ.
+  curseur au premier champ. — Corrigé : il revient au nom de l'article ou à la liste des catégories (la
+  catégorie choisie est gardée). Testé (`form_dialogs_focus_test.dart`) ; pas vérifié dans l'app lancée.

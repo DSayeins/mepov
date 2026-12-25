@@ -26,6 +26,7 @@ class _ExpenseFormDialogState extends State<_ExpenseFormDialog> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _description;
   late final TextEditingController _amount;
+  final _categoryFocus = FocusNode();
   ExpenseCategory? _selectedCategory;
   late PaymentMethod _method = widget.expense?.paymentMethod ?? PaymentMethod.cash;
 
@@ -52,6 +53,7 @@ class _ExpenseFormDialogState extends State<_ExpenseFormDialog> {
   void dispose() {
     _description.dispose();
     _amount.dispose();
+    _categoryFocus.dispose();
     super.dispose();
   }
 
@@ -89,6 +91,8 @@ class _ExpenseFormDialogState extends State<_ExpenseFormDialog> {
 
       _description.clear();
       _amount.clear();
+      // Saisie en série : prêt pour la dépense suivante (la catégorie choisie est gardée).
+      _categoryFocus.requestFocus();
     }
   }
 
@@ -110,6 +114,7 @@ class _ExpenseFormDialogState extends State<_ExpenseFormDialog> {
                 const SizedBox(height: AppSpacing.xxl),
                 _CategoryDropdown(
                   initialCategoryName: widget.expense?.category,
+                  focusNode: _categoryFocus,
                   onChanged: (c) => setState(() => _selectedCategory = c),
                 ),
                 const SizedBox(height: AppSpacing.md),
@@ -156,10 +161,11 @@ class _ExpenseFormDialogState extends State<_ExpenseFormDialog> {
 // ─────────────────────────────────────────────
 
 class _CategoryDropdown extends StatefulWidget {
-  const _CategoryDropdown({required this.onChanged, this.initialCategoryName});
+  const _CategoryDropdown({required this.onChanged, required this.focusNode, this.initialCategoryName});
 
   final String? initialCategoryName;
   final ValueChanged<ExpenseCategory?> onChanged;
+  final FocusNode focusNode;
 
   @override
   State<_CategoryDropdown> createState() => _CategoryDropdownState();
@@ -189,6 +195,7 @@ class _CategoryDropdownState extends State<_CategoryDropdown> {
               child: DropdownButtonFormField<ExpenseCategory>(
                 initialValue: _value,
                 autofocus: true,
+                focusNode: widget.focusNode,
                 hint: Text(AppTexts.expenseCategorySelectHint, style: AppTextStyles.inputHint),
                 isExpanded: true,
                 validator: (v) => v == null ? AppTexts.emptyField : null,
