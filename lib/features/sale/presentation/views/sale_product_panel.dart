@@ -31,6 +31,7 @@ class SaleProductPanel extends StatefulWidget {
 
 class _SaleProductPanelState extends State<SaleProductPanel> {
   final _searchCtrl = TextEditingController();
+  final _searchFocus = FocusNode();
   String _query = '';
 
   /// « 3*riz » : 3 unités de « riz ». Trois chiffres au plus : un code-barres suivi de « * » n'est pas une
@@ -53,6 +54,7 @@ class _SaleProductPanelState extends State<SaleProductPanel> {
   @override
   void dispose() {
     _searchCtrl.dispose();
+    _searchFocus.dispose();
     super.dispose();
   }
 
@@ -67,7 +69,11 @@ class _SaleProductPanelState extends State<SaleProductPanel> {
           const SizedBox(height: AppSpacing.lg),
           _buildSearch(),
           const SizedBox(height: AppSpacing.lg),
-          Expanded(child: _buildTable(context)),
+          // Un clic hors du champ lui retire le focus : il y revient, pour que le scan suivant soit saisi.
+          // Au clavier (Tab, Entrée sur « + »), le focus ne bouge pas.
+          Expanded(
+            child: Listener(onPointerUp: (_) => _searchFocus.requestFocus(), child: _buildTable(context)),
+          ),
         ],
       ),
     );
@@ -101,6 +107,7 @@ class _SaleProductPanelState extends State<SaleProductPanel> {
   Widget _buildSearch() {
     return AppSearchField(
       controller: _searchCtrl,
+      focusNode: _searchFocus,
       width: null,
       hint: AppTexts.saleSearchHint,
       autofocus: true,

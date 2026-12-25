@@ -1,4 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -187,6 +188,24 @@ void main() {
     });
   });
 
+  testWidgets('clic sur un article (ligne ou « + ») : le focus revient dans la recherche, scan suivant saisi', (
+    tester,
+  ) async {
+    await pumpPanel(tester, refund: false, products: [oil]);
+    final focus = tester.widget<EditableText>(find.byType(EditableText)).focusNode;
+    for (final target in [find.text('Huile 1 L'), find.byIcon(Icons.add_rounded)]) {
+      await tester.enterText(find.byType(TextField), 'hui');
+      await tester.pump();
+      await tester.tap(target, kind: PointerDeviceKind.mouse);
+      await tester.pump();
+      verify(() => cartBloc.add(any())).called(1);
+      expect(focus.hasFocus, isTrue);
+      // Texte sélectionné : le code scanné le remplace au lieu de s'y ajouter.
+      final value = tester.widget<TextField>(find.byType(TextField)).controller!.value;
+      expect(value.selection.textInside(value.text), 'hui');
+    }
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
   testWidgets('la croix (bouton « Effacer la recherche ») vide la recherche', (tester) async {
     await pumpPanel(tester, refund: false, products: [oil]);
     await tester.enterText(find.byType(TextField), 'huile');
@@ -217,6 +236,8 @@ void main() {
     focus.requestFocus();
     await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    expect(focus.hasFocus, isTrue, reason: 'le focus reste sur le bouton');
 
     final added = verify(() => cartBloc.add(captureAny())).captured.single as AddToCartRequested;
     expect(added.dto.productId, 'p2');

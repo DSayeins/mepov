@@ -19,6 +19,7 @@ class AppSearchField extends StatefulWidget {
     this.autofocus = false,
     this.onSubmitted,
     this.controller,
+    this.focusNode,
   });
 
   /// Valeur initiale.
@@ -36,6 +37,9 @@ class AppSearchField extends StatefulWidget {
 
   /// Pour lire ou vider la saisie depuis l'écran ; [query] est alors ignoré. Libéré par l'écran.
   final TextEditingController? controller;
+
+  /// Pour remettre le focus dans le champ depuis l'écran, qui le libère.
+  final FocusNode? focusNode;
 
   @override
   State<AppSearchField> createState() => _AppSearchFieldState();
@@ -92,6 +96,7 @@ class _AppSearchFieldState extends State<AppSearchField> {
           label: _hasText ? widget.hint : null,
           child: TextField(
             controller: _ctrl,
+            focusNode: widget.focusNode,
             autofocus: widget.autofocus,
             onChanged: widget.onChanged,
             onSubmitted: onSubmitted == null

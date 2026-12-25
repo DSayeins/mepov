@@ -206,6 +206,11 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
   fenêtre, de message et d'`AppBar`, et dans `SalePaymentLine`. Contrôlé avec la vraie police : aucun
   débordement (panier, paiements, réduction, mouvements). Testé (`app_theme_test.dart`) ; pas vérifié dans
   l'app lancée.
-- [ ] **31. Caisse — curseur perdu après un clic** (vu au point 8, essai en mode Windows) : cliquer sur un
+- [x] **31. Caisse — curseur perdu après un clic** (vu au point 8, essai en mode Windows) : cliquer sur un
   article retire le focus du champ de recherche ; le scan suivant n'est pas saisi tant qu'on n'a pas
-  recliqué dans le champ.
+  recliqué dans le champ. — Corrigé : après un clic dans la liste des articles, le focus revient dans la
+  recherche, texte sélectionné (le scan suivant le remplace) ; au clavier, il reste sur le bouton. Testé en
+  mode Windows ; pas vérifié dans l'app lancée.
+- [ ] **32. Caisse — curseur perdu après un clic dans le panier** (vu au point 31, essai en mode Windows) :
+  même défaut après un clic sur un mode de paiement, sur « + » du panier ou sur Valider ; après une vente
+  validée à la souris, le premier scan de la vente suivante n'est pas saisi.
