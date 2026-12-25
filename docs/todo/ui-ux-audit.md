@@ -218,7 +218,13 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
   Entrée, vente enregistrée, fenêtre fermée) ; cette règle remplace la correction du point 31. Un champ, un
   bouton atteint au clavier, une fenêtre et le menu des modes (paiement en plusieurs modes) gardent le
   leur. Testé sur l'écran entier en mode Windows (`sale_focus_test.dart`) ; pas vérifié dans l'app lancée.
-- [ ] **33. Fenêtres de saisie — premier champ sans le curseur** (vu au point 32) : dans `showFormDialog`,
+- [x] **33. Fenêtres de saisie — premier champ sans le curseur** (vu au point 32) : dans `showFormDialog`,
   le focus placé à l'ouverture (rétablissement d'Échap) prend la place de l'`autofocus` des champs. Il faut
-  cliquer avant de taper : remise, client, catégorie de dépense, encaissement d'un crédit, serveur, choix
-  des articles d'une promotion ou d'un transfert (à vérifier pour ces deux derniers).
+  cliquer avant de taper : remise, client, catégorie de dépense, encaissement d'un crédit, serveur
+  (jeton). Les choix d'articles et de client, ouverts autrement, n'étaient pas touchés. — Corrigé dans
+  `showFormDialog` : le champ `autofocus` l'emporte, la fenêtre ne prend le focus que si personne ne l'a ;
+  Échap marche aussi après un clic hors du champ. Testé (fenêtre commune, remise, encaissement) ; pas
+  vérifié dans l'app lancée.
+- [ ] **34. Fenêtres sans curseur prévu au départ** (vu au point 33) : article, dépense, mouvement, envoi
+  d'un transfert, promotion, utilisateur et ajout d'un serveur n'ont pas d'`autofocus` sur leur premier
+  champ.

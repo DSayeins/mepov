@@ -145,7 +145,7 @@ void main() {
   testWidgets('fenêtre ouverte : elle garde le curseur, rendu à la recherche à sa fermeture', (tester) async {
     await pumpScreen(tester);
     await click(tester, find.text(AppTexts.saleGlobalDiscount));
-    expect(searchFocused(tester), isFalse);
+    expect(focused(tester, find.descendant(of: find.byType(Dialog), matching: find.byType(EditableText))), isTrue);
 
     await click(tester, find.text(AppTexts.cancel));
     expect(searchFocused(tester), isTrue);

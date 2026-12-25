@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,6 +28,9 @@ void main() {
     expect(find.byType(AlertDialog), findsOneWidget);
   }
 
+  bool fieldFocused(WidgetTester tester) =>
+      tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasPrimaryFocus;
+
   testWidgets('un clic à côté ne ferme pas', (tester) async {
     await open(tester);
     await tester.tapAt(const Offset(5, 5));
@@ -43,8 +47,19 @@ void main() {
 
   testWidgets('Échap ferme aussi quand un champ a le focus', (tester) async {
     await open(tester, withField: true);
+    expect(fieldFocused(tester), isTrue);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsNothing);
   });
+
+  testWidgets('Échap ferme encore après un clic hors du champ (Windows)', (tester) async {
+    await open(tester, withField: true);
+    await tester.tapAt(const Offset(5, 5), kind: PointerDeviceKind.mouse);
+    await tester.pumpAndSettle();
+    expect(fieldFocused(tester), isFalse);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 }

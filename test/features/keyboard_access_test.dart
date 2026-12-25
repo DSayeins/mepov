@@ -172,6 +172,7 @@ void main() {
     when(() => bloc.state).thenReturn(PaymentInitial());
     sl.registerFactory<PaymentBloc>(() => bloc);
     await pumpDialog(tester, (c) => showPaymentDialog(context: c, client: debtor));
+    expect(tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasPrimaryFocus, isTrue);
     await tester.enterText(find.byType(EditableText), '3000');
 
     await press(tester, find.text(AppTexts.saleCard), LogicalKeyboardKey.space);
