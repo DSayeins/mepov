@@ -428,6 +428,10 @@ class AppTexts {
   static const String closureExpected = 'Espèces attendues';
   static const String closureCounted = 'Espèces comptées';
   static const String closureCountedHint = 'Montant compté dans le tiroir';
+  static const String closureCountSubmit = 'Valider le comptage';
+  static const String closureRecount = 'Recompter';
+  static const String closureBlind =
+      'Comptez les espèces du tiroir : les montants attendus s\'affichent une fois le comptage validé.';
   static const String closureGap = 'Écart';
   static const String closureReason = 'Motif';
   static const String closureReasonHint = 'Aucun motif';

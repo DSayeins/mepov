@@ -83,8 +83,12 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
 - [x] **10. État vide générique** : une recherche sans résultat affiche « Aucune donnée » au lieu de
   « Aucun article pour "…" » avec une action pour effacer. — Fait : point 7 de `app-table.md`
   (« Aucun résultat » ; la croix du champ de recherche efface la saisie).
-- [ ] **11. Clôture — espèces attendues affichées avant le comptage** : à trancher côté métier ; un
-  comptage à l'aveugle les masquerait jusqu'à la saisie.
+- [x] **11. Clôture — espèces attendues affichées avant le comptage** : à trancher côté métier ; un
+  comptage à l'aveugle les masquerait jusqu'à la saisie. — Décidé le 2026-12-25 : les cacher. Le montant
+  compté est saisi puis validé (« Valider le comptage ») ; avant cela, ni montant (les détails permettraient
+  de recalculer l'attendu) ni écart. « Recompter » reste possible après l'affichage : le premier comptage
+  n'est ni figé ni enregistré. Tous les rôles sont concernés. Testé (`closure_screen_test.dart`) ; pas
+  vérifié dans l'app lancée.
 - [x] **12. Connexion** (`auth_screen.dart`) : pas de focus initial sur l'identifiant, Entrée sur
   l'identifiant ne passe pas au mot de passe, erreur affichée par un `SnackBar` brut au lieu de
   `context.showSnackBar`. — Corrigé : focus sur l'identifiant à l'ouverture ; Entrée passe au mot de passe

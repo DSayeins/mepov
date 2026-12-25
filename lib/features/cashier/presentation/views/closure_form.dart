@@ -17,12 +17,24 @@ typedef ClosureSubmitCallback = void Function({required int counted, ClosureReas
 //  CLOSURE FORM
 // ─────────────────────────────────────────────
 
-/// Saisie des espèces comptées, écart en direct avec [expected], motif et commentaire si l'écart est non nul.
+/// Comptage à l'aveugle en deux temps : saisie des espèces comptées, puis, une fois le comptage validé, écart
+/// avec [expected], motif et commentaire si l'écart est non nul.
 class ClosureForm extends StatefulWidget {
-  const ClosureForm({super.key, required this.expected, required this.onSubmit, this.submitting = false});
+  const ClosureForm({
+    super.key,
+    required this.expected,
+    required this.countDone,
+    required this.onCountDoneChanged,
+    required this.onSubmit,
+    this.submitting = false,
+  });
 
   /// Espèces attendues dans le tiroir.
   final int expected;
+
+  /// Comptage validé : l'écart est affiché et la clôture peut être validée.
+  final bool countDone;
+  final ValueChanged<bool> onCountDoneChanged;
   final ClosureSubmitCallback onSubmit;
 
   /// Vrai pendant l'enregistrement : la validation est désactivée.
@@ -52,6 +64,10 @@ class _ClosureFormState extends State<ClosureForm> {
 
   int? get _counted => int.tryParse(_countedCtrl.text.replaceAll(RegExp(r'\D'), ''));
 
+  void _finishCount() {
+    if (_counted != null) widget.onCountDoneChanged(true);
+  }
+
   /// Demande confirmation (action définitive) puis envoie la clôture.
   void _confirm() {
     final counted = _counted;
@@ -73,8 +89,11 @@ class _ClosureFormState extends State<ClosureForm> {
   @override
   Widget build(BuildContext context) {
     final counted = _counted;
-    final gap = counted == null ? null : counted - widget.expected;
+    return widget.countDone && counted != null ? _buildResult(counted) : _buildCount(counted);
+  }
 
+  /// Premier temps : le montant compté, sans rien montrer de l'attendu ni de l'écart.
+  Widget _buildCount(int? counted) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -85,12 +104,42 @@ class _ClosureFormState extends State<ClosureForm> {
           hint: AppTexts.closureCountedHint,
           keyboardType: TextInputType.number,
           inputFormatters: [CurrencyInputFormatter()],
-          enabled: !widget.submitting,
           autofocus: true,
-          onSubmitted: (_) => _confirm(),
+          onSubmitted: (_) => _finishCount(),
         ),
-        if (gap != null) ...[const SizedBox(height: AppSpacing.md), _GapRow(gap: gap)],
-        if (gap != null && gap != 0) ...[
+        const SizedBox(height: AppSpacing.xl),
+        Align(
+          alignment: Alignment.centerRight,
+          child: FilledButton.icon(
+            onPressed: counted == null ? null : _finishCount,
+            icon: const Icon(Icons.check_rounded, size: 18),
+            label: const Text(AppTexts.closureCountSubmit),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Second temps : montant compté (figé), écart, motif et validation de la clôture.
+  Widget _buildResult(int counted) {
+    final gap = counted - widget.expected;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            const Expanded(child: Text(AppTexts.closureCounted, style: AppTextStyles.bodyMedium)),
+            TextButton(
+              onPressed: widget.submitting ? null : () => widget.onCountDoneChanged(false),
+              child: const Text(AppTexts.closureRecount),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Text(Convert.numberToDisplay(counted), style: AppTextStyles.amount),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.md),
+        _GapRow(gap: gap),
+        if (gap != 0) ...[
           const SizedBox(height: AppSpacing.lg),
           _buildReason(),
           const SizedBox(height: AppSpacing.lg),
@@ -107,7 +156,7 @@ class _ClosureFormState extends State<ClosureForm> {
         Align(
           alignment: Alignment.centerRight,
           child: FilledButton.icon(
-            onPressed: counted == null || widget.submitting ? null : _confirm,
+            onPressed: widget.submitting ? null : _confirm,
             icon: widget.submitting
                 ? const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2))
                 : const Icon(Icons.lock_outline_rounded, size: 18),

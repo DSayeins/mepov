@@ -52,6 +52,9 @@ class _ClosureViewState extends State<ClosureView> {
   bool _loading = true;
   bool _submitting = false;
 
+  /// Comptage à l'aveugle : les montants de la caisse restent cachés jusqu'à sa validation.
+  bool _countDone = false;
+
   /// Message d'un échec de chargement (affiché avec « Réessayer »).
   String? _loadError;
 
@@ -69,10 +72,12 @@ class _ClosureViewState extends State<ClosureView> {
     switch (state) {
       case ClosureInitial() || ClosureLoading():
         _loading = true;
+        _countDone = false;
         _submitting = false;
         _loadError = null;
       case ClosureReady(:final register):
         _register = register;
+        _countDone = false;
         _closure = null;
         _loading = false;
         _submitting = false;
@@ -157,7 +162,7 @@ class _ClosureViewState extends State<ClosureView> {
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _RegisterSummary(register: register),
+          _RegisterSummary(register: register, showAmounts: _countDone),
           const SizedBox(height: AppSpacing.lg),
           if (register.isEmpty)
             _Card(
@@ -165,7 +170,13 @@ class _ClosureViewState extends State<ClosureView> {
             )
           else
             _Card(
-              child: ClosureForm(expected: register.entry.cashBalance, submitting: _submitting, onSubmit: _submit),
+              child: ClosureForm(
+                expected: register.entry.cashBalance,
+                countDone: _countDone,
+                onCountDoneChanged: (done) => setState(() => _countDone = done),
+                submitting: _submitting,
+                onSubmit: _submit,
+              ),
             ),
         ],
       ),
@@ -244,11 +255,13 @@ class _PendingClosureBanner extends StatelessWidget {
 // ─────────────────────────────────────────────
 
 /// Caisse en cours : période, encaissements par mode, dépenses et remboursements (part espèces),
-/// nombres de ventes et de dépenses, espèces attendues.
+/// nombres de ventes et de dépenses, espèces attendues. Sans [showAmounts], aucun montant : les détails
+/// permettraient de recalculer les espèces attendues.
 class _RegisterSummary extends StatelessWidget {
-  const _RegisterSummary({required this.register});
+  const _RegisterSummary({required this.register, required this.showAmounts});
 
   final CurrentRegister register;
+  final bool showAmounts;
 
   @override
   Widget build(BuildContext context) {
@@ -258,7 +271,11 @@ class _RegisterSummary extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(AppTexts.closureSince(Convert.dateTimeToDisplay(register.start)), style: AppTextStyles.h3),
-          if (!register.isEmpty) ...[
+          if (!register.isEmpty && !showAmounts) ...[
+            const SizedBox(height: AppSpacing.md),
+            const Text(AppTexts.closureBlind, style: AppTextStyles.bodySm),
+          ],
+          if (!register.isEmpty && showAmounts) ...[
             const SizedBox(height: AppSpacing.md),
             Text(AppTexts.closurePaymentsByMethod.toUpperCase(), style: AppTextStyles.overline),
             for (final method in PaymentMethod.values)

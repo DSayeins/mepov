@@ -88,6 +88,14 @@ void main() {
 
   Finder countedField() => find.byKey(const Key('closure-counted'));
 
+  /// Saisit [amount] et valide le comptage.
+  Future<void> count(WidgetTester tester, String amount) async {
+    await tester.enterText(countedField(), amount);
+    await tester.pump();
+    await tester.tap(find.text(AppTexts.closureCountSubmit));
+    await tester.pumpAndSettle();
+  }
+
   testWidgets('clôture de la veille en attente : bandeau qui explique le blocage', (tester) async {
     when(() => closureGuard.pending).thenReturn(true);
     await pumpView(tester, ClosureReady(register));
@@ -101,24 +109,43 @@ void main() {
     expect(find.text(AppTexts.closurePendingTitle), findsNothing);
   });
 
-  testWidgets('caisse en cours : période, encaissements par mode et espèces attendues', (tester) async {
+  testWidgets('comptage à l\'aveugle : aucun montant ni écart avant sa validation, même en tapant', (tester) async {
     await pumpView(tester, ClosureReady(register));
+    await tester.enterText(countedField(), '7500');
+    await tester.pump();
 
-    expect(find.text(AppTexts.closureTitle), findsOneWidget);
     expect(find.text(AppTexts.closureSince('01/11/2026 08:30')), findsOneWidget);
+    expect(find.text(AppTexts.closureBlind), findsOneWidget);
+    for (final hidden in [AppTexts.closureExpected, AppTexts.closurePaymentsTotal, PaymentMethod.cash.label]) {
+      expect(find.text(hidden), findsNothing, reason: hidden);
+    }
+    // Attendu, encaissé en espèces, total, dépenses.
+    for (final amount in ['8 000', '10 000', '13 000', '2 000']) {
+      expect(find.text(amount), findsNothing, reason: amount);
+    }
+    expect(find.byKey(const Key('closure-gap')), findsNothing);
+    expect(find.text(AppTexts.closureReason), findsNothing);
+    expect(find.text(AppTexts.closureSubmit), findsNothing);
+  });
+
+  testWidgets('comptage validé (Entrée) : encaissements par mode et espèces attendues affichés', (tester) async {
+    await pumpView(tester, ClosureReady(register));
+    await tester.enterText(countedField(), '7500');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppTexts.closureBlind), findsNothing);
     expect(find.text(PaymentMethod.cash.label), findsOneWidget);
     expect(find.text(PaymentMethod.wave.label), findsOneWidget);
     expect(find.text(AppTexts.closureExpected), findsOneWidget);
     expect(find.text('8 000'), findsOneWidget);
+    expect(find.text('7 500'), findsOneWidget);
     expect(find.text(AppTexts.closureSubmit), findsOneWidget);
   });
 
-  testWidgets('écart en direct, en rouge ; motif visible seulement si l\'écart est non nul', (tester) async {
+  testWidgets('écart en rouge, avec motif ; « Recompter » recache les montants', (tester) async {
     await pumpView(tester, ClosureReady(register));
-    expect(find.text(AppTexts.closureReason), findsNothing);
-
-    await tester.enterText(countedField(), '7500');
-    await tester.pump();
+    await count(tester, '7500');
 
     final gap = tester.widget<Text>(find.byKey(const Key('closure-gap')));
     expect(gap.data, '-500');
@@ -126,9 +153,14 @@ void main() {
     expect(find.text(AppTexts.closureReason), findsOneWidget);
     expect(find.text(AppTexts.closureComment), findsOneWidget);
 
-    await tester.enterText(countedField(), '8000');
-    await tester.pump();
+    await tester.tap(find.text(AppTexts.closureRecount));
+    await tester.pumpAndSettle();
+    expect(find.text(AppTexts.closureExpected), findsNothing);
+    expect(find.byKey(const Key('closure-gap')), findsNothing);
+    final field = tester.widget<EditableText>(find.byType(EditableText));
+    expect((field.controller.text, field.focusNode.hasPrimaryFocus), ('7 500', true));
 
+    await count(tester, '8000');
     expect(tester.widget<Text>(find.byKey(const Key('closure-gap'))).data, '0');
     expect(find.text(AppTexts.closureReason), findsNothing);
     expect(find.text(AppTexts.closureComment), findsNothing);
@@ -137,8 +169,7 @@ void main() {
   testWidgets('validation après confirmation : montant, motif et commentaire envoyés', (tester) async {
     await pumpView(tester, ClosureReady(register));
 
-    await tester.enterText(countedField(), '7500');
-    await tester.pump();
+    await count(tester, '7500');
     await tester.tap(find.byKey(const Key('closure-reason')));
     await tester.pumpAndSettle();
     await tester.tap(find.text(ClosureReason.lossOrTheft.label).last);
@@ -161,8 +192,7 @@ void main() {
   testWidgets('écart nul : ni motif ni commentaire envoyés', (tester) async {
     await pumpView(tester, ClosureReady(register));
 
-    await tester.enterText(countedField(), '8000');
-    await tester.pump();
+    await count(tester, '8000');
     await tester.tap(find.text(AppTexts.closureSubmit));
     await tester.pumpAndSettle();
     await tester.tap(find.text(AppTexts.confirm));
@@ -171,13 +201,14 @@ void main() {
     verify(() => bloc.add(const ClosureSubmitted(counted: 8000))).called(1);
   });
 
-  testWidgets('sans montant compté, la validation est désactivée', (tester) async {
+  testWidgets('sans montant compté, le comptage ne peut pas être validé', (tester) async {
     await pumpView(tester, ClosureReady(register));
 
-    await tester.tap(find.text(AppTexts.closureSubmit));
+    await tester.tap(find.text(AppTexts.closureCountSubmit));
     await tester.pumpAndSettle();
 
-    expect(find.text(AppTexts.closureConfirmMessage), findsNothing);
+    expect(find.text(AppTexts.closureExpected), findsNothing);
+    expect(countedField(), findsOneWidget);
   });
 
   testWidgets('caisse vide : message, pas de formulaire ni de bouton de validation', (tester) async {
