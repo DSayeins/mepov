@@ -211,6 +211,14 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
   recliqué dans le champ. — Corrigé : après un clic dans la liste des articles, le focus revient dans la
   recherche, texte sélectionné (le scan suivant le remplace) ; au clavier, il reste sur le bouton. Testé en
   mode Windows ; pas vérifié dans l'app lancée.
-- [ ] **32. Caisse — curseur perdu après un clic dans le panier** (vu au point 31, essai en mode Windows) :
+- [x] **32. Caisse — curseur perdu après un clic dans le panier** (vu au point 31, essai en mode Windows) :
   même défaut après un clic sur un mode de paiement, sur « + » du panier ou sur Valider ; après une vente
-  validée à la souris, le premier scan de la vente suivante n'est pas saisi.
+  validée à la souris, le premier scan de la vente suivante n'est pas saisi. — Corrigé : dès que
+  plus rien n'a le focus dans l'écran de vente, il revient dans la recherche (clic, quantité validée par
+  Entrée, vente enregistrée, fenêtre fermée) ; cette règle remplace la correction du point 31. Un champ, un
+  bouton atteint au clavier, une fenêtre et le menu des modes (paiement en plusieurs modes) gardent le
+  leur. Testé sur l'écran entier en mode Windows (`sale_focus_test.dart`) ; pas vérifié dans l'app lancée.
+- [ ] **33. Fenêtres de saisie — premier champ sans le curseur** (vu au point 32) : dans `showFormDialog`,
+  le focus placé à l'ouverture (rétablissement d'Échap) prend la place de l'`autofocus` des champs. Il faut
+  cliquer avant de taper : remise, client, catégorie de dépense, encaissement d'un crédit, serveur, choix
+  des articles d'une promotion ou d'un transfert (à vérifier pour ces deux derniers).

@@ -49,10 +49,20 @@ class _SaleProductPanelState extends State<SaleProductPanel> {
   void initState() {
     super.initState();
     context.read<ProductBloc>().add(const LoadProductsRequested());
+    FocusManager.instance.addListener(_keepSearchFocus);
+  }
+
+  /// Quand plus rien n'a le focus dans l'écran de vente (clic hors d'un champ, montant ou quantité validés,
+  /// vente enregistrée), il revient dans la recherche : le scan suivant est saisi. Un champ, un bouton
+  /// atteint au clavier ou une fenêtre gardent le leur.
+  void _keepSearchFocus() {
+    final screen = _searchFocus.enclosingScope;
+    if (screen != null && FocusManager.instance.primaryFocus == screen) _searchFocus.requestFocus();
   }
 
   @override
   void dispose() {
+    FocusManager.instance.removeListener(_keepSearchFocus);
     _searchCtrl.dispose();
     _searchFocus.dispose();
     super.dispose();
@@ -69,11 +79,7 @@ class _SaleProductPanelState extends State<SaleProductPanel> {
           const SizedBox(height: AppSpacing.lg),
           _buildSearch(),
           const SizedBox(height: AppSpacing.lg),
-          // Un clic hors du champ lui retire le focus : il y revient, pour que le scan suivant soit saisi.
-          // Au clavier (Tab, Entrée sur « + »), le focus ne bouge pas.
-          Expanded(
-            child: Listener(onPointerUp: (_) => _searchFocus.requestFocus(), child: _buildTable(context)),
-          ),
+          Expanded(child: _buildTable(context)),
         ],
       ),
     );
