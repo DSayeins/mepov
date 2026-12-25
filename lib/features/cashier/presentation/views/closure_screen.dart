@@ -114,6 +114,11 @@ class _ClosureViewState extends State<ClosureView> {
     }
   }
 
+  void _onCounted(int? counted) {
+    setState(() => _countDone = counted != null);
+    if (counted != null) context.read<ClosureBloc>().add(ClosureCounted(counted));
+  }
+
   void _submit({required int counted, ClosureReason? reason, String? comment}) =>
       context.read<ClosureBloc>().add(ClosureSubmitted(counted: counted, reason: reason, comment: comment));
 
@@ -173,7 +178,7 @@ class _ClosureViewState extends State<ClosureView> {
               child: ClosureForm(
                 expected: register.entry.cashBalance,
                 countDone: _countDone,
-                onCountDoneChanged: (done) => setState(() => _countDone = done),
+                onCounted: _onCounted,
                 submitting: _submitting,
                 onSubmit: _submit,
               ),

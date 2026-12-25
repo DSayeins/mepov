@@ -24,7 +24,7 @@ class ClosureForm extends StatefulWidget {
     super.key,
     required this.expected,
     required this.countDone,
-    required this.onCountDoneChanged,
+    required this.onCounted,
     required this.onSubmit,
     this.submitting = false,
   });
@@ -34,7 +34,9 @@ class ClosureForm extends StatefulWidget {
 
   /// Comptage validé : l'écart est affiché et la clôture peut être validée.
   final bool countDone;
-  final ValueChanged<bool> onCountDoneChanged;
+
+  /// Montant du comptage validé ; null pour recompter.
+  final ValueChanged<int?> onCounted;
   final ClosureSubmitCallback onSubmit;
 
   /// Vrai pendant l'enregistrement : la validation est désactivée.
@@ -65,7 +67,7 @@ class _ClosureFormState extends State<ClosureForm> {
   int? get _counted => int.tryParse(_countedCtrl.text.replaceAll(RegExp(r'\D'), ''));
 
   void _finishCount() {
-    if (_counted != null) widget.onCountDoneChanged(true);
+    if (_counted != null) widget.onCounted(_counted);
   }
 
   /// Demande confirmation (action définitive) puis envoie la clôture.
@@ -130,7 +132,7 @@ class _ClosureFormState extends State<ClosureForm> {
           children: [
             const Expanded(child: Text(AppTexts.closureCounted, style: AppTextStyles.bodyMedium)),
             TextButton(
-              onPressed: widget.submitting ? null : () => widget.onCountDoneChanged(false),
+              onPressed: widget.submitting ? null : () => widget.onCounted(null),
               child: const Text(AppTexts.closureRecount),
             ),
             const SizedBox(width: AppSpacing.sm),

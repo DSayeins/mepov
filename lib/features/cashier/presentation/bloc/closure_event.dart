@@ -12,6 +12,16 @@ class ClosureLoadRequested extends ClosureEvent {
   const ClosureLoadRequested();
 }
 
+/// Comptage validé : l'attendu et l'écart sont désormais affichés.
+class ClosureCounted extends ClosureEvent {
+  const ClosureCounted(this.counted);
+
+  final int counted;
+
+  @override
+  List<Object?> get props => [counted];
+}
+
 /// Valide la clôture avec le montant compté.
 class ClosureSubmitted extends ClosureEvent {
   const ClosureSubmitted({required this.counted, this.reason, this.comment});

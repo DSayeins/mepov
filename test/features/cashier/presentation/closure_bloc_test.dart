@@ -104,6 +104,23 @@ void main() {
   );
 
   blocTest<ClosureBloc, ClosureState>(
+    'comptage avec écart : journalisé, état inchangé',
+    build: build,
+    seed: () => ClosureReady(register),
+    act: (b) => b.add(const ClosureCounted(700)),
+    expect: () => <ClosureState>[],
+    verify: (_) => verify(() => log.log(ActivityAction.cashierCounted, details: 'Compté 700 · Écart -300')).called(1),
+  );
+
+  blocTest<ClosureBloc, ClosureState>(
+    'comptage juste : rien au journal',
+    build: build,
+    seed: () => ClosureReady(register),
+    act: (b) => b.add(const ClosureCounted(1000)),
+    verify: (_) => verifyNever(() => log.log(any(), details: any(named: 'details'))),
+  );
+
+  blocTest<ClosureBloc, ClosureState>(
     'validation avec écart négatif : Submitting, Done et journal signé',
     setUp: () => stubClose(Right(closure(-1500))),
     build: build,

@@ -412,6 +412,7 @@ class AppTexts {
 
   static String closureLogJust(int number) => 'Z n°$number · Juste';
   static String closureLogGap(int number, String gap) => 'Z n°$number · Écart $gap';
+  static String closureLogCount(String counted, String gap) => 'Compté $counted · Écart $gap';
   static const String closureTitle = 'Clôture de caisse';
   static const String closurePendingTitle = 'Clôture de la veille à faire';
   static const String closurePendingMessage =
@@ -795,6 +796,7 @@ class AppTexts {
   static const String logActionServerDeleted          = 'Serveur supprimé';
   static const String logActionFirstSetupCompleted    = 'Configuration initiale terminée';
   static const String logActionCashierClosed          = 'Caisse clôturée';
+  static const String logActionCashierCounted         = 'Comptage avec écart';
   static const String logActionUnknown        = 'Action inconnue';
 
   // ───────────────────────────────────────────

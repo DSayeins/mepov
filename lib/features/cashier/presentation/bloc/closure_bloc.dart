@@ -25,6 +25,7 @@ class ClosureBloc extends Bloc<ClosureEvent, ClosureState> {
        _activityLogService = activityLogService,
        super(const ClosureInitial()) {
     on<ClosureLoadRequested>(_onLoad);
+    on<ClosureCounted>(_onCounted);
     on<ClosureSubmitted>(_onSubmit);
     on<TicketZPrintRequested>(_onPrint);
   }
@@ -38,6 +39,19 @@ class ClosureBloc extends Bloc<ClosureEvent, ClosureState> {
     emit(const ClosureLoading());
     final result = await _getCurrentRegister();
     result.fold((failure) => emit(ClosureFailure(failure.message)), (register) => emit(ClosureReady(register)));
+  }
+
+  /// Journalise un comptage avec écart dès son affichage : s'il est refait ensuite (« Recompter », ou écran
+  /// quitté puis rouvert), le premier montant reste consultable.
+  Future<void> _onCounted(ClosureCounted event, Emitter<ClosureState> emit) async {
+    final current = state;
+    if (current is! ClosureReady) return;
+    final gap = event.counted - current.register.entry.cashBalance;
+    if (gap == 0) return;
+    await _activityLogService.log(
+      ActivityAction.cashierCounted,
+      details: AppTexts.closureLogCount(Convert.numberToDisplay(event.counted), Convert.signedNumberToDisplay(gap)),
+    );
   }
 
   Future<void> _onSubmit(ClosureSubmitted event, Emitter<ClosureState> emit) async {

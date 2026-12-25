@@ -126,6 +126,7 @@ void main() {
     expect(find.byKey(const Key('closure-gap')), findsNothing);
     expect(find.text(AppTexts.closureReason), findsNothing);
     expect(find.text(AppTexts.closureSubmit), findsNothing);
+    verifyNever(() => bloc.add(any(that: isA<ClosureCounted>())));
   });
 
   testWidgets('comptage validé (Entrée) : encaissements par mode et espèces attendues affichés', (tester) async {
@@ -161,6 +162,8 @@ void main() {
     expect((field.controller.text, field.focusNode.hasPrimaryFocus), ('7 500', true));
 
     await count(tester, '8000');
+    // Chaque affichage de l'écart est transmis au bloc, qui journalise.
+    verifyInOrder([() => bloc.add(const ClosureCounted(7500)), () => bloc.add(const ClosureCounted(8000))]);
     expect(tester.widget<Text>(find.byKey(const Key('closure-gap'))).data, '0');
     expect(find.text(AppTexts.closureReason), findsNothing);
     expect(find.text(AppTexts.closureComment), findsNothing);
