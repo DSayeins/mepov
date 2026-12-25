@@ -11,6 +11,7 @@ import 'package:mepov/cores/helpers/convert.dart';
 import 'package:mepov/cores/models/payment_method.dart';
 import 'package:mepov/cores/models/sale.dart';
 import 'package:mepov/cores/models/sale_item.dart';
+import 'package:mepov/cores/widgets/app_pressable.dart';
 import 'package:mepov/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:mepov/features/client/presentation/bloc/client_bloc.dart';
 import 'package:mepov/features/product/presentation/bloc/product_bloc.dart';
@@ -259,6 +260,73 @@ void main() {
     await tester.pump();
 
     verify(() => saleBloc.add(any(that: isA<CreateSaleRequested>()))).called(1);
+  });
+
+  group('F1 à F5', () {
+    PaymentMethod? chosen(WidgetTester tester) => PaymentMethod.values
+        .where((m) => tester
+            .widget<AppPressable>(find.ancestor(of: find.text(m.label), matching: find.byType(AppPressable)).first)
+            .chosen!)
+        .firstOrNull;
+
+    testWidgets('choisissent le mode affiché sur le bouton, sans valider', (tester) async {
+      await pumpPanel(tester);
+      const keys = [
+        LogicalKeyboardKey.f1,
+        LogicalKeyboardKey.f2,
+        LogicalKeyboardKey.f3,
+        LogicalKeyboardKey.f4,
+        LogicalKeyboardKey.f5,
+      ];
+      for (final (i, method) in PaymentMethod.values.indexed) {
+        await tester.sendKeyEvent(keys[i]);
+        await tester.pumpAndSettle();
+        expect(chosen(tester), method);
+        final button = find.ancestor(of: find.text(method.label), matching: find.byType(AppPressable)).first;
+        expect(find.descendant(of: button, matching: find.text('F${i + 1}')), findsOneWidget);
+      }
+      verifyNever(() => saleBloc.add(any(that: isA<CreateSaleRequested>())));
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.f12);
+      final event = verify(() => saleBloc.add(captureAny(that: isA<CreateSaleRequested>()))).captured.single;
+      expect((event as CreateSaleRequested).sale.paymentMethod, PaymentMethod.wave);
+    });
+
+    testWidgets('Alt+F4 ne choisit rien', (tester) async {
+      await pumpPanel(tester);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.f4);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+      await tester.pumpAndSettle();
+      expect(chosen(tester), isNull);
+    });
+
+    testWidgets('sans effet si une fenêtre est ouverte', (tester) async {
+      await pumpPanel(tester);
+      await tester.tap(find.byTooltip(AppTexts.saleCartClear));
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.f1);
+      await tester.tap(find.text(AppTexts.cancel));
+      await tester.pumpAndSettle();
+      expect(chosen(tester), isNull);
+    });
+
+    testWidgets('sans effet en crédit et en plusieurs modes', (tester) async {
+      await pumpPanel(tester);
+      await tester.tap(find.text(AppTexts.saleSplitPayment));
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.f1);
+      await tester.tap(find.text(AppTexts.saleSinglePayment));
+      await tester.pumpAndSettle();
+      // « Un seul mode » repart sans choix ; en crédit, F1 ne prépare pas non plus de mode.
+      expect(chosen(tester), isNull);
+      await tester.tap(find.text(AppTexts.saleCredit).first);
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.f1);
+      await tester.pumpAndSettle();
+      expect(find.text(AppTexts.saleMissingClient), findsOneWidget);
+      expect(find.text(AppTexts.salePaymentKey(1)), findsNothing);
+    });
   });
 
   testWidgets('F12 sans mode de paiement : rien ne se passe', (tester) async {

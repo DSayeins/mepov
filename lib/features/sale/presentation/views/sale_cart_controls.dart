@@ -177,6 +177,15 @@ class _PaymentGrid extends StatelessWidget {
   final PaymentMethod? selected;
   final ValueChanged<PaymentMethod> onChanged;
 
+  /// Touches F1 à F5, dans l'ordre d'affichage ; écrites sur les boutons.
+  static final shortcuts = {
+    LogicalKeyboardKey.f1: PaymentMethod.cash,
+    LogicalKeyboardKey.f2: PaymentMethod.card,
+    LogicalKeyboardKey.f3: PaymentMethod.nita,
+    LogicalKeyboardKey.f4: PaymentMethod.amana,
+    LogicalKeyboardKey.f5: PaymentMethod.wave,
+  };
+
   static const _rows = [
     [
       (PaymentMethod.cash, AppTexts.saleCash, Icons.payments_outlined),
@@ -204,6 +213,7 @@ class _PaymentGrid extends StatelessWidget {
                   child: _PaymentButton(
                     method: method,
                     label: label,
+                    shortcut: AppTexts.salePaymentKey(shortcuts.values.toList().indexOf(method) + 1),
                     icon: icon,
                     selected: selected == method,
                     onTap: () => onChanged(method),
@@ -222,6 +232,7 @@ class _PaymentButton extends StatefulWidget {
   const _PaymentButton({
     required this.method,
     required this.label,
+    required this.shortcut,
     required this.icon,
     required this.selected,
     required this.onTap,
@@ -229,6 +240,9 @@ class _PaymentButton extends StatefulWidget {
 
   final PaymentMethod method;
   final String label;
+
+  /// Touche qui choisit ce mode, écrite sur le bouton.
+  final String shortcut;
   final IconData icon;
   final bool selected;
   final VoidCallback onTap;
@@ -284,6 +298,11 @@ class _PaymentButtonState extends State<_PaymentButton> {
                   fontWeight: widget.selected ? FontWeight.w600 : FontWeight.w400,
                   color: widget.selected ? color : AppColors.textSecondary,
                 ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Text(
+                widget.shortcut,
+                style: AppTextStyles.badge.copyWith(color: widget.selected ? color : AppColors.textMuted),
               ),
             ],
           ),

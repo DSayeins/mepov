@@ -312,7 +312,7 @@ class AppTexts {
   static const String saleCartEmptySubtitle = 'Ajoutez des produits pour commencer';
   static const String saleCartClear = 'Vider le panier';
   static const String saleCartClearConfirm = 'Retirer tous les articles du panier ?';
-  static const String saleSearchHint = 'Rechercher un article ou scanner un code-barres';
+  static const String saleSearchHint = 'Rechercher ou scanner un article (« 3* » devant : 3 unités)';
   static const String saleScanNotFound = 'Aucun article ne correspond à ce code';
   static const String saleOutOfStock = 'Stock insuffisant';
   static const String saleCashReceived = 'Montant reçu';
@@ -342,6 +342,7 @@ class AppTexts {
   static const String saleQuantityIncrease = 'Augmenter la quantité';
   static const String saleQuantityDecrease = 'Diminuer la quantité';
   static const String saleConfirmKey = 'F12';
+  static String salePaymentKey(int number) => 'F$number';
   static const String saleMissingMethod = 'Choisissez un mode de paiement';
   static const String saleMissingClient = 'Choisissez un client pour la vente à crédit';
   static const String saleMissingDownPayment = 'L\'acompte doit être inférieur au total';

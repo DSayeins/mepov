@@ -18,6 +18,7 @@ class AppSearchField extends StatefulWidget {
     this.hint = AppTexts.search,
     this.autofocus = false,
     this.onSubmitted,
+    this.controller,
   });
 
   /// Valeur initiale.
@@ -33,6 +34,9 @@ class AppSearchField extends StatefulWidget {
   /// reste dans le champ pour enchaîner les codes.
   final bool Function(String)? onSubmitted;
 
+  /// Pour lire ou vider la saisie depuis l'écran ; [query] est alors ignoré. Libéré par l'écran.
+  final TextEditingController? controller;
+
   @override
   State<AppSearchField> createState() => _AppSearchFieldState();
 }
@@ -44,8 +48,8 @@ class _AppSearchFieldState extends State<AppSearchField> {
   @override
   void initState() {
     super.initState();
-    _ctrl = TextEditingController(text: widget.query);
-    _hasText = widget.query.isNotEmpty;
+    _ctrl = widget.controller ?? TextEditingController(text: widget.query);
+    _hasText = _ctrl.text.isNotEmpty;
     _ctrl.addListener(_onText);
   }
 
@@ -55,7 +59,8 @@ class _AppSearchFieldState extends State<AppSearchField> {
 
   @override
   void dispose() {
-    _ctrl.dispose();
+    _ctrl.removeListener(_onText);
+    if (widget.controller == null) _ctrl.dispose();
     super.dispose();
   }
 

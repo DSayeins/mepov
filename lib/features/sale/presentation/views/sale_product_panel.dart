@@ -30,12 +30,30 @@ class SaleProductPanel extends StatefulWidget {
 }
 
 class _SaleProductPanelState extends State<SaleProductPanel> {
+  final _searchCtrl = TextEditingController();
   String _query = '';
+
+  /// « 3*riz » : 3 unités de « riz ». Trois chiffres au plus : un code-barres suivi de « * » n'est pas une
+  /// quantité.
+  static final _quantityPrefix = RegExp(r'^\s*(\d{1,3})\s*\*(.*)$');
+
+  /// Quantité demandée devant « * » (null sans quantité valable), et texte à rechercher.
+  static (int?, String) _parse(String query) {
+    final match = _quantityPrefix.firstMatch(query);
+    final quantity = match == null ? 0 : int.parse(match.group(1)!);
+    return quantity > 0 ? (quantity, match!.group(2)!.trim()) : (null, query.trim());
+  }
 
   @override
   void initState() {
     super.initState();
     context.read<ProductBloc>().add(const LoadProductsRequested());
+  }
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
   }
 
   @override
@@ -82,7 +100,7 @@ class _SaleProductPanelState extends State<SaleProductPanel> {
 
   Widget _buildSearch() {
     return AppSearchField(
-      query: _query,
+      controller: _searchCtrl,
       width: null,
       hint: AppTexts.saleSearchHint,
       autofocus: true,
@@ -98,9 +116,9 @@ class _SaleProductPanelState extends State<SaleProductPanel> {
   }
 
   /// Entrée dans la recherche (ou douchette : code puis Entrée) : ajoute l'article dont le code-barres
-  /// correspond exactement, sinon l'unique résultat. Retourne vrai si la recherche doit être vidée.
+  /// correspond exactement, sinon l'unique résultat, dans la quantité écrite devant « * ». Retourne vrai si la recherche doit être vidée.
   bool _onSubmitted(String query) {
-    final q = query.trim();
+    final (quantity, q) = _parse(query);
     final productState = context.read<ProductBloc>().state;
     if (q.isEmpty || productState is! ProductLoaded) return false;
 
@@ -111,18 +129,27 @@ class _SaleProductPanelState extends State<SaleProductPanel> {
       if (results.isEmpty) context.showSnackBar(AppTexts.saleScanNotFound, type: SnackBarType.error);
       return false;
     }
-    return _addProduct(results.single);
+    return _addProduct(results.single, quantity ?? 1);
   }
 
-  /// Ajoute [p] au panier, ou augmente sa quantité s'il y est déjà ; hors remboursement, dans la
+  /// Clic sur une ligne ou sur « + » : même quantité que devant « * » ; la recherche est alors vidée, pour
+  /// ne pas l'ajouter deux fois.
+  void _onProductTap(Product p) {
+    final (quantity, _) = _parse(_query);
+    if (!_addProduct(p, quantity ?? 1) || quantity == null) return;
+    _searchCtrl.clear();
+    setState(() => _query = '');
+  }
+
+  /// Ajoute [added] unités de [p] au panier, en plus de celles qui y sont déjà ; hors remboursement, dans la
   /// limite du stock. Retourne vrai si l'article a été ajouté.
-  bool _addProduct(Product p) {
+  bool _addProduct(Product p, int added) {
     final cartBloc = context.read<CartBloc>();
     final cartState = cartBloc.state;
     final inCart = cartState is CartReady
         ? cartState.items.where((i) => i.productId == p.id).firstOrNull
         : null;
-    final quantity = (inCart?.quantity ?? 0) + 1;
+    final quantity = (inCart?.quantity ?? 0) + added;
     if (!widget.refund && quantity > p.quantity) {
       context.showSnackBar(AppTexts.saleOutOfStock, type: SnackBarType.error);
       return false;
@@ -132,7 +159,7 @@ class _SaleProductPanelState extends State<SaleProductPanel> {
     } else {
       cartBloc.add(
         AddToCartRequested(
-          SaleItem(productId: p.id, productName: p.name, quantity: 1, unitPrice: p.price, id: '', saleId: ''),
+          SaleItem(productId: p.id, productName: p.name, quantity: added, unitPrice: p.price, id: '', saleId: ''),
         ),
       );
     }
@@ -144,9 +171,8 @@ class _SaleProductPanelState extends State<SaleProductPanel> {
       builder: (context, productState) {
         final isLoading = productState is ProductLoading || productState is ProductInitial;
         final all = productState is ProductLoaded ? productState.products : <Product>[];
-        final products = _query.isEmpty
-            ? all
-            : all.where((p) => _matches(p, _query)).toList();
+        final (_, search) = _parse(_query);
+        final products = search.isEmpty ? all : all.where((p) => _matches(p, search)).toList();
 
         return BlocBuilder<CartBloc, CartState>(
           builder: (context, cartState) {
@@ -157,9 +183,9 @@ class _SaleProductPanelState extends State<SaleProductPanel> {
               items: products,
               emptyIcon: Icons.inventory_2_outlined,
               emptyTitle: AppTexts.noData,
-              isFiltered: _query.isNotEmpty && all.isNotEmpty,
+              isFiltered: search.isNotEmpty && all.isNotEmpty,
               rowHeight: 52,
-              onRowTap: (p) => _addProduct(p),
+              onRowTap: _onProductTap,
               columns: [
                 AppTableColumn(
                   label: AppTexts.productName,
@@ -188,7 +214,7 @@ class _SaleProductPanelState extends State<SaleProductPanel> {
                 if (p.isOutOfStock && !widget.refund) return [];
                 // Déjà au panier : la coche le signale, le bouton augmente la quantité.
                 final inCart = cartState is CartReady && cartState.contains(p.id);
-                return [if (inCart) const _InCartIndicator(), _AddProductButton(onTap: () => _addProduct(p))];
+                return [if (inCart) const _InCartIndicator(), _AddProductButton(onTap: () => _onProductTap(p))];
               },
             );
           },

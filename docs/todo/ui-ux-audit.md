@@ -68,10 +68,15 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
   Espace, contour au focus, info-bulle « Ajouter au panier ») ; croix d'effacement d'`AppSearchField` et
   de la recherche de la caisse en `IconButton` (« Effacer la recherche »). Testé (caisse) ;
   `AppSearchField` n'a pas de test.
-- [ ] **8. Raccourcis caisse incomplets** : pas d'Échap pour vider la recherche, pas de touches pour
+- [x] **8. Raccourcis caisse incomplets** : pas d'Échap pour vider la recherche, pas de touches pour
   les modes de paiement ni de quantité rapide (`3*code`). F12 n'est visible qu'en info-bulle : l'écrire
   sur le bouton. En partie fait : Échap vide la recherche de la caisse (le focus y reste) ; « F12 » écrit
-  sur le bouton Valider. Testé. Restent, à décider : touches des modes de paiement, quantité rapide.
+  sur le bouton Valider. Testé. Puis, décidé le 2026-12-25 : F1 à F5
+  choisissent Espèces, Carte, Nita, Amana, Wave (écrits sur les boutons ; sans valider ; sans effet en
+  crédit, en plusieurs modes, avec Alt/Ctrl/Maj ou si une fenêtre est ouverte) ; « 3* » devant un nom ou un
+  code ajoute 3 unités (1 à 999, dans la limite du stock), à Entrée, au scan ou au clic, qui vide alors la
+  recherche ; l'indication du champ le dit. Testé, sans débordement à 1366 × 720 ; pas vérifié dans l'app
+  lancée ni avec une douchette.
 - [x] **9. Total à payer peu visible** : 20 px × facteur d'échelle, comme un titre h1. Sur une caisse,
   il doit dominer (28 à 36 px). — Corrigé : 30 px × facteur d'échelle (24 à 36 selon la hauteur de
   l'écran). Testé. En vérifiant la largeur minimale, débordement trouvé ailleurs : point 27.
@@ -201,3 +206,6 @@ l'harmonisation des boutons et des snackbars (13, 14), puis le reste.
   fenêtre, de message et d'`AppBar`, et dans `SalePaymentLine`. Contrôlé avec la vraie police : aucun
   débordement (panier, paiements, réduction, mouvements). Testé (`app_theme_test.dart`) ; pas vérifié dans
   l'app lancée.
+- [ ] **31. Caisse — curseur perdu après un clic** (vu au point 8, essai en mode Windows) : cliquer sur un
+  article retire le focus du champ de recherche ; le scan suivant n'est pas saisi tant qu'on n'a pas
+  recliqué dans le champ.

@@ -138,6 +138,55 @@ void main() {
     expect(added.dto.productId, 'p2');
   });
 
+  group('quantité rapide « 3* »', () {
+    String search(WidgetTester tester) => tester.widget<TextField>(find.byType(TextField)).controller!.text;
+
+    testWidgets('3*code : ajoute 3 unités et vide la recherche', (tester) async {
+      await pumpPanel(tester, refund: false, products: [outOfStock, oil]);
+      await scan(tester, '3*3017620422003');
+
+      final added = verify(() => cartBloc.add(captureAny())).captured.single as AddToCartRequested;
+      expect((added.dto.productId, added.dto.quantity), ('p2', 3));
+      expect(search(tester), isEmpty);
+    });
+
+    testWidgets("s'ajoute à la quantité du panier", (tester) async {
+      await pumpPanel(tester, refund: false, products: [oil], cart: [oilInCart]);
+      await scan(tester, '3*huile');
+      verify(() => cartBloc.add(const CartQuantityUpdated(productId: 'p2', quantity: 4))).called(1);
+    });
+
+    testWidgets('stock dépassé : message, rien ajouté, saisie gardée', (tester) async {
+      await pumpPanel(tester, refund: false, products: [oil], cart: [oilInCart]);
+      await scan(tester, '10*huile');
+      expect(find.text(AppTexts.saleOutOfStock), findsOneWidget);
+      expect(search(tester), '10*huile');
+      verifyNever(() => cartBloc.add(any()));
+    });
+
+    testWidgets('la liste reste filtrée ; un clic ajoute 3 puis vide la recherche', (tester) async {
+      await pumpPanel(tester, refund: false, products: [outOfStock, oil]);
+      await tester.enterText(find.byType(TextField), '3*hui');
+      await tester.pump();
+      expect(find.text('Riz 5 kg'), findsNothing);
+
+      await tester.tap(find.text('Huile 1 L'));
+      await tester.pump();
+      final added = verify(() => cartBloc.add(captureAny())).captured.single as AddToCartRequested;
+      expect(added.dto.quantity, 3);
+      expect(search(tester), isEmpty);
+      expect(find.text('Riz 5 kg'), findsOneWidget);
+    });
+
+    testWidgets("« 3* » seul, « 0* » ou un code-barres devant « * » : rien n'est ajouté", (tester) async {
+      await pumpPanel(tester, refund: true, products: [oil]);
+      for (final text in ['3*', '0*huile', '3017620422003*huile']) {
+        await scan(tester, text);
+      }
+      verifyNever(() => cartBloc.add(any()));
+    });
+  });
+
   testWidgets('la croix (bouton « Effacer la recherche ») vide la recherche', (tester) async {
     await pumpPanel(tester, refund: false, products: [oil]);
     await tester.enterText(find.byType(TextField), 'huile');

@@ -98,15 +98,29 @@ class _SaleCartPanelState extends State<SaleCartPanel> {
     super.dispose();
   }
 
-  /// F12 valide la vente, où que soit le focus dans l'écran de vente ; ignorée si une fenêtre est ouverte.
+  /// F12 valide la vente, F1 à F5 choisissent le mode de paiement, où que soit le focus dans l'écran de
+  /// vente ; ignorées si une fenêtre est ouverte.
   bool _onKey(KeyEvent event) {
-    if (event is! KeyDownEvent || event.logicalKey != LogicalKeyboardKey.f12) return false;
+    if (event is! KeyDownEvent) return false;
+    final method = _PaymentGrid.shortcuts[event.logicalKey];
+    if (method == null && event.logicalKey != LogicalKeyboardKey.f12) return false;
     if (!(ModalRoute.of(context)?.isCurrent ?? true)) return false;
+    if (method != null) return _onMethodKey(method);
     final cartState = context.read<CartBloc>().state;
     if (cartState is! CartReady) return false;
     final processing = context.read<SaleBloc>().state is SaleProcessing;
     if (!_canConfirm(isEmpty: cartState.isEmpty, total: cartState.total, isProcessing: processing)) return false;
     _onConfirm(context);
+    return true;
+  }
+
+  /// Sans effet quand les boutons de mode ne sont pas affichés (crédit, plusieurs modes), ni avec Alt, Ctrl
+  /// ou Maj (Alt+F4 ferme la fenêtre).
+  bool _onMethodKey(PaymentMethod method) {
+    final keyboard = HardwareKeyboard.instance;
+    if (keyboard.isAltPressed || keyboard.isControlPressed || keyboard.isShiftPressed) return false;
+    if (_mode == _SaleMode.credit || _split) return false;
+    setState(() => _method = method);
     return true;
   }
 
